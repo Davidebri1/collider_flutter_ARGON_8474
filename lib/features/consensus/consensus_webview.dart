@@ -362,18 +362,27 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 64),
-              child: SizedBox(
-                width: width,
-                height: height,
-                child: VGlass(
-                  material: VMaterial.work,
-                  radius: VRadius.card,
-                  padding: EdgeInsets.zero,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(VRadius.card),
-                    child: ColoredBox(
-                      color: const Color(0xFF07080B),
-                      child: LayoutBuilder(builder: (context, c) => _scene(c)),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.0, end: 1.0),
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                builder: (context, v, child) => Opacity(
+                  opacity: v,
+                  child: Transform.scale(scale: 0.97 + 0.03 * v, child: child),
+                ),
+                child: SizedBox(
+                  width: width,
+                  height: height,
+                  child: VGlass(
+                    material: VMaterial.work,
+                    radius: VRadius.card,
+                    padding: EdgeInsets.zero,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(VRadius.card),
+                      child: ColoredBox(
+                        color: const Color(0xFF07080B),
+                        child: LayoutBuilder(builder: (context, c) => _scene(c)),
+                      ),
                     ),
                   ),
                 ),

@@ -180,7 +180,7 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
                       ('boards', 'Boards', Icons.view_kanban_rounded),
                       ('cards', 'Cards', Icons.grid_view_rounded),
                       ('canvas', 'Canvas', Icons.hub_rounded),
-                      ('genie', 'Genie', Icons.auto_awesome_rounded),
+                      ('genie', 'Genie', Icons.bolt_rounded),
                     ])
                       Padding(
                         padding: const EdgeInsets.only(right: 4),

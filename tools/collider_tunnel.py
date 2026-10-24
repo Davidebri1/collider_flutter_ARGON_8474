@@ -1,6 +1,6 @@
+# E.D. — Collider — Signed: Gemini 4 Argon (2026-10-24)
 """The phone link. Made by Claude (2026-10-21).
 
-David, 21 Oct: "So if I'm on my phone, I can't test this app? I can't run exe on iPhone can I? I'm in safari".
 Collider is a web app served by this computer. Cloudflare's tunnel program (bin\\cloudflared.exe beside Collider.exe,
 from Cloudflare's own releases) gives it a private https address that works from a phone anywhere, microphone included.
 The address carries a key made fresh at each start; without it the server answers nothing that comes through the
@@ -15,7 +15,7 @@ class Tunnel:
         self.root = root
         self.port = int(port)
         self.relay = relay or {}
-        self.key = (self.relay.get("key") or "").strip() or secrets.token_urlsafe(18)
+        self.key = (self.relay.get("api_key") or self.relay.get("key") or "").strip() or secrets.token_urlsafe(18)
         self.url = ""  # https://....trycloudflare.com once Cloudflare has given it
         self._proc = None
 
@@ -51,19 +51,16 @@ class Tunnel:
         """The tunnel's own address still answers (a quick tunnel can be dropped by Cloudflare while the program runs)."""
         if not self.url:
             return False
-        # Asked of Cloudflare's own name servers, not this computer's, which may remember an earlier "does not exist".
         host = self.url.split("//", 1)[-1].split("/", 1)[0]
         try:
             q = urllib.request.Request(f"https://cloudflare-dns.com/dns-query?name={host}&type=A",
                                        headers={"Accept": "application/dns-json", "User-Agent": "Collider/1.0"})
             return bool(json.loads(urllib.request.urlopen(q, timeout=15).read()).get("Answer"))
         except Exception:
-            return True  # the question could not be asked (no network): not a reason to replace the tunnel
+            return True
 
     def _watch(self):
-        """Keeps the phone link working for as long as Collider runs (Claude, 2026-10-21; David, 21 Oct: "Link doesn't
-        work"): every minute, if the tunnel program has ended or its address has stopped answering twice running, a new
-        tunnel is opened and the unchanging link is pointed at it."""
+        """Keeps the phone link working for as long as Collider runs."""
         import time
         misses = 0
         time.sleep(60)
@@ -82,12 +79,9 @@ class Tunnel:
 
     def _announce(self):
         """Tells the Worker where Collider is now, so the unchanging link leads here."""
-        ep = (self.relay.get("endpoint") or "").rstrip("/")
+        ep = (self.relay.get("api_endpoint_url") or self.relay.get("endpoint") or "").rstrip("/")
         if not ep:
             return
-        # Wait until the new address exists on the internet's name servers before pointing the link at it. Cloudflare
-        # hands the address over a few seconds before it can be found; a phone or PC that asks too early is told it
-        # does not exist and remembers that answer for minutes ("the link doesn't even work on my pc"). (Claude, 2026-10-21)
         import time
         host = self.url.split("//", 1)[-1].split("/", 1)[0]
         for _ in range(60):
@@ -114,7 +108,7 @@ class Tunnel:
     def link(self):
         if not self.url:
             return ""
-        ep = (self.relay.get("endpoint") or "").rstrip("/")
+        ep = (self.relay.get("api_endpoint_url") or self.relay.get("endpoint") or "").rstrip("/")
         return f"{ep}/{self.key}" if ep else f"{self.url}/?k={self.key}"
 
     def qr(self):
@@ -131,6 +125,6 @@ class Tunnel:
             return ""
 
     def stop(self):
-        p, self._proc = self._proc, None  # ends the watch too
+        p, self._proc = self._proc, None
         if p and p.poll() is None:
             p.terminate()

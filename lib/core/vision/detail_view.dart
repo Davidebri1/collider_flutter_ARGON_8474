@@ -1,11 +1,11 @@
 // Unified DetailView (Message Zoom, Picture Viewer, File Preview):
-// Centered hologram projection with vertical edge fades and action context paired directly underneath.
+// Centered hologram projection with vertical edge fades and pure elevated floating action words directly underneath.
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'vision_tokens.dart';
-import 'vision_kit.dart' show VGlass, VMaterial, VPress, VShadow, vHueFor;
+import 'vision_kit.dart' show VMotion, VPress;
 
 class DetailAction {
   final IconData icon;
@@ -48,7 +48,7 @@ class DetailView extends StatefulWidget {
 }
 
 class _DetailViewState extends State<DetailView> with SingleTickerProviderStateMixin {
-  late final AnimationController _in = AnimationController(vsync: this, duration: const Duration(milliseconds: 320))..forward();
+  late final AnimationController _in = AnimationController(vsync: this, duration: const Duration(milliseconds: 520))..forward();
 
   @override
   void dispose() {
@@ -75,17 +75,17 @@ class _DetailViewState extends State<DetailView> with SingleTickerProviderStateM
             onTap: widget.onClose,
             child: ClipRect(
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 22 * v, sigmaY: 22 * v),
+                filter: ImageFilter.blur(sigmaX: 24 * v, sigmaY: 24 * v),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Color.fromRGBO(6, 8, 14, 0.72 * v),
-                        Color.fromRGBO(6, 8, 14, 0.46 * v),
-                        Color.fromRGBO(6, 8, 14, 0.46 * v),
-                        Color.fromRGBO(6, 8, 14, 0.78 * v),
+                        Color.fromRGBO(6, 8, 14, 0.68 * v),
+                        Color.fromRGBO(6, 8, 14, 0.42 * v),
+                        Color.fromRGBO(6, 8, 14, 0.42 * v),
+                        Color.fromRGBO(6, 8, 14, 0.74 * v),
                       ],
                       stops: const [0, 0.28, 0.68, 1],
                     ),
@@ -94,7 +94,7 @@ class _DetailViewState extends State<DetailView> with SingleTickerProviderStateM
               ),
             ),
           ),
-          // Centered hologram projection with paired action capsule directly underneath.
+          // Centered hologram projection with elevated floating words directly underneath (no UI boxes or circles).
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.md, VSpace.md, 76),
@@ -104,33 +104,28 @@ class _DetailViewState extends State<DetailView> with SingleTickerProviderStateM
                   child: Opacity(
                     opacity: v,
                     child: Transform.translate(
-                      offset: Offset(0, 12 * (1 - v)),
+                      offset: Offset(0, 18 * (1 - v)),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Flexible(
                             child: Transform.scale(
-                              scale: 0.95 + 0.05 * v,
+                              scale: 0.94 + 0.06 * v,
                               child: widget.child,
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          // Paired directly beneath the zoomed content, centered as a cohesive ornament.
-                          VGlass(
-                            material: VMaterial.elevated,
-                            radius: VRadius.full,
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                for (int i = 0; i < all.length; i++) ...[
-                                  if (i > 0) const SizedBox(width: 8),
-                                  _ActionButton(all[i]),
-                                ],
+                          const SizedBox(height: 18),
+                          // Pure elevated floating words — no pill boxes, no circle icons.
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (int i = 0; i < all.length; i++) ...[
+                                if (i > 0) const SizedBox(width: 24),
+                                _ElevatedActionWord(all[i]),
                               ],
-                            ),
+                            ],
                           ),
                         ],
                       ),
@@ -146,40 +141,51 @@ class _DetailViewState extends State<DetailView> with SingleTickerProviderStateM
   }
 }
 
-class _ActionButton extends StatelessWidget {
+class _ElevatedActionWord extends StatefulWidget {
   final DetailAction a;
-  const _ActionButton(this.a);
+  const _ElevatedActionWord(this.a);
+
+  @override
+  State<_ElevatedActionWord> createState() => _ElevatedActionWordState();
+}
+
+class _ElevatedActionWordState extends State<_ElevatedActionWord> {
+  bool _hover = false;
 
   @override
   Widget build(BuildContext context) {
-    final hue = a.tint ?? vHueFor(a.icon) ?? VColors.textPrimary;
     return Semantics(
       button: true,
-      label: a.label,
-      child: VPress(
-        onTap: a.onTap,
-        tooltip: a.label,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(VRadius.full),
-            color: VColors.fillCell,
-            border: Border.all(color: VColors.borderSubtle, width: 0.6),
-            boxShadow: a.tint != null ? VShadow.emissive(a.tint!, intensity: 0.4, radius: 10) : null,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(a.icon, size: 15, color: hue),
-              const SizedBox(width: 4),
-              Text(
-                a.label,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600),
-              ),
-            ],
+      label: widget.a.label,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: VPress(
+          onTap: widget.a.onTap,
+          child: AnimatedDefaultTextStyle(
+            duration: VMotion.fast,
+            style: VType.callout(
+              color: _hover ? VColors.textPrimary : VColors.textSecondary,
+              weight: _hover ? FontWeight.w600 : FontWeight.w500,
+            ).copyWith(
+              letterSpacing: 0.9,
+              shadows: [
+                Shadow(
+                  color: _hover ? const Color(0x88FFFFFF) : const Color(0xCC000000),
+                  blurRadius: _hover ? 14 : 18,
+                  offset: const Offset(0, 4),
+                ),
+                const Shadow(
+                  color: Color(0x99000000),
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: Text(widget.a.label),
+            ),
           ),
         ),
       ),

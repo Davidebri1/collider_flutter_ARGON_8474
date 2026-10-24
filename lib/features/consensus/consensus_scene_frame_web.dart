@@ -54,8 +54,13 @@ class _ConsensusSceneFrameState extends State<ConsensusSceneFrame> {
       ..height = '100%'
       ..border = '0'
       ..backgroundColor = 'transparent'
+      ..opacity = '0'
+      ..transition = 'opacity 260ms cubic-bezier(0.22, 1, 0.36, 1)'
       ..setProperty('color-scheme', 'dark');
-    _iframe.onLoad.listen((_) => _sendUpdate());
+    _iframe.onLoad.listen((_) {
+      _sendUpdate();
+      _iframe.style.opacity = '1';
+    });
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int _) => _iframe);
 
     _listener = ((web.MessageEvent ev) {

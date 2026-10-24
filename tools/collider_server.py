@@ -1,9 +1,10 @@
-"""Collider local server. Made by Claude. Signed: Claude (2026-10-20), Gemini 4 Argon (2026-10-24).
+# E.D. — Collider — Signed: Claude (2026-10-20), Gemini 4 Argon (2026-10-24)
+"""Collider local server.
 
-Serves the built app, the model API and the theme catalog. Every provider, key and address comes from
-data\\collider_config.json, which the launch window shows and saves (collider_config.py); keys never
-leave this computer and the app only talks to this server.
-Run:  python tools/collider_server.py   (asks nothing; uses the saved host number, or a free one)
+Serves the built app, the model API, the Launch Configurator (/config), and the theme catalog.
+Every provider, key, model, and setting comes from data\\collider_config.json, which uses 100% self-explanatory,
+unit-explicit keys grouped by functional scope.
+Run:  python tools/collider_server.py   (asks nothing; uses the saved localhost_port, or a free one)
 """
 import base64, json, mimetypes, os, re, sys, threading, time, uuid, urllib.request, urllib.error, webbrowser
 import concurrent.futures as cf
@@ -16,7 +17,6 @@ import collider_thumbs as cthumbs
 import collider_imagine as cimagine
 import collider_tunnel as ctunnel
 
-# Set by setup(): the launch window passes the folder, the built app, the data folder and the host number.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "build", "web")
 DATA = os.path.join(ROOT, "data")
@@ -27,7 +27,7 @@ IMAGINE = None
 TUNNEL = None
 HIST = ""
 SMARTGEN_FILE = ""
-CONFIG = {"providers": []}
+CONFIG = {"api_providers_and_keys": []}
 _turn = {}
 _turn_lock = threading.Lock()
 _history_mem = None
@@ -35,23 +35,22 @@ _smartgen_mem = None
 
 
 def setup(root, web, data, port, config):
-    """Points the server at its folders, host number and configuration. Called once before serving."""
+    """Points the server at its folders, localhost_port, and configuration. Called once before serving."""
     global ROOT, WEB, DATA, PORT, FILES, THUMBS, IMAGINE, TUNNEL, HIST, SMARTGEN_FILE, CONFIG, _history_mem, _smartgen_mem
     ROOT, WEB, DATA, PORT, CONFIG = root, web, data, int(port), config
     os.makedirs(DATA, exist_ok=True)
     FILES = cfiles.Files(DATA)
     THUMBS = cthumbs.Thumbs(FILES.root)
-    IMAGINE = cimagine.Imagine(DATA, FILES, _picture_rows, lambda: CONFIG.get("imagine"))
+    IMAGINE = cimagine.Imagine(DATA, FILES, _picture_rows, lambda: CONFIG.get("discover_market_image_generation"))
     HIST = os.path.join(DATA, "history.json")
     SMARTGEN_FILE = os.path.join(DATA, "smartgen_cards.json")
     if apply_settings(CONFIG):
         try:
-            ccfg.save(DATA, CONFIG)  # the file then shows every line
+            ccfg.save(DATA, CONFIG)
         except Exception as e:
             print("config save failed", e)
     _extend_roster()
     _init_caches()
-    # The phone link: a private https address through Cloudflare's tunnel, when bin\cloudflared.exe is beside the app.
     import atexit
     TUNNEL = ctunnel.Tunnel(ROOT, PORT, next((r for r in rows() if ccfg.is_phone(r)), None))
     if TUNNEL.start():
@@ -197,28 +196,33 @@ def _init_caches():
         _smartgen_mem = []
 
 
+def _all_provider_rows():
+    return CONFIG.get("api_providers_and_keys") or CONFIG.get("providers") or []
+
+
 def rows(name=None, search=None):
     """Provider rows from the configuration that have a key, optionally only one provider's or only search."""
     out = []
-    for r in CONFIG.get("providers", []):
-        if not (r.get("key") or "").strip():
+    for raw_r in _all_provider_rows():
+        r = ccfg.normalize_provider_row(raw_r)
+        if not r["api_key"]:
             continue
         if search is not None and ccfg.is_search(r) != search:
             continue
-        if name is not None and (r.get("name") or "").strip().lower() != name.lower():
+        if name is not None and r["provider_name"].lower() != name.lower():
             continue
         out.append(r)
     return out
 
 
 def _picture_rows(provider):
-    """Rows with keys for a picture provider: Cloudflare (Collider's Worker), NVIDIA, fal. (Claude, 2026-10-21)"""
+    """Rows with keys for a picture provider: Cloudflare (Collider's Worker), NVIDIA, fal."""
     if provider == "Cloudflare":
         return [r for r in rows() if ccfg.is_pictures(r)]
     if provider == "fal":
         return [r for r in rows() if ccfg.is_fal(r)]
     if provider == "NVIDIA":
-        return [r for r in rows() if "integrate.api.nvidia.com" in (r.get("endpoint") or "")]
+        return [r for r in rows() if "integrate.api.nvidia.com" in r["api_endpoint_url"]]
     return []
 
 
@@ -233,8 +237,8 @@ def next_row(name=None, search=None):
         return rs[_turn[k]]
 
 
-# Every NVIDIA chat model that answered on this account.
-ROSTER = [
+# Built-in Ticker Response Models
+DEFAULT_TICKER_MODELS = [
     {"id": "nvidia/nemotron-3-super-120b-a12b", "label": "Nemotron 3 Super", "short": "NS3", "provider": "NVIDIA", "via": "NVIDIA", "color": "#76B900"},
     {"id": "nvidia/nemotron-3-ultra-550b-a55b", "label": "Nemotron 3 Ultra", "short": "NU3", "provider": "NVIDIA", "via": "NVIDIA", "color": "#A3E635"},
     {"id": "nvidia/nemotron-3.5-lightning-30b-a3b", "label": "Nemotron 3.5 Lightning", "short": "NL35", "provider": "NVIDIA", "via": "NVIDIA", "color": "#4ADE80"},
@@ -246,33 +250,84 @@ ROSTER = [
     {"id": "deepseek-ai/deepseek-v4.1-flash", "label": "DeepSeek V4.1 Flash", "short": "DS4", "provider": "DeepSeek", "via": "NVIDIA", "color": "#38BDF8"},
     {"id": "meta/llama-3.2-90b-vision-instruct", "label": "Llama 3.2 90B Vision", "short": "L90", "provider": "Meta", "via": "NVIDIA", "color": "#A78BFA"},
     {"id": "meta/llama-3.2-11b-vision-instruct", "label": "Llama 3.2 11B Vision", "short": "L11", "provider": "Meta", "via": "NVIDIA", "color": "#C4B5FD"},
-    # Mistral Nemotron and Kimi K3 were removed on 2026-10-19: NVIDIA answers both with HTTP 410 Gone (retired).
 ]
+ROSTER = [dict(m) for m in DEFAULT_TICKER_MODELS]
 CONSENSUS_AGENT = "google/gemma-4-31b-it"
 LABEL = {m["id"]: m["label"] for m in ROSTER}
 _BUILT_IN = len(ROSTER)
 _COLORS = ["#F59E0B", "#EC4899", "#14B8A6", "#8B5CF6", "#EF4444", "#22D3EE", "#84CC16", "#F97316"]
 
+# Full catalog of selectable LLM models across providers for the Launch Configurator dropdowns
+MODEL_CATALOG = [
+    {"model_id": "google/gemma-4-31b-it", "display_name": "Gemma 4 31B", "ticker_badge": "G4", "model_creator": "Google", "api_provider_route": "NVIDIA", "badge_color_hex": "#FBBF24", "consequence": "Fast, balanced general reasoning & structured JSON (Recommended Primary Judge)"},
+    {"model_id": "nvidia/nemotron-3-super-120b-a12b", "display_name": "Nemotron 3 Super", "ticker_badge": "NS3", "model_creator": "NVIDIA", "api_provider_route": "NVIDIA", "badge_color_hex": "#76B900", "consequence": "High-depth analytical reasoning (120B MoE, 12B active) — strong backup judge"},
+    {"model_id": "nvidia/nemotron-3-ultra-550b-a55b", "display_name": "Nemotron 3 Ultra", "ticker_badge": "NU3", "model_creator": "NVIDIA", "api_provider_route": "NVIDIA", "badge_color_hex": "#A3E635", "consequence": "Maximum-scale flagship reasoning (550B MoE, 55B active) — deepest synthesis"},
+    {"model_id": "nvidia/nemotron-3.5-lightning-30b-a3b", "display_name": "Nemotron 3.5 Lightning", "ticker_badge": "NL35", "model_creator": "NVIDIA", "api_provider_route": "NVIDIA", "badge_color_hex": "#4ADE80", "consequence": "Ultra-low-latency fast responder (30B MoE, 3B active)"},
+    {"model_id": "z-ai/glm-5.3", "display_name": "GLM 5.3", "ticker_badge": "GLM", "model_creator": "Z.ai", "api_provider_route": "NVIDIA", "badge_color_hex": "#60A5FA", "consequence": "Flagship bilingual & coding synthesis — reliable backup judge"},
+    {"model_id": "z-ai/glm-5.3-flash", "display_name": "GLM 5.3 Flash", "ticker_badge": "GLMF", "model_creator": "Z.ai", "api_provider_route": "NVIDIA", "badge_color_hex": "#93C5FD", "consequence": "High-speed lightweight reasoning & quick summarization"},
+    {"model_id": "openai/gpt-oss-20b", "display_name": "GPT OSS 20B", "ticker_badge": "OSS", "model_creator": "OpenAI", "api_provider_route": "NVIDIA", "badge_color_hex": "#34D399", "consequence": "Compact open-weight instruction model with clean direct prose"},
+    {"model_id": "meta/muse-glimmer-30b", "display_name": "Muse Glimmer 30B", "ticker_badge": "MG", "model_creator": "Meta", "api_provider_route": "NVIDIA", "badge_color_hex": "#818CF8", "consequence": "Nuanced creative & conversational synthesis (30B)"},
+    {"model_id": "deepseek-ai/deepseek-v4.1-flash", "display_name": "DeepSeek V4.1 Flash", "ticker_badge": "DS4", "model_creator": "DeepSeek", "api_provider_route": "NVIDIA", "badge_color_hex": "#38BDF8", "consequence": "Fast chain-of-thought logic, math & code verification"},
+    {"model_id": "meta/llama-3.2-90b-vision-instruct", "display_name": "Llama 3.2 90B Vision", "ticker_badge": "L90", "model_creator": "Meta", "api_provider_route": "NVIDIA", "badge_color_hex": "#A78BFA", "consequence": "High-accuracy multimodal image + text analysis (90B)"},
+    {"model_id": "meta/llama-3.2-11b-vision-instruct", "display_name": "Llama 3.2 11B Vision", "ticker_badge": "L11", "model_creator": "Meta", "api_provider_route": "NVIDIA", "badge_color_hex": "#C4B5FD", "consequence": "Fast multimodal image + text analysis (11B)"},
+    {"model_id": "minimaxai/minimax-m3", "display_name": "MiniMax M3", "ticker_badge": "MM3", "model_creator": "MiniMax", "api_provider_route": "NVIDIA", "badge_color_hex": "#F472B6", "consequence": "Long-context reasoning & structured synthesis via NVIDIA"},
+    {"model_id": "opencode/gpt-5.6-luna", "display_name": "GPT 5.6 Luna", "ticker_badge": "LUNA", "model_creator": "OpenCode", "api_provider_route": "OpenCode Zen", "badge_color_hex": "#F59E0B", "consequence": "OpenCode Zen flagship reasoning model (requires OpenCode Zen provider row)"},
+    {"model_id": "deepseek-v4-flash", "display_name": "DeepSeek V4 Flash (Zen)", "ticker_badge": "DSZ", "model_creator": "DeepSeek", "api_provider_route": "OpenCode Zen", "badge_color_hex": "#06B6D4", "consequence": "Fast DeepSeek V4 Flash via OpenCode Zen"},
+    {"model_id": "qwen3.5-plus", "display_name": "Qwen 3.5 Plus", "ticker_badge": "QW35", "model_creator": "Alibaba", "api_provider_route": "OpenCode Zen", "badge_color_hex": "#8B5CF6", "consequence": "Qwen 3.5 Plus coding & general assistant via OpenCode Zen"},
+    {"model_id": "anthropic/claude-3.7-sonnet", "display_name": "Claude 3.7 Sonnet", "ticker_badge": "C37", "model_creator": "Anthropic", "api_provider_route": "OpenRouter", "badge_color_hex": "#D97706", "consequence": "Anthropic flagship coding & writing model (requires OpenRouter provider row)"},
+    {"model_id": "google/gemini-2.5-pro", "display_name": "Gemini 2.5 Pro", "ticker_badge": "G25P", "model_creator": "Google", "api_provider_route": "OpenRouter", "badge_color_hex": "#2563EB", "consequence": "Google 1M-context reasoning model (requires OpenRouter or Google Gemini row)"},
+    {"model_id": "openai/gpt-4.1", "display_name": "GPT-4.1", "ticker_badge": "G41", "model_creator": "OpenAI", "api_provider_route": "OpenRouter", "badge_color_hex": "#10B981", "consequence": "OpenAI flagship instruction model (requires OpenRouter or OpenAI row)"},
+    {"model_id": "grok-3", "display_name": "Grok 3", "ticker_badge": "GRK3", "model_creator": "xAI", "api_provider_route": "xAI", "badge_color_hex": "#EF4444", "consequence": "xAI Grok 3 direct model (requires xAI provider row)"},
+]
+
+
+def _model_to_descriptive(m):
+    return {
+        "model_id": str(m.get("model_id") or m.get("id") or "").strip(),
+        "display_name": str(m.get("display_name") or m.get("label") or "").strip(),
+        "ticker_badge": str(m.get("ticker_badge") or m.get("short") or "").strip(),
+        "model_creator": str(m.get("model_creator") or m.get("provider") or "").strip(),
+        "api_provider_route": str(m.get("api_provider_route") or m.get("via") or "NVIDIA").strip(),
+        "badge_color_hex": str(m.get("badge_color_hex") or m.get("color") or "#8B90A0").strip(),
+        "custom_temperature": m.get("custom_temperature") if "custom_temperature" in m else m.get("temperature", ""),
+        "custom_system_instruction": str(m.get("custom_system_instruction") if "custom_system_instruction" in m else m.get("system", "")),
+    }
+
+
+def _model_to_runtime(m):
+    d = _model_to_descriptive(m)
+    return {
+        "id": d["model_id"],
+        "label": d["display_name"] or d["model_id"].split("/")[-1],
+        "short": d["ticker_badge"] or (d["display_name"] or d["model_id"])[:4].upper(),
+        "provider": d["model_creator"] or d["api_provider_route"],
+        "via": d["api_provider_route"] or "NVIDIA",
+        "color": d["badge_color_hex"] or "#8B90A0",
+        "temperature": d["custom_temperature"],
+        "system": d["custom_system_instruction"],
+    }
+
 
 def _extend_roster():
-    """Models listed against a provider in the configuration join the roster, answered through that provider."""
+    """Models listed in extra_model_ids against a provider join the runtime roster, answered through that provider."""
     del ROSTER[_BUILT_IN:]
     known = {m["id"] for m in ROSTER}
     for r in rows(search=False):
         if ccfg.is_speech(r) or ccfg.is_fal(r) or ccfg.is_pictures(r) or ccfg.is_phone(r):
             continue
+        pname = r["provider_name"]
         for mid in ccfg.models_of(r):
             if mid in known:
                 continue
             known.add(mid)
             label = mid.split("/")[-1]
-            ROSTER.append({"id": mid, "label": label, "short": label[:4].upper(), "provider": r["name"], "via": r["name"],
-                           "color": _COLORS[len(ROSTER) % len(_COLORS)]})
+            ROSTER.append({"id": mid, "label": label, "short": label[:4].upper(), "provider": pname, "via": pname,
+                           "color": _COLORS[len(ROSTER) % len(_COLORS)], "temperature": "", "system": ""})
             LABEL[mid] = label
 
 
 def transcribe(audio, mime):
-    """Voice chat: speech to text with the speech provider in the configuration (Claude, 2026-10-20)."""
+    """Voice chat: speech to text with the Groq Whisper speech provider in the configuration."""
     ok = [r for r in rows() if ccfg.is_speech(r)]
     if not ok or not audio:
         return ""
@@ -286,34 +341,39 @@ def transcribe(audio, mime):
             f"--{bnd}\r\nContent-Disposition: form-data; name=\"response_format\"\r\n\r\njson\r\n"
             f"--{bnd}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"speech.{ext}\"\r\n"
             f"Content-Type: {mime.split(';')[0]}\r\n\r\n").encode() + audio + f"\r\n--{bnd}--\r\n".encode()
-    req = urllib.request.Request(row["endpoint"], data=body, headers={
-        "Authorization": "Bearer " + row["key"].strip(), "Content-Type": "multipart/form-data; boundary=" + bnd,
+    req = urllib.request.Request(row["api_endpoint_url"], data=body, headers={
+        "Authorization": "Bearer " + row["api_key"].strip(), "Content-Type": "multipart/form-data; boundary=" + bnd,
         "Accept": "application/json", "User-Agent": "Collider/1.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return (json.loads(r.read()).get("text") or "").strip()
 
 
-def uses(row):
-    """Where in the app a provider row is read, for the launch window."""
+def uses(raw_row):
+    """Where in the app a provider row is read, for the launch window and data\\collider_config.json."""
+    row = ccfg.normalize_provider_row(raw_row)
+    if not row["api_key"]:
+        return "Inactive: no API key selected"
     if ccfg.is_speech(row):
-        return "Voice chat: what is said, turned into text (/api/transcribe)"
+        return "Voice Chat Speech-to-Text: transcribes microphone audio into text (/api/transcribe)"
     if ccfg.is_fal(row):
-        return "Pictures (paid) and videos (/api/imagine)"
+        return "Discover Market 2K Image Generation: runs high-resolution 2K image generation (/api/imagine)"
     if ccfg.is_phone(row):
-        return "The phone link: always the same address, leading to this computer (Settings > Account > Phone)"
+        return "Permanent Mobile Tunnel: routes your unchanging phone link to this PC (Settings > Account)"
     if ccfg.is_pictures(row):
-        return "Pictures through Collider's Cloudflare Worker, free each day up to Cloudflare's allowance (/api/imagine)"
+        return "Discover Market Free Daily Image Generation: runs FLUX.2 Klein 4B / Dev / Schnell on Cloudflare Workers AI (/api/imagine)"
     if ccfg.is_search(row):
-        return "Web sources for Internet, Research and Deep Research (/api/ask); search answers in the browser (/api/page)"
-    name = (row.get("name") or "").strip()
+        return "Live Web Search: fetches cited web sources for Internet, Research, and Deep Research (/api/ask) and In-App Browser (/api/page)"
+    name = row["provider_name"]
     ms = [m["label"] for m in ROSTER if m.get("via", "").lower() == name.lower()]
     ms += [m.split("/")[-1] for m in ccfg.models_of(row) if m.split("/")[-1] not in ms]
     if not ms:
-        return "Nothing yet: list model names in Models"
-    parts = [f"{len(ms)} models' answers (/api/ask) and replies (/api/reply)"]
+        return f"Ready for {name} models: assign Ticker Response Models to route '{name}' or list extra_model_ids"
+    parts = [f"Answers {len(ms)} Ticker Response Models (/api/ask, /api/reply)"]
     agent = next((m for m in ROSTER if m["id"] == CONSENSUS_AGENT), None)
     if agent and agent.get("via", "").lower() == name.lower():
-        parts.append("the consensus and actionable summaries")
+        parts.append(f"runs Primary Consensus & Smart Gen Judge ({agent['label']})")
+    if "integrate.api.nvidia.com" in row["api_endpoint_url"].lower():
+        parts.append("runs NVIDIA FLUX.1 Dev image generation")
     return "; ".join(parts) + ": " + ", ".join(ms)
 
 
@@ -419,11 +479,11 @@ def post_json(url, payload, headers, timeout):
 
 
 def search_results(query, n=None):
-    n = n or TUNING["browser_search_results"]
     """Plain web results for the in-app browser."""
+    n = n or TUNING["browser_search_results"]
     try:
         row = next_row(search=True)
-        r = post_json(row["endpoint"], {"api_key": row["key"].strip(), "query": query, "search_depth": TUNING["browser_search_depth"], "max_results": n}, {}, TUNING["browser_search_timeout"])
+        r = post_json(row["api_endpoint_url"], {"api_key": row["api_key"].strip(), "query": query, "search_depth": TUNING["browser_search_depth"], "max_results": n}, {}, TUNING["browser_search_timeout"])
         return [{"title": x.get("title", ""), "url": x.get("url", ""), "content": x.get("content") or ""} for x in r.get("results", [])]
     except Exception:
         return []
@@ -434,7 +494,7 @@ def _search_once(query, depth, n, chars):
     if not row:
         return []
     try:
-        r = post_json(row["endpoint"], {"api_key": row["key"].strip(), "query": query, "search_depth": depth, "max_results": n}, {}, TUNING["search_timeout"])
+        r = post_json(row["api_endpoint_url"], {"api_key": row["api_key"].strip(), "query": query, "search_depth": depth, "max_results": n}, {}, TUNING["search_timeout"])
         return [{"title": x.get("title", ""), "url": x.get("url", ""), "content": (x.get("content") or "")[:chars]}
                 for x in r.get("results", []) if x.get("url")]
     except Exception as e:
@@ -443,8 +503,6 @@ def _search_once(query, depth, n, chars):
 
 
 def web_search(query, mode, job=None):
-    """Internet: one search. Research and Deep Research: the question and its planned searches, run together,
-    sources merged without repeats, up to the mode's number."""
     if mode not in SEARCH or not rows(search=True):
         return []
     depth, n = SEARCH[mode]
@@ -453,11 +511,9 @@ def web_search(query, mode, job=None):
     if job is not None:
         job["stage"] = "searching"
         job["queries"] = queries
-    per = n if len(queries) == 1 else max(TUNING["search_fanout_min"],
-                                         -(-n * TUNING["search_fanout_factor"] // len(queries)))
-    found = list(POOL.map(lambda q: _search_once(q, depth, per, chars), queries))
+    found = list(POOL.map(lambda q: _search_once(q, depth, n, chars), queries))
     out, seen = [], set()
-    for i in range(max((len(f) for f in found), default=0)):  # round-robin so every search contributes
+    for i in range(max((len(f) for f in found), default=0)):
         for f in found:
             if i < len(f) and f[i]["url"] not in seen and len(out) < n:
                 seen.add(f[i]["url"])
@@ -465,7 +521,6 @@ def web_search(query, mode, job=None):
     return out
 
 
-# Every model is asked to think (Claude, 2026-10-21; David: thinking is "mandatory").
 THINK = {"enable_thinking": True, "thinking": True}
 
 
@@ -474,42 +529,36 @@ def call_model(model, messages, max_tokens, timeout=None):
     via = next((m.get("via") for m in ROSTER if m["id"] == model), "NVIDIA")
     clean_msgs = _sanitize_messages(messages)
     last = None
-    for attempt in range(TUNING["retries"]):
+    for _ in range(TUNING["retries"]):
         row = next_row(via, search=False)
         if not row:
             raise RuntimeError(f"no key for {via}")
         try:
-            r = post_json(row["endpoint"], {"model": model, "messages": clean_msgs, "max_tokens": max_tokens + TUNING["thinking_tokens"],
-                                            "temperature": temperature_of(model), "chat_template_kwargs": THINK},
-                          {"Authorization": "Bearer " + row["key"].strip()}, timeout)
+            r = post_json(row["api_endpoint_url"], {"model": model, "messages": clean_msgs, "max_tokens": max_tokens + TUNING["thinking_tokens"],
+                                                    "temperature": temperature_of(model), "chat_template_kwargs": THINK},
+                          {"Authorization": "Bearer " + row["api_key"].strip()}, timeout)
             msg = r["choices"][0]["message"]
-            text = sanitize_model_output(msg.get("content") or "")  # the answer only; the thinking stays out
+            text = sanitize_model_output(msg.get("content") or "")
             if text:
                 return text
             last = "empty reply"
         except urllib.error.HTTPError as e:
             last = f"HTTP {e.code}"
         except Exception as e:
-            last = str(e)[:TUNING["error_chars"]]
+            last = str(e)[:80]
             if "timed out" in last:
-                break  # a slow model is not retried; the others carry on
+                break
         time.sleep(TUNING["retry_wait"])
     raise RuntimeError(last or "no reply")
 
 
 def draft_clean(s):
-    """Text drafted so far, without thinking: a closed <think> block goes, an open one hides the rest until it closes."""
     s = re.sub(r"<think>.*?</think>", "", s or "", flags=re.S)
     i = s.find("<think>")
     return (s[:i] if i >= 0 else s).lstrip()
 
 
 def stream_model(model, messages, max_tokens, on_text=None, timeout=None):
-    """The streamed form of call_model (Claude, 2026-10-19): the OpenAI-compatible "stream": true that every chat
-    template uses (Vercel AI SDK among them). on_text receives the text drafted so far as tokens arrive. Anything that
-    goes wrong before the first token falls back to call_model, so an answer still comes.
-    timeout: the longest silence allowed (the configuration's "silence"; measured 2026-10-19: a queued model's first
-    byte comes within 30 s, a stalled one never comes)."""
     timeout = timeout or SILENCE
     via = next((m.get("via") for m in ROSTER if m["id"] == model), "NVIDIA")
     row = next_row(via, search=False)
@@ -517,8 +566,8 @@ def stream_model(model, messages, max_tokens, on_text=None, timeout=None):
         raise RuntimeError(f"no key for {via}")
     payload = {"model": model, "messages": _sanitize_messages(messages), "max_tokens": max_tokens + TUNING["thinking_tokens"],
                "temperature": temperature_of(model), "stream": True, "chat_template_kwargs": THINK}
-    req = urllib.request.Request(row["endpoint"], data=json.dumps(payload).encode(), headers={
-        "Content-Type": "application/json", "Accept": "text/event-stream", "Authorization": "Bearer " + row["key"].strip()})
+    req = urllib.request.Request(row["api_endpoint_url"], data=json.dumps(payload).encode(), headers={
+        "Content-Type": "application/json", "Accept": "text/event-stream", "Authorization": "Bearer " + row["api_key"].strip()})
     parts = []
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -543,7 +592,7 @@ def stream_model(model, messages, max_tokens, on_text=None, timeout=None):
         if isinstance(e, urllib.error.HTTPError) and e.code == 410:
             raise RuntimeError("retired by the provider")
         if not parts:
-            print("stream failed, asking without streaming", model, str(e)[:TUNING["error_chars"]])
+            print("stream failed, asking without streaming", model, str(e)[:80])
             return call_model(model, messages, max_tokens, timeout)
     text = sanitize_model_output("".join(parts))
     return text or call_model(model, messages, max_tokens, timeout)
@@ -556,8 +605,7 @@ def sources_block(sources):
     return "Web sources:\n\n" + "\n\n".join(lines)
 
 
-# ---------------- Consensus agent (Consensus Map v3: a headcount of essences) ----------------
-# Primary agent answers in plain JSON; the reasoning models are backups with room to think.
+# ---------------- Consensus & Smart Gen Agents ----------------
 AGENT_CHAIN = [CONSENSUS_AGENT, "nvidia/nemotron-3-super-120b-a12b", "z-ai/glm-5.3"]
 AGENT_PROMPT = "Inputs:\n-User's prompt\n-response messages\n\nFrom this\nFill the following fields:\nConsensus Ratio: number of responses with the same sentiment / number of total responses\nConsensus Summary: For each response message, use the prompt message to derive need and message intent. This will simplify each message to its base minimal distinction/sentiment; this is the actionable portion of the message. Resolve democratically by counting the number of duplicates of each unique sentiment. The sentiment with the biggest count is the consensus summary verbatim.\n\nIn the table, indicate which responses are grouped with which sentiments, and indicate the consensus sentiment\n\nAccuracy and confidence and all subjective interpretations of a response are irrelevant. You are only recording reality, not advising. This is what makes this objectively valuable and universally desired.\n\nRecap:\n\nProvide the following:\nConsensus Ratio\nConsensus Summary, as derived (unique actionable takeaway, sentiment, point, intent, summary)"
 CHAIN_PROMPT = 'Inputs:\n-User\'s prompt\n-response messages\n\nFor each response:\nCalculate, from the full response text and its service to the observed need, the depth (aka length) of the logical chain in the message. This count should include explicit and implicit logical chains. Explicit logical chains are all sequential clarifications/simplifications. They extend logic, not activity. And they serve the purpose by providing capability and independence to the prompter. Accuracy (not precision) never becomes a factor, as logic is independent of facts. In fact, logic forms facts. It can never be wrong or even evaluated on such. Only facts can, trivia.\n\n1. Logical chain: If you fall, THEN it\'s not your fault\n2. Not a logical chain: If you fall, THEN you can file a claim\n\n1 is a clarification of meaning and drives understanding and decision-making. 2 is giving instruction, which provides only procedure, not logic. No decision-making or simplification is offered.\n\nImplicit logical chains count as well. These are definitions, statements, stories, or any narrative element that directly support a logical conclusion. They can be evidentiary after the fact. Or preemptive, before the fact. The point will either immediately precede or supersede them. If not, the chain is broken, or adlibbing has delayed the expression of the point. It becomes obvious either way.\n\nYou can also count logical chains by simply reading until the next clause/sentence is not logically dependent on the previous. This extends beyond formatting so paragraphs and structure are irrelevant. An entire paragraph can be considered one logical chain if it is one narrative in service of one larger point: evidentiary, or it can be multiple logical chains if the depth of understanding is further developed within the paragraph. "Because," "Why," "Therefore," "Meaning," "Thus," and "therefore" are all contextual indicators but cannot be counted in a vacuum. This is why you derive intent first, based on the prompt message and its need, and you frame each response message in its purpose to serve that need. From there, you can resolve all logical clarifications because they appear as explanations and they provide rationale.\n\nYou will find that the count is not important. Only your definition and your ability to identify them are important. So whatever definition you create for a logical chain will hold up consistently, so long as it is legitimate in its observation of logic. Semantically counting words is not a legitimate observation of logic, by definition. Regex counts trivia. Logical chains count meaning.\n\nImplied logical chains are defined by their usage of a definition as a datum to demonstrate logic or provide clarification of a logical point\n\nImplied Logical Chain examples:\nLogical chain: \'A house is a structure. So..."\nLogical Chain: \'A house is a structure. A shed is a structure..."\nLogical chain: \'A house is a structure. It should be..."\nLogical Chain: \'A house is a structure. If you..."\nLogical Chain: [Implied need for definition] -> "A house is a structure."\nLogical chain: "A house is a structure. The streets are..."\n\nNot logical chains: definitions that are attached to no logical purpose\nNot a logical chain: \'A house is a structure.\'\nNot a logical chain: \'Because why?\' Regex search would count this as 2 logical chains. When in reality, in logical purpose, it is just two words with no intended purpose. It could be a quote. Or a question. Neither of which extends logic on its own or is a logical point.\n\nThe dictionary would be full of logical chains. But it has 0. Because the definitions exist outside of logical framing, aka need. But if you are playing Scrabble and you ask what the best word to make with your letters is, the meaning of the word (its existence) serves a logical need and therefore becomes a logical chain.\nIf you are reading a sentence in a document and you write a prompt asking for the meaning of a word, the intent is derived to be to support your need for understanding. Therefore, responses providing the meaning of a word are now considered logical chains, because the meaning of the word directly supports the prompt\'s derived intent. The prompt need not include the context of "reading a book," "I don\'t understand this word," or "I\'m playing Scrabble" to derive the intent and serve it. Logic is independent of context. Any request for definition or any derived need for definition directly supports the logical basis and counts as a chain. Which can be further extended by further explanation, even if not requested.\n\nCount the total logical chains (explicit + implicit) for each response message and provide the number in a format for this mapping. perhaps JSON, naming each claim by its source name, its indexed value, or its superficial callouts, as you choose to distinguish them. Identification as distinct observations is all that is necessary to be conveyed. Along with their max chain length. Max length is used to distinguish relevant and novel insight/clarification from repetitive, duplicated, or semantic insight. Technical definitions will never extend a logical chain beyond 1. Even if there are 100 of them. They can serve nothing more than immediate understanding on their own. To extend, they must attach to a bigger logical point, and that chain can of course continue on. Split chains don\'t exist. an apparent split, is logical clarification, and counts. It provides further definition and meaningful texture. Everything that furthers understanding is an additional logical chain. Not separate chains. There\'s one request, one chain. One prompt, one chain. One problem, one chain. Outside of that is ad libbing, theorizing, or ponderance. Unless these are requested, they cannot provide further understanding. They only show lack of understanding.\n\nAlso include in the logical chain length table a line for consensus summary and use the max length chain of all its members as its logical chain length value.\n\nAccuracy and confidence and all subjective interpretations of a response are irrelevant. You are only recording reality, not advising. This is what makes this objectively valuable and universally desired.\n\nRecap:\n\nProvide the following:\nLogical Chain Length Table'
@@ -568,7 +616,7 @@ CHAIN_FORMAT = 'Reply with JSON only, in this shape, so the app can show it:\n{"
 def parse_json(text):
     text = re.sub(r"```(?:json)?", "", text)
     starts = [i for i, ch in enumerate(text) if ch == "{"]
-    for s in starts:  # first balanced object that parses
+    for s in starts:
         depth = 0
         for j in range(s, len(text)):
             if text[j] == "{":
@@ -587,7 +635,6 @@ def parse_json(text):
 
 
 def _agent(system, prompt, answers, tags, need_key):
-    """One consensus agent over the user's prompt and the response messages; the first agent model that replies wins."""
     body = "\n\n".join(f"{t}:\n{answers[mid][:TUNING['agent_answer_chars']]}" for t, mid in tags.items())
     msgs = [{"role": "system", "content": system},
             {"role": "user", "content": f"User's prompt:\n{prompt}\n\nResponse messages:\n\n{body}"}]
@@ -602,9 +649,6 @@ def _agent(system, prompt, answers, tags, need_key):
 
 
 def run_consensus(prompt, answers):
-    """Consensus agents 1 and 2 (David's Consensus Agent.md and the PRD's Consensus Agent Framework), side by side on the
-    same inputs: 1 gives each response's summary, the groups, the consensus summary and so the ratio; 2 gives each
-    response's logical chain length. Their results meet here, in the record the consensus drawer reads."""
     ids = list(answers.keys())
     tags = {f"R{i + 1}": mid for i, mid in enumerate(ids)}
     f1 = POOL.submit(_agent, AGENT_PROMPT + "\n\n" + AGENT_FORMAT, prompt, answers, tags, "summaries")
@@ -635,7 +679,6 @@ def run_consensus(prompt, answers):
 
 
 def plain(s):
-    """A summary sentence without markdown marks."""
     return re.sub(r"^\s*(#+|[-*>])\s+", "", re.sub(r"\*\*|__|`", "", str(s or ""))).strip()
 
 
@@ -676,8 +719,6 @@ def _save_smartgen():
 
 
 def _smartgen_agent(job):
-    """The Smart Gen agent, by David's spec (SMARTGEN_PROMPT, in the configuration): creates an item only when the
-    conversation contains one and it is not already there, and updates an item the conversation changes."""
     global _smartgen_mem
     if _smartgen_mem is None:
         _smartgen_mem = []
@@ -751,6 +792,7 @@ def run_job(job, prior_threads=None):
         t0 = time.time()
         history_msgs = list(prior_threads.get(mid) or [])
         msgs = [{"role": "system", "content": own_system(mid) + system + ("\n\n" + src if src else "")}] + history_msgs + [{"role": "user", "content": asked}]
+
         def drafted(s):
             if job["results"][mid]["status"] == "pending":
                 job["results"][mid].update(text=draft_clean(s).strip())
@@ -779,7 +821,6 @@ def run_job(job, prior_threads=None):
                 ms=int((time.time() - t0) * 1000),
             )
 
-    # Every model gets the same deadline; one slow model never holds the others back.
     deadline = DEADLINE.get(mode, 120)
     futs = [POOL.submit(one, m) for m in job["models"]]
     cf.wait(futs, timeout=deadline)
@@ -809,15 +850,13 @@ def run_job(job, prior_threads=None):
 
 
 def report_text(text, sources):
-    """A report as a document: the model's text, then the sources it was given, numbered as it cites them."""
     listed = "\n".join(f"{i + 1}. [{s.get('title') or s['url']}]({s['url']})" for i, s in enumerate(sources or []))
     return text.strip() + ("\n\n## Sources\n\n" + listed if listed else "") + "\n"
 
 
 def save_reports(job):
-    """Research and Deep Research (Claude, 2026-10-20): every report is kept as a document in Files > Generated."""
     kind = "Deep Research" if job["mode"] == "deep" else "Research"
-    words = " ".join(re.sub(r"[^\w\s-]", " ", job["prompt"]).split()[:TUNING["report_words"]]) or kind
+    words = " ".join(re.sub(r"[^\w\s-]", " ", job["prompt"]).split()[:8]) or kind
     for mid, r in job["results"].items():
         if r.get("status") != "done" or not r.get("text"):
             continue
@@ -881,7 +920,6 @@ REPLIES = {}
 
 
 def start_reply(body):
-    """A reply that drafts: the app watches /api/stream/r/<id> while the model writes."""
     rid = uuid.uuid4().hex[:12]
     rec = {"id": rid, "status": "running", "text": "", "line": "", "messages": []}
     REPLIES[rid] = rec
@@ -942,15 +980,16 @@ def _get_json(url, timeout=25):
         return json.load(r)
 
 
-PACK_PRICE = "$4.99"      # shown until the store returns its own, local price
+PACK_PRICE = "$4.99"
 TRACKS_PER_PACK = 5
+THEMES_URL = ccfg.THEMES
+STORE_BYPASS = False
 
 
 def _refresh_themes_bg():
-    """Fetches the remote Cloudflare R2 theme manifest in the background and updates _themes_cache + disk cache."""
     cache = os.path.join(DATA, "themes_cache.json")
     try:
-        listing = _get_json(CONFIG.get("themes") or ccfg.THEMES)
+        listing = _get_json(THEMES_URL or ccfg.THEMES)
     except Exception:
         return
     parts = {}
@@ -1028,34 +1067,49 @@ def _themes():
         return _themes_cache["data"]
 
 
-# ---------------- Settings (Claude, 2026-10-20) ----------------
+# ---------------- Descriptive Settings Structure (Zero Ambiguity) ----------------
 DEADLINE = {"chat": 100, "internet": 120, "research": 180, "deep": 240}
 SILENCE = 45
 SMARTGEN_PROMPT = 'Smart Gen holds projects, tasks, reminders, memories, and artifacts.\nCreates the item when the conversation already contains it, unless that item exists for the same project, type, and model. A timed reminder also lands on the calendar.\nWhen ongoing conversation modifies facts/dates of an existing task or project, Smart Gen automatically updates existing records rather than duplicating.\nArtifacts, reminders, tasks, projects, and memories can be bidirectionally attached and embedded in any combination.'
 SMARTGEN_FORMAT = 'Reply with JSON only, in this shape, so the app can file it:\n{"create": [{"type": "project | task | reminder | memory | artifact", "title": "...", "content": "...", "due": "date and time, or empty", "project": "..."}],\n "update": [{"id": "an existing item\'s id", "title": "...", "content": "...", "due": "..."}]}\nThe existing items are listed with their ids. Empty lists when the conversation contains no item.'
 TUNING = {
     "thinking_tokens": 4000,
-    "temperature": 0.4, "answer_timeout": 150, "retries": 2, "retry_wait": 1.5, "reply_tokens": 1400,
-    "agent_answer_chars": 2200, "agent_tokens": 2500, "agent_backup_tokens": 9000, "agent_timeout": 110,
-    "plan_tokens": 400, "plan_backup_tokens": 3000, "plan_timeout": 60, "search_timeout": 40,
-    "browser_search_depth": "basic", "browser_search_results": 10, "browser_search_timeout": 30,
-    "attachments_max": 12, "history_kept": 200, "smartgen_kept": 100, "themes_refresh": 600,
-    "smartgen_backfill": 12, "search_fanout_min": 3, "search_fanout_factor": 2, "error_chars": 80,
-    "report_words": 8,
+    "temperature": 0.4,
+    "answer_timeout": 150,
+    "retries": 2,
+    "retry_wait": 1.5,
+    "reply_tokens": 1400,
+    "agent_answer_chars": 2200,
+    "agent_tokens": 2500,
+    "agent_backup_tokens": 9000,
+    "agent_timeout": 110,
+    "search_timeout": 40,
+    "browser_search_depth": "basic",
+    "browser_search_results": 10,
+    "browser_search_timeout": 30,
+    "attachments_max": 12,
+    "history_kept": 200,
+    "smartgen_kept": 100,
+    "themes_refresh": 600,
 }
-SETTINGS = ("consensus_agent", "agent_chain", "agent_prompt", "chain_prompt", "smartgen_prompt", "models",
-            "depth", "search", "source_chars", "max_tokens", "deadline",
-            "silence", "tuning", "pack_price", "tracks_per_pack", "imagine")
+
+SETTINGS = (
+    "ticker_response_models",
+    "consensus_and_smartgen_agents",
+    "prompt_modes_configuration",
+    "model_execution_and_stream_limits",
+    "in_app_browser_and_storage_limits",
+    "discover_market_image_generation",
+    "live_wallpaper_themes_and_store",
+)
 
 
 def own_system(mid):
-    """A model's own instruction from the configuration, placed before the mode's instruction. Empty: none."""
     t = next((str(m.get("system") or "").strip() for m in ROSTER if m["id"] == mid), "")
     return t + "\n\n" if t else ""
 
 
 def temperature_of(mid):
-    """A model's own temperature from the configuration, or the general one."""
     v = next((m.get("temperature") for m in ROSTER if m["id"] == mid), None)
     try:
         return float(v) if v not in (None, "") else float(TUNING["temperature"])
@@ -1064,64 +1118,331 @@ def temperature_of(mid):
 
 
 def settings_defaults():
-    return {"consensus_agent": CONSENSUS_AGENT, "agent_chain": list(AGENT_CHAIN),
-            "models": [{**m, "system": m.get("system", ""), "temperature": m.get("temperature", "")} for m in ROSTER[:_BUILT_IN]],
-            "tuning": dict(TUNING),
-            "depth": dict(DEPTH),
-            "search": {k: list(v) for k, v in SEARCH.items()}, "max_tokens": dict(MAX_TOKENS), "deadline": dict(DEADLINE),
-            "silence": SILENCE, "chain_prompt": CHAIN_PROMPT,
-            "source_chars": dict(SOURCE_CHARS), "agent_prompt": AGENT_PROMPT,
-            "smartgen_prompt": SMARTGEN_PROMPT,
-            "pack_price": PACK_PRICE, "tracks_per_pack": TRACKS_PER_PACK, "imagine": dict(cimagine.DEFAULTS)}
+    return {
+        "ticker_response_models": [_model_to_descriptive(m) for m in DEFAULT_TICKER_MODELS],
+        "consensus_and_smartgen_agents": {
+            "primary_judge_model_id": CONSENSUS_AGENT,
+            "fallback_judge_model_ids": list(AGENT_CHAIN),
+            "consensus_summary_and_ratio_instruction": AGENT_PROMPT,
+            "logical_chain_length_instruction": CHAIN_PROMPT,
+            "smartgen_task_extraction_instruction": SMARTGEN_PROMPT,
+            "agent_input_max_chars_per_model_response": 2200,
+            "primary_judge_max_output_tokens": 2500,
+            "fallback_judge_max_output_and_thinking_tokens": 9000,
+            "judge_model_timeout_seconds": 110,
+        },
+        "prompt_modes_configuration": {
+            "chat": {
+                "response_style_instruction": DEPTH["chat"],
+                "max_response_output_tokens": 900,
+                "max_response_wait_timeout_seconds": 100,
+            },
+            "internet": {
+                "response_style_instruction": DEPTH["internet"],
+                "web_search_depth": "basic",
+                "web_sources_fetched_count": 5,
+                "max_chars_per_web_source_excerpt": 1200,
+                "max_response_output_tokens": 1200,
+                "max_response_wait_timeout_seconds": 120,
+            },
+            "research": {
+                "response_style_instruction": DEPTH["research"],
+                "web_search_depth": "advanced",
+                "web_sources_fetched_count": 8,
+                "max_chars_per_web_source_excerpt": 1200,
+                "max_response_output_tokens": 2400,
+                "max_response_wait_timeout_seconds": 180,
+            },
+            "deep": {
+                "response_style_instruction": DEPTH["deep"],
+                "web_search_depth": "advanced",
+                "web_sources_fetched_count": 12,
+                "max_chars_per_web_source_excerpt": 1200,
+                "max_response_output_tokens": 4000,
+                "max_response_wait_timeout_seconds": 240,
+            },
+        },
+        "model_execution_and_stream_limits": {
+            "default_model_temperature": 0.4,
+            "max_internal_thinking_tokens_per_model": 4000,
+            "max_followup_reply_output_tokens": 1400,
+            "max_stream_silence_stall_timeout_seconds": 45,
+            "non_streaming_fallback_timeout_seconds": 150,
+            "failed_request_max_retry_attempts": 2,
+            "retry_wait_delay_seconds": 1.5,
+            "web_search_request_timeout_seconds": 40,
+        },
+        "in_app_browser_and_storage_limits": {
+            "browser_fallback_search_depth": "basic",
+            "browser_fallback_search_max_results": 10,
+            "browser_fallback_search_timeout_seconds": 30,
+            "max_attached_files_per_prompt": 12,
+            "max_saved_history_sessions": 200,
+            "max_saved_smartgen_items": 100,
+        },
+        "discover_market_image_generation": dict(cimagine.DEFAULTS),
+        "live_wallpaper_themes_and_store": {
+            "theme_catalog_worker_url": ccfg.THEMES,
+            "theme_catalog_auto_refresh_seconds": 600,
+            "premium_theme_pack_display_price": "$4.99",
+            "music_tracks_per_theme_pack_count": 5,
+            "bypass_purchase_paywall_for_testing": False,
+        },
+    }
 
 
 def apply_settings(cfg):
-    """Fills any missing line with its starting value, then makes the file's values the ones the server runs on.
-    Returns True when a line was missing (the file is then saved complete)."""
+    """Migrates any legacy cryptic keys into the self-explanatory schema, removes all dead/ambiguous keys,
+    and binds the active server globals to data\\collider_config.json."""
     global CONSENSUS_AGENT, AGENT_CHAIN, DEPTH, SEARCH, MAX_TOKENS, DEADLINE, SILENCE
     global AGENT_PROMPT, CHAIN_PROMPT, PACK_PRICE, TRACKS_PER_PACK, _BUILT_IN, SOURCE_CHARS
-    global TUNING, SMARTGEN_PROMPT
-    missing = False
-    for gone in ("lines_prompt", "essence_prompt", "line_rule", "plan_prompt", "plan_queries", "line_length"):
-        if cfg.pop(gone, None) is not None:
-            missing = True
-    if str(cfg.get("agent_prompt", "")).startswith("You are the Collider consensus agent") or "For each response:\nCalculate" in str(cfg.get("agent_prompt", "")):
-        cfg["agent_prompt"] = AGENT_PROMPT
-        missing = True
-    if str(cfg.get("smartgen_prompt", "")).startswith("From the finished multi-model conversation"):
-        cfg["smartgen_prompt"] = SMARTGEN_PROMPT
-        missing = True
-    for k, v in settings_defaults().items():
-        if k not in cfg:
-            cfg[k] = v
-            missing = True
-    CONSENSUS_AGENT = str(cfg["consensus_agent"]).strip()
-    AGENT_CHAIN = [m for m in dict.fromkeys([CONSENSUS_AGENT] + [str(x).strip() for x in cfg["agent_chain"]]) if m]
-    ROSTER[:] = [dict(m) for m in cfg["models"] if m.get("id")]
+    global TUNING, SMARTGEN_PROMPT, THEMES_URL, STORE_BYPASS
+
+    defaults = settings_defaults()
+    changed = False
+
+    # 1. Host port migration
+    if "host" in cfg:
+        if "localhost_port" not in cfg:
+            cfg["localhost_port"] = cfg.get("host")
+        cfg.pop("host", None)
+        changed = True
+    cfg.setdefault("localhost_port", 37418)
+
+    # 2. Providers migration & purpose_in_app annotation
+    raw_provs = cfg.get("api_providers_and_keys") if "api_providers_and_keys" in cfg else cfg.get("providers", [])
+    norm_provs = [ccfg.normalize_provider_row(r) for r in raw_provs]
+    if cfg.get("api_providers_and_keys") != norm_provs or "providers" in cfg:
+        cfg["api_providers_and_keys"] = norm_provs
+        cfg.pop("providers", None)
+        changed = True
+
+    # 3. Ticker Response Models migration
+    raw_models = cfg.get("ticker_response_models") if "ticker_response_models" in cfg else cfg.get("models")
+    if not raw_models:
+        raw_models = defaults["ticker_response_models"]
+        changed = True
+    desc_models = [_model_to_descriptive(m) for m in raw_models if (m.get("model_id") or m.get("id"))]
+    if cfg.get("ticker_response_models") != desc_models or "models" in cfg:
+        cfg["ticker_response_models"] = desc_models
+        cfg.pop("models", None)
+        changed = True
+
+    # 4. Consensus & Smart Gen Agents migration
+    old_tuning = cfg.get("tuning") or {}
+    csa = dict(defaults["consensus_and_smartgen_agents"])
+    if isinstance(cfg.get("consensus_and_smartgen_agents"), dict):
+        csa.update(cfg["consensus_and_smartgen_agents"])
+    else:
+        if "consensus_agent" in cfg:
+            csa["primary_judge_model_id"] = cfg["consensus_agent"]
+        if "agent_chain" in cfg:
+            csa["fallback_judge_model_ids"] = cfg["agent_chain"]
+        if "agent_prompt" in cfg and not str(cfg["agent_prompt"]).startswith("You are the Collider consensus agent"):
+            csa["consensus_summary_and_ratio_instruction"] = cfg["agent_prompt"]
+        if "chain_prompt" in cfg:
+            csa["logical_chain_length_instruction"] = cfg["chain_prompt"]
+        if "smartgen_prompt" in cfg and not str(cfg["smartgen_prompt"]).startswith("From the finished multi-model conversation"):
+            csa["smartgen_task_extraction_instruction"] = cfg["smartgen_prompt"]
+        if "agent_answer_chars" in old_tuning:
+            csa["agent_input_max_chars_per_model_response"] = int(old_tuning["agent_answer_chars"])
+        if "agent_tokens" in old_tuning:
+            csa["primary_judge_max_output_tokens"] = int(old_tuning["agent_tokens"])
+        if "agent_backup_tokens" in old_tuning:
+            csa["fallback_judge_max_output_and_thinking_tokens"] = int(old_tuning["agent_backup_tokens"])
+        if "agent_timeout" in old_tuning:
+            csa["judge_model_timeout_seconds"] = int(old_tuning["agent_timeout"])
+        changed = True
+    if cfg.get("consensus_and_smartgen_agents") != csa:
+        cfg["consensus_and_smartgen_agents"] = csa
+        changed = True
+
+    # 5. Prompt Modes Configuration migration
+    pmc = json.loads(json.dumps(defaults["prompt_modes_configuration"]))
+    if isinstance(cfg.get("prompt_modes_configuration"), dict):
+        for mode_k, mode_def in pmc.items():
+            if isinstance(cfg["prompt_modes_configuration"].get(mode_k), dict):
+                mode_def.update(cfg["prompt_modes_configuration"][mode_k])
+    else:
+        old_depth = cfg.get("depth") or {}
+        old_search = cfg.get("search") or {}
+        old_sc = cfg.get("source_chars") or {}
+        old_mt = cfg.get("max_tokens") or {}
+        old_dl = cfg.get("deadline") or {}
+        for mode_k in ("chat", "internet", "research", "deep"):
+            if mode_k in old_depth:
+                pmc[mode_k]["response_style_instruction"] = str(old_depth[mode_k])
+            if mode_k in old_mt:
+                pmc[mode_k]["max_response_output_tokens"] = int(old_mt[mode_k])
+            if mode_k in old_dl:
+                pmc[mode_k]["max_response_wait_timeout_seconds"] = int(old_dl[mode_k])
+            if mode_k in ("internet", "research", "deep"):
+                if mode_k in old_search and isinstance(old_search[mode_k], (list, tuple)) and len(old_search[mode_k]) >= 2:
+                    pmc[mode_k]["web_search_depth"] = str(old_search[mode_k][0])
+                    pmc[mode_k]["web_sources_fetched_count"] = int(old_search[mode_k][1])
+                if mode_k in old_sc:
+                    pmc[mode_k]["max_chars_per_web_source_excerpt"] = int(old_sc[mode_k])
+        changed = True
+    if cfg.get("prompt_modes_configuration") != pmc:
+        cfg["prompt_modes_configuration"] = pmc
+        changed = True
+
+    # 6. Model Execution & Stream Limits migration
+    mel = dict(defaults["model_execution_and_stream_limits"])
+    if isinstance(cfg.get("model_execution_and_stream_limits"), dict):
+        mel.update(cfg["model_execution_and_stream_limits"])
+    else:
+        if "temperature" in old_tuning:
+            mel["default_model_temperature"] = float(old_tuning["temperature"])
+        if "thinking_tokens" in old_tuning:
+            mel["max_internal_thinking_tokens_per_model"] = int(old_tuning["thinking_tokens"])
+        if "reply_tokens" in old_tuning:
+            mel["max_followup_reply_output_tokens"] = int(old_tuning["reply_tokens"])
+        if "silence" in cfg:
+            mel["max_stream_silence_stall_timeout_seconds"] = int(cfg["silence"])
+        if "answer_timeout" in old_tuning:
+            mel["non_streaming_fallback_timeout_seconds"] = int(old_tuning["answer_timeout"])
+        if "retries" in old_tuning:
+            mel["failed_request_max_retry_attempts"] = int(old_tuning["retries"])
+        if "retry_wait" in old_tuning:
+            mel["retry_wait_delay_seconds"] = float(old_tuning["retry_wait"])
+        if "search_timeout" in old_tuning:
+            mel["web_search_request_timeout_seconds"] = int(old_tuning["search_timeout"])
+        changed = True
+    if cfg.get("model_execution_and_stream_limits") != mel:
+        cfg["model_execution_and_stream_limits"] = mel
+        changed = True
+
+    # 7. In-App Browser & Storage Limits migration
+    bsl = dict(defaults["in_app_browser_and_storage_limits"])
+    if isinstance(cfg.get("in_app_browser_and_storage_limits"), dict):
+        bsl.update(cfg["in_app_browser_and_storage_limits"])
+    else:
+        if "browser_search_depth" in old_tuning:
+            bsl["browser_fallback_search_depth"] = str(old_tuning["browser_search_depth"])
+        if "browser_search_results" in old_tuning:
+            bsl["browser_fallback_search_max_results"] = int(old_tuning["browser_search_results"])
+        if "browser_search_timeout" in old_tuning:
+            bsl["browser_fallback_search_timeout_seconds"] = int(old_tuning["browser_search_timeout"])
+        if "attachments_max" in old_tuning:
+            bsl["max_attached_files_per_prompt"] = int(old_tuning["attachments_max"])
+        if "history_kept" in old_tuning:
+            bsl["max_saved_history_sessions"] = int(old_tuning["history_kept"])
+        if "smartgen_kept" in old_tuning:
+            bsl["max_saved_smartgen_items"] = int(old_tuning["smartgen_kept"])
+        changed = True
+    if cfg.get("in_app_browser_and_storage_limits") != bsl:
+        cfg["in_app_browser_and_storage_limits"] = bsl
+        changed = True
+
+    # 8. Discover Market Image Generation migration
+    raw_im = cfg.get("discover_market_image_generation") if "discover_market_image_generation" in cfg else cfg.get("imagine")
+    norm_im = cimagine.normalize_imagine_settings(raw_im)
+    if cfg.get("discover_market_image_generation") != norm_im or "imagine" in cfg:
+        cfg["discover_market_image_generation"] = norm_im
+        cfg.pop("imagine", None)
+        changed = True
+
+    # 9. Live Wallpaper Themes & Store migration
+    lts = dict(defaults["live_wallpaper_themes_and_store"])
+    if isinstance(cfg.get("live_wallpaper_themes_and_store"), dict):
+        lts.update(cfg["live_wallpaper_themes_and_store"])
+    else:
+        if "themes" in cfg:
+            lts["theme_catalog_worker_url"] = str(cfg["themes"])
+        if "themes_refresh" in old_tuning:
+            lts["theme_catalog_auto_refresh_seconds"] = int(old_tuning["themes_refresh"])
+        if "pack_price" in cfg:
+            lts["premium_theme_pack_display_price"] = str(cfg["pack_price"])
+        if "tracks_per_pack" in cfg:
+            lts["music_tracks_per_theme_pack_count"] = int(cfg["tracks_per_pack"])
+        if "store_bypass" in cfg:
+            lts["bypass_purchase_paywall_for_testing"] = bool(cfg["store_bypass"])
+        changed = True
+    if cfg.get("live_wallpaper_themes_and_store") != lts:
+        cfg["live_wallpaper_themes_and_store"] = lts
+        changed = True
+
+    # 10. Remove all legacy cryptic or dead top-level keys
+    for obsolete in (
+        "lines_prompt", "essence_prompt", "line_rule", "plan_prompt", "plan_queries", "line_length",
+        "consensus_agent", "agent_chain", "agent_prompt", "chain_prompt", "smartgen_prompt",
+        "depth", "search", "source_chars", "max_tokens", "deadline", "silence", "tuning",
+        "pack_price", "tracks_per_pack", "themes", "store_bypass", "imagine", "models", "providers",
+    ):
+        if cfg.pop(obsolete, None) is not None:
+            changed = True
+
+    # 11. Bind runtime globals from the clean descriptive config
+    CONSENSUS_AGENT = str(csa["primary_judge_model_id"]).strip()
+    AGENT_CHAIN = [m for m in dict.fromkeys([CONSENSUS_AGENT] + [str(x).strip() for x in csa["fallback_judge_model_ids"]]) if m]
+    AGENT_PROMPT = str(csa["consensus_summary_and_ratio_instruction"])
+    CHAIN_PROMPT = str(csa["logical_chain_length_instruction"])
+    SMARTGEN_PROMPT = str(csa["smartgen_task_extraction_instruction"])
+
+    ROSTER[:] = [_model_to_runtime(m) for m in desc_models]
     _BUILT_IN = len(ROSTER)
     LABEL.clear()
-    LABEL.update({m["id"]: m.get("label") or m["id"] for m in ROSTER})
-    DEPTH = dict(cfg["depth"])
-    SEARCH = {k: (v[0], int(v[1])) for k, v in cfg["search"].items()}
-    MAX_TOKENS = {k: int(v) for k, v in cfg["max_tokens"].items()}
-    DEADLINE = {k: int(v) for k, v in cfg["deadline"].items()}
-    SILENCE = int(cfg["silence"])
-    SOURCE_CHARS = {k: int(v) for k, v in cfg["source_chars"].items()}
-    CHAIN_PROMPT = str(cfg["chain_prompt"])
-    SMARTGEN_PROMPT = str(cfg["smartgen_prompt"])
-    for m in cfg["models"]:
-        if "system" not in m or "temperature" not in m:
-            missing = True
-        m.setdefault("system", "")
-        m.setdefault("temperature", "")
-    missing = missing or any(k not in cfg["tuning"] for k in TUNING)
-    TUNING = {**TUNING, **cfg["tuning"]}
-    cfg["tuning"] = dict(TUNING)
-    AGENT_PROMPT = str(cfg["agent_prompt"])
-    PACK_PRICE, TRACKS_PER_PACK = str(cfg["pack_price"]), int(cfg["tracks_per_pack"])
-    missing = missing or any(k not in cfg["imagine"] for k in cimagine.DEFAULTS)
-    cfg["imagine"] = {**cimagine.DEFAULTS, **cfg["imagine"]}
-    return missing
+    LABEL.update({m["id"]: m["label"] for m in ROSTER})
+
+    # Refresh purpose_in_app on provider rows now that ROSTER and CONSENSUS_AGENT are updated
+    for r in cfg["api_providers_and_keys"]:
+        new_p = uses(r)
+        if r.get("purpose_in_app") != new_p:
+            r["purpose_in_app"] = new_p
+            changed = True
+
+    for mode_k in ("chat", "internet", "research", "deep"):
+        m_cfg = pmc[mode_k]
+        DEPTH[mode_k] = str(m_cfg["response_style_instruction"])
+        MAX_TOKENS[mode_k] = int(m_cfg["max_response_output_tokens"])
+        DEADLINE[mode_k] = int(m_cfg["max_response_wait_timeout_seconds"])
+        if mode_k in ("internet", "research", "deep"):
+            SEARCH[mode_k] = (str(m_cfg["web_search_depth"]), int(m_cfg["web_sources_fetched_count"]))
+            SOURCE_CHARS[mode_k] = int(m_cfg["max_chars_per_web_source_excerpt"])
+
+    SILENCE = int(mel["max_stream_silence_stall_timeout_seconds"])
+    TUNING.update({
+        "temperature": float(mel["default_model_temperature"]),
+        "thinking_tokens": int(mel["max_internal_thinking_tokens_per_model"]),
+        "reply_tokens": int(mel["max_followup_reply_output_tokens"]),
+        "answer_timeout": int(mel["non_streaming_fallback_timeout_seconds"]),
+        "retries": int(mel["failed_request_max_retry_attempts"]),
+        "retry_wait": float(mel["retry_wait_delay_seconds"]),
+        "search_timeout": int(mel["web_search_request_timeout_seconds"]),
+        "agent_answer_chars": int(csa["agent_input_max_chars_per_model_response"]),
+        "agent_tokens": int(csa["primary_judge_max_output_tokens"]),
+        "agent_backup_tokens": int(csa["fallback_judge_max_output_and_thinking_tokens"]),
+        "agent_timeout": int(csa["judge_model_timeout_seconds"]),
+        "browser_search_depth": str(bsl["browser_fallback_search_depth"]),
+        "browser_search_results": int(bsl["browser_fallback_search_max_results"]),
+        "browser_search_timeout": int(bsl["browser_fallback_search_timeout_seconds"]),
+        "attachments_max": int(bsl["max_attached_files_per_prompt"]),
+        "history_kept": int(bsl["max_saved_history_sessions"]),
+        "smartgen_kept": int(bsl["max_saved_smartgen_items"]),
+        "themes_refresh": int(lts["theme_catalog_auto_refresh_seconds"]),
+    })
+
+    THEMES_URL = str(lts["theme_catalog_worker_url"]).strip() or ccfg.THEMES
+    PACK_PRICE = str(lts["premium_theme_pack_display_price"])
+    TRACKS_PER_PACK = int(lts["music_tracks_per_theme_pack_count"])
+    STORE_BYPASS = bool(lts["bypass_purchase_paywall_for_testing"])
+
+    return changed
+
+
+def build_form_initial(host_val):
+    """Builds the complete INITIAL payload for tools/collider_form.py, including the API Keys catalog and Model catalog."""
+    apply_settings(CONFIG)
+    provs = CONFIG.get("api_providers_and_keys", [])
+    return {
+        "host": host_val,
+        "providers": provs,
+        "uses": [uses(r) for r in provs],
+        "key_catalog": ccfg.key_catalog(provs),
+        "model_catalog": MODEL_CATALOG,
+        "settings": {k: CONFIG[k] for k in SETTINGS if k in CONFIG},
+    }
 
 
 # ---------------- HTTP ----------------
@@ -1142,7 +1463,6 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def _sse(self, get):
-        """Server-sent events: the whole state each time it changes, until it is done (Claude, 2026-10-19)."""
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-store")
@@ -1157,7 +1477,7 @@ class Handler(SimpleHTTPRequestHandler):
                     return
                 try:
                     s = json.dumps(obj, ensure_ascii=False)
-                except RuntimeError:  # changed while being read; the next look gets it
+                except RuntimeError:
                     time.sleep(0.03)
                     continue
                 if s != last:
@@ -1177,13 +1497,11 @@ class Handler(SimpleHTTPRequestHandler):
         return json.loads(self.rfile.read(n) or b"{}")
 
     def _local(self):
-        """Asked on this computer itself (the app's own window, or a browser here)."""
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
         return self.client_address[0] in ("127.0.0.1", "::1") and host in ("127.0.0.1", "localhost", "::1") \
             and not self.headers.get("Cf-Connecting-Ip")
 
     def _let_in(self):
-        """Through the phone link only with its key: once in the address, then kept by the phone as a cookie."""
         if self._local():
             return True
         import hmac
@@ -1222,7 +1540,7 @@ class Handler(SimpleHTTPRequestHandler):
         if p == "/api/themes":
             return self._json(themes())
         if p == "/api/store":
-            return self._json({"bypass": bool(CONFIG.get("store_bypass", True))})
+            return self._json({"bypass": bool(STORE_BYPASS)})
         if p.startswith("/api/stream/r/"):
             return self._sse(lambda: REPLIES.get(p.rsplit("/", 1)[-1]))
         if p.startswith("/api/stream/"):
@@ -1244,6 +1562,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json({"cards": _smartgen_mem or []})
         if p == "/config":
             return self._config_page()
+        if p == "/api/config/data":
+            return self._json(build_form_initial(PORT))
         if p == "/api/page":
             return self._page()
         if p == "/api/fetch":
@@ -1262,7 +1582,6 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def _thumb(self):
-        """A preview picture of one file in Files (collider_thumbs); 404 when it has nothing of its own to show."""
         from urllib.parse import urlparse, parse_qs
         q = parse_qs(urlparse(self.path).query)
         path = FILES.path_for((q.get("source") or [""])[0], (q.get("name") or [""])[0])
@@ -1278,7 +1597,6 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def _part(self, path):
-        """Sound and video jump to a point in the file by asking for part of it."""
         m = re.match(r"bytes=(\d*)-(\d*)$", (self.headers.get("Range") or "").strip())
         if not m or (m.group(1) == "" and m.group(2) == ""):
             return False
@@ -1334,11 +1652,9 @@ class Handler(SimpleHTTPRequestHandler):
         return "https://html.duckduckgo.com/html/?" + m.group(1) if m else url
 
     def _mobile(self):
-        """The app says in a cookie when its window is phone-sized; sites are then asked for their phone pages."""
         return "collider_ua=mobile" in (self.headers.get("Cookie") or "")
 
     def _fetch(self, method="GET"):
-        """Script requests made by a proxied page come through here so they are not blocked as cross-site."""
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0)) if method != "GET" else None
         try:
             code, _, headers, data = cfiles.fetch(self._target(), method, body, self.headers.get("Content-Type"), mobile=self._mobile())
@@ -1347,8 +1663,6 @@ class Handler(SimpleHTTPRequestHandler):
             self._send(502, "text/plain; charset=utf-8", str(e)[:200].encode())
 
     def _page(self, method="GET"):
-        """In-app browser: fetch the page here so sites that refuse framing still render, keep links, forms
-        and script requests inside the app, and save anything that is a file to Files > Downloaded."""
         url = self._target()
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0)) if method != "GET" else None
         try:
@@ -1373,29 +1687,31 @@ class Handler(SimpleHTTPRequestHandler):
         self._send(200, ctype, data)
 
     def _config_page(self):
-        """The configuration form, online (Claude, 2026-10-23): the same page as the launch window, without the host."""
         from collider_form import FORM
-        provs = CONFIG.get("providers", [])
-        initial = {"host": "", "providers": provs, "themes": CONFIG.get("themes") or ccfg.THEMES,
-                   "bypass": bool(CONFIG.get("store_bypass", True)),
-                   "uses": [uses(r) if (r.get("key") or "").strip() else "Not read: no key" for r in provs],
-                   "settings": {k: CONFIG[k] for k in SETTINGS if k in CONFIG}}
+        initial = build_form_initial(PORT if self._local() else "")
         html = FORM.replace("WHERE", json.dumps(ccfg.path(DATA))).replace("INITIAL", json.dumps(initial))
         return self._send(200, "text/html; charset=utf-8", html.encode("utf-8"))
 
     def _config_save(self, b):
-        """Saves the form and runs on it at once."""
         cfg = dict(CONFIG)
-        cfg["providers"] = [r for r in b.get("providers", []) if any((r.get(k) or "").strip() for k in ("name", "endpoint", "key"))]
-        cfg["themes"] = (b.get("themes") or "").strip() or ccfg.THEMES
-        cfg["store_bypass"] = bool(b.get("bypass", True))
+        raw_provs = b.get("providers") if "providers" in b else b.get("api_providers_and_keys", [])
+        cfg["api_providers_and_keys"] = [
+            ccfg.normalize_provider_row(r)
+            for r in raw_provs
+            if any((r.get(k) or "").strip() for k in ("provider_name", "api_endpoint_url", "api_key", "name", "endpoint", "key"))
+        ]
+        if b.get("host"):
+            try:
+                cfg["localhost_port"] = int(b["host"])
+            except (TypeError, ValueError):
+                pass
         cfg.update(b.get("settings") or {})
+        apply_settings(cfg)
         ccfg.save(DATA, cfg)
         CONFIG.clear()
         CONFIG.update(cfg)
-        apply_settings(CONFIG)
         _extend_roster()
-        return {"ok": True}
+        return {"ok": True, "uses": [uses(r) for r in CONFIG["api_providers_and_keys"]]}
 
     def do_HEAD(self):
         if not self._let_in():
@@ -1461,12 +1777,11 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main():
-    """Run from the project folder without the launch window: the saved configuration and host number, or a free one."""
     import socket
     cfg = ccfg.load(DATA)
     s = socket.socket()
     try:
-        s.bind(("127.0.0.1", int(cfg.get("host") or 0)))
+        s.bind(("127.0.0.1", int(cfg.get("localhost_port") or cfg.get("host") or 0)))
     except (OSError, ValueError):
         s.close()
         s = socket.socket()

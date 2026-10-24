@@ -155,20 +155,34 @@ class _ConversationViewState extends State<ConversationView> {
       children: [
         if (!widget.attached)
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 2, 0, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: widget.attached
-                      ? const SizedBox.shrink()
-                      : Text(item.modelDef.label, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: VType.headline()),
-                ),
-                Builder(builder: (c) => VCircleButton(icon: Icons.more_horiz_rounded, size: 30, tooltip: 'More', onTap: () => _menu(c))),
-                if (!widget.attached) ...[
-                  const SizedBox(width: 6),
-                  VCircleButton(icon: Icons.close_rounded, size: 30, tooltip: 'Close', onTap: widget.onClose),
+            padding: const EdgeInsets.fromLTRB(4, 0, 0, 4),
+            child: SizedBox(
+              height: 28,
+              child: Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: item.modelDef.providerColor,
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      item.modelDef.label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: VType.callout(weight: FontWeight.w600),
+                    ),
+                  ),
+                  Builder(builder: (c) => VCircleButton(icon: Icons.more_horiz_rounded, size: 26, tooltip: 'More', onTap: () => _menu(c))),
+                  const SizedBox(width: 2),
+                  VCircleButton(icon: Icons.keyboard_arrow_up_rounded, size: 26, tooltip: 'Fold', onTap: widget.onClose),
                 ],
-              ],
+              ),
             ),
           ),
         if (_searching) ...[
@@ -185,7 +199,14 @@ class _ConversationViewState extends State<ConversationView> {
               itemCount: shown.length + (drafting ? 1 : 0),
               itemBuilder: (_, i) {
                 if (i == shown.length) {
-                  return const Align(alignment: Alignment.centerLeft, child: _Bubble(isUser: false, child: _Drafting()));
+                  return Align(
+                    alignment: Alignment.centerLeft,
+                    child: _Bubble(
+                      isUser: false,
+                      providerColor: item.modelDef.providerColor,
+                      child: const _Drafting(),
+                    ),
+                  );
                 }
                 final m = shown[i];
                 final isUser = m.sender == 'user';
@@ -200,14 +221,20 @@ class _ConversationViewState extends State<ConversationView> {
                       onTap: () => widget.onTapMessage?.call(m),
                       child: _Bubble(
                         isUser: isUser,
+                        providerColor: item.modelDef.providerColor,
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                           children: [
                             isUser
-                                ? Text(m.text, style: VType.body(weight: FontWeight.w400))
+                                ? Text(m.text, style: VType.body(color: Colors.white, weight: FontWeight.w500))
                                 : MdText(m.text),
                             const SizedBox(height: 3),
-                            Text(time, style: VType.caption(color: VColors.textTertiary)),
+                            Text(
+                              time,
+                              style: VType.caption(
+                                color: isUser ? const Color(0xCCFFFFFF) : VColors.textTertiary,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -253,7 +280,7 @@ class _ConversationViewState extends State<ConversationView> {
                     cursorColor: VColors.textPrimary,
                     style: VType.body(weight: FontWeight.w400),
                     decoration: InputDecoration(
-                      hintText: 'Enter message',
+                      hintText: 'Reply to ${item.modelDef.label}',
                       hintStyle: VType.body(color: VColors.textTertiary, weight: FontWeight.w400),
                       border: InputBorder.none,
                       isDense: true,
@@ -310,22 +337,35 @@ class _DraftingState extends State<_Drafting> with SingleTickerProviderStateMixi
 
 class _Bubble extends StatelessWidget {
   final bool isUser;
+  final Color? providerColor;
   final Widget child;
-  const _Bubble({required this.isUser, required this.child});
+  const _Bubble({required this.isUser, this.providerColor, required this.child});
 
   @override
   Widget build(BuildContext context) {
     const r = Radius.circular(16);
     const tail = Radius.circular(4);
+    final hue = providerColor ?? VColors.accentBlue;
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      constraints: const BoxConstraints(maxWidth: 270),
-      padding: const EdgeInsets.fromLTRB(13, 9, 13, 8),
+      margin: EdgeInsets.only(
+        top: 4,
+        bottom: 4,
+        left: isUser ? 36 : 0,
+        right: isUser ? 0 : 24,
+      ),
+      constraints: const BoxConstraints(maxWidth: 310),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
       decoration: BoxDecoration(
-        color: isUser ? VColors.fillActive : VColors.fillCell,
+        color: isUser
+            ? const Color(0xE00A84FF)
+            : Color.alphaBlend(hue.withValues(alpha: 0.14), const Color(0x2810141E)),
+        border: Border.all(
+          color: isUser ? const Color(0x59FFFFFF) : hue.withValues(alpha: 0.34),
+          width: 0.6,
+        ),
         borderRadius: isUser
-            ? const BorderRadius.only(topLeft: r, topRight: tail, bottomLeft: r, bottomRight: r)
-            : const BorderRadius.only(topLeft: tail, topRight: r, bottomLeft: r, bottomRight: r),
+            ? const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: r, bottomRight: tail)
+            : const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: tail, bottomRight: r),
       ),
       child: child,
     );

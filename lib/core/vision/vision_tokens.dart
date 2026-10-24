@@ -24,23 +24,23 @@ class VColors {
   static const Color glassDarkHeavy = Color(0xE60B0F17);
 
   // Unified VisionOS Optical Glass Materials (Shared across Side Nav, Bottom Dock, Composer, and Ticker)
-  // Uses a rich, high-contrast neutral-obsidian luminance matrix so text is razor-sharp over bright wallpapers.
-  static const Color glassPrompt = Color(0xB80E121C); // Plane 2: Floating Composer (72%)
-  static const Color glassResting = Color(0xB30E121C); // Plane 1: Resting Ticker Window (70%)
-  static const Color glassElevated = Color(0xBD121724); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock, 74%)
-  static const Color glassModal = Color(0xCC0E131F); // Plane 4: Floating Menus & Modals (80%)
-  static const Color glassWork = Color(0xBD0E121C); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files, 74%)
+  // Translucent neutral-cool frosted glass so the living wallpaper refracts naturally through every surface.
+  static const Color glassPrompt = Color(0x1AFFFFFF); // Plane 2: Floating Composer (10% white optical glass)
+  static const Color glassResting = Color(0x1AFFFFFF); // Plane 1: Resting Ticker Window (10% white optical glass)
+  static const Color glassElevated = Color(0x2EF2F5F9); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock, 18% cool white)
+  static const Color glassModal = Color(0x33F2F5F9); // Plane 4: Floating Menus & Modals (20% cool white)
+  static const Color glassWork = Color(0x24F2F5F9); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files, 14% cool white)
 
   // Apple thickness scale
-  static const Color glassThin = Color(0x29FFFFFF);
-  static const Color glassThick = Color(0x8C0E1118);
-  static const Color glassUltraThin = Color(0x18FFFFFF);
+  static const Color glassThin = Color(0x22FFFFFF);
+  static const Color glassThick = Color(0x38F2F5F9);
+  static const Color glassUltraThin = Color(0x14FFFFFF);
 
   // Inner cell fills (no nested blur; pure luminance contrast)
-  static const Color fillCell = Color(0x1CFFFFFF); // 11% white
-  static const Color fillActive = Color(0x3DFFFFFF); // 24% white active capsule
-  static const Color fillRecessed = Color(0x45000000); // 27% black recessed well
-  static const Color fillRow = Color(0x24000000);
+  static const Color fillCell = Color(0x18FFFFFF); // 9.5% white
+  static const Color fillActive = Color(0x38FFFFFF); // 22% white active capsule
+  static const Color fillRecessed = Color(0x33000000); // 20% black recessed well
+  static const Color fillRow = Color(0x18000000);
 
   // Emissive Accents (Light Emittance palette)
   static const Color accentBlue = Color(0xFF0A84FF);

@@ -53,9 +53,10 @@ class _HistoryPaneState extends State<HistoryPane> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 768;
-    final listW = wide ? 300.0 : VOverlay.toolWidth(context);
-    final previewW = wide ? (size.width - 300 - 120).clamp(320.0, 460.0) : listW;
-    final h = (size.height * (wide ? 0.66 : 0.62)).clamp(320.0, 720.0);
+    // Floating popup window (25%–33% of screen width and height, no scrim)
+    final listW = wide ? (size.width * 0.28).clamp(260.0, 340.0) : (size.width - 88).clamp(240.0, 300.0);
+    final previewW = wide ? (size.width * 0.30).clamp(280.0, 380.0) : listW;
+    final h = (size.height * (wide ? 0.38 : 0.44)).clamp(250.0, 390.0);
     final q = _q.toLowerCase();
     final sessions = widget.sessions
         .where((s) => q.isEmpty || s.title.toLowerCase().contains(q) || s.summary.toLowerCase().contains(q))
@@ -140,14 +141,18 @@ class _HistoryPaneState extends State<HistoryPane> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        VScrim(onTap: widget.onClose),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 64),
-            child: GestureDetector(
-              onTap: () {},
-              child: VGlass(material: VMaterial.modal, radius: VRadius.card, child: pane),
-            ),
+        // No scrim — transparent click-away listener so History acts as a lightweight floating popup window.
+        GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: widget.onClose,
+          child: const SizedBox.expand(),
+        ),
+        Positioned(
+          left: wide ? 92 : 68,
+          bottom: wide ? 88 : 92,
+          child: GestureDetector(
+            onTap: () {},
+            child: VGlass(material: VMaterial.modal, radius: VRadius.card, child: pane),
           ),
         ),
       ],

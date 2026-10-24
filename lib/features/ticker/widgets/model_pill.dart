@@ -9,7 +9,7 @@ import '../../../core/vision/vision_kit.dart';
 class ModelPill extends StatefulWidget {
   final TickerItem item;
 
-  /// This model's conversation is the one open beside the column.
+  /// This model's conversation is expanded inline inside the ticker column.
   final bool isExpanded;
   final VoidCallback onToggleExpand;
   final VoidCallback? onDeactivate;
@@ -18,6 +18,9 @@ class ModelPill extends StatefulWidget {
 
   /// Selected: questions go to this model.
   final bool isActive;
+
+  /// Inline expanded conversation widget rendered smoothly inside this pill.
+  final Widget? expandedChild;
 
   const ModelPill({
     super.key,
@@ -28,6 +31,7 @@ class ModelPill extends StatefulWidget {
     this.elevation = 0,
     this.compact = false,
     this.isActive = true,
+    this.expandedChild,
   });
 
   /// The lit row's corners: the window's corner (28) less the window's inner margin (12) = 16 (concentric).
@@ -38,6 +42,14 @@ class ModelPill extends StatefulWidget {
 }
 
 class _ModelPillState extends State<ModelPill> {
+  String get _liveText {
+    final conv = widget.item.conversation;
+    for (var i = conv.length - 1; i >= 0; i--) {
+      if (conv[i].sender != 'user') return conv[i].text;
+    }
+    return '';
+  }
+
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
@@ -49,8 +61,9 @@ class _ModelPillState extends State<ModelPill> {
       weight: active ? FontWeight.w600 : FontWeight.w500,
     );
     final time = VType.caption(color: VColors.textTertiary, weight: FontWeight.w500);
-    // Both active and unselected models retain their 2-line 11pt summary in place (R08).
-    final hasSummary = item.summary.isNotEmpty || waiting;
+    final live = _liveText;
+    // Both active and unselected models retain their 2-line summary in place (R08), or stream live tokens.
+    final hasSummary = item.summary.isNotEmpty || waiting || live.isNotEmpty;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -115,21 +128,21 @@ class _ModelPillState extends State<ModelPill> {
                   else if (!active)
                     Text('Tap to enable', style: VType.caption(color: VColors.textTertiary).copyWith(fontSize: 9.5)),
                 ]),
-                if (hasSummary) ...[
+                if (hasSummary && !widget.isExpanded) ...[
                   const SizedBox(height: 3),
-                  // Standardized 11pt body/summary text, up to 2 lines; expanded row shows full summary.
+                  // Standardized 2-line takeaway summary, or live streaming ticker while tokens arrive.
                   AnimatedSize(
                     duration: VMotion.base,
                     curve: Curves.easeOutCubic,
                     alignment: Alignment.topCenter,
                     child: SizedBox(
                       width: double.infinity,
-                      child: waiting && item.summary.isEmpty
-                          ? const _SkeletonLines()
+                      child: waiting
+                          ? (live.isNotEmpty ? _LiveTicker(text: live) : const _SkeletonLines())
                           : Text(
-                              item.summary,
-                              maxLines: widget.isExpanded ? null : 2,
-                              overflow: widget.isExpanded ? null : TextOverflow.ellipsis,
+                              item.summary.isNotEmpty ? item.summary : live,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: VType.summary(
                                 color: active ? VColors.textSecondary : VColors.textTertiary,
                               ),
@@ -158,6 +171,20 @@ class _ModelPillState extends State<ModelPill> {
                     ),
                   ),
                 ],
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: widget.isExpanded && widget.expandedChild != null
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxHeight: 270),
+                            child: widget.expandedChild!,
+                          ),
+                        )
+                      : const SizedBox(width: double.infinity, height: 0),
+                ),
               ],
             ),
           ),
@@ -197,6 +224,24 @@ class _SkeletonLinesState extends State<_SkeletonLines> with SingleTickerProvide
     return FadeTransition(
       opacity: Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [line(0.86), line(0.58)]),
+    );
+  }
+}
+
+/// Live streaming words ticker that scrolls smoothly as tokens arrive before the synthesized summary settles.
+class _LiveTicker extends StatelessWidget {
+  final String text;
+  const _LiveTicker({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final cleaned = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final tail = cleaned.length > 140 ? '…${cleaned.substring(cleaned.length - 140)}' : cleaned;
+    return Text(
+      tail,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: VType.summary(color: VColors.textPrimary),
     );
   }
 }

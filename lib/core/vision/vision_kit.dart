@@ -446,7 +446,64 @@ class _VPressState extends State<VPress> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Circular glass icon button (close, back, more, rail and dock items).
+/// Borderless visionOS glyph at rest; subtle hover platter appears only on pointer hover.
+class VHoverGlyph extends StatefulWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  final double size;
+  final String? tooltip;
+  final Color? iconColor;
+
+  const VHoverGlyph({
+    super.key,
+    required this.icon,
+    this.onTap,
+    this.size = 32,
+    this.tooltip,
+    this.iconColor,
+  });
+
+  @override
+  State<VHoverGlyph> createState() => _VHoverGlyphState();
+}
+
+class _VHoverGlyphState extends State<VHoverGlyph> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.iconColor ?? vHueFor(widget.icon) ?? VColors.textSecondary;
+    return Semantics(
+      button: true,
+      label: widget.tooltip,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: VPress(
+          onTap: widget.onTap,
+          tooltip: widget.tooltip,
+          child: AnimatedContainer(
+            duration: VMotion.fast,
+            width: widget.size,
+            height: widget.size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _hover ? const Color(0x1FFFFFFF) : Colors.transparent,
+            ),
+            child: Icon(
+              widget.icon,
+              size: widget.size * 0.54,
+              color: _hover ? VColors.textPrimary : c,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// VisionOS icon action: borderless glyph at rest unless [selected] or [floating].
 class VCircleButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
@@ -469,13 +526,22 @@ class VCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!selected && !floating) {
+      return VHoverGlyph(
+        icon: icon,
+        onTap: onTap,
+        size: size,
+        tooltip: tooltip,
+        iconColor: iconColor,
+      );
+    }
     final core = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: selected ? VColors.fillActive : (floating ? VColors.glassElevated : VColors.fillCell),
-        border: Border.all(color: selected ? const Color(0x4DFFFFFF) : const Color(0x22FFFFFF), width: 0.6),
+        color: selected ? VColors.fillActive : VColors.glassElevated,
+        border: Border.all(color: selected ? const Color(0x4DFFFFFF) : const Color(0x28FFFFFF), width: 0.6),
       ),
       alignment: Alignment.center,
       child: Icon(
@@ -649,17 +715,17 @@ class VOrnamentRail extends StatelessWidget {
                           shape: BoxShape.circle,
                           color: i == active
                               ? (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.24)
-                              : VColors.fillCell,
-                          border: Border.all(
-                            color: i == active
-                                ? (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.65)
-                                : const Color(0x24FFFFFF),
-                            width: i == active ? 1.0 : 0.6,
-                          ),
+                              : Colors.transparent,
+                          border: i == active
+                              ? Border.all(
+                                  color: (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.55),
+                                  width: 0.8,
+                                )
+                              : null,
                           boxShadow: i == active
                               ? VShadow.emissive(
                                   vHueFor(items[i].icon) ?? VColors.accentBlue,
-                                  intensity: 0.95,
+                                  intensity: 0.75,
                                 )
                               : null,
                         ),
