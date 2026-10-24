@@ -1,4 +1,4 @@
-"""Collider. Made by Claude.
+"""Collider. Made by Claude. Signed: Gemini 4 Argon (2026-10-24).
 Every path is taken from where this file (or Collider.exe) sits, so the folder can be renamed or moved.
 
 The one thing to open. A launch window comes up first (rebuilt 2026-10-17 on David's request):
@@ -31,7 +31,9 @@ HERE = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.di
 BUNDLE = getattr(sys, "_MEIPASS", HERE)
 DATA = os.path.join(HERE, "data")
 os.makedirs(DATA, exist_ok=True)
-if not FROZEN:
+if os.path.isdir(os.path.join(HERE, "tools")):
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+elif not FROZEN:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import collider_config as ccfg  # noqa: E402
 

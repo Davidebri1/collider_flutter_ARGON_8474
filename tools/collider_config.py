@@ -1,4 +1,4 @@
-"""Collider's configuration. Made by Claude (2026-10-17).
+"""Collider's configuration. Made by Claude (2026-10-17). Signed: Gemini 4 Argon (2026-10-24).
 
 One file, data\\collider_config.json beside Collider.exe, holds everything the app needs before it can work:
 the host number it last ran on, every provider with its address and key, and where the themes come from.

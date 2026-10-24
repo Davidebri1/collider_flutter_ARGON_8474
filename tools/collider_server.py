@@ -1,4 +1,4 @@
-"""Collider local server. Made by Claude. Signed: Claude (2026-10-20).
+"""Collider local server. Made by Claude. Signed: Claude (2026-10-20), Gemini 4 Argon (2026-10-24).
 
 Serves the built app, the model API and the theme catalog. Every provider, key and address comes from
 data\\collider_config.json, which the launch window shows and saves (collider_config.py); keys never
@@ -1043,9 +1043,9 @@ TUNING = {
     "smartgen_backfill": 12, "search_fanout_min": 3, "search_fanout_factor": 2, "error_chars": 80,
     "report_words": 8,
 }
-SETTINGS = ("consensus_agent", "agent_chain", "agent_prompt", "chain_prompt", "models",
+SETTINGS = ("consensus_agent", "agent_chain", "agent_prompt", "chain_prompt", "smartgen_prompt", "models",
             "depth", "search", "source_chars", "max_tokens", "deadline",
-            "silence", "tuning", "pack_price", "tracks_per_pack", "smartgen_prompt")
+            "silence", "tuning", "pack_price", "tracks_per_pack", "imagine")
 
 
 def own_system(mid):

@@ -32,13 +32,13 @@ class AppsPopupPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // R13 & D4: Seven apps on the platter (Smart Gen, Discover Market, Theme Gallery, Premium Theme Marketplace, Files, Music Player, Browser).
     final apps = [
       _App('Smart Gen', 'smart_gen', onOpenSmartGen),
       _App('Discover Market', 'discover', onOpenDiscoverMarket),
-      _App('Documents', 'documents', onOpenDocuments),
-      _App('Files', 'files', onOpenFiles),
       _App('Theme Gallery', 'theme_gallery', onOpenThemeGallery),
       _App('Premium Theme Market', 'premium_market', onOpenPremiumMarketplace),
+      _App('Files', 'files', onOpenFiles),
       _App('Music Player', 'music', onOpenMusicPlayer),
       _App('Browser', 'browser', onOpenBrowser),
     ];
@@ -86,16 +86,25 @@ class AppsPopupPane extends StatelessWidget {
       children: [
         VScrim(onTap: onClose, blur: true),
         Center(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Padding(padding: const EdgeInsets.all(14), child: grid),
-              Positioned(
-                top: -6,
-                right: -6,
-                child: VCircleButton(icon: Icons.close_rounded, size: 28, tooltip: 'Close', floating: true, onTap: onClose),
-              ),
-            ],
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)],
+              stops: [0.0, 0.05, 0.95, 1.0],
+            ).createShader(rect),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20), child: grid),
+                Positioned(
+                  top: 2,
+                  right: -6,
+                  child: VCircleButton(icon: Icons.close_rounded, size: 28, tooltip: 'Close', floating: true, onTap: onClose),
+                ),
+              ],
+            ),
           ),
         ),
       ],

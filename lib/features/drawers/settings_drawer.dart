@@ -265,11 +265,6 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
       'Pro' => '462 / 500 Pro Queries Left Today',
       _ => '12 / 20 Free Daily Queries Left',
     };
-    final quotaFill = switch (AccountStore.tier) {
-      'Elite' => 0.94,
-      'Pro' => 0.82,
-      _ => 0.60,
-    };
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -311,17 +306,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: quotaFill,
-                  minHeight: 4,
-                  backgroundColor: const Color(0x22FFFFFF),
-                  valueColor: AlwaysStoppedAnimation<Color>(tierColor),
-                ),
-              ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(child: Text(quotaText, style: VType.caption(color: VColors.textSecondary))),
@@ -448,7 +433,15 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                 constraints: const BoxConstraints(minWidth: 260, maxWidth: 316, maxHeight: 460),
                 child: GestureDetector(
                   onTap: () {},
-                  child: VGlass(
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (rect) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)],
+                      stops: [0.0, 0.04, 0.96, 1.0],
+                    ).createShader(rect),
+                    child: VGlass(
                     material: VMaterial.modal,
                     radius: VRadius.card,
                     padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
@@ -494,6 +487,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                         ],
                       ),
                     ),
+                  ),
                   ),
                 ),
               ),

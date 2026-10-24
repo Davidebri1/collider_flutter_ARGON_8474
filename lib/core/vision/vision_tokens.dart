@@ -129,22 +129,22 @@ class VShadow {
       ];
 }
 
-/// Standardized Collider Typography Hierarchy (`Collider-PRD 4` Rev 4):
+/// Standardized Collider Typography Hierarchy (`Collider-PRD 4` Rev 4 — 10pt Standardized Body & Micro-Ornament Scale):
 /// - Hierarchy 1 (`display`): 24pt w700 — Hero / Display Numerals
 /// - Hierarchy 2 (`title`): 18pt w700 — Window Header Title
 /// - Hierarchy 3 (`title2` / `sectionHeader`): 15pt w600 — Section Header
-/// - Hierarchy 4 (`headline` / `rowHeader`): 12.5pt w600 — Model Pill Name / Card Title / Control Label
-/// - Hierarchy 5 (`body` / `summary` / `footnote` / `callout`): **11pt (`11.0`)** — Standardized for ALL message body text,
-///   ticker summaries (up to 2 lines), consensus preview (up to 2 lines), and list descriptions (Apple HIG 11pt minimum body/caption2 floor).
-/// - Hierarchy 6 (`caption`): **10pt (`10.0`)** w500 — Compact UI labels, timestamps, badges, and metadata tags.
-/// - Hierarchy 7 (`metaCaption`): **9.5pt (`9.5`)** w500 — Ultra-compact spatial ornament captions, rail labels, and tabular micro-readouts (VisionOS Design System 417:1777 & Frosted Micro UI Kit 1:69).
+/// - Hierarchy 4 (`headline` / `rowHeader`): 12.0pt w600 — Model Pill Name / Card Title / Control Label
+/// - Hierarchy 5 (`body` / `summary` / `footnote` / `callout`): **10pt (`10.0`)** — Standardized for ALL message body text,
+///   ticker summaries (up to 2 lines), consensus preview, and descriptions.
+/// - Hierarchy 6 (`caption`): **9.5pt (`9.5`)** w500 — Compact UI labels, timestamps, badges, and metadata tags.
+/// - Hierarchy 7 (`metaCaption`): **9.0pt (`9.0`)** w500 — Ultra-compact spatial ornament captions, rail labels, and tabular micro-readouts.
 class VType {
   VType._();
   static const double xxs = 9.5; // Hierarchy 7: Ultra-compact Spatial Ornament / Micro Caption (9.5pt)
-  static const double xs = 10.0; // Hierarchy 6: Metadata Caption (10pt)
-  static const double sm = 11.0; // Hierarchy 5: Standardized 11pt Message Body & Summary
-  static const double md = 11.0; // Hierarchy 5: Standardized 11pt Message Body & Summary
-  static const double rowHdr = 12.5; // Hierarchy 4: Model Name / Card Header
+  static const double xs = 9.5; // Hierarchy 6: Metadata Caption (9.5pt)
+  static const double sm = 10.0; // Hierarchy 5: Standardized 10pt Message Body & Summary
+  static const double md = 10.0; // Hierarchy 5: Standardized 10pt Message Body & Summary
+  static const double rowHdr = 12.0; // Hierarchy 4: Model Name / Card Header
   static const double lg = 15.0; // Hierarchy 3: Section Header
   static const double xl = 16.5; // Hierarchy 3+: Sub-window Title
   static const double xxl = 18.5; // Hierarchy 2: Window Title
@@ -153,8 +153,8 @@ class VType {
   static const double displayLg = 36.0;
 
   static const double tight = 1.15;
-  static const double normal = 1.30;
-  static const double relaxed = 1.42;
+  static const double normal = 1.28;
+  static const double relaxed = 1.40;
 
   static TextStyle _t(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) =>
       GoogleFonts.instrumentSans(fontSize: size, fontWeight: w, color: c, height: h, letterSpacing: spacing);
@@ -172,27 +172,27 @@ class VType {
   static TextStyle headline({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w600}) =>
       _t(rowHdr, weight, color, normal, spacing: -0.1);
 
-  /// Hierarchy 5: Standardized 11pt Message Body & 2-Line Summary
+  /// Hierarchy 5: Standardized 10pt Message Body & 2-Line Summary
   static TextStyle body({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w400}) =>
       _t(md, weight, color, relaxed, spacing: 0.0);
 
-  /// Hierarchy 5 (Alias): Standardized 11pt Summary (up to 2 lines)
+  /// Hierarchy 5 (Alias): Standardized 10pt Summary (up to 2 lines)
   static TextStyle summary({Color color = VColors.textSecondary, FontWeight weight = FontWeight.w400}) =>
       _t(md, weight, color, normal, spacing: 0.0);
 
-  /// Hierarchy 5: Interactive Control / Callout (11pt w500)
+  /// Hierarchy 5: Interactive Control / Callout (10pt w500)
   static TextStyle callout({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w500}) =>
       _t(sm, weight, color, normal, spacing: -0.05);
 
-  /// Hierarchy 5: Secondary Body / Footnote (11pt w400)
+  /// Hierarchy 5: Secondary Body / Footnote (10pt w400)
   static TextStyle footnote({Color color = VColors.textSecondary, FontWeight weight = FontWeight.w400}) =>
       _t(sm, weight, color, normal, spacing: 0.0);
 
-  /// Hierarchy 6: Metadata / Timestamp / Badge (10pt w500)
+  /// Hierarchy 6: Metadata / Timestamp / Badge (9.5pt w500)
   static TextStyle caption({Color color = VColors.textTertiary, FontWeight weight = FontWeight.w500}) =>
       _t(xs, weight, color, normal, spacing: 0.08);
 
-  /// Hierarchy 7: Ultra-Compact Ornament / Tabular Micro-Caption (9.5pt w500)
+  /// Hierarchy 7: Ultra-Compact Ornament / Tabular Micro-Caption (9.0pt w500)
   static TextStyle metaCaption({Color color = VColors.textTertiary, FontWeight weight = FontWeight.w500}) =>
       _t(xxs, weight, color, tight, spacing: 0.12);
 }

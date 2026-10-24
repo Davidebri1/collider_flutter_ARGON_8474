@@ -61,10 +61,9 @@ const List<String> _labeledLooks = [
   'Iridescent Glass',
   'Bioluminescent',
   'Editorial Art',
-  'Video Reels',
 ];
 
-/// Curated editorial photography, Grok Imagine renders, & Veo 3.1 video reels for Discover Market.
+/// Curated editorial photography & community renders for Discover Market (R27, D2: Images only).
 const List<_Item> _curatedShowcase = [
   _Item(
     id: 'dm_01',
@@ -79,18 +78,8 @@ const List<_Item> _curatedShowcase = [
     id: 'dm_02',
     title: 'Iridescent Fluid Refraction Study',
     look: 'Iridescent Glass',
-    model: 'Grok Imagine',
+    model: 'FLUX.2 Dev',
     url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=80',
-    aspect: 3 / 4,
-    featured: true,
-  ),
-  _Item(
-    id: 'dm_vid_01',
-    title: 'Orbital Bioluminescent Nebula Reel',
-    look: 'Video Reels',
-    model: 'Veo 3.1 Cinema',
-    url: 'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=900&q=80',
-    videoUrl: '/assets/wallpapers/videos/nebula.mp4',
     aspect: 3 / 4,
     featured: true,
   ),
@@ -98,7 +87,7 @@ const List<_Item> _curatedShowcase = [
     id: 'dm_04',
     title: 'Bioluminescent Deep Sea Jellyfish',
     look: 'Bioluminescent',
-    model: 'Grok Imagine',
+    model: 'Seedream 5.0',
     url: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80',
     aspect: 3 / 4,
     featured: true,
@@ -110,6 +99,7 @@ const List<_Item> _curatedShowcase = [
     model: 'Seedream 5.0',
     url: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=80',
     aspect: 3 / 4,
+    featured: true,
   ),
   _Item(
     id: 'dm_06',
@@ -123,7 +113,7 @@ const List<_Item> _curatedShowcase = [
     id: 'dm_07',
     title: 'Macro Crystalline Mineral Formation',
     look: 'Cinematic',
-    model: 'Grok Imagine',
+    model: 'FLUX.2 Pro',
     url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80',
     aspect: 3 / 4,
   ),
@@ -155,7 +145,7 @@ const List<_Item> _curatedShowcase = [
     id: 'dm_11',
     title: 'Sculpted Marble Portico Shadows',
     look: 'Architectural',
-    model: 'Grok Imagine',
+    model: 'Seedream 5.0',
     url: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80',
     aspect: 3 / 4,
   ),
@@ -309,95 +299,59 @@ class _MarketScreenState extends State<MarketScreen> {
 
   Widget _buildFeaturedRow(List<_Item> featured) {
     if (featured.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(VSpace.sm, 2, VSpace.sm, 6),
-          child: Row(
-            children: [
-              Text('Featured Creations', style: VType.callout(weight: FontWeight.w600)),
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                decoration: BoxDecoration(
-                  color: VColors.accentBlue.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(VRadius.full),
-                ),
-                child: Text('Imagine Studio', style: VType.caption(color: Colors.white, weight: FontWeight.w600)),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(
-          height: 112,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: VSpace.sm),
-            itemCount: featured.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (_, i) {
-              final it = featured[i];
-              final isVideo = it.videoUrl != null;
-              return VPress(
-                onTap: () => _open(featured, i),
-                child: SizedBox(
-                  width: 156,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.network(
-                          it.url,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0x22FFFFFF)),
-                        ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, Colors.black.withValues(alpha: 0.72)],
-                            ),
-                          ),
-                        ),
-                        if (isVideo)
-                          Center(
-                            child: Container(
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.55),
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white54, width: 0.8),
-                              ),
-                              child: const Icon(Icons.play_arrow_rounded, size: 20, color: Colors.white),
-                            ),
-                          ),
-                        Positioned(
-                          left: 8,
-                          right: 8,
-                          bottom: 7,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(it.model, maxLines: 1, style: VType.caption(color: VColors.accentCyan, weight: FontWeight.w600).copyWith(fontSize: 9.5)),
-                              Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.body(color: Colors.white, weight: FontWeight.w600)),
-                            ],
-                          ),
-                        ),
-                      ],
+    return SizedBox(
+      height: 112,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: VSpace.sm),
+        itemCount: featured.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final it = featured[i];
+          return VPress(
+            onTap: () => _open(featured, i),
+            child: SizedBox(
+              width: 156,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.network(
+                      it.url,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0x22FFFFFF)),
                     ),
-                  ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.72)],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      bottom: 7,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(it.model, maxLines: 1, style: VType.caption(color: VColors.accentCyan, weight: FontWeight.w600).copyWith(fontSize: 9.5)),
+                          Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.body(color: Colors.white, weight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              );
-            },
-          ),
-        ),
-      ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -428,7 +382,7 @@ class _MarketScreenState extends State<MarketScreen> {
 
   Widget _buildFeed(List<_Item> items, double width) {
     final featured = _curatedShowcase.where((i) => i.featured).toList();
-    final cols = width >= 720 ? 4 : (width >= 480 ? 3 : 2);
+    const cols = 2; // R27 & D2: "a row of pictures, a row of labeled looks, then a two-column feed of made images."
     const gap = 8.0;
     final colW = (width - 24 - gap * (cols - 1)) / cols;
     final px = (colW * MediaQuery.devicePixelRatioOf(context)).round().clamp(240, 720);

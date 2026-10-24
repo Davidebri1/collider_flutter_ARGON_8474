@@ -28,7 +28,6 @@ import 'features/smartgen/screens/smartgen_screen.dart';
 import 'features/smartgen/smartgen_store.dart';
 import 'features/market/screens/market_screen.dart';
 import 'features/upgrade/screens/upgrade_screen.dart';
-import 'features/skills/screens/skills_screen.dart';
 import 'features/files/screens/files_screen.dart';
 import 'features/documents/documents_screen.dart';
 import 'core/voice/voice.dart';
@@ -185,7 +184,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       _mountedSurfaces.add('files');
     } else if (Uri.base.queryParameters['drawer'] != null) {
       final d = Uri.base.queryParameters['drawer']!;
-      if (const {'apps', 'settings', 'history', 'upgrade', 'skills'}.contains(d)) {
+      if (const {'apps', 'settings', 'history', 'upgrade'}.contains(d)) {
         _activeOverlay = d;
       } else {
         _activeDrawer = d;
@@ -1488,71 +1487,102 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ),
             ),
 
-          if (_activeDrawer == 'themes')
+          if (_mountedSurfaces.contains('themes') || _activeDrawer == 'themes')
             Positioned(
               left: 0,
               right: 0,
               top: 0,
               bottom: 72,
-              child: WindowlessThemeScroller(
-                currentTheme: _currentTheme,
-                onLivePreview: (theme) => setState(() => _currentTheme = theme),
-                onConfirmTheme: (theme) {
-                  setState(() {
-                    _currentTheme = theme;
-                    _savedThemeBeforePreview = theme;
-                    _activeDrawer = null;
-                  });
-                  _persistState();
-                },
-                onCancel: () => setState(() {
-                  _currentTheme = _savedThemeBeforePreview;
-                  _activeDrawer = null;
-                }),
-                onUpgradeTier: () => setState(() => _activeDrawer = 'premium'),
-              ),
-            ),
-
-          if (_activeDrawer == 'premium')
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onVerticalDragEnd: (d) {
-                  if ((d.primaryVelocity ?? 0) > 300) {
-                    setState(() {
-                      if (_locked(_currentTheme)) _currentTheme = _savedThemeBeforePreview;
-                      _activeDrawer = 'themes';
-                    });
-                  }
-                },
-                child: PremiumThemeMarketView(
-                  currentTheme: _currentTheme,
-                  onApplyTheme: (theme) {
-                    setState(() {
-                      _currentTheme = theme;
-                      _savedThemeBeforePreview = theme;
-                      _activeDrawer = null;
-                    });
-                    _persistState();
-                  },
-                  onPreviewTheme: (theme) => setState(() {
-                    _currentTheme = theme;
-                  }),
-                  onClose: () => setState(() {
-                    if (_locked(_currentTheme)) {
-                      _currentTheme = _savedThemeBeforePreview;
-                    }
-                    _activeDrawer = null;
-                  }),
+              child: Visibility(
+                visible: !_browserOpen && _activeDrawer == 'themes',
+                maintainState: true,
+                child: TickerMode(
+                  enabled: !_browserOpen && _activeDrawer == 'themes' && _activeOverlay == null,
+                  child: IgnorePointer(
+                    ignoring: _activeOverlay != null,
+                    child: WindowlessThemeScroller(
+                      currentTheme: _currentTheme,
+                      onLivePreview: (theme) => setState(() => _currentTheme = theme),
+                      onConfirmTheme: (theme) {
+                        setState(() {
+                          _currentTheme = theme;
+                          _savedThemeBeforePreview = theme;
+                          _activeDrawer = null;
+                        });
+                        _persistState();
+                      },
+                      onCancel: () => setState(() {
+                        _currentTheme = _savedThemeBeforePreview;
+                        _activeDrawer = null;
+                      }),
+                      onUpgradeTier: () => _requestSwitchSurface('premium'),
+                    ),
+                  ),
                 ),
               ),
             ),
 
-          if (_activeDrawer == 'consensus')
+          if (_mountedSurfaces.contains('premium') || _activeDrawer == 'premium')
             Positioned.fill(
-              child: ConsensusWebView(
-                job: _currentJobId == null ? null : _jobsById[_currentJobId],
-                onClose: () => setState(() => _activeDrawer = null),
+              child: Visibility(
+                visible: !_browserOpen && _activeDrawer == 'premium',
+                maintainState: true,
+                child: TickerMode(
+                  enabled: !_browserOpen && _activeDrawer == 'premium' && _activeOverlay == null,
+                  child: IgnorePointer(
+                    ignoring: _activeOverlay != null,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onVerticalDragEnd: (d) {
+                        if ((d.primaryVelocity ?? 0) > 300) {
+                          setState(() {
+                            if (_locked(_currentTheme)) _currentTheme = _savedThemeBeforePreview;
+                            _mountedSurfaces.add('themes');
+                            _activeDrawer = 'themes';
+                          });
+                        }
+                      },
+                      child: PremiumThemeMarketView(
+                        currentTheme: _currentTheme,
+                        onApplyTheme: (theme) {
+                          setState(() {
+                            _currentTheme = theme;
+                            _savedThemeBeforePreview = theme;
+                            _activeDrawer = null;
+                          });
+                          _persistState();
+                        },
+                        onPreviewTheme: (theme) => setState(() {
+                          _currentTheme = theme;
+                        }),
+                        onClose: () => setState(() {
+                          if (_locked(_currentTheme)) {
+                            _currentTheme = _savedThemeBeforePreview;
+                          }
+                          _activeDrawer = null;
+                        }),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+          if (_mountedSurfaces.contains('consensus') || _activeDrawer == 'consensus')
+            Positioned.fill(
+              child: Visibility(
+                visible: !_browserOpen && _activeDrawer == 'consensus',
+                maintainState: true,
+                child: TickerMode(
+                  enabled: !_browserOpen && _activeDrawer == 'consensus' && _activeOverlay == null,
+                  child: IgnorePointer(
+                    ignoring: _activeOverlay != null,
+                    child: ConsensusWebView(
+                      job: _currentJobId == null ? null : _jobsById[_currentJobId],
+                      onClose: () => setState(() => _activeDrawer = null),
+                    ),
+                  ),
+                ),
               ),
             ),
 
@@ -1667,13 +1697,6 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           if (_activeOverlay == 'upgrade')
             Positioned.fill(
               child: UpgradeScreen(
-                onClose: () => setState(() => _activeOverlay = null),
-              ),
-            ),
-
-          if (_activeOverlay == 'skills')
-            Positioned.fill(
-              child: SkillsScreen(
                 onClose: () => setState(() => _activeOverlay = null),
               ),
             ),
