@@ -615,41 +615,80 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   Widget _apply(WallpaperTheme t) {
     final store = ThemePackStore.instance;
     final price = store.priceFor(t);
-    if (price != null && !store.isUnlocked(t.id)) {
-      return VPress(
-        onTap: () async {
-          if (_buying) return;
-          setState(() => _buying = true);
-          final outcome = await store.buy(t);
-          if (!mounted) return;
-          setState(() => _buying = false);
-          await PurchaseNotice.show(context, outcome, bypassed: store.bypass);
-          if (outcome == PurchaseOutcome.purchased && mounted) widget.onApplyTheme(t);
-        },
-        child: AnimatedContainer(
-          duration: VMotion.fast,
-          height: 38,
-          constraints: const BoxConstraints(minWidth: 112),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(
-            color: const Color(0x38FFFFFF),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: const Color(0x4DFFFFFF), width: 0.8),
+    final isLocked = price != null && !store.isUnlocked(t.id);
+
+    if (isLocked) {
+      final isCurrentlyPreviewed = widget.currentTheme.id == t.id;
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Plain Preview / Set button: updates the live background immediately without IAP
+          VPress(
+            onTap: () {
+              widget.onPreviewTheme(t);
+              widget.onApplyTheme(t);
+            },
+            child: AnimatedContainer(
+              duration: VMotion.fast,
+              height: 38,
+              constraints: const BoxConstraints(minWidth: 90),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: isCurrentlyPreviewed ? VColors.accentBlue : const Color(0x38FFFFFF),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: const Color(0x4DFFFFFF), width: 0.8),
+              ),
+              child: Center(
+                widthFactor: 1,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(isCurrentlyPreviewed ? Icons.check_rounded : Icons.visibility_rounded, size: 16, color: Colors.white),
+                    const SizedBox(width: 6),
+                    Text(isCurrentlyPreviewed ? 'Active' : 'Preview', style: VType.callout(color: Colors.white, weight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+            ),
           ),
-          child: Center(
-            widthFactor: 1,
-            child: _buying
-                ? const CupertinoActivityIndicator(color: Colors.white, radius: 8)
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.lock_open_rounded, size: 15, color: Colors.white),
-                      const SizedBox(width: 6),
-                      Text('Unlock $price', style: VType.callout(color: Colors.white, weight: FontWeight.w600)),
-                    ],
-                  ),
+          const SizedBox(width: 8),
+          // Production IAP Paywall Button
+          VPress(
+            onTap: () async {
+              if (_buying) return;
+              setState(() => _buying = true);
+              final outcome = await store.buy(t);
+              if (!mounted) return;
+              setState(() => _buying = false);
+              await PurchaseNotice.show(context, outcome, bypassed: store.bypass);
+              if (outcome == PurchaseOutcome.purchased && mounted) widget.onApplyTheme(t);
+            },
+            child: AnimatedContainer(
+              duration: VMotion.fast,
+              height: 38,
+              constraints: const BoxConstraints(minWidth: 112),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                color: const Color(0x28FFFFFF),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: const Color(0x4DFFFFFF), width: 0.8),
+              ),
+              child: Center(
+                widthFactor: 1,
+                child: _buying
+                    ? const CupertinoActivityIndicator(color: Colors.white, radius: 8)
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.lock_outline_rounded, size: 15, color: Colors.white),
+                          const SizedBox(width: 6),
+                          Text('Unlock $price', style: VType.callout(color: Colors.white, weight: FontWeight.w600)),
+                        ],
+                      ),
+              ),
+            ),
           ),
-        ),
+        ],
       );
     }
     return VPress(
