@@ -1,3 +1,4 @@
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -445,47 +446,44 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                     material: VMaterial.modal,
                     radius: VRadius.card,
                     padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
-                    child: AnimatedSize(
-                      duration: VMotion.fast,
-                      curve: Curves.easeOutCubic,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _tabs(),
-                          Flexible(
-                            child: EdgeFade(
-                              fadeHeight: 16,
-                              child: SingleChildScrollView(
-                                physics: const BouncingScrollPhysics(),
-                                child: _tab == 0
-                                    ? Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: [
-                                          _row(
-                                            'Incognito Session',
-                                            VToggle(value: w.incognito, onChanged: w.onIncognito),
-                                            sub: 'Zero server history or disk trace',
-                                          ),
-                                          _row(
-                                            'Auto-Save to History',
-                                            VToggle(value: w.autosave, onChanged: w.incognito ? null : w.onAutosave),
-                                            sub: 'Persist threads & Smart Gen synthesis',
-                                          ),
-                                          _row(
-                                            'Spatial Light Emittance',
-                                            const VToggle(value: true),
-                                            sub: 'Live radial glow on active ornaments',
-                                          ),
-                                        ],
-                                      )
-                                    : _buildAccountTab(w),
-                              ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _tabs(),
+                        SizedBox(
+                          height: 168,
+                          child: EdgeFade(
+                            fadeHeight: 16,
+                            child: SingleChildScrollView(
+                              physics: const BouncingScrollPhysics(),
+                              child: _tab == 0
+                                  ? Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        _row(
+                                          'Incognito Session',
+                                          VToggle(value: w.incognito, onChanged: w.onIncognito),
+                                          sub: 'Zero server history or disk trace',
+                                        ),
+                                        _row(
+                                          'Auto-Save to History',
+                                          VToggle(value: w.autosave, onChanged: w.incognito ? null : w.onAutosave),
+                                          sub: 'Persist threads & Smart Gen synthesis',
+                                        ),
+                                        _row(
+                                          'Spatial Light Emittance',
+                                          const VToggle(value: true),
+                                          sub: 'Live radial glow on active ornaments',
+                                        ),
+                                      ],
+                                    )
+                                  : _buildAccountTab(w),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                   ),

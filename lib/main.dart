@@ -1,3 +1,4 @@
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -1077,9 +1078,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       };
 
   void _cycleCategory(int delta) {
-    const cats = ModelCategory.values;
+    final cats = ModelCategory.values.where((c) => c != ModelCategory.coding).toList();
     final idx = cats.indexOf(_activeCategory);
-    final next = cats[(idx + delta + cats.length) % cats.length];
+    final next = cats[((idx < 0 ? 0 : idx) + delta + cats.length) % cats.length];
     setState(() {
       _activeCategory = next;
       _expandedModelIds.clear();
@@ -1129,7 +1130,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           );
 
     // Non-button swipe indicator header inside Ticker (swipe left/right to switch categories; no circular button bubbles)
-    const cats = ModelCategory.values;
+    final cats = ModelCategory.values.where((c) => c != ModelCategory.coding).toList();
     final Widget categoryHeader = Padding(
       padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
       child: Row(
@@ -1220,7 +1221,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         categoryHeader,
-        if (_tickerItems.isNotEmpty && !media) ...[
+        if (_tickerItems.isNotEmpty && !media && (_isConsensusGenerating || _consensusSummary.trim().isNotEmpty || RegExp(r'^\d+\s*/\s*\d+$').hasMatch(_consensusRatio.replaceAll('Consensus', '').trim()))) ...[
           ConsensusRow(
             agreementRatio: _consensusRatio,
             summary: _consensusSummary,
@@ -1360,15 +1361,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                   final v = d.primaryVelocity ?? 0;
                                   if (v.abs() > 90) _cycleCategory(v < 0 ? 1 : -1);
                                 },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 280),
-                                  curve: Curves.easeOutCubic,
-                                  constraints: BoxConstraints(
-                                    maxWidth: windowMaxWidth,
-                                    maxHeight: (MediaQuery.of(context).size.height *
-                                            (openItem != null || (media && _mediaExpanded) ? 0.56 : 0.42))
-                                        .clamp(240.0, 500.0),
-                                  ),
+                                child: SizedBox(
+                                  width: windowMaxWidth,
+                                  height: (MediaQuery.of(context).size.height * 0.44).clamp(268.0, 368.0),
                                   child: VGlass(
                                     radius: VRadius.card,
                                     material: VMaterial.resting,
@@ -1377,10 +1372,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                   ),
                                 ),
                               ),
-                              // Only show FloatingPrompt when no inline model conversation is expanded (never two inputs in one view).
-                              AnimatedSize(
-                                duration: const Duration(milliseconds: 240),
-                                curve: Curves.easeOutCubic,
+                              // Fixed-height composer slot so the Ticker window above never shifts or resizes when a row expands.
+                              SizedBox(
+                                height: 56,
                                 child: openItem != null
                                     ? const SizedBox.shrink()
                                     : Padding(

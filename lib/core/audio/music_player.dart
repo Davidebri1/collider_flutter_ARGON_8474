@@ -3,6 +3,17 @@ import 'package:flutter/foundation.dart';
 import '../../models/theme_def.dart';
 import 'audio_engine_stub.dart' if (dart.library.js_interop) 'audio_engine_web.dart';
 
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
+enum PlaybackMode {
+  shuffle('Shuffle'),
+  shuffleOnce('Shuffle Once'),
+  loop('Loop Queue'),
+  loopOnce('Repeat Track');
+
+  final String label;
+  const PlaybackMode(this.label);
+}
+
 class MusicTrack {
   final String title;
   final String art;
@@ -44,6 +55,13 @@ class MusicPlayer extends ChangeNotifier {
   int? index; // null = nothing loaded, widget hidden
   bool playing = false;
   bool muted = false;
+  PlaybackMode playbackMode = PlaybackMode.loop;
+
+  void cyclePlaybackMode() {
+    final vals = PlaybackMode.values;
+    playbackMode = vals[(vals.indexOf(playbackMode) + 1) % vals.length];
+    notifyListeners();
+  }
   double position = 0; // seconds
   double duration = 0; // seconds, 0 until known
 

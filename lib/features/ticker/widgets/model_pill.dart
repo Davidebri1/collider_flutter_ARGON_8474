@@ -1,3 +1,4 @@
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import '../../../models/ticker_item.dart';
 import '../../../core/vision/vision_kit.dart';
@@ -82,21 +83,14 @@ class _ModelPillState extends State<ModelPill> {
           child: AnimatedContainer(
             duration: VMotion.base,
             curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
-              // HIG-MC-09: Nested model cards inside glass window remain transparent with light stroke borders
               color: widget.isExpanded
-                  ? hue.withValues(alpha: 0.16)
+                  ? const Color(0x2E0B0F19)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(ModelPill.radius),
-              border: Border.all(
-                color: widget.isExpanded
-                    ? hue.withValues(alpha: 0.65)
-                    : (active ? hue.withValues(alpha: 0.34) : const Color(0x24FFFFFF)),
-                width: widget.isExpanded ? 1.0 : 0.6,
-              ),
-              boxShadow: widget.isExpanded
-                  ? VShadow.emissive(hue, intensity: 0.65)
+              border: widget.isExpanded
+                  ? Border.all(color: const Color(0x33FFFFFF), width: 0.6)
                   : null,
             ),
             child: Column(
@@ -104,13 +98,16 @@ class _ModelPillState extends State<ModelPill> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: active ? hue : hue.withValues(alpha: 0.45),
-                      boxShadow: active ? VShadow.emissive(hue, intensity: 0.9) : null,
+                  VAmbientPulse(
+                    active: waiting,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: active ? hue : hue.withValues(alpha: 0.45),
+                        boxShadow: active ? VShadow.emissive(hue, intensity: 0.9) : null,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),

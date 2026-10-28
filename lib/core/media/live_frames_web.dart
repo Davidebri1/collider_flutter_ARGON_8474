@@ -1,46 +1,45 @@
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/foundation.dart';
 import 'package:web/web.dart' as web;
 
-/// Pooled, reference-counted live video frame extractor and ambient-blur cache.
-/// Shares a single decoded <video> element and GPU texture between CoverFlow covers
-/// and the background wallpaper, keeping recent instances warm in an LRU pool
-/// so revisiting a theme or cover never re-downloads or re-initializes the video.
+/// Hardware-safe, reference-counted live video frame extractor.
+/// Uses an intermediate 2D HTMLCanvasElement blit before importing into Skia/CanvasKit
+/// so hardware-decoded YUV420/NV12 video streams are atomically converted to RGBA8888,
+/// completely eliminating WebGL YUV chroma dropouts ("green swamp"), scanline tearing,
+/// and multi-decoder GPU starvation.
 class LiveFrames {
   static final Map<String, LiveFrames> _pool = {};
-  static const int _maxPoolSize = 14;
+  static const int _maxPoolSize = 2;
 
-  factory LiveFrames(String url, {int width = 480, int fps = 20, bool wantAmbient = false}) {
+  factory LiveFrames(String url, {int width = 1280, int fps = 24, bool wantAmbient = false}) {
     final existing = _pool.remove(url);
     if (existing != null) {
-      _pool[url] = existing; // mark MRU
+      _pool[url] = existing;
       existing._refs++;
+      if (width > existing.width) {
+        existing.width = width;
+      }
       if (wantAmbient) {
         existing._ambientRefs++;
-        if (existing.ambientFrame.value == null && existing.frame.value != null) {
-          existing._updateAmbient(existing.frame.value!);
-        }
       }
       existing.play();
       return existing;
     }
 
-    // Evict oldest unused (refs <= 0) entry if pool exceeds capacity
+    // Evict any unused (refs <= 0) entries immediately so hardware decoders are freed
+    final unusedKeys = _pool.keys.where((k) => (_pool[k]?._refs ?? 0) <= 0).toList();
+    for (final k in unusedKeys) {
+      _pool.remove(k)?._destroy();
+    }
     if (_pool.length >= _maxPoolSize) {
-      String? victimKey;
-      for (final k in _pool.keys) {
-        if ((_pool[k]?._refs ?? 0) <= 0) {
-          victimKey = k;
-          break;
-        }
-      }
-      if (victimKey != null) {
-        _pool.remove(victimKey)?._destroy();
-      }
+      final oldestKey = _pool.keys.first;
+      _pool.remove(oldestKey)?._destroy();
     }
 
     final created = LiveFrames._internal(url, width: width, fps: fps, wantAmbient: wantAmbient);
@@ -48,8 +47,8 @@ class LiveFrames {
     return created;
   }
 
-  LiveFrames._internal(this.url, {this.width = 480, int fps = 20, bool wantAmbient = false})
-      : _fps = fps,
+  LiveFrames._internal(this.url, {this.width = 1280, int fps = 24, bool wantAmbient = false})
+      : _fps = fps.clamp(15, 30),
         _ambientRefs = wantAmbient ? 1 : 0 {
     final v = web.document.createElement('video') as web.HTMLVideoElement;
     v.muted = true;
@@ -63,22 +62,25 @@ class LiveFrames {
     v.preload = 'auto';
     final s = v.style;
     s.position = 'fixed';
-    s.left = '0';
-    s.top = '0';
-    s.width = '2px';
-    s.height = '2px';
+    s.left = '-9999px';
+    s.top = '-9999px';
+    s.width = '1px';
+    s.height = '1px';
     s.opacity = '0';
     s.pointerEvents = 'none';
-    s.zIndex = '-1';
     v.src = url;
     web.document.body?.append(v);
     v.play().toDart.catchError((_) => null);
     _v = v;
+
+    final c = web.document.createElement('canvas') as web.HTMLCanvasElement;
+    _canvas = c;
+    _ctx = c.getContext('2d') as web.CanvasRenderingContext2D?;
     _startTimer();
   }
 
   final String url;
-  final int width;
+  int width;
   final int _fps;
   int _refs = 1;
   int _ambientRefs;
@@ -86,26 +88,45 @@ class LiveFrames {
   final ValueNotifier<ui.Image?> frame = ValueNotifier(null);
   final ValueNotifier<ui.Image?> ambientFrame = ValueNotifier(null);
   web.HTMLVideoElement? _v;
+  web.HTMLCanvasElement? _canvas;
+  web.CanvasRenderingContext2D? _ctx;
   Timer? _tick;
   bool _busy = false;
-  bool _ambientBusy = false;
   bool _paused = false;
 
   void _startTimer() {
     _tick?.cancel();
-    _tick = Timer.periodic(Duration(milliseconds: 1000 ~/ _fps), (_) => _grab());
+    final ms = (1000 / _fps).round();
+    _tick = Timer.periodic(Duration(milliseconds: ms), (_) => _grab());
   }
 
   Future<void> _grab() async {
     final v = _v;
-    if (v == null || _busy || v.readyState < 2 || v.videoWidth == 0) return;
+    final canvas = _canvas;
+    final ctx = _ctx;
+    if (v == null || canvas == null || ctx == null || _busy || v.readyState < 2) return;
+    final vw = v.videoWidth;
+    final vh = v.videoHeight;
+    if (vw <= 0 || vh <= 0) return;
     if (_paused && frame.value != null) return;
+    if (v.paused && !_paused) {
+      v.play().toDart.catchError((_) => null);
+    }
+
     _busy = true;
     try {
-      // The video's own size (Claude, 2026-10-20: frames were cut down to 360 or 480 px wide).
-      final w = v.videoWidth;
-      final h = v.videoHeight;
-      final img = await ui_web.createImageFromTextureSource(v, width: w, height: h);
+      final maxEdge = math.min(width, math.max(vw, vh));
+      final scale = maxEdge / math.max(vw, vh);
+      final targetW = math.max(2, (vw * scale).round());
+      final targetH = math.max(2, (vh * scale).round());
+      if (canvas.width != targetW || canvas.height != targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      // Atomic 2D canvas blit converts hardware YUV420/NV12 to clean sRGB RGBA8888,
+      // preventing green-swamp chroma loss and scanline tearing in WebGL.
+      ctx.drawImage(v, 0, 0, targetW.toDouble(), targetH.toDouble());
+      final img = await ui_web.createImageFromTextureSource(canvas, width: targetW, height: targetH);
       if (_v == null) {
         img.dispose();
         return;
@@ -113,19 +134,12 @@ class LiveFrames {
       final old = frame.value;
       frame.value = img;
       old?.dispose();
-      if (_ambientRefs > 0 && !_ambientBusy) {
-        _updateAmbient(img);
-      }
     } catch (_) {
-      // Poster fallback stays active until video frame is ready.
+      // Poster fallback remains visible until next clean frame.
     } finally {
       _busy = false;
     }
   }
-
-  // The ambient look is drawn live from [frame] (themeBlurLook); no second, blurred copy of each frame is made
-  // (Claude, 2026-10-23).
-  Future<void> _updateAmbient(ui.Image src) async {}
 
   void play() {
     _paused = false;
@@ -138,18 +152,16 @@ class LiveFrames {
     _v?.pause();
   }
 
-  /// Releases one consumer reference; keeps the <video> and last frame warm in the pool.
   void release({bool wantAmbient = false}) {
     if (wantAmbient && _ambientRefs > 0) _ambientRefs--;
     if (_refs > 0) _refs--;
     if (_refs <= 0) {
-      pause();
-      _tick?.cancel();
-      _tick = null;
+      final urlKey = url;
+      _pool.remove(urlKey);
+      _destroy();
     }
   }
 
-  /// Backward-compatible alias for [release] so existing callers don't destroy cached frames.
   void dispose() => release();
 
   void _destroy() {
@@ -157,15 +169,19 @@ class LiveFrames {
     _tick = null;
     final v = _v;
     _v = null;
+    _canvas = null;
+    _ctx = null;
     if (v != null) {
-      v.pause();
-      v.removeAttribute('src');
-      v.load();
-      v.remove();
+      try {
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
+        v.remove();
+      } catch (_) {}
     }
     frame.value?.dispose();
-    frame.dispose();
+    frame.value = null;
     ambientFrame.value?.dispose();
-    ambientFrame.dispose();
+    ambientFrame.value = null;
   }
 }

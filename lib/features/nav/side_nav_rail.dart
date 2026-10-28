@@ -1,3 +1,4 @@
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import '../../core/vision/vision_kit.dart';
 import 'contextual_side_nav.dart';
@@ -14,7 +15,7 @@ class SideRailEntry {
 /// Surfaces themselves are reached from the Apps overlay, never from here.
 List<SideRailEntry> sideRailEntries(ActiveWorkSurface s) => switch (s) {
       ActiveWorkSurface.chat => const [
-          SideRailEntry('new', Icons.add_rounded, 'New Chat'),
+          SideRailEntry('new', Icons.add_rounded, 'New'),
           SideRailEntry('history', Icons.history_rounded, 'History'),
         ],
       ActiveWorkSurface.smartgen => const [
@@ -25,12 +26,21 @@ List<SideRailEntry> sideRailEntries(ActiveWorkSurface s) => switch (s) {
           SideRailEntry('new', Icons.add_rounded, 'New Card'),
         ],
       ActiveWorkSurface.market => const [
-          SideRailEntry('discover', Icons.explore_outlined, 'Discover'),
-          SideRailEntry('gallery', Icons.collections_outlined, 'My Gallery'),
+          SideRailEntry('all', Icons.grid_view_rounded, 'All Categories'),
+          SideRailEntry('cinematic', Icons.movie_filter_rounded, 'Cinematic'),
+          SideRailEntry('architecture', Icons.apartment_rounded, 'Architecture'),
+          SideRailEntry('glass', Icons.blur_on_rounded, '3D Glass'),
+          SideRailEntry('bioluminescent', Icons.flare_rounded, 'Bioluminescent'),
+          SideRailEntry('editorial', Icons.palette_rounded, 'Editorial'),
+          SideRailEntry('gallery', Icons.collections_bookmark_rounded, 'My Saved Gallery'),
         ],
       ActiveWorkSurface.themes => const [
-          SideRailEntry('premium', Icons.workspace_premium_rounded, 'Premium Theme Market'),
-          SideRailEntry('gallery', Icons.collections_rounded, 'Theme Gallery'),
+          SideRailEntry('all', Icons.auto_awesome_mosaic_rounded, 'All Themes'),
+          SideRailEntry('spatial', Icons.weekend_rounded, 'Spatial Rooms'),
+          SideRailEntry('nature', Icons.water_drop_rounded, 'Nature & Sea'),
+          SideRailEntry('scifi', Icons.rocket_launch_rounded, 'Sci-Fi & Cosmos'),
+          SideRailEntry('architecture', Icons.location_city_rounded, 'Architecture'),
+          SideRailEntry('installed', Icons.download_done_rounded, 'Installed Themes'),
         ],
       ActiveWorkSurface.browser => const [
           SideRailEntry('tabs', Icons.tab_rounded, 'Tabs'),

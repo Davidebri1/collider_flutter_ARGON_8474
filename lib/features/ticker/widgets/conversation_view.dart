@@ -1,3 +1,4 @@
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
@@ -225,16 +226,40 @@ class _ConversationViewState extends State<ConversationView> {
                         child: Column(
                           crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                           children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (!isUser) ...[
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: item.modelDef.providerColor,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                ],
+                                Text(
+                                  isUser ? 'You' : item.modelDef.label,
+                                  style: VType.caption(
+                                    color: isUser ? const Color(0xE6FFFFFF) : VColors.textSecondary,
+                                    weight: FontWeight.w600,
+                                  ).copyWith(fontSize: 10.0),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  time,
+                                  style: VType.caption(
+                                    color: isUser ? const Color(0xB3FFFFFF) : VColors.textTertiary,
+                                  ).copyWith(fontSize: 9.5),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
                             isUser
                                 ? Text(m.text, style: VType.body(color: Colors.white, weight: FontWeight.w500))
                                 : MdText(m.text),
-                            const SizedBox(height: 3),
-                            Text(
-                              time,
-                              style: VType.caption(
-                                color: isUser ? const Color(0xCCFFFFFF) : VColors.textTertiary,
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -343,24 +368,23 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const r = Radius.circular(16);
+    const r = Radius.circular(14);
     const tail = Radius.circular(4);
-    final hue = providerColor ?? VColors.accentBlue;
     return Container(
       margin: EdgeInsets.only(
         top: 4,
         bottom: 4,
-        left: isUser ? 36 : 0,
-        right: isUser ? 0 : 24,
+        left: isUser ? 28 : 0,
+        right: isUser ? 0 : 14,
       ),
-      constraints: const BoxConstraints(maxWidth: 310),
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
+      constraints: BoxConstraints(maxWidth: isUser ? 190 : 216),
+      padding: const EdgeInsets.fromLTRB(11, 8, 11, 8),
       decoration: BoxDecoration(
         color: isUser
-            ? const Color(0xE00A84FF)
-            : Color.alphaBlend(hue.withValues(alpha: 0.14), const Color(0x2810141E)),
+            ? const Color(0x8C0A84FF)
+            : const Color(0x4D0D111A),
         border: Border.all(
-          color: isUser ? const Color(0x59FFFFFF) : hue.withValues(alpha: 0.34),
+          color: isUser ? const Color(0x8064D2FF) : const Color(0x2EFFFFFF),
           width: 0.6,
         ),
         borderRadius: isUser

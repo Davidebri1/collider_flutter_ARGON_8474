@@ -1,3 +1,4 @@
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -685,11 +686,11 @@ class VOrnamentRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = size <= 38;
-    final btnSize = compact ? 36.0 : 42.0;
+    final btnSize = compact ? 36.0 : 40.0;
     return VGlass(
       material: VMaterial.elevated,
       radius: VRadius.full,
-      padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 7, vertical: compact ? 8 : 10),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 6, vertical: compact ? 6 : 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -701,58 +702,37 @@ class VOrnamentRail extends StatelessWidget {
               child: VPress(
                 tooltip: items[i].label,
                 onTap: dim.contains(i) ? null : () => onSelect(i),
-                child: SizedBox(
-                  width: compact ? 44 : 54,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AnimatedContainer(
-                        duration: VMotion.fast,
-                        width: btnSize,
-                        height: btnSize,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i == active
-                              ? (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.24)
-                              : Colors.transparent,
-                          border: i == active
-                              ? Border.all(
-                                  color: (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.55),
-                                  width: 0.8,
-                                )
-                              : null,
-                          boxShadow: i == active
-                              ? VShadow.emissive(
-                                  vHueFor(items[i].icon) ?? VColors.accentBlue,
-                                  intensity: 0.75,
-                                )
-                              : null,
-                        ),
-                        child: Icon(
-                          items[i].icon,
-                          size: compact ? 18 : 20,
-                          color: dim.contains(i)
-                              ? const Color(0x59FFFFFF)
-                              : (i == active
-                                  ? Colors.white
-                                  : (vHueFor(items[i].icon) ?? VColors.textPrimary)),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        _shortLabel(items[i].label),
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: VType.caption(
-                          color: dim.contains(i)
-                              ? const Color(0x59FFFFFF)
-                              : (i == active ? VColors.textPrimary : VColors.textSecondary),
-                          weight: i == active ? FontWeight.w600 : FontWeight.w500,
-                        ).copyWith(fontSize: compact ? 9.5 : 10.0),
-                      ),
-                    ],
+                child: AnimatedContainer(
+                  duration: VMotion.fast,
+                  width: btnSize,
+                  height: btnSize,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == active
+                        ? (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.24)
+                        : Colors.transparent,
+                    border: i == active
+                        ? Border.all(
+                            color: (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.55),
+                            width: 0.8,
+                          )
+                        : null,
+                    boxShadow: i == active
+                        ? VShadow.emissive(
+                            vHueFor(items[i].icon) ?? VColors.accentBlue,
+                            intensity: 0.75,
+                          )
+                        : null,
+                  ),
+                  child: Icon(
+                    items[i].icon,
+                    size: compact ? 18 : 20,
+                    color: dim.contains(i)
+                        ? const Color(0x59FFFFFF)
+                        : (i == active
+                            ? Colors.white
+                            : (vHueFor(items[i].icon) ?? VColors.textPrimary)),
                   ),
                 ),
               ),
@@ -1447,8 +1427,8 @@ class _VMenuLayout extends SingleChildLayoutDelegate {
       VMenuAlign.end => at.dx - child.width,
     };
     final left = x.clamp(8.0, math.max(8.0, size.width - child.width - 8));
-    final below = at.dy + 8 + child.height <= size.height - 8;
-    final top = below ? at.dy + 8 : (at.dy - child.height - 8).clamp(8.0, math.max(8.0, size.height - child.height - 8));
+    final below = at.dy + 2 + child.height <= size.height - 8;
+    final top = below ? at.dy + 2 : (at.dy - child.height - 4).clamp(8.0, math.max(8.0, size.height - child.height - 8));
     return Offset(left.toDouble(), top.toDouble());
   }
 
@@ -1457,7 +1437,7 @@ class _VMenuLayout extends SingleChildLayoutDelegate {
 }
 
 /// A press menu: a small glass list that opens where it was asked for and closes on a choice or a tap elsewhere.
-Future<void> showVMenu(BuildContext context, Offset at, List<VMenuItem> items, {VMenuAlign align = VMenuAlign.center}) {
+Future<void> showVMenu(BuildContext context, Offset at, List<VMenuItem> items, {VMenuAlign align = VMenuAlign.center, double maxWidth = 192}) {
   final ticks = items.any((it) => it.checked);
   return showGeneralDialog<void>(
     context: context,
@@ -1469,54 +1449,74 @@ Future<void> showVMenu(BuildContext context, Offset at, List<VMenuItem> items, {
       delegate: _VMenuLayout(at, align),
       child: Material(
         type: MaterialType.transparency,
-        child: VGlass(
-          material: VMaterial.modal,
-          radius: VRadius.row,
-          padding: const EdgeInsets.all(6),
-          child: IntrinsicWidth(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final it in items) ...[
-                  if (it.apart) const SizedBox(height: 8),
-                  VPress(
-                    onTap: () {
-                      Navigator.of(ctx).pop();
-                      it.onTap();
-                    },
-                    child: Container(
-                      height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: it.checked ? const Color(0x1FFFFFFF) : Colors.transparent,
-                        borderRadius: BorderRadius.circular(11),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: VGlass(
+            material: VMaterial.modal,
+            radius: 14,
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final it in items) ...[
+                    if (it.apart)
+                      Container(
+                        height: 0.5,
+                        margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                        color: const Color(0x26FFFFFF),
                       ),
-                      child: Row(
-                        children: [
-                          if (it.icon != null) ...[
-                            Icon(it.icon, size: 16, color: vHueFor(it.icon!) ?? VColors.textSecondary),
-                            const SizedBox(width: 10),
-                          ],
-                          Text(it.label, maxLines: 1, softWrap: false, style: VType.callout(weight: FontWeight.w500)),
-                          if (ticks) ...[
-                            const Spacer(),
-                            SizedBox(
-                              width: 26,
-                              child: it.checked
-                                  ? const Align(
-                                      alignment: Alignment.centerRight,
-                                      child: Icon(Icons.check_rounded, size: 16, color: VColors.textPrimary),
-                                    )
-                                  : null,
+                    VPress(
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        it.onTap();
+                      },
+                      child: Container(
+                        height: 28,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: it.checked ? const Color(0x26FFFFFF) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (it.icon != null) ...[
+                              Icon(it.icon, size: 14, color: vHueFor(it.icon!) ?? VColors.textSecondary),
+                              const SizedBox(width: 7),
+                            ],
+                            Flexible(
+                              child: Text(
+                                it.label,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: VType.caption(
+                                  color: it.checked ? Colors.white : VColors.textPrimary,
+                                  weight: it.checked ? FontWeight.w600 : FontWeight.w500,
+                                ),
+                              ),
                             ),
+                            if (ticks) ...[
+                              const SizedBox(width: 8),
+                              SizedBox(
+                                width: 16,
+                                child: it.checked
+                                    ? const Align(
+                                        alignment: Alignment.centerRight,
+                                        child: Icon(Icons.check_rounded, size: 13, color: VColors.accentBlue),
+                                      )
+                                    : null,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -1530,4 +1530,26 @@ Future<void> showVMenu(BuildContext context, Offset at, List<VMenuItem> items, {
       ),
     ),
   );
+}
+
+
+class VAmbientPulse extends StatelessWidget {
+  final Widget child;
+  final Color? color;
+  final bool active;
+  final double minOpacity;
+  final double maxOpacity;
+  final Duration duration;
+  const VAmbientPulse({
+    super.key,
+    required this.child,
+    this.color,
+    this.active = true,
+    this.minOpacity = 0.72,
+    this.maxOpacity = 1.0,
+    this.duration = const Duration(milliseconds: 2200),
+  });
+
+  @override
+  Widget build(BuildContext context) => child;
 }

@@ -1,3 +1,4 @@
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import '../../../core/vision/vision_kit.dart';
 import 'model_pill.dart';
@@ -29,39 +30,42 @@ class ConsensusRow extends StatelessWidget {
     final Color ink = agree == null ? VColors.accentBlue : HSVColor.fromAHSV(1, 130 * agree.clamp(0.0, 1.0), 0.72, 1).toColor();
     return VPress(
       onTap: onTap ?? onGenerateConsensus,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: ink.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(ModelPill.radius),
-          border: Border.all(color: ink.withValues(alpha: 0.35), width: 0.6),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              margin: const EdgeInsets.only(top: 3, right: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(
-                color: ink.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(VRadius.full),
-                border: Border.all(color: ink.withValues(alpha: 0.65), width: 0.6),
-                boxShadow: VShadow.emissive(ink, intensity: 0.75),
+      child: VAmbientPulse(
+        active: isGenerating,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: ink.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(ModelPill.radius),
+            border: Border.all(color: ink.withValues(alpha: 0.35), width: 0.6),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                margin: const EdgeInsets.only(top: 3, right: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: ink.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(VRadius.full),
+                  border: Border.all(color: ink.withValues(alpha: 0.65), width: 0.6),
+                  boxShadow: VShadow.emissive(ink, intensity: 0.75),
+                ),
+                child: Text(
+                  agree == null ? '–/–' : score,
+                  style: VType.caption(color: Colors.white, weight: FontWeight.w700),
+                ),
               ),
-              child: Text(
-                agree == null ? '–/–' : score,
-                style: VType.caption(color: Colors.white, weight: FontWeight.w700),
+              Expanded(
+                child: Text(
+                  summary.isNotEmpty ? summary : (isGenerating ? 'Synthesizing multi-model consensus…' : 'Tap to inspect 3D Consensus Galaxy'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: VType.summary(color: VColors.textPrimary, weight: FontWeight.w500),
+                ),
               ),
-            ),
-            Expanded(
-              child: Text(
-                summary.isNotEmpty ? summary : (isGenerating ? 'Synthesizing multi-model consensus…' : 'Tap to inspect 3D Consensus Galaxy'),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: VType.summary(color: VColors.textPrimary, weight: FontWeight.w500),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

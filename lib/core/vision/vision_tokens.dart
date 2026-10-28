@@ -1,5 +1,5 @@
+// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Collider Vision design tokens (Rev 4 — Unified VisionOS Optical Glass, Light Emittance & 11pt Body Hierarchy).
 class VColors {
@@ -25,11 +25,11 @@ class VColors {
 
   // Unified VisionOS Optical Glass Materials (Shared across Side Nav, Bottom Dock, Composer, and Ticker)
   // Translucent neutral-cool frosted glass so the living wallpaper refracts naturally through every surface.
-  static const Color glassPrompt = Color(0x1AFFFFFF); // Plane 2: Floating Composer (10% white optical glass)
-  static const Color glassResting = Color(0x1AFFFFFF); // Plane 1: Resting Ticker Window (10% white optical glass)
-  static const Color glassElevated = Color(0x2EF2F5F9); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock, 18% cool white)
-  static const Color glassModal = Color(0x33F2F5F9); // Plane 4: Floating Menus & Modals (20% cool white)
-  static const Color glassWork = Color(0x24F2F5F9); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files, 14% cool white)
+  static const Color glassPrompt = Color(0x22FFFFFF); // Plane 2: Floating Composer
+  static const Color glassResting = Color(0x2810141E); // Plane 1: Resting Ticker Window (translucent dark spatial glass for crisp text legibility)
+  static const Color glassElevated = Color(0x33F2F5F9); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock)
+  static const Color glassModal = Color(0xBF121622); // Plane 4: Floating Menus & Modals (high-legibility deep frosted glass)
+  static const Color glassWork = Color(0xB310141E); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files)
 
   // Apple thickness scale
   static const Color glassThin = Color(0x22FFFFFF);
@@ -140,11 +140,11 @@ class VShadow {
 /// - Hierarchy 7 (`metaCaption`): **9.0pt (`9.0`)** w500 — Ultra-compact spatial ornament captions, rail labels, and tabular micro-readouts.
 class VType {
   VType._();
-  static const double xxs = 9.5; // Hierarchy 7: Ultra-compact Spatial Ornament / Micro Caption (9.5pt)
-  static const double xs = 9.5; // Hierarchy 6: Metadata Caption (9.5pt)
-  static const double sm = 10.0; // Hierarchy 5: Standardized 10pt Message Body & Summary
-  static const double md = 10.0; // Hierarchy 5: Standardized 10pt Message Body & Summary
-  static const double rowHdr = 12.0; // Hierarchy 4: Model Name / Card Header
+  static const double xxs = 10.0; // Hierarchy 7: Micro Caption
+  static const double xs = 10.5; // Hierarchy 6: Metadata Caption
+  static const double sm = 11.5; // Hierarchy 5: Interactive Control / Callout
+  static const double md = 11.5; // Hierarchy 5: Message Body & 2-Line Summary
+  static const double rowHdr = 12.5; // Hierarchy 4: Model Name / Card Header
   static const double lg = 15.0; // Hierarchy 3: Section Header
   static const double xl = 16.5; // Hierarchy 3+: Sub-window Title
   static const double xxl = 18.5; // Hierarchy 2: Window Title
@@ -153,11 +153,28 @@ class VType {
   static const double displayLg = 36.0;
 
   static const double tight = 1.15;
-  static const double normal = 1.28;
-  static const double relaxed = 1.40;
+  static const double normal = 1.30;
+  static const double relaxed = 1.42;
 
-  static TextStyle _t(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) =>
-      GoogleFonts.instrumentSans(fontSize: size, fontWeight: w, color: c, height: h, letterSpacing: spacing);
+  static const List<String> _appleSystemFallback = [
+    'BlinkMacSystemFont',
+    'SF Pro Text',
+    'SF Pro Display',
+    'Segoe UI',
+    'Roboto',
+    'Helvetica Neue',
+    'sans-serif',
+  ];
+
+  static TextStyle _t(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) => TextStyle(
+        fontFamily: '-apple-system',
+        fontFamilyFallback: _appleSystemFallback,
+        fontSize: size,
+        fontWeight: w,
+        color: c,
+        height: h,
+        letterSpacing: spacing,
+      );
 
   /// Hierarchy 1: Hero Display
   static TextStyle display({Color color = VColors.textPrimary}) => _t(displaySm, FontWeight.w700, color, tight, spacing: -0.3);
@@ -166,7 +183,8 @@ class VType {
   static TextStyle title({Color color = VColors.textPrimary}) => _t(xxl, FontWeight.w700, color, tight, spacing: -0.2);
 
   /// Hierarchy 3: Section Header
-  static TextStyle title2({Color color = VColors.textPrimary}) => _t(lg, FontWeight.w600, color, normal, spacing: -0.15);
+  static TextStyle title2({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w600}) =>
+      _t(lg, weight, color, normal, spacing: -0.15);
 
   /// Hierarchy 4: Row / Model / Card Header
   static TextStyle headline({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w600}) =>
