@@ -51,18 +51,21 @@ class _LocalHistoryPaneState extends State<LocalHistoryPane> {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.md, VSpace.md, 76),
-              child: VWindow(
-                title: widget.modelDef.label,
-                // Half the screen wide, sixty percent of the screen tall.
-                maxWidth: (size.width * 0.5).clamp(180.0, 360.0),
-                maxHeight: size.height * 0.6,
-                actions: [VCircleButton(icon: Icons.close_rounded, tooltip: 'Close', onTap: widget.onClose)],
-                child: HistorySessionList(
-                  sessions: sessions,
-                  searchController: _searchCtrl,
-                  onQuery: (v) => setState(() => _query = v.trim()),
-                  onSelect: widget.onSelectSession,
-                  emptyText: _query.isEmpty ? 'No recorded conversations for this model' : 'No matching conversations found',
+              // Half the screen wide, sixty percent of the screen tall.
+              child: SizedBox(
+                height: size.height * 0.6,
+                child: VWindow(
+                  title: widget.modelDef.label,
+                  maxWidth: (size.width * 0.5).clamp(180.0, 360.0),
+                  maxHeight: size.height * 0.6,
+                  actions: [VCircleButton(icon: Icons.close_rounded, tooltip: 'Close', onTap: widget.onClose)],
+                  child: HistorySessionList(
+                    sessions: sessions,
+                    searchController: _searchCtrl,
+                    onQuery: (v) => setState(() => _query = v.trim()),
+                    onSelect: widget.onSelectSession,
+                    emptyText: _query.isEmpty ? 'No recorded conversations for this model' : 'No matching conversations found',
+                  ),
                 ),
               ),
             ),

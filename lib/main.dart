@@ -1419,7 +1419,6 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                     'documents',
                   }.contains(_activeDrawer);
               final restingEnabled = restingVisible && _activeOverlay == null && _localHistoryModel == null && _zoomedMessage == null;
-              final windowMaxWidth = isMobile ? (media ? 320.0 : 284.0) : (media ? 520.0 : 460.0);
               return Visibility(
                 visible: restingVisible,
                 maintainState: true,
