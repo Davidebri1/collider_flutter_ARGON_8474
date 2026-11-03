@@ -7,6 +7,7 @@ import '../../../core/vision/vision_kit.dart';
 import '../../../core/api/collider_api.dart';
 import '../../../core/drafts.dart';
 import '../../../core/platform/open_url.dart';
+import 'chat_bubble.dart';
 
 /// One model's conversation, opened.
 class ConversationView extends StatefulWidget {
@@ -200,69 +201,33 @@ class _ConversationViewState extends State<ConversationView> {
               itemCount: shown.length + (drafting ? 1 : 0),
               itemBuilder: (_, i) {
                 if (i == shown.length) {
-                  return Align(
-                    alignment: Alignment.centerLeft,
-                    child: _Bubble(
-                      isUser: false,
-                      providerColor: item.modelDef.providerColor,
-                      child: const _Drafting(),
-                    ),
+                  return ChatBubble(
+                    isUser: false,
+                    providerColor: item.modelDef.providerColor,
+                    time: '',
+                    modelLabel: item.modelDef.label,
+                    maxWidth: 272,
+                    child: const _Drafting(),
                   );
                 }
                 final m = shown[i];
                 final isUser = m.sender == 'user';
                 final t = m.timestamp;
                 final time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-                return Align(
-                  alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-                  child: GestureDetector(
-                    onLongPressStart: (d) => _messageMenu(d.globalPosition, m),
-                    onSecondaryTapDown: (d) => _messageMenu(d.globalPosition, m),
-                    child: VPress(
-                      onTap: () => widget.onTapMessage?.call(m),
-                      child: _Bubble(
-                        isUser: isUser,
-                        providerColor: item.modelDef.providerColor,
-                        child: Column(
-                          crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (!isUser) ...[
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: item.modelDef.providerColor,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 5),
-                                ],
-                                Text(
-                                  isUser ? 'You' : item.modelDef.label,
-                                  style: VType.caption(
-                                    color: isUser ? const Color(0xE6FFFFFF) : VColors.textSecondary,
-                                    weight: FontWeight.w600,
-                                  ).copyWith(fontSize: 10.0),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  time,
-                                  style: VType.caption(
-                                    color: isUser ? const Color(0xB3FFFFFF) : VColors.textTertiary,
-                                  ).copyWith(fontSize: 9.5),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            isUser
-                                ? Text(m.text, style: VType.body(color: Colors.white, weight: FontWeight.w500))
-                                : MdText(m.text),
-                          ],
-                        ),
-                      ),
+                return GestureDetector(
+                  onLongPressStart: (d) => _messageMenu(d.globalPosition, m),
+                  onSecondaryTapDown: (d) => _messageMenu(d.globalPosition, m),
+                  child: VPress(
+                    onTap: () => widget.onTapMessage?.call(m),
+                    child: ChatBubble(
+                      isUser: isUser,
+                      providerColor: item.modelDef.providerColor,
+                      time: time,
+                      modelLabel: isUser ? 'You' : item.modelDef.label,
+                      maxWidth: isUser ? 236 : 272,
+                      child: isUser
+                          ? Text(m.text, style: VType.body(color: const Color(0xFF0D1220), weight: FontWeight.w500))
+                          : MdText(m.text, style: VType.body(color: VColors.textPrimary)),
                     ),
                   ),
                 );
@@ -358,40 +323,4 @@ class _DraftingState extends State<_Drafting> with SingleTickerProviderStateMixi
           ]),
         ),
       );
-}
-
-class _Bubble extends StatelessWidget {
-  final bool isUser;
-  final Color? providerColor;
-  final Widget child;
-  const _Bubble({required this.isUser, this.providerColor, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    const r = Radius.circular(14);
-    const tail = Radius.circular(4);
-    return Container(
-      margin: EdgeInsets.only(
-        top: 4,
-        bottom: 4,
-        left: isUser ? 28 : 0,
-        right: isUser ? 0 : 14,
-      ),
-      constraints: BoxConstraints(maxWidth: isUser ? 190 : 216),
-      padding: const EdgeInsets.fromLTRB(11, 8, 11, 8),
-      decoration: BoxDecoration(
-        color: isUser
-            ? const Color(0x8C0A84FF)
-            : const Color(0x4D0D111A),
-        border: Border.all(
-          color: isUser ? const Color(0x8064D2FF) : const Color(0x2EFFFFFF),
-          width: 0.6,
-        ),
-        borderRadius: isUser
-            ? const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: r, bottomRight: tail)
-            : const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: tail, bottomRight: r),
-      ),
-      child: child,
-    );
-  }
 }

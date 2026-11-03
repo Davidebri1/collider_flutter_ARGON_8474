@@ -38,7 +38,7 @@ class _MusicBarState extends State<MusicBar> {
         for (int i = 0; i < p.queue.length; i++)
           VMenuItem(
             null,
-            p.queue[i].title,
+            p.queue[i].displayTitle,
             () => p.play(i),
             checked: i == p.index,
           ),
@@ -107,7 +107,7 @@ class _MusicBarState extends State<MusicBar> {
 
                 // Song title + dropdown trigger (NO album art / images inside widget)
                 VPress(
-                  tooltip: t?.title ?? 'Select Song',
+                  tooltip: t?.displayTitle ?? 'Select Song',
                   onTap: p.queue.isEmpty ? widget.onOpenLibrary : _openSongsDropdown,
                   child: Container(
                     width: 72,
@@ -125,7 +125,7 @@ class _MusicBarState extends State<MusicBar> {
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                t?.title ?? 'No Track',
+                                t?.displayTitle ?? 'No Track',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: VType.caption(

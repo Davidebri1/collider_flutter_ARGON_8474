@@ -11,9 +11,10 @@ import 'core/audio/music_player.dart';
 import 'models/model_def.dart';
 import 'models/theme_def.dart';
 import 'models/ticker_item.dart';
-import 'features/ticker/widgets/model_pill.dart';
 import 'features/ticker/widgets/consensus_row.dart';
 import 'features/ticker/widgets/conversation_view.dart';
+import 'features/ticker/widgets/focus_card.dart';
+import 'features/ticker/widgets/ticker_tabs.dart';
 import 'features/ticker/widgets/message_zoom_overlay.dart';
 import 'features/ticker/widgets/research_document.dart';
 import 'features/ticker/widgets/local_history_pane.dart';
@@ -115,11 +116,19 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   String? _activeDrawer;
   String? _activeOverlay;
+
+  /// Overlays opened ON TOP of [_activeOverlay]. The top one is _activeOverlay;
+  /// these stay mounted and visible behind it. Settings -> Upgrade used to
+  /// replace Settings outright: it vanished and the only way back was to
+  /// reopen it from the rail.
+  final List<String> _overlayStack = [];
   final Set<String> _mountedSurfaces = {};
   ModelDef? _localHistoryModel;
   TickerMessage? _zoomedMessage;
   ModelDef? _zoomedModelDef;
-  final Set<String> _expandedModelIds = {};
+
+  /// The model whose conversation is open in the focused card (one at a time).
+  String? _focusModelId;
   bool _isComposerSummoned = true;
   bool _isMobileSideNavOpen = false;
   String _currentPrompt = '';
@@ -159,6 +168,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   /// The rail ornament shows on the resting canvas and durable work surfaces.
   bool get _railVisible {
     if (_localHistoryModel != null || _zoomedMessage != null || _browserOpen) return false;
+    if (_focusModelId != null) return false;
     const surfaces = {null, 'smartgen', 'market', 'themes', 'premium', 'history'};
     return surfaces.contains(_activeDrawer);
   }
@@ -208,7 +218,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       _localHistoryModel = _tickerItems.first.modelDef;
     }
     if (qp['expand'] == '1') {
-      if (_tickerItems.isNotEmpty) _expandedModelIds.add(_tickerItems.first.modelDef.id);
+      if (_tickerItems.isNotEmpty) _focusModelId = _tickerItems.first.modelDef.id;
     }
     if (qp['browser'] == '1') {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openBrowserForTab('user_default'));
@@ -294,7 +304,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     }
     if (_tickerItems.isNotEmpty) {
       setState(() {
-        if (qp['expand'] == '1') _expandedModelIds.add(_tickerItems.first.modelDef.id);
+        if (qp['expand'] == '1') _focusModelId = _tickerItems.first.modelDef.id;
         if (qp['local'] == '1') _localHistoryModel = _tickerItems.first.modelDef;
         if (qp['zoom'] == '1') {
           _zoomedMessage = _tickerItems.first.conversation.last;
@@ -364,7 +374,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             targetModelId: mid,
             relativeTime: _ago(j.created),
             timestamp: j.created,
-            summary: r.line.isNotEmpty ? r.line : r.essence,
+            summary: r.line.isNotEmpty ? r.line : _firstSentence(r.essence.isNotEmpty ? r.essence : r.text),
             messages: _messagesFromResult(j, mid, r),
           ));
         });
@@ -420,7 +430,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           ? ''
           : (r.line.isNotEmpty
               ? r.line
-              : (r.essence.isNotEmpty ? _plain(r.essence) : _firstSentence(r.text)));
+              // A summary is one line: when the model gave no one-liner, the
+              // essence's first sentence is the closest thing to it.
+              : (r.essence.isNotEmpty ? _firstSentence(r.essence) : _firstSentence(r.text)));
       items.add(TickerItem(
         modelDef: def,
         relativeTime: restored ? _ago(j.created) : 'just now',
@@ -487,12 +499,96 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   void _closeAllPanes() {
     _activeDrawer = null;
     _activeOverlay = null;
+    _overlayStack.clear();
     _browserOpen = false;
     _localHistoryModel = null;
     _zoomedMessage = null;
     _zoomedModelDef = null;
+    _focusModelId = null;
     _isMobileSideNavOpen = false;
   }
+
+  /// Opens overlay [name] ON TOP of the one already open, keeping it mounted
+  /// behind.
+  void _pushOverlay(String name) {
+    setState(() {
+      final cur = _activeOverlay;
+      if (cur != null && cur != name) _overlayStack.add(cur);
+      _activeOverlay = name;
+    });
+  }
+
+  /// Closes the top overlay and restores the one underneath it.
+  void _popOverlay() {
+    setState(() {
+      _activeOverlay = _overlayStack.isEmpty ? null : _overlayStack.removeLast();
+    });
+  }
+
+  /// A rail action REPLACES whatever overlay is open (it is a navigation, not
+  /// a step deeper), so it clears the stack. Opening one overlay from inside
+  /// another uses [_pushOverlay] instead.
+  void _toggleOverlayFromRail(String name) {
+    setState(() {
+      _activeOverlay = (_activeOverlay == name) ? null : name;
+      _overlayStack.clear();
+    });
+  }
+
+  /// Builds overlay [name]. Kept in one place so the overlay underneath the
+  /// top one is built exactly like the top one. Returns an empty box for a
+  /// name with no overlay, never null, so the Stack children stay
+  /// [Widget]-typed.
+  Widget _overlayPane(String name) => switch (name) {
+        'history' => Positioned.fill(
+            child: HistoryPane(
+              sessions: _globalHistorySessions,
+              job: (id) => _jobsById[id],
+              onLoad: (sess) => _loadAndExpandSession(sess),
+              onClose: _popOverlay,
+              onUpdated: () => _reloadHistory(forceRefresh: true),
+            ),
+          ),
+        'settings' => Positioned.fill(
+            child: SettingsDrawer(
+              onClose: _popOverlay,
+              incognito: _incognito,
+              autosave: _autosave,
+              onIncognito: (v) {
+                setState(() => _incognito = v);
+                _persistState();
+              },
+              onAutosave: (v) {
+                setState(() => _autosave = v);
+                _persistState();
+              },
+              onOpenPurchased: () {
+                _filesPlace = 'purchased';
+                _requestSwitchSurface('files');
+              },
+              // Opens ON TOP of Settings, which stays mounted behind it.
+              onOpenUpgrade: () => _pushOverlay('upgrade'),
+            ),
+          ),
+        'upgrade' => Positioned.fill(
+            child: UpgradeScreen(onClose: _popOverlay),
+          ),
+        'apps' => Positioned.fill(
+            child: AppsPopupPane(
+              onClose: _popOverlay,
+              themeArt: _currentTheme.assetPath,
+              onOpenSmartGen: () => _requestSwitchSurface('smartgen'),
+              onOpenDiscoverMarket: () => _requestSwitchSurface('market'),
+              onOpenThemeGallery: () => _requestSwitchSurface('themes'),
+              onOpenPremiumMarketplace: () => _requestSwitchSurface('premium'),
+              onOpenFiles: () => _openDrawer('files'),
+              onOpenDocuments: () => _openDocument(),
+              onOpenMusicPlayer: _openMusic,
+              onOpenBrowser: () => _openBrowserForTab('user_default'),
+            ),
+          ),
+        _ => const SizedBox.shrink(),
+      };
 
   void _requestSwitchSurface(String? targetDrawer) {
     _proceedSwitchSurface(targetDrawer);
@@ -500,9 +596,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   void _proceedSwitchSurface(String? targetDrawer) {
     if (targetDrawer != null && _kLightweightOverlays.contains(targetDrawer)) {
-      setState(() {
-        _activeOverlay = (_activeOverlay == targetDrawer) ? null : targetDrawer;
-      });
+      _toggleOverlayFromRail(targetDrawer);
       return;
     }
     setState(() {
@@ -526,9 +620,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   void _openDrawer(String drawer) {
     if (_kLightweightOverlays.contains(drawer)) {
-      setState(() {
-        _activeOverlay = (_activeOverlay == drawer) ? null : drawer;
-      });
+      _toggleOverlayFromRail(drawer);
       return;
     }
     if (drawer == 'files') _filesPlace = 'home';
@@ -622,7 +714,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   void _openHomeComposer() {
     setState(() {
       _closeAllPanes();
-      _expandedModelIds.clear();
+      _focusModelId = null;
       _isComposerSummoned = true;
     });
   }
@@ -630,7 +722,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   void _toggleComposer() {
     setState(() {
       _closeAllPanes();
-      _expandedModelIds.clear();
+      _focusModelId = null;
       _isComposerSummoned = !_isComposerSummoned;
     });
   }
@@ -638,7 +730,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   void _newConversation() {
     setState(() {
       _closeAllPanes();
-      _expandedModelIds.clear();
+      _focusModelId = null;
       _currentJobId = null;
       _currentPrompt = '';
       _tickerItems = [];
@@ -649,21 +741,24 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     });
   }
 
-  void _onTogglePill(String id) {
-    final opening = !_expandedModelIds.contains(id);
+  /// Opens one model's conversation in the focused card, or closes it if it is already open.
+  void _focusModel(String id) {
     setState(() {
-      _expandedModelIds.clear();
-      if (opening) _expandedModelIds.add(id);
+      _focusModelId = _focusModelId == id ? null : id;
     });
-    if (opening) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final c = _openKey.currentContext;
-        if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 360), curve: Curves.easeOutCubic, alignment: 0.0);
-      });
-    }
   }
 
-  final GlobalKey _openKey = GlobalKey();
+  /// A quiet glyph with a full-size touch target, for the focused card's footer.
+  Widget _cardGlyph(IconData icon, String tooltip, VoidCallback onTap) => VPress(
+        onTap: onTap,
+        tooltip: tooltip,
+        minHitSize: 44,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Icon(icon, size: 19, color: VColors.textSecondary),
+        ),
+      );
 
   String _conversationText(TickerItem it) => [
         for (final m in it.conversation) '${m.sender == 'user' ? 'You' : it.modelDef.label}:\n${m.text}',
@@ -682,7 +777,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (f == null || !mounted) return;
     setState(() {
       _zoomedMessage = null;
-      _expandedModelIds.clear();
+      _focusModelId = null;
     });
     _openDocument(f.url, f.name);
   }
@@ -861,14 +956,14 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         _closeAllPanes();
         _tickerItems = [];
         _applyJob(_jobsById[jobId]!, restored: true);
-        _expandedModelIds.clear();
+        _focusModelId = null;
         final targetId = session.targetModelId ?? (_tickerItems.isNotEmpty ? _tickerItems.first.modelDef.id : null);
         if (targetId != null) {
           final targetDef = ModelRoster.byId(targetId);
           if (targetDef != null && !targetDef.categories.contains(_activeCategory) && targetDef.categories.isNotEmpty) {
             _activeCategory = targetDef.categories.first;
           }
-          _expandedModelIds.add(targetId);
+          _focusModelId = targetId;
         }
       });
       return;
@@ -898,8 +993,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         );
       }
 
-      _expandedModelIds.clear();
-      _expandedModelIds.add(targetId);
+      _focusModelId = targetId;
     });
   }
 
@@ -912,6 +1006,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   void _openBrowserForTab(String tabId) {
     setState(() {
       _activeOverlay = null;
+      _overlayStack.clear();
       _browserInitialTabId = tabId;
       _browserEverOpened = true;
       _browserOpen = true;
@@ -996,23 +1091,11 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             globalHistory: _globalHistorySessions,
             consensusRatio: _consensusRatio,
             consensusSummary: _consensusSummary,
-            expandedModelId: _expandedModelIds.isNotEmpty ? _expandedModelIds.first : null,
+            expandedModelId: _focusModelId,
             chatSection: _chatSection,
             onClose: () => setState(() => _isMobileSideNavOpen = false),
             onSelectCategory: (cat) => setState(() => _activeCategory = cat),
-            onToggleModel: (modelId) {
-              setState(() {
-                if (_selectedModelIds.contains(modelId)) {
-                  if (_selectedModelIds.length > 1) {
-                    _selectedModelIds.remove(modelId);
-                  }
-                } else {
-                  if (_selectedModelIds.length < 9) {
-                    _selectedModelIds.add(modelId);
-                  }
-                }
-              });
-            },
+            onToggleModel: (modelId) => _toggleModel(modelId),
             onSelectSession: (sess) => _loadAndExpandSession(sess),
             onOpenConsensus: () => _requestSwitchSurface('consensus'),
             onNewConversation: _newConversation,
@@ -1061,7 +1144,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     setState(() {
       if (_selectedModelIds.contains(id)) {
         if (_selectedModelIds.length > 1) _selectedModelIds.remove(id);
-        _expandedModelIds.remove(id);
+        if (_focusModelId == id) _focusModelId = null;
       } else if (_selectedModelIds.length < 9) {
         _selectedModelIds.add(id);
       }
@@ -1083,7 +1166,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     final next = cats[((idx < 0 ? 0 : idx) + delta + cats.length) % cats.length];
     setState(() {
       _activeCategory = next;
-      _expandedModelIds.clear();
+      _focusModelId = null;
     });
     _persistState();
   }
@@ -1101,15 +1184,19 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (activePills.isEmpty && roster.isNotEmpty) {
       activePills = [rowFor(roster.first)];
     }
-    final activeIdsInRoster = {for (final p in activePills) p.modelDef.id};
-    final idlePills = [for (final m in roster) if (!activeIdsInRoster.contains(m.id)) rowFor(m)];
 
     final media = _activeCategory == ModelCategory.image;
     final isMobile = MediaQuery.of(context).size.width < 768;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
 
-    final openId = _expandedModelIds.isEmpty ? null : _expandedModelIds.first;
+    final openId = _focusModelId;
     final TickerItem? openItem = activePills.where((p) => p.modelDef.id == openId).firstOrNull;
     final railVisible = _railVisible;
+
+    // The ticker strip hugs its content: the tape is a row, not a stack of rows.
+    final windowMaxWidth = isMobile ? (screenWidth - 24.0) : (media ? 520.0 : 460.0);
+    final cardMaxHeight = (screenHeight * 0.46).clamp(240.0, 420.0);
 
     final Widget conversation = openItem == null
         ? const SizedBox.shrink()
@@ -1117,7 +1204,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             key: ValueKey('conv-${openItem.modelDef.id}'),
             item: openItem,
             fill: true,
-            onClose: () => setState(() => _expandedModelIds.clear()),
+            attached: true,
+            onClose: () => setState(() => _focusModelId = null),
             onSendReply: (reply, files) => _onSendInlineReply(openItem.modelDef.id, reply, files),
             onOpenBrowser: () => _openBrowserForTab(_browserTabs.length > 1 ? _browserTabs[1].id : 'user_default'),
             onTapMessage: (msg) => setState(() {
@@ -1129,11 +1217,41 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             onOpen: () => _openTextAsDocument(openItem.modelDef.label, _conversationText(openItem), openItem.modelDef.label),
           );
 
-    // Non-button swipe indicator header inside Ticker (swipe left/right to switch categories; no circular button bubbles)
+    // The focused card has no header: the model's name rides in the metadata under
+    // each bubble. History and closing live in a quiet footer instead.
+    final Widget cardFooter = openItem == null
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 2),
+            child: Row(
+              children: [
+                _cardGlyph(
+                  Icons.history_rounded,
+                  'Conversation history',
+                  () => setState(() => _localHistoryModel = openItem.modelDef),
+                ),
+                const Spacer(),
+                _cardGlyph(
+                  Icons.keyboard_arrow_down_rounded,
+                  'Close',
+                  () => setState(() => _focusModelId = null),
+                ),
+              ],
+            ),
+          );
+
+    // Non-button swipe indicator header inside Ticker (swipe left/right to switch categories; no circular button bubbles).
+    // The swipe lives on the header alone, so the response tape below can be panned freely.
     final cats = ModelCategory.values.where((c) => c != ModelCategory.coding).toList();
-    final Widget categoryHeader = Padding(
-      padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
-      child: Row(
+    final Widget categoryHeader = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v.abs() > 90) _cycleCategory(v < 0 ? 1 : -1);
+      },
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+        child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.chevron_left_rounded, size: 15, color: VColors.textTertiary),
@@ -1162,6 +1280,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           const SizedBox(width: 8),
           const Icon(Icons.chevron_right_rounded, size: 15, color: VColors.textTertiary),
         ],
+        ),
       ),
     );
 
@@ -1214,8 +1333,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             ),
           );
 
-    // The ticker's column: category swipe indicator, consensus, hairline, active models (with inline expansion),
-    // and unselected models dimmed in place below retaining their 2-line summary.
+    // The ticker's strip: category swipe indicator, the pinned consensus, a hairline,
+    // and the response tape — one tab per chosen model, each carrying that model's
+    // complete one-line summary. No model list, no duplicated rows.
     final Widget rows = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1230,62 +1350,28 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           ),
           const TickerDivider(),
         ],
-        Flexible(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final p in activePills)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: ModelPill(
-                      key: p.modelDef.id == openId ? _openKey : ValueKey('on-${p.modelDef.id}'),
-                      item: p,
-                      isActive: true,
-                      isExpanded: p.modelDef.id == openId,
-                      compact: false,
-                      expandedChild: p.modelDef.id == openId ? conversation : null,
-                      onToggleExpand: () => _onTogglePill(p.modelDef.id),
-                      onDeactivate: () => _toggleModel(p.modelDef.id),
-                    ),
-                  ),
-                if (idlePills.isNotEmpty) ...[
-                  const TickerDivider(),
-                  for (final p in idlePills)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: ModelPill(
-                        key: ValueKey('off-${p.modelDef.id}'),
-                        item: p,
-                        isActive: false,
-                        isExpanded: false,
-                        compact: false,
-                        onToggleExpand: () => _toggleModel(p.modelDef.id),
-                      ),
-                    ),
-                ],
-                if (media) ...[
-                  const TickerDivider(),
-                  SizedBox(
-                    height: _mediaExpanded ? 240 : 120,
-                    child: GenerationsPane(
-                      aspect: _aspect,
-                      count: _count,
-                      onAspect: (a) => setState(() => _aspect = a),
-                      onCount: (n) => setState(() => _count = n),
-                      expanded: _mediaExpanded,
-                      onToggleExpanded: () => setState(() => _mediaExpanded = !_mediaExpanded),
-                      onRemix: (ref) => _toImageChat(reference: ref),
-                      refresh: _mediaRefresh,
-                    ),
-                  ),
-                ],
-              ],
+        TickerTabs(
+          items: activePills,
+          focusedId: openId,
+          maxTabWidth: windowMaxWidth - 20,
+          onSelect: (item) => _focusModel(item.modelDef.id),
+        ),
+        if (media) ...[
+          const TickerDivider(),
+          SizedBox(
+            height: _mediaExpanded ? 240 : 120,
+            child: GenerationsPane(
+              aspect: _aspect,
+              count: _count,
+              onAspect: (a) => setState(() => _aspect = a),
+              onCount: (n) => setState(() => _count = n),
+              expanded: _mediaExpanded,
+              onToggleExpanded: () => setState(() => _mediaExpanded = !_mediaExpanded),
+              onRemix: (ref) => _toImageChat(reference: ref),
+              refresh: _mediaRefresh,
             ),
           ),
-        ),
+        ],
       ],
     );
 
@@ -1355,26 +1441,26 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                 constraints: BoxConstraints(maxWidth: windowMaxWidth),
                                 child: pinnedPrompt,
                               ),
-                              GestureDetector(
-                                behavior: HitTestBehavior.translucent,
-                                onHorizontalDragEnd: (d) {
-                                  final v = d.primaryVelocity ?? 0;
-                                  if (v.abs() > 90) _cycleCategory(v < 0 ? 1 : -1);
-                                },
-                                child: SizedBox(
-                                  width: windowMaxWidth,
-                                  height: (MediaQuery.of(context).size.height * 0.44).clamp(268.0, 368.0),
-                                  child: VGlass(
-                                    radius: VRadius.card,
-                                    material: VMaterial.resting,
-                                    padding: const EdgeInsets.all(VSpace.sm),
-                                    child: rows,
-                                  ),
+                              // The focused conversation rises out of the tape on a spring.
+                              FocusCard(
+                                open: openItem != null,
+                                width: windowMaxWidth,
+                                maxHeight: cardMaxHeight,
+                                footer: cardFooter,
+                                child: conversation,
+                              ),
+                              SizedBox(
+                                width: windowMaxWidth,
+                                child: VGlass(
+                                  radius: VRadius.card,
+                                  material: VMaterial.resting,
+                                  padding: const EdgeInsets.all(VSpace.sm),
+                                  child: rows,
                                 ),
                               ),
-                              // Fixed-height composer slot so the Ticker window above never shifts or resizes when a row expands.
+                              // The focused card carries its own composer, so the global one steps aside.
                               SizedBox(
-                                height: 56,
+                                height: openItem != null ? 0 : 56,
                                 child: openItem != null
                                     ? const SizedBox.shrink()
                                     : Padding(
@@ -1690,61 +1776,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             ),
 
           // ================= PLANE 4: LIGHTWEIGHT NON-TAKEOVER OVERLAYS (Exempt from hiding active layer per R60) =================
-          if (_activeOverlay == 'history')
-            Positioned.fill(
-              child: HistoryPane(
-                sessions: _globalHistorySessions,
-                job: (id) => _jobsById[id],
-                onLoad: (sess) => _loadAndExpandSession(sess),
-                onClose: () => setState(() => _activeOverlay = null),
-                onUpdated: () => _reloadHistory(forceRefresh: true),
-              ),
-            ),
-
-          if (_activeOverlay == 'settings')
-            Positioned.fill(
-              child: SettingsDrawer(
-                onClose: () => setState(() => _activeOverlay = null),
-                incognito: _incognito,
-                autosave: _autosave,
-                onIncognito: (v) {
-                  setState(() => _incognito = v);
-                  _persistState();
-                },
-                onAutosave: (v) {
-                  setState(() => _autosave = v);
-                  _persistState();
-                },
-                onOpenPurchased: () {
-                  _filesPlace = 'purchased';
-                  _requestSwitchSurface('files');
-                },
-                onOpenUpgrade: () => setState(() => _activeOverlay = 'upgrade'),
-              ),
-            ),
-
-          if (_activeOverlay == 'upgrade')
-            Positioned.fill(
-              child: UpgradeScreen(
-                onClose: () => setState(() => _activeOverlay = null),
-              ),
-            ),
-
-          if (_activeOverlay == 'apps')
-            Positioned.fill(
-              child: AppsPopupPane(
-                onClose: () => setState(() => _activeOverlay = null),
-                themeArt: _currentTheme.assetPath,
-                onOpenSmartGen: () => _requestSwitchSurface('smartgen'),
-                onOpenDiscoverMarket: () => _requestSwitchSurface('market'),
-                onOpenThemeGallery: () => _requestSwitchSurface('themes'),
-                onOpenPremiumMarketplace: () => _requestSwitchSurface('premium'),
-                onOpenFiles: () => _openDrawer('files'),
-                onOpenDocuments: () => _openDocument(),
-                onOpenMusicPlayer: _openMusic,
-                onOpenBrowser: () => _openBrowserForTab('user_default'),
-              ),
-            ),
+          // Overlays stack: the ones beneath stay mounted and visible behind
+          // the top one, and closing the top restores them.
+          for (final under in _overlayStack.reversed) _overlayPane(under),
+          if (_activeOverlay != null) _overlayPane(_activeOverlay!),
 
           // ================= PLANE 3: CONTEXTUAL SIDE NAV (Always anchored on left edge; never pushes ticker) =================
           if (isMobile) ...[

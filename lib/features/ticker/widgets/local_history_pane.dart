@@ -41,6 +41,8 @@ class _LocalHistoryPaneState extends State<LocalHistoryPane> {
       return s.title.toLowerCase().contains(q) || s.messages.any((m) => m.text.toLowerCase().contains(q));
     }).toList();
 
+    final size = MediaQuery.sizeOf(context);
+
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -51,8 +53,9 @@ class _LocalHistoryPaneState extends State<LocalHistoryPane> {
               padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.md, VSpace.md, 76),
               child: VWindow(
                 title: widget.modelDef.label,
-                maxWidth: VOverlay.menuWidth(context),
-                maxHeight: VOverlay.menuMaxHeight(context),
+                // Half the screen wide, sixty percent of the screen tall.
+                maxWidth: (size.width * 0.5).clamp(180.0, 360.0),
+                maxHeight: size.height * 0.6,
                 actions: [VCircleButton(icon: Icons.close_rounded, tooltip: 'Close', onTap: widget.onClose)],
                 child: HistorySessionList(
                   sessions: sessions,
