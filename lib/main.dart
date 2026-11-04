@@ -96,6 +96,11 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   WallpaperTheme _currentTheme = WallpaperCatalog.defaultTheme;
   WallpaperTheme _savedThemeBeforePreview = WallpaperCatalog.defaultTheme;
 
+  /// Premium market: the currently selected store card. Drives ONLY the temporary
+  /// dimmed full-size preview (R31/R63); the committed wallpaper is [_currentTheme]
+  /// and is never mutated by browsing. Cleared on exit/apply, restoring the room.
+  WallpaperTheme? _premiumPreview;
+
   final List<String> _selectedModelIds = [
     'free/gpt-5-nano',
     'free/gemini-3-6-flash-lite',
@@ -600,20 +605,13 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       return;
     }
     setState(() {
-      if ((_activeDrawer == 'themes' || _activeDrawer == 'premium') &&
-          targetDrawer != 'themes' &&
-          targetDrawer != 'premium' &&
-          _locked(_currentTheme)) {
-        _currentTheme = _savedThemeBeforePreview;
-      }
+      // Committed wallpaper is never mutated by browsing, so nothing to revert here.
       _closeAllPanes();
       _activeDrawer = targetDrawer;
       if (targetDrawer != null) _mountedSurfaces.add(targetDrawer);
       _isComposerSummoned = (targetDrawer == null);
       if (targetDrawer == 'themes' || targetDrawer == 'premium') {
-        if (!_locked(_currentTheme)) {
-          _savedThemeBeforePreview = _currentTheme;
-        }
+        _savedThemeBeforePreview = _currentTheme;
       }
     });
   }
@@ -1385,11 +1383,16 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         fit: StackFit.expand,
         children: [
           // ================= PLANE 0: BACKGROUND WALLPAPER =================
+          // PLANE 0: committed wallpaper. While the premium store is open, the selected
+          // card becomes the temporary full-size preview, rendered dimmed/ambient (R31/R63).
+          // The committed state survives and returns sharp on exit/apply.
           Positioned.fill(
             child: ThemeLivingBackdrop(
-              theme: _currentTheme,
+              theme: (_activeDrawer == 'premium' && _premiumPreview != null)
+                  ? _premiumPreview!
+                  : _currentTheme,
               preferVideo: true,
-              builderAmbient: _activeDrawer == 'premium' && _locked(_currentTheme),
+              builderAmbient: _activeDrawer == 'premium' && _premiumPreview != null,
             ),
           ),
 
@@ -1650,7 +1653,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                       onVerticalDragEnd: (d) {
                         if ((d.primaryVelocity ?? 0) > 300) {
                           setState(() {
-                            if (_locked(_currentTheme)) _currentTheme = _savedThemeBeforePreview;
+                            _premiumPreview = null;
                             _mountedSurfaces.add('themes');
                             _activeDrawer = 'themes';
                           });
@@ -1662,17 +1665,14 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                           setState(() {
                             _currentTheme = theme;
                             _savedThemeBeforePreview = theme;
+                            _premiumPreview = null;
                             _activeDrawer = null;
                           });
                           _persistState();
                         },
-                        onPreviewTheme: (theme) => setState(() {
-                          _currentTheme = theme;
-                        }),
+                        onPreviewTheme: (theme) => setState(() => _premiumPreview = theme),
                         onClose: () => setState(() {
-                          if (_locked(_currentTheme)) {
-                            _currentTheme = _savedThemeBeforePreview;
-                          }
+                          _premiumPreview = null;
                           _activeDrawer = null;
                         }),
                       ),
