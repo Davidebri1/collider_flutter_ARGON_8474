@@ -27,13 +27,10 @@ class ContextualSideNav extends StatefulWidget {
   final List<String> selectedModelIds;
   final Map<String, List<ConversationHistorySession>> localHistory;
   final List<ConversationHistorySession> globalHistory;
-  final String consensusRatio;
-  final String consensusSummary;
   final String? expandedModelId;
   final ValueChanged<ModelCategory> onSelectCategory;
   final ValueChanged<String> onToggleModel;
   final ValueChanged<ConversationHistorySession> onSelectSession;
-  final VoidCallback onOpenConsensus;
   final VoidCallback onNewConversation;
   final String chatSection; // history | models
 
@@ -73,13 +70,10 @@ class ContextualSideNav extends StatefulWidget {
     required this.selectedModelIds,
     required this.localHistory,
     required this.globalHistory,
-    required this.consensusRatio,
-    required this.consensusSummary,
     required this.expandedModelId,
     required this.onSelectCategory,
     required this.onToggleModel,
     required this.onSelectSession,
-    required this.onOpenConsensus,
     required this.onNewConversation,
     this.chatSection = 'history',
     this.activeSmartGenView = 'cards',

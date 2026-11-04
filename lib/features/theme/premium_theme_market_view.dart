@@ -35,7 +35,8 @@ class PremiumThemeMarketView extends StatefulWidget {
   State<PremiumThemeMarketView> createState() => _PremiumThemeMarketViewState();
 }
 
-class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with SingleTickerProviderStateMixin {
+class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
+    with SingleTickerProviderStateMixin {
   String _query = '';
   String _activeTag = 'All Themes';
   final Set<int> _disabledTracks = {};
@@ -54,9 +55,30 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     if (tag == 'All Themes') return true;
     final n = t.name.toLowerCase();
     return switch (tag) {
-      'Nature & Sea' => n.contains('sea') || n.contains('ocean') || n.contains('forest') || n.contains('rain') || n.contains('mountain') || n.contains('beach') || n.contains('aurora') || n.contains('water'),
-      'Sci-Fi & Cosmos' => n.contains('nebula') || n.contains('space') || n.contains('cyber') || n.contains('galaxy') || n.contains('star') || n.contains('neon') || n.contains('orbit') || n.contains('moon'),
-      'Architecture' => n.contains('villa') || n.contains('loft') || n.contains('tokyo') || n.contains('city') || n.contains('sanctuary') || n.contains('temple') || n.contains('studio') || n.contains('hall'),
+      'Nature & Sea' => n.contains('sea') ||
+          n.contains('ocean') ||
+          n.contains('forest') ||
+          n.contains('rain') ||
+          n.contains('mountain') ||
+          n.contains('beach') ||
+          n.contains('aurora') ||
+          n.contains('water'),
+      'Sci-Fi & Cosmos' => n.contains('nebula') ||
+          n.contains('space') ||
+          n.contains('cyber') ||
+          n.contains('galaxy') ||
+          n.contains('star') ||
+          n.contains('neon') ||
+          n.contains('orbit') ||
+          n.contains('moon'),
+      'Architecture' => n.contains('villa') ||
+          n.contains('loft') ||
+          n.contains('tokyo') ||
+          n.contains('city') ||
+          n.contains('sanctuary') ||
+          n.contains('temple') ||
+          n.contains('studio') ||
+          n.contains('hall'),
       _ => true, // Spatial Rooms matches curated spatial scenes
     };
   }
@@ -64,18 +86,29 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   bool _dragging = false;
   double _dragStart = 0, _dragOffset = 0, _velocity = 0;
   int _lastDragTime = 0;
-  late final AnimationController _move = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+  late final AnimationController _move = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 400));
   double _from = 0, _to = 0;
   final FocusNode _keys = FocusNode();
   final Map<int, LiveFrames> _live = {};
   int _track = 0;
   bool _buying = false;
 
+  /// One carousel, one rebuild path: the drag offset and the settle animation drive a
+  /// single AnimatedBuilder around the card strip instead of a screen-wide setState per
+  /// frame, and each card's body is built once per catalog/selection and reused.
+  final ValueNotifier<double> _dragPos = ValueNotifier<double>(0.0);
+  final Map<int, Widget> _cardCache = {};
+
   static const _ease = Cubic(0.23, 1, 0.32, 1);
 
   WallpaperTheme? get _selected => _shown.isEmpty ? null : _at(_index);
-  WallpaperTheme _at(int i) => _shown[((i % _shown.length) + _shown.length) % _shown.length];
-  double get _pos => _from + (_to - _from) * _ease.transform(_move.value);
+  WallpaperTheme _at(int i) =>
+      _shown[((i % _shown.length) + _shown.length) % _shown.length];
+  double get _pos =>
+      _from +
+      (_to - _from) * _ease.transform(_move.value) -
+      (_dragging ? _dragPos.value / 100 : 0);
 
   @override
   void initState() {
@@ -85,7 +118,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     ThemeCloud.instance.init();
     ThemePackStore.instance.addListener(_storeChanged);
     ThemePackStore.instance.init();
-    _move.addListener(() => setState(() {}));
     _reload();
     _keys.requestFocus();
   }
@@ -96,6 +128,8 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     ThemePackStore.instance.removeListener(_storeChanged);
     _search?.cancel();
     _move.dispose();
+    _dragPos.dispose();
+    _cardCache.clear();
     _keys.dispose();
     for (final f in _live.values) {
       f.dispose();
@@ -115,15 +149,22 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     }
     return Center(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('The wallpapers could not be loaded.', textAlign: TextAlign.center, style: VType.callout(color: VColors.textSecondary)),
+        Text('The wallpapers could not be loaded.',
+            textAlign: TextAlign.center,
+            style: VType.callout(color: VColors.textSecondary)),
         const SizedBox(height: 14),
         VPress(
           onTap: () => ThemeCloud.instance.reload(),
           child: Container(
             height: 36,
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
-            child: Center(child: Text('Try again', style: VType.callout(color: Colors.white, weight: FontWeight.w600))),
+            decoration: BoxDecoration(
+                color: const Color(0x33FFFFFF),
+                borderRadius: BorderRadius.circular(999)),
+            child: Center(
+                child: Text('Try again',
+                    style: VType.callout(
+                        color: Colors.white, weight: FontWeight.w600))),
           ),
         ),
       ]),
@@ -141,7 +182,8 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     ThemePackStore.instance.loadPrices(all);
     final q = _query.trim().toLowerCase();
     var found = all.where((t) {
-      final matchesQ = q.isEmpty || t.name.toLowerCase().contains(q) || t.id.contains(q);
+      final matchesQ =
+          q.isEmpty || t.name.toLowerCase().contains(q) || t.id.contains(q);
       return matchesQ && _matchesTag(t, _activeTag);
     }).toList();
     if (found.isEmpty) found = all;
@@ -151,11 +193,13 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
       final i = keep == null ? -1 : found.indexWhere((t) => t.id == keep);
       _index = i >= 0 ? i : found.length ~/ 2;
       _from = _to = _index.toDouble();
+      _cardCache.clear();
       _dropFrames();
     });
     final s = _selected;
     if (s != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => widget.onPreviewTheme(s));
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => widget.onPreviewTheme(s));
     }
   }
 
@@ -178,17 +222,19 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
 
   void _select(int i) {
     if (_shown.isEmpty || (i == _index && !_dragging)) return;
-    _from = _pos + (_dragging ? -_dragOffset / 100 : 0);
+    _from = _pos;
     _to = i.toDouble();
     final moved = i != _index;
     _index = i;
     _move.forward(from: 0);
     if (!moved) return;
     _track = 0;
+    _cardCache.clear();
     _dropFrames();
     final t = _selected!;
     ThemeBlurCache.instance.setActiveTheme(t);
-    ThemeBlurCache.instance.prewarmThemes([_at(i - 2), _at(i - 1), t, _at(i + 1), _at(i + 2)]);
+    ThemeBlurCache.instance
+        .prewarmThemes([_at(i - 2), _at(i - 1), t, _at(i + 1), _at(i + 2)]);
     widget.onPreviewTheme(t);
     if (PremiumAmbient.playing.value) _playSong(t);
   }
@@ -199,6 +245,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     _dragOffset = 0;
     _velocity = 0;
     _lastDragTime = DateTime.now().millisecondsSinceEpoch;
+    _dragPos.value = 0;
   }
 
   void _dragMoveTo(double x) {
@@ -206,22 +253,25 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     final now = DateTime.now().millisecondsSinceEpoch;
     final dt = math.max(now - _lastDragTime, 1);
     final offset = x - _dragStart;
-    setState(() {
-      _velocity = (offset - _dragOffset) / dt;
-      _dragOffset = offset;
-    });
+    _velocity = (offset - _dragOffset) / dt;
+    _dragOffset = offset;
+    _dragPos.value = offset;
     _lastDragTime = now;
   }
 
   void _dragEnd() {
     if (!_dragging) return;
-    const threshold = 50.0, velocityThreshold = 0.5, highVelocityThreshold = 2.0;
+    const threshold = 50.0,
+        velocityThreshold = 0.5,
+        highVelocityThreshold = 2.0;
     var target = _index;
     final distance = _dragOffset.abs(), speed = _velocity.abs();
     if (distance > threshold || speed > velocityThreshold) {
       var jump = 1;
-      if (speed > highVelocityThreshold) jump = math.min(2, (speed / 1.5).ceil());
-      if (distance > threshold * 2) jump = math.max(jump, (distance / (threshold * 1.5)).floor());
+      if (speed > highVelocityThreshold)
+        jump = math.min(2, (speed / 1.5).ceil());
+      if (distance > threshold * 2)
+        jump = math.max(jump, (distance / (threshold * 1.5)).floor());
       if (_dragOffset < 0 || _velocity < -velocityThreshold) {
         target = _index + jump;
       } else if (_dragOffset > 0 || _velocity > velocityThreshold) {
@@ -230,10 +280,9 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     }
     _select(target);
     _dragging = false;
-    setState(() {
-      _dragOffset = 0;
-      _velocity = 0;
-    });
+    _dragPos.value = 0;
+    _dragOffset = 0;
+    _velocity = 0;
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
@@ -269,7 +318,9 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
 
   ValueNotifier<ui.Image?>? _framesFor(int i, WallpaperTheme t) {
     if (i != _index || t.videoPath == null) return null;
-    return (_live[i] ??= LiveFrames(themeMediaUrl(t.videoPath!), width: 720, fps: 24)).frame;
+    return (_live[i] ??=
+            LiveFrames(themeMediaUrl(t.videoPath!), width: 720, fps: 24))
+        .frame;
   }
 
   void _dropFrames() {
@@ -302,13 +353,20 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: sel ? VColors.accentBlue.withValues(alpha: 0.38) : VColors.glassElevated,
+                color: sel
+                    ? VColors.accentBlue.withValues(alpha: 0.38)
+                    : VColors.glassElevated,
                 borderRadius: BorderRadius.circular(VRadius.full),
                 border: Border.all(
-                  color: sel ? VColors.accentBlue.withValues(alpha: 0.85) : VColors.borderLight,
+                  color: sel
+                      ? VColors.accentBlue.withValues(alpha: 0.85)
+                      : VColors.borderLight,
                   width: sel ? 1.0 : 0.6,
                 ),
-                boxShadow: sel ? VShadow.emissive(VColors.accentBlue, intensity: 0.65, radius: 14) : null,
+                boxShadow: sel
+                    ? VShadow.emissive(VColors.accentBlue,
+                        intensity: 0.65, radius: 14)
+                    : null,
               ),
               child: Text(
                 tag,
@@ -335,7 +393,9 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: widget.onClose)),
+          Positioned.fill(
+              child: GestureDetector(
+                  behavior: HitTestBehavior.opaque, onTap: widget.onClose)),
           Positioned(
             left: 0,
             right: 0,
@@ -367,7 +427,9 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
                     child: Row(
                       children: [
-                        Expanded(child: _SearchBar(onSearch: _onSearch, onClear: _clearSearch)),
+                        Expanded(
+                            child: _SearchBar(
+                                onSearch: _onSearch, onClear: _clearSearch)),
                         const SizedBox(width: 10),
                         VCircleButton(
                           icon: Icons.close_rounded,
@@ -390,7 +452,8 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                         const SizedBox(width: 16),
                         SizedBox(
                           width: (size.width * 0.28).clamp(240.0, 360.0),
-                          child: _SearchBar(onSearch: _onSearch, onClear: _clearSearch),
+                          child: _SearchBar(
+                              onSearch: _onSearch, onClear: _clearSearch),
                         ),
                         const SizedBox(width: 12),
                         VCircleButton(
@@ -411,22 +474,31 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                             final availH = box.maxHeight;
                             final compactH = availH < 640;
                             // Dynamically budget coverH so the 3D card + title + 3-row song wheel always fit inside availH without clipping
-                            final coverH = (availH - 128.0).clamp(184.0, isMobile ? 256.0 : 316.0);
+                            final coverH = (availH - 128.0)
+                                .clamp(184.0, isMobile ? 256.0 : 316.0);
                             return SingleChildScrollView(
                               physics: const BouncingScrollPhysics(),
-                              padding: EdgeInsets.fromLTRB(isMobile ? 16 : 32, 6, isMobile ? 16 : 32, 6),
+                              padding: EdgeInsets.fromLTRB(
+                                  isMobile ? 16 : 32, 6, isMobile ? 16 : 32, 6),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  _coverFlow(isMobile, size.width, coverH: coverH, compactH: compactH),
+                                  _coverFlow(isMobile, size.width,
+                                      coverH: coverH, compactH: compactH),
                                   if (t != null) ...[
                                     const SizedBox(height: 8),
                                     Text(
                                       t.name,
                                       textAlign: TextAlign.center,
-                                      style: VType.title2(color: Colors.white).copyWith(
+                                      style: VType.title2(color: Colors.white)
+                                          .copyWith(
                                         fontWeight: FontWeight.w600,
-                                        shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 2))],
+                                        shadows: const [
+                                          Shadow(
+                                              color: Color(0x99000000),
+                                              blurRadius: 8,
+                                              offset: Offset(0, 2))
+                                        ],
                                       ),
                                     ),
                                     if (t.tracks.isNotEmpty) ...[
@@ -442,7 +514,8 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                 ),
                 if (t != null)
                   Padding(
-                    padding: EdgeInsets.only(bottom: size.height < 640 ? 58 : 72),
+                    padding:
+                        EdgeInsets.only(bottom: size.height < 640 ? 58 : 72),
                     child: Center(child: _apply(t)),
                   ),
               ],
@@ -453,15 +526,14 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     );
   }
 
-  Widget _coverFlow(bool isMobile, double width, {double coverH = 312, bool compactH = false}) {
+  Widget _coverFlow(bool isMobile, double width,
+      {double coverH = 312, bool compactH = false}) {
     // Vertical 9:16 portrait wallpaper cards scaled proportionally to coverH so 3D projection never clips
     final cardH = (coverH * 0.76).clamp(140.0, isMobile ? 202.0 : 246.0);
     final cardW = (cardH * 0.632).roundToDouble();
     final spacing = isMobile ? 110.0 : (cardW * 0.94).clamp(112.0, 148.0);
-    final drag = _dragging ? _dragOffset / 100 : 0.0;
-    final pos = _pos - drag;
-    final reach = math.min(math.min(4, (width / spacing / 2).ceil() + 1), (_shown.length - 1) ~/ 2);
-    final order = [for (int k = -reach; k <= reach; k++) _index + k]..sort((a, b) => (b - pos).abs().compareTo((a - pos).abs()));
+    final reach = math.min(math.min(4, (width / spacing / 2).ceil() + 1),
+        (_shown.length - 1) ~/ 2);
     return SizedBox(
       height: coverH,
       width: double.infinity,
@@ -471,19 +543,30 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
         onHorizontalDragUpdate: (d) => _dragMoveTo(d.globalPosition.dx),
         onHorizontalDragEnd: (_) => _dragEnd(),
         onHorizontalDragCancel: _dragEnd,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            for (final i in order) _cover(i, i - pos, cardW, cardH, spacing),
-          ],
+        // A single carousel: one builder repaints the whole strip as a unit. Cards are just
+        // positioned by their offset from it, so a scroll costs one rebuild, not one per card.
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_move, _dragPos]),
+          builder: (_, __) {
+            final pos = _pos;
+            final order = [for (int k = -reach; k <= reach; k++) _index + k]
+              ..sort((a, b) => (b - pos).abs().compareTo((a - pos).abs()));
+            return Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                for (final i in order)
+                  _cover(i, i - pos, cardW, cardH, spacing),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _cover(int i, double offset, double cardW, double cardH, double spacing) {
-    final t = _at(i);
+  Widget _cover(
+      int i, double offset, double cardW, double cardH, double spacing) {
     final center = offset.abs() < 0.1;
     final d = offset.abs();
     final m = Matrix4.identity()..setEntry(3, 2, 1 / 1500);
@@ -498,116 +581,149 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
         ..rotateY((offset < 0 ? 52 : -52) * math.pi / 180)
         ..scale(k, k, 1.0);
     }
-    const opacity = 1.0;
+    return Transform(
+      alignment: Alignment.center,
+      transform: m,
+      child: GestureDetector(
+        onTap: () => _select(i),
+        child: _cardCache[i] ??= _cardBody(i, _at(i), cardW, cardH),
+      ),
+    );
+  }
+
+  /// The card's pixels: poster (or the live preview frame for the centre card) and its
+  /// chrome. Built once per theme and reused by every animation frame.
+  Widget _cardBody(int i, WallpaperTheme t, double cardW, double cardH) {
     final isCurrent = i == _index;
     final frames = _framesFor(i, t);
     Widget picture() => frames == null
         ? _Poster(theme: t)
         : ValueListenableBuilder<ui.Image?>(
             valueListenable: frames,
-            builder: (_, img, __) => img == null ? _Poster(theme: t) : RawImage(image: img, fit: BoxFit.cover, filterQuality: FilterQuality.high),
+            builder: (_, img, __) => img == null
+                ? _Poster(theme: t)
+                : RawImage(
+                    image: img,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.high),
           );
-    return Transform(
-      alignment: Alignment.center,
-      transform: m,
-      child: Opacity(
-        opacity: opacity,
-        child: GestureDetector(
-          onTap: () => _select(i),
-          child: SizedBox(
-            width: cardW,
-            height: cardH,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: DecoratedBox(
+    return SizedBox(
+      width: cardW,
+      height: cardH,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: const [
+                  BoxShadow(
+                      color: Color(0xE6000000),
+                      blurRadius: 50,
+                      spreadRadius: -12,
+                      offset: Offset(0, 25)),
+                  BoxShadow(
+                      color: Color(0x99000000),
+                      blurRadius: 32,
+                      offset: Offset(0, 8)),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(fit: StackFit.expand, children: [
+                  picture(),
+                  const DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0xE6000000), blurRadius: 50, spreadRadius: -12, offset: Offset(0, 25)),
-                        BoxShadow(color: Color(0x99000000), blurRadius: 32, offset: Offset(0, 8)),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Stack(fit: StackFit.expand, children: [
-                        picture(),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [Color(0x1FFFFFFF), Color(0x0AFFFFFF), Color(0x00FFFFFF), Color(0x05000000), Color(0x28000000)],
-                              stops: [0, 0.25, 0.5, 0.75, 1],
-                            ),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.white.withValues(alpha: isCurrent ? 0.45 : 0.16), width: isCurrent ? 1.1 : 0.7),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0x1FFFFFFF),
+                          Color(0x0AFFFFFF),
+                          Color(0x00FFFFFF),
+                          Color(0x05000000),
+                          Color(0x28000000)
+                        ],
+                        stops: [0, 0.25, 0.5, 0.75, 1],
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  top: cardH,
-                  left: 0,
-                  width: cardW,
-                  height: cardH * 0.45,
-                  child: IgnorePointer(
-                    child: Opacity(
-                      opacity: isCurrent ? 0.65 : 0.45,
-                      child: Transform(
-                        alignment: Alignment.center,
-                        transform: Matrix4.diagonal3Values(1, -1, 1),
-                        child: ShaderMask(
-                          blendMode: BlendMode.dstIn,
-                          shaderCallback: (r) => const LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [Color(0xBFFFFFFF), Color(0x55FFFFFF), Color(0x00FFFFFF)],
-                            stops: [0, 0.35, 0.85],
-                          ).createShader(r),
-                          child: ClipRRect(borderRadius: BorderRadius.circular(16), child: picture()),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: cardH + 4,
-                  left: 0,
-                  width: cardW,
-                  height: 12,
-                  child: IgnorePointer(
-                    child: Opacity(
-                      opacity: isCurrent ? 0.6 : 0.35,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x0FFFFFFF), Color(0x1FFFFFFF), Color(0x00FFFFFF)],
-                            stops: [0, 0.4, 1],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                ]),
+              ),
             ),
           ),
-        ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: Colors.white
+                          .withValues(alpha: isCurrent ? 0.45 : 0.16),
+                      width: isCurrent ? 1.1 : 0.7),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: cardH,
+            left: 0,
+            width: cardW,
+            height: cardH * 0.45,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: isCurrent ? 0.65 : 0.45,
+                child: Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.diagonal3Values(1, -1, 1),
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (r) => const LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Color(0xBFFFFFFF),
+                        Color(0x55FFFFFF),
+                        Color(0x00FFFFFF)
+                      ],
+                      stops: [0, 0.35, 0.85],
+                    ).createShader(r),
+                    child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: picture()),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: cardH + 4,
+            left: 0,
+            width: cardW,
+            height: 12,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: isCurrent ? 0.6 : 0.35,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x0FFFFFFF),
+                        Color(0x1FFFFFFF),
+                        Color(0x00FFFFFF)
+                      ],
+                      stops: [0, 0.4, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -664,7 +780,9 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
               constraints: const BoxConstraints(minWidth: 90),
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: isCurrentlyPreviewed ? VColors.accentBlue : VColors.glassElevated,
+                color: isCurrentlyPreviewed
+                    ? VColors.accentBlue
+                    : VColors.glassElevated,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: const Color(0x4DFFFFFF), width: 0.8),
               ),
@@ -673,9 +791,16 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(isCurrentlyPreviewed ? Icons.check_rounded : Icons.visibility_rounded, size: 16, color: Colors.white),
+                    Icon(
+                        isCurrentlyPreviewed
+                            ? Icons.check_rounded
+                            : Icons.visibility_rounded,
+                        size: 16,
+                        color: Colors.white),
                     const SizedBox(width: 6),
-                    Text(isCurrentlyPreviewed ? 'Active' : 'Preview', style: VType.callout(color: Colors.white, weight: FontWeight.w600)),
+                    Text(isCurrentlyPreviewed ? 'Active' : 'Preview',
+                        style: VType.callout(
+                            color: Colors.white, weight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -690,8 +815,10 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
               final outcome = await store.buy(t);
               if (!mounted) return;
               setState(() => _buying = false);
-              await PurchaseNotice.show(context, outcome, bypassed: store.bypass);
-              if (outcome == PurchaseOutcome.purchased && mounted) widget.onApplyTheme(t);
+              await PurchaseNotice.show(context, outcome,
+                  bypassed: store.bypass);
+              if (outcome == PurchaseOutcome.purchased && mounted)
+                widget.onApplyTheme(t);
             },
             child: AnimatedContainer(
               duration: VMotion.fast,
@@ -706,13 +833,18 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
               child: Center(
                 widthFactor: 1,
                 child: _buying
-                    ? const CupertinoActivityIndicator(color: Colors.white, radius: 8)
+                    ? const CupertinoActivityIndicator(
+                        color: Colors.white, radius: 8)
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.lock_outline_rounded, size: 15, color: Colors.white),
+                          const Icon(Icons.lock_outline_rounded,
+                              size: 15, color: Colors.white),
                           const SizedBox(width: 6),
-                          Text('Unlock $price', style: VType.callout(color: Colors.white, weight: FontWeight.w600)),
+                          Text('Unlock $price',
+                              style: VType.callout(
+                                  color: Colors.white,
+                                  weight: FontWeight.w600)),
                         ],
                       ),
               ),
@@ -735,7 +867,9 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
           children: [
             const Icon(Icons.check_rounded, size: 18, color: Colors.white),
             const SizedBox(width: 6),
-            Text('Apply Theme', style: VType.callout(color: Colors.white, weight: FontWeight.w600)),
+            Text('Apply Theme',
+                style: VType.callout(
+                    color: Colors.white, weight: FontWeight.w600)),
           ],
         ),
       ),
@@ -763,15 +897,19 @@ class _TrackWheel extends StatefulWidget {
   State<_TrackWheel> createState() => _TrackWheelState();
 }
 
-class _TrackWheelState extends State<_TrackWheel> with SingleTickerProviderStateMixin {
+class _TrackWheelState extends State<_TrackWheel>
+    with SingleTickerProviderStateMixin {
   double get _rowH => widget.compactH ? 28.0 : 34.0;
   int get _rows => widget.compactH ? 3 : 5;
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 560));
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 560));
   double _from = 0, _to = 0, _drag = 0;
   bool _dragging = false;
 
   int get _n => widget.tracks.length;
-  double get _pos => _dragging ? _to - _drag / _rowH : _from + (_to - _from) * Curves.easeOutCubic.transform(_c.value);
+  double get _pos => _dragging
+      ? _to - _drag / _rowH
+      : _from + (_to - _from) * Curves.easeOutCubic.transform(_c.value);
   int _wrap(int i) => ((i % _n) + _n) % _n;
 
   @override
@@ -811,7 +949,8 @@ class _TrackWheelState extends State<_TrackWheel> with SingleTickerProviderState
   @override
   Widget build(BuildContext context) {
     final pos = _pos;
-    final base = VType.callout(color: Colors.white, weight: FontWeight.w500).copyWith(fontSize: widget.compactH ? 14 : 16, height: 1.2);
+    final base = VType.callout(color: Colors.white, weight: FontWeight.w500)
+        .copyWith(fontSize: widget.compactH ? 14 : 16, height: 1.2);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onVerticalDragStart: (_) => setState(() {
@@ -836,13 +975,19 @@ class _TrackWheelState extends State<_TrackWheel> with SingleTickerProviderState
             shaderCallback: (r) => const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+              colors: [
+                Color(0x00FFFFFF),
+                Color(0xFFFFFFFF),
+                Color(0xFFFFFFFF),
+                Color(0x00FFFFFF)
+              ],
               stops: [0, 0.3, 0.7, 1],
             ).createShader(r),
             child: Stack(
               clipBehavior: Clip.hardEdge,
               children: [
-                for (int i = 0; i < _n; i++) _row(i, _offset(i, pos), pos, base),
+                for (int i = 0; i < _n; i++)
+                  _row(i, _offset(i, pos), pos, base),
               ],
             ),
           ),
@@ -869,9 +1014,13 @@ class _TrackWheelState extends State<_TrackWheel> with SingleTickerProviderState
           child: Padding(
             padding: const EdgeInsets.only(right: 6),
             child: Icon(
-              enabled ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              enabled
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
               size: 14,
-              color: enabled ? (isCenter ? VColors.accentBlue : VColors.textSecondary) : VColors.textTertiary,
+              color: enabled
+                  ? (isCenter ? VColors.accentBlue : VColors.textSecondary)
+                  : VColors.textTertiary,
             ),
           ),
         ),
@@ -884,20 +1033,30 @@ class _TrackWheelState extends State<_TrackWheel> with SingleTickerProviderState
             style: base.copyWith(
               color: enabled ? Colors.white : VColors.textTertiary,
               decoration: enabled ? null : TextDecoration.lineThrough,
-              fontWeight: FontWeight.lerp(FontWeight.w400, FontWeight.w600, focus),
-              shadows: const [Shadow(color: Color(0x80000000), blurRadius: 8, offset: Offset(0, 2))],
+              fontWeight:
+                  FontWeight.lerp(FontWeight.w400, FontWeight.w600, focus),
+              shadows: const [
+                Shadow(
+                    color: Color(0x80000000),
+                    blurRadius: 8,
+                    offset: Offset(0, 2))
+              ],
             ),
           ),
         ),
         if (isCenter) ...[
           const SizedBox(width: 6),
-          const Icon(Icons.graphic_eq_rounded, size: 14, color: VColors.accentBlue),
+          const Icon(Icons.graphic_eq_rounded,
+              size: 14, color: VColors.accentBlue),
         ],
       ],
     );
     if (d > 0.04) {
       final sigma = 1.6 * d;
-      rowContent = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.decal), child: rowContent);
+      rowContent = ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(
+              sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.decal),
+          child: rowContent);
     }
     return Positioned(
       left: 0,
@@ -909,7 +1068,11 @@ class _TrackWheelState extends State<_TrackWheel> with SingleTickerProviderState
         child: Center(
           child: Opacity(
             opacity: (1 - 0.34 * d).clamp(0.15, 1.0),
-            child: Transform.scale(scale: 1 - 0.1 * d, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: rowContent)),
+            child: Transform.scale(
+                scale: 1 - 0.1 * d,
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: rowContent)),
           ),
         ),
       ),
@@ -925,7 +1088,10 @@ class _Poster extends StatelessWidget {
   Widget build(BuildContext context) {
     const empty = DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF030712), Colors.black]),
+        gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF030712), Colors.black]),
       ),
     );
     if (theme.assetPath.isEmpty) return empty;
@@ -946,7 +1112,8 @@ class _Poster extends StatelessWidget {
           fit: BoxFit.cover,
           filterQuality: FilterQuality.medium,
           gaplessPlayback: true,
-          frameBuilder: (_, child, frame, sync) => frame == null && !sync ? empty : child,
+          frameBuilder: (_, child, frame, sync) =>
+              frame == null && !sync ? empty : child,
           errorBuilder: (_, __, ___) => empty,
         );
       },

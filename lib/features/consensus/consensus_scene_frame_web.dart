@@ -15,6 +15,7 @@ class ConsensusSceneFrame extends StatefulWidget {
   final String html;
   final String payloadJson;
   final VoidCallback? onClose;
+  final VoidCallback? onOpenHistory;
   final ValueChanged<bool>? onLabelsChange;
   final ValueChanged<String>? onTabChange;
 
@@ -23,6 +24,7 @@ class ConsensusSceneFrame extends StatefulWidget {
     required this.html,
     required this.payloadJson,
     this.onClose,
+    this.onOpenHistory,
     this.onLabelsChange,
     this.onTabChange,
   });
@@ -77,6 +79,8 @@ class _ConsensusSceneFrameState extends State<ConsensusSceneFrame> {
       final value = (msg['payload'] is Map) ? (msg['payload'] as Map)['value'] : null;
       if (type == 'close') {
         widget.onClose?.call();
+      } else if (type == 'history') {
+        widget.onOpenHistory?.call();
       } else if (type == 'labels') {
         widget.onLabelsChange?.call(value == true);
       } else if (type == 'tab' && (value == 'dissent' || value == 'total')) {

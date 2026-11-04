@@ -101,6 +101,7 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
     <button class="consensus-back" id="btnConsensusBack" aria-label="Close consensus">&#8249;</button>
     <div class="consensus-title">CONSENSUS</div>
     <button class="labels-toggle" id="btnToggleLabels">LABELS</button>
+    <button class="labels-toggle" id="btnHistory" title="Agreement history">HISTORY</button>
   </div>
   <div class="consensus-score-big">
     <div class="consensus-score-num" id="consensusScoreNum">&ndash;/&ndash;</div>
@@ -499,6 +500,9 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
       render();
       notify('labels', { value: state.labels });
     });
+
+    var bHist = document.getElementById('btnHistory');
+    if (bHist) bHist.addEventListener('click', function(){ notify('history'); });
 
     var bDis = document.getElementById('tabDissent');
     if (bDis) bDis.addEventListener('click', function(){

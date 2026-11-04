@@ -50,7 +50,7 @@ class SgCard {
     if (t.contains('model') || t.contains('consensus') || t.contains('prompt')) return 'AI Engine';
     if (t.contains('market') || t.contains('imagine') || t.contains('remix')) return 'Discover';
     if (t.contains('ui') || t.contains('glass') || t.contains('ticker') || t.contains('mobile')) return 'Spatial UI';
-    return 'Workspace';
+    return 'Projects';
   }
 
   static String _inferCover(String seed) {
@@ -142,7 +142,7 @@ class SmartGenStore extends ChangeNotifier {
           id: 'seed_done_1',
           title: 'Hologram Account Persistence',
           subtitle: 'Sync active models, theme, and boards across launches.',
-          tag: 'Workspace',
+          tag: 'Projects',
           coverAsset: 'assets/wallpapers/8.webp',
           dueDate: 'Done',
           done: true,
@@ -175,7 +175,7 @@ class SmartGenStore extends ChangeNotifier {
           id: 'seed_rem_1',
           title: 'Review PRD 4 Changelog & Flags',
           subtitle: 'Confirm all 14 technical directives are flagged in sheet.',
-          tag: 'Workspace',
+          tag: 'Projects',
           coverAsset: 'assets/wallpapers/7.webp',
           dueDate: 'Today',
         ),

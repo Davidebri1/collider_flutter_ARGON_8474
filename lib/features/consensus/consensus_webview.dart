@@ -24,12 +24,14 @@ import '../../models/model_def.dart';
 /// (back / CONSENSUS / LABELS). Under each sphere is the model's name, written out.
 class ConsensusWebView extends StatefulWidget {
   final VoidCallback? onClose;
+  final VoidCallback? onOpenHistory;
   final Function(String modelId)? onModelSelected;
   final api.JobState? job;
 
   const ConsensusWebView({
     super.key,
     this.onClose,
+    this.onOpenHistory,
     this.onModelSelected,
     this.job,
   });
@@ -336,6 +338,7 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
               html: _html!,
               payloadJson: payload,
               onClose: widget.onClose,
+              onOpenHistory: widget.onOpenHistory,
               onLabelsChange: (v) => setState(() => _labels = v),
               onTabChange: (t) => setState(() => _tab = t),
             ),

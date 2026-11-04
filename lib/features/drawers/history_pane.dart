@@ -8,20 +8,42 @@ import '../../models/ticker_item.dart';
 import 'history_drawer.dart' show VHistoryRowsGrouped;
 
 /// History overlay pane with Windows 11-style side-by-side preview pane.
+///
+/// One list, one preview, and a focus selector over both: every conversation,
+/// one model's conversations, or the consensus history. The consensus tab is a
+/// view-only record of what went into each agreement map at that moment, so it
+/// never offers to reload anything.
 class HistoryPane extends StatefulWidget {
   final List<ConversationHistorySession> sessions;
+
+  /// Per-model conversations, keyed by model id.
+  final Map<String, List<ConversationHistorySession>> localSessions;
+
+  /// Every job the app knows about, so the consensus tab can list its snapshots.
+  final List<JobState> jobs;
+
   final JobState? Function(String id) job;
   final ValueChanged<ConversationHistorySession> onLoad;
   final VoidCallback onClose;
   final VoidCallback? onUpdated;
 
+  /// 'all', 'consensus', or 'm:<modelId>'.
+  final String initialFocus;
+
+  /// Opens the agreement map for a snapshot, view-only.
+  final ValueChanged<JobState>? onOpenConsensusJob;
+
   const HistoryPane({
     super.key,
     required this.sessions,
+    this.localSessions = const {},
+    this.jobs = const [],
     required this.job,
     required this.onLoad,
     required this.onClose,
     this.onUpdated,
+    this.initialFocus = 'all',
+    this.onOpenConsensusJob,
   });
 
   @override
@@ -29,10 +51,23 @@ class HistoryPane extends StatefulWidget {
 }
 
 class _HistoryPaneState extends State<HistoryPane> {
+  /// Consensus rows are sessions too, so the same list and the same grouping
+  /// serve them; this prefix is how a row is recognised as one.
+  static const _consPrefix = 'cjob:';
+
   final TextEditingController _search = Drafts.text('history.pane.search');
+  final GlobalKey _modelsKey = GlobalKey();
   String _q = '';
+  String _focus = 'all';
   ConversationHistorySession? _open;
+  JobState? _openConsensus;
   bool _previewInitDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus = widget.initialFocus;
+  }
 
   @override
   void dispose() {
@@ -49,6 +84,204 @@ class _HistoryPaneState extends State<HistoryPane> {
     }
   }
 
+  String _ago(DateTime t) {
+    final d = DateTime.now().difference(t);
+    if (d.inMinutes < 1) return 'just now';
+    if (d.inHours < 1) return '${d.inMinutes}m ago';
+    if (d.inDays < 1) return '${d.inHours}h ago';
+    if (d.inDays == 1) return 'Yesterday';
+    return '${d.inDays}d ago';
+  }
+
+  /// Past runs that actually produced an agreement, newest first.
+  List<JobState> get _consensusJobs {
+    final out = <JobState>[
+      for (final j in widget.jobs)
+        if (j.consensus.hasConsensus && !_isTrivial(j.prompt)) j,
+    ];
+    out.sort((a, b) => b.created.compareTo(a.created));
+    return out;
+  }
+
+  static bool _isTrivial(String p) {
+    final t = p.trim().toLowerCase();
+    return t.isEmpty ||
+        t == 'ok then' ||
+        t == 'hi' ||
+        t == 'hello' ||
+        t == 'test' ||
+        t.contains('what model are you') ||
+        t.contains('2+2');
+  }
+
+  /// Models that have at least one finished answer in history.
+  List<String> get _modelIds {
+    final ids = <String>{};
+    widget.localSessions.forEach((k, v) {
+      if (v.isNotEmpty) ids.add(k);
+    });
+    for (final j in widget.jobs) {
+      j.results.forEach((mid, r) {
+        if (r.status == 'done') ids.add(mid);
+      });
+    }
+    String label(String id) => ModelRoster.byId(id)?.label ?? id;
+    final out = ids.toList()..sort((a, b) => label(a).compareTo(label(b)));
+    return out;
+  }
+
+  String get _focusLabel {
+    if (_focus.startsWith('m:')) {
+      final id = _focus.substring(2);
+      return ModelRoster.byId(id)?.label ?? id;
+    }
+    return 'Models';
+  }
+
+  List<ConversationHistorySession> _visible() {
+    final q = _q.toLowerCase().trim();
+    bool match(ConversationHistorySession s) =>
+        q.isEmpty ||
+        s.title.toLowerCase().contains(q) ||
+        s.summary.toLowerCase().contains(q) ||
+        s.messages.any((m) => m.text.toLowerCase().contains(q));
+
+    if (_focus == 'consensus') {
+      return <ConversationHistorySession>[
+        for (final j in _consensusJobs)
+          ConversationHistorySession(
+            id: '$_consPrefix${j.id}',
+            title: j.prompt,
+            relativeTime: _ago(j.created),
+            timestamp: j.created,
+            summary: j.consensus.line.isNotEmpty
+                ? j.consensus.line
+                : j.consensus.summary,
+            modelIds: j.results.keys.toList(),
+            messages: const [],
+          ),
+      ].where(match).toList();
+    }
+    if (_focus.startsWith('m:')) {
+      final list = widget.localSessions[_focus.substring(2)] ??
+          const <ConversationHistorySession>[];
+      return list.where(match).toList();
+    }
+    return widget.sessions.where(match).toList();
+  }
+
+  void _selectModel(String? id) {
+    setState(() {
+      _focus = id == null ? 'all' : 'm:$id';
+      _open = null;
+      _openConsensus = null;
+    });
+  }
+
+  void _openModelMenu() {
+    final box = _modelsKey.currentContext?.findRenderObject() as RenderBox?;
+    final origin = box == null
+        ? const Offset(80, 120)
+        : box.localToGlobal(Offset.zero) + Offset(0, box.size.height);
+    showVMenu(context, origin, [
+      VMenuItem(
+        Icons.clear_all_rounded,
+        'All models',
+        () => _selectModel(null),
+        checked: !_focus.startsWith('m:'),
+      ),
+      for (final id in _modelIds)
+        VMenuItem(
+          Icons.circle,
+          ModelRoster.byId(id)?.label ?? id,
+          () => _selectModel(id),
+          checked: _focus == 'm:$id',
+        ),
+    ], align: VMenuAlign.start, maxWidth: 220);
+  }
+
+  Widget _focusChip(String label, String value) {
+    final on = _focus == value;
+    return VPress(
+      onTap: () => setState(() {
+        _focus = value;
+        _open = null;
+        _openConsensus = null;
+      }),
+      child: AnimatedContainer(
+        duration: VMotion.fast,
+        height: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: on ? const Color(0x29FFFFFF) : Colors.transparent,
+          borderRadius: BorderRadius.circular(VRadius.full),
+        ),
+        child: Text(
+          label,
+          style: VType.callout(
+            weight: FontWeight.w600,
+            color: on ? VColors.textPrimary : VColors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _focusBar() {
+    final onModel = _focus.startsWith('m:');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(VSpace.sm, 0, VSpace.sm, VSpace.xs),
+      child: Row(
+        children: [
+          _focusChip('All', 'all'),
+          const SizedBox(width: 4),
+          _focusChip('Consensus', 'consensus'),
+          const Spacer(),
+          VPress(
+            key: _modelsKey,
+            onTap: _openModelMenu,
+            child: AnimatedContainer(
+              duration: VMotion.fast,
+              height: 26,
+              padding: const EdgeInsets.fromLTRB(9, 0, 7, 0),
+              decoration: BoxDecoration(
+                color: onModel ? const Color(0x29FFFFFF) : Colors.transparent,
+                borderRadius: BorderRadius.circular(VRadius.full),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 104),
+                    child: Text(
+                      _focusLabel,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: VType.callout(
+                        weight: FontWeight.w600,
+                        color: onModel
+                            ? VColors.textPrimary
+                            : VColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(Icons.expand_more_rounded,
+                      size: 16,
+                      color: onModel
+                          ? VColors.textPrimary
+                          : VColors.textTertiary),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -57,12 +290,10 @@ class _HistoryPaneState extends State<HistoryPane> {
     final listW = wide ? (size.width * 0.28).clamp(260.0, 340.0) : (size.width - 88).clamp(240.0, 300.0);
     final previewW = wide ? (size.width * 0.30).clamp(280.0, 380.0) : listW;
     final h = (size.height * (wide ? 0.38 : 0.44)).clamp(250.0, 390.0);
-    final q = _q.toLowerCase();
-    final sessions = widget.sessions
-        .where((s) => q.isEmpty || s.title.toLowerCase().contains(q) || s.summary.toLowerCase().contains(q))
-        .toList();
+    final sessions = _visible();
     _syncPreviewParam(sessions);
     final open = _open;
+    final consensusOpen = _openConsensus;
 
     final list = SizedBox(
       width: listW,
@@ -77,20 +308,73 @@ class _HistoryPaneState extends State<HistoryPane> {
               VCircleButton(icon: Icons.close_rounded, size: 30, tooltip: 'Close', onTap: widget.onClose),
             ]),
           ),
+          _focusBar(),
           Padding(
             padding: const EdgeInsets.fromLTRB(VSpace.sm, 0, VSpace.sm, VSpace.xs),
             child: VSearchField(controller: _search, hint: 'Search', onChanged: (v) => setState(() => _q = v.trim())),
           ),
           Expanded(
-            child: VHistoryRowsGrouped(
-              sessions: sessions,
-              selectedId: open?.id,
-              onSelect: (s) => setState(() => _open = identical(_open, s) && wide ? null : s),
-            ),
+            child: sessions.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(VSpace.md),
+                      child: Text(
+                        _focus == 'consensus'
+                            ? 'No agreements yet.'
+                            : (_focus.startsWith('m:')
+                                ? 'No conversations with this model yet.'
+                                : 'No conversations yet.'),
+                        textAlign: TextAlign.center,
+                        style: VType.callout(color: VColors.textSecondary),
+                      ),
+                    ),
+                  )
+                : VHistoryRowsGrouped(
+                    sessions: sessions,
+                    selectedId: open?.id ??
+                        (consensusOpen == null ? null : '$_consPrefix${consensusOpen.id}'),
+                    onSelect: (s) {
+                      if (s.id.startsWith(_consPrefix)) {
+                        final j = widget.job(s.id.substring(_consPrefix.length));
+                        if (j != null) {
+                          setState(() {
+                            _openConsensus = j;
+                            _open = null;
+                          });
+                        }
+                        return;
+                      }
+                      setState(() {
+                        _openConsensus = null;
+                        _open = identical(_open, s) && wide ? null : s;
+                      });
+                    },
+                  ),
           ),
         ],
       ),
     );
+
+    final Widget? preview = consensusOpen != null
+        ? _ConsensusPreview(
+            key: ValueKey('c-${consensusOpen.id}'),
+            job: consensusOpen,
+            compact: !wide,
+            onBack: () => setState(() => _openConsensus = null),
+            onOpenMap: widget.onOpenConsensusJob == null
+                ? null
+                : () => widget.onOpenConsensusJob!(consensusOpen),
+          )
+        : (open == null
+            ? null
+            : _Preview(
+                key: ValueKey(open.id),
+                session: open,
+                job: widget.job(open.id),
+                onLoad: () => widget.onLoad(open),
+                onBack: wide ? null : () => setState(() => _open = null),
+                onUpdated: widget.onUpdated,
+              ));
 
     Widget pane;
     if (wide) {
@@ -100,40 +384,24 @@ class _HistoryPaneState extends State<HistoryPane> {
           duration: VMotion.base,
           curve: Curves.easeOutCubic,
           alignment: Alignment.centerLeft,
-          child: open == null
+          child: preview == null
               ? const SizedBox(height: 0)
               : Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(width: 0.5, height: h, color: VColors.borderLight),
-                  SizedBox(
-                    width: previewW,
-                    height: h,
-                    child: _Preview(
-                      key: ValueKey(open.id),
-                      session: open,
-                      job: widget.job(open.id),
-                      onLoad: () => widget.onLoad(open),
-                      onUpdated: widget.onUpdated,
-                    ),
-                  ),
+                  SizedBox(width: previewW, height: h, child: preview),
                 ]),
         ),
       ]);
     } else {
       pane = AnimatedSwitcher(
         duration: VMotion.base,
-        child: open == null
+        child: preview == null
             ? KeyedSubtree(key: const ValueKey('list'), child: list)
             : SizedBox(
-                key: ValueKey(open.id),
+                key: ValueKey(preview.key),
                 width: listW,
                 height: h,
-                child: _Preview(
-                  session: open,
-                  job: widget.job(open.id),
-                  onLoad: () => widget.onLoad(open),
-                  onBack: () => setState(() => _open = null),
-                  onUpdated: widget.onUpdated,
-                ),
+                child: preview,
               ),
       );
     }
@@ -155,6 +423,179 @@ class _HistoryPaneState extends State<HistoryPane> {
             child: VGlass(material: VMaterial.modal, radius: VRadius.card, child: pane),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// A read-only record of one agreement: the inputs that fed the map at the
+/// time, and the result it produced. Nothing here can be reloaded.
+class _ConsensusPreview extends StatelessWidget {
+  final JobState job;
+  final bool compact;
+  final VoidCallback onBack;
+  final VoidCallback? onOpenMap;
+
+  const _ConsensusPreview({
+    super.key,
+    required this.job,
+    required this.onBack,
+    this.onOpenMap,
+    this.compact = false,
+  });
+
+  Widget _question(String q) => Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8, left: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: VColors.fillActive,
+            borderRadius: BorderRadius.circular(VRadius.row),
+          ),
+          child: Text(q, style: VType.body(weight: FontWeight.w500)),
+        ),
+      );
+
+  Widget _inputCard(String mid, ModelResult r) {
+    final def = ModelRoster.byId(mid);
+    final c = def?.providerColor ?? VColors.textSecondary;
+    final body = r.essence.isNotEmpty ? r.essence : r.text;
+    final links = job.consensus.chains[mid] ?? 0;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [
+          Color.alphaBlend(c.withValues(alpha: 0.18), VColors.fillRow),
+          Color.alphaBlend(c.withValues(alpha: 0.06), VColors.fillRow),
+        ]),
+        borderRadius: BorderRadius.circular(VRadius.row),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text(
+              def?.label ?? mid,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.fade,
+              style: VType.caption(color: VColors.textSecondary, weight: FontWeight.w500),
+            ),
+          ),
+          if (links > 0)
+            Text('$links links',
+                style: VType.caption(color: VColors.textTertiary, weight: FontWeight.w500)),
+        ]),
+        const SizedBox(height: 4),
+        Text(
+          body,
+          maxLines: 6,
+          overflow: TextOverflow.ellipsis,
+          style: VType.callout(weight: FontWeight.w400).copyWith(fontSize: 11, height: 1.4),
+        ),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = job.consensus;
+    final inputs = [
+      for (final e in job.results.entries)
+        if (e.value.status == 'done' &&
+            (e.value.essence.isNotEmpty || e.value.text.isNotEmpty))
+          e,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(VSpace.xs, VSpace.sm, VSpace.sm, VSpace.xs),
+          child: Row(children: [
+            if (compact)
+              VCircleButton(icon: Icons.chevron_left_rounded, size: 30, onTap: onBack)
+            else
+              const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                job.prompt,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+                style: VType.callout(weight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0x1FFFFFFF),
+                borderRadius: BorderRadius.circular(VRadius.full),
+              ),
+              child: Text('Snapshot',
+                  style: VType.caption(color: VColors.textSecondary, weight: FontWeight.w600)),
+            ),
+          ]),
+        ),
+        Expanded(
+          child: VFadeScroll(
+            padding: const EdgeInsets.fromLTRB(VSpace.sm, VSpace.xxs, VSpace.sm, VSpace.sm),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              _question(job.prompt),
+              if (c.summary.isNotEmpty || c.score.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                  decoration: BoxDecoration(
+                    color: VColors.fillRow,
+                    borderRadius: BorderRadius.circular(VRadius.row),
+                    border: Border.all(color: VColors.borderLight, width: 0.5),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if (c.score.isNotEmpty) ...[
+                      Text(c.score,
+                          style: VType.caption(
+                              color: VColors.textSecondary, weight: FontWeight.w700)),
+                      const SizedBox(height: 4),
+                    ],
+                    if (c.summary.isNotEmpty)
+                      MdText(c.summary, style: VType.body(weight: FontWeight.w500)),
+                  ]),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 4, 2, 6),
+                child: Text('Inputs at the time',
+                    style: VType.caption(color: VColors.textTertiary, weight: FontWeight.w600)),
+              ),
+              for (final e in inputs) _inputCard(e.key, e.value),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 2, 2, 2),
+                child: Text(
+                  'View only. This records the field and its inputs as they were; it cannot be reloaded.',
+                  style: VType.caption(color: VColors.textTertiary),
+                ),
+              ),
+            ]),
+          ),
+        ),
+        if (onOpenMap != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(VSpace.sm, 0, VSpace.sm, VSpace.sm),
+            child: VPress(
+              onTap: onOpenMap,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: VColors.fillActive,
+                  borderRadius: BorderRadius.circular(VRadius.full),
+                ),
+                child: Text('View agreement map',
+                    style: VType.caption(color: Colors.white, weight: FontWeight.w600)),
+              ),
+            ),
+          ),
       ],
     );
   }

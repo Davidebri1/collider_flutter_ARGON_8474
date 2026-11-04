@@ -4,6 +4,7 @@ class ConsensusSceneFrame extends StatelessWidget {
   final String html;
   final String payloadJson;
   final VoidCallback? onClose;
+  final VoidCallback? onOpenHistory;
   final ValueChanged<bool>? onLabelsChange;
   final ValueChanged<String>? onTabChange;
 
@@ -12,6 +13,7 @@ class ConsensusSceneFrame extends StatelessWidget {
     required this.html,
     required this.payloadJson,
     this.onClose,
+    this.onOpenHistory,
     this.onLabelsChange,
     this.onTabChange,
   });
