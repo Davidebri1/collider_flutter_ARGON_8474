@@ -83,7 +83,12 @@ class SettingsDrawer extends StatefulWidget {
   final ValueChanged<bool> onAutosave;
   final VoidCallback onOpenPurchased;
   final VoidCallback onOpenUpgrade;
-  final VoidCallback? onOpenLaunchConfigurator;
+
+  /// Appearance: the wallpaper and live scenes the canvas wears.
+  final VoidCallback? onOpenThemes;
+
+  /// Sound: the ambient library.
+  final VoidCallback? onOpenMusic;
 
   const SettingsDrawer({
     super.key,
@@ -94,7 +99,8 @@ class SettingsDrawer extends StatefulWidget {
     required this.onAutosave,
     required this.onOpenPurchased,
     required this.onOpenUpgrade,
-    this.onOpenLaunchConfigurator,
+    this.onOpenThemes,
+    this.onOpenMusic,
   });
 
   @override
@@ -231,6 +237,24 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             ],
           ),
         ),
+      );
+
+  /// A group of related rows under a small header, the way every desktop and phone
+  /// preferences screen groups them.
+  Widget _section(String title, List<Widget> rows) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(
+              title.toUpperCase(),
+              style: VType.metaCaption(color: VColors.textTertiary)
+                  .copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.9),
+            ),
+          ),
+          for (final r in rows) r,
+        ],
       );
 
   Widget _authButton(IconData icon, String label, Color accent, VoidCallback onTap) => Padding(
@@ -428,12 +452,17 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
           onTap: w.onClose,
           child: const SizedBox.expand(),
         ),
-        Center(
+        Align(
+          // On a phone the panel floats in the free air above the ticker, so it
+          // never sits on top of the conversation.
+          alignment: MediaQuery.sizeOf(context).width < 700
+              ? const Alignment(0, -0.55)
+              : Alignment.center,
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 260, maxWidth: 316, maxHeight: 460),
+                constraints: const BoxConstraints(minWidth: 216, maxWidth: 248, maxHeight: 320),
                 child: GestureDetector(
                   onTap: () {},
                   child: ShaderMask(
@@ -454,7 +483,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                       children: [
                         _tabs(),
                         SizedBox(
-                          height: 168,
+                          height: 236,
                           child: EdgeFade(
                             fadeHeight: 16,
                             child: SingleChildScrollView(
@@ -464,23 +493,37 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: [
-                                        if (w.onOpenLaunchConfigurator != null)
-                                          _link(
-                                            'Launch Configurator',
-                                            w.onOpenLaunchConfigurator!,
-                                            badge: 'Host & settings',
-                                            badgeColor: VColors.accentTeal,
+                                        _section('Privacy', [
+                                          _row(
+                                            'Incognito Session',
+                                            VToggle(value: w.incognito, onChanged: w.onIncognito),
+                                            sub: 'No server history, no disk trace',
                                           ),
-                                        _row(
-                                          'Incognito Session',
-                                          VToggle(value: w.incognito, onChanged: w.onIncognito),
-                                          sub: 'Zero server history or disk trace',
-                                        ),
-                                        _row(
-                                          'Auto-Save to History',
-                                          VToggle(value: w.autosave, onChanged: w.incognito ? null : w.onAutosave),
-                                          sub: 'Persist threads & Smart Gen synthesis',
-                                        ),
+                                          _row(
+                                            'Auto-Save to History',
+                                            VToggle(value: w.autosave,
+                                                onChanged: w.incognito ? null : w.onAutosave),
+                                            sub: 'Keep threads and Smart Gen synthesis',
+                                          ),
+                                        ]),
+                                        const SizedBox(height: 16),
+                                        _section('Appearance', [
+                                          if (w.onOpenThemes != null)
+                                            _link('Wallpaper & Live Scenes', w.onOpenThemes!),
+                                        ]),
+                                        const SizedBox(height: 16),
+                                        _section('Sound', [
+                                          if (w.onOpenMusic != null)
+                                            _link('Ambient Library', w.onOpenMusic!),
+                                        ]),
+                                        const SizedBox(height: 16),
+                                        _section('About', [
+                                          _row(
+                                            'Collider',
+                                            Text('1.0.0', style: VType.caption(color: VColors.textSecondary)),
+                                            sub: 'Gemini 8474 build',
+                                          ),
+                                        ]),
                                         _row(
                                           'Spatial Light Emittance',
                                           const VToggle(value: true),

@@ -34,6 +34,26 @@ ASSET_DIRS = [
     (os.path.join(ROOT, "assets", "html"), "assets/html"),
 ]
 
+# The Cupertino icon font ships inside the cupertino_icons package. The engine
+# asks for it as "packages/cupertino_icons/CupertinoIcons", so it has to sit in
+# the bundle under that path or every Cupertino glyph renders as a tofu box.
+def _find_cupertino_font():
+    roots = [
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Pub", "Cache", "hosted", "pub.dev"),
+        os.path.join(os.path.expanduser("~"), "AppData", "Local", "Pub", "Cache", "hosted", "pub.dev"),
+    ]
+    for root in roots:
+        if not os.path.isdir(root):
+            continue
+        for name in sorted(os.listdir(root), reverse=True):
+            if not name.startswith("cupertino_icons-"):
+                continue
+            candidate = os.path.join(root, name, "assets", "CupertinoIcons.ttf")
+            if os.path.isfile(candidate):
+                return candidate
+    return None
+
+
 # The icon font and the fallback face the engine wants when a glyph is unknown.
 FONTS = [
     (
@@ -47,6 +67,16 @@ FONTS = [
         "Roboto",
     ),
 ]
+
+_cupertino = _find_cupertino_font()
+if _cupertino:
+    FONTS.append((
+        _cupertino,
+        "packages/cupertino_icons/assets/CupertinoIcons.ttf",
+        "packages/cupertino_icons/CupertinoIcons",
+    ))
+else:
+    print("skip CupertinoIcons: no cupertino_icons package found in the pub cache")
 
 
 # --- StandardMessageCodec (Flutter's binary encoding) ------------------------

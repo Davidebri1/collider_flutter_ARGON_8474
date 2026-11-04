@@ -349,6 +349,38 @@ class ColliderApi {
     }
   }
 
+  /// Writes the configuration to the file on the server: the configurator's
+  /// "Save to config file" and "Save all to config file".
+  Future<bool> saveConfig({
+    required String host,
+    required List<Map<String, dynamic>> providers,
+    required Map<String, dynamic> settings,
+  }) async {
+    try {
+      final r = await _dio.post('$_base/api/config', data: {
+        'host': host,
+        'providers': providers,
+        'settings': settings,
+      });
+      return (r.data as Map?)?['ok'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Puts the shipped defaults back, for one group or for every group, and gives
+  /// back the configuration as it now stands.
+  Future<Map<String, dynamic>?> restoreDefaults({String? group}) async {
+    try {
+      final r = await _dio.post('$_base/api/config/defaults', data: {
+        if (group != null && group.isNotEmpty) 'group': group,
+      });
+      return (r.data as Map?)?.cast<String, dynamic>();
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// The Launch button: saves every field and moves Collider to the host the user chose.
   /// Gives back the URL now serving the app, or null when the host was refused.
   Future<Map<String, dynamic>?> launch(Map<String, dynamic> payload) async {

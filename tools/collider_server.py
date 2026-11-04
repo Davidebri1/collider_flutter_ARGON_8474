@@ -1760,6 +1760,24 @@ class Handler(SimpleHTTPRequestHandler):
         _extend_roster()
         return {"ok": True, "uses": [uses(r) for r in CONFIG["api_providers_and_keys"]]}
 
+    def _config_defaults(self, b):
+        """Put the shipped defaults back, for one group or for every group."""
+        group = str(b.get("group") or "").strip()
+        defaults = settings_defaults()
+        cfg = dict(CONFIG)
+        if group:
+            if group in defaults:
+                cfg[group] = defaults[group]
+        else:
+            for k, v in defaults.items():
+                cfg[k] = v
+        apply_settings(cfg)
+        ccfg.save(DATA, cfg)
+        CONFIG.clear()
+        CONFIG.update(cfg)
+        _extend_roster()
+        return build_form_initial(PORT)
+
     def _launch(self, b):
         """The Launch button: save every field, then serve Collider on the host the user chose."""
         try:
@@ -1791,6 +1809,8 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if p == "/api/config":
                 return self._json(self._config_save(self._body()))
+            if p == "/api/config/defaults":
+                return self._json(self._config_defaults(self._body()))
             if p == "/api/launch":
                 return self._json(self._launch(self._body()))
             if p == "/api/ask":

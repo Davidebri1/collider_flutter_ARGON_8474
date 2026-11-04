@@ -257,7 +257,9 @@ class _SummaryTabState extends State<_SummaryTab> {
     final item = widget.item;
     final hue = item.modelDef.providerColor;
     final content = _summaryWidth > _headWidth ? _summaryWidth : _headWidth;
-    final width = (content + _gutter + _gap + _pad).clamp(168.0, widget.maxWidth);
+    // A tab may run wider than the window it sits in: the tape scrolls, and a summary is
+    // never cut to fit (R10).
+    final width = (content + _gutter + _gap + _pad).clamp(168.0, 520.0);
     final focused = widget.focused;
     final muted = widget.muted;
 

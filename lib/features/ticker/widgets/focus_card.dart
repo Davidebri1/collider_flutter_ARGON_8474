@@ -73,7 +73,7 @@ class _FocusCardState extends State<FocusCard> with SingleTickerProviderStateMix
           child: VGlass(
             radius: VRadius.card,
             material: VMaterial.resting,
-            fill: widget.fill ?? const Color(0x3310141E),
+            fill: widget.fill ?? const Color(0x33121415),
             padding: widget.padding,
             child: Column(
               mainAxisSize: MainAxisSize.max,

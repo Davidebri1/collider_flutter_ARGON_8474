@@ -44,6 +44,15 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
   List<Map<String, dynamic>> _models = [];
   List<Map<String, dynamic>> _catalog = [];
   Map<String, dynamic> _settings = {};
+
+  /// The models the server holds, so nobody ever has to look a name up.
+  List<Map<String, dynamic>> _modelCatalog = [];
+
+  /// A written-in value, in place of a choice. While one is set it wins.
+  final Map<String, String> _overrides = {};
+  final Set<String> _editing = {};
+  final Map<String, TextEditingController> _overrideCtl = {};
+  String? _status;
   final Set<String> _open = {};
 
   @override
@@ -75,6 +84,7 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
       _providers = _asMapList(cfg['providers']);
       _models = _asMapList(settings['ticker_response_models']);
       _catalog = _asMapList(cfg['key_catalog']);
+      _modelCatalog = _asMapList(cfg['model_catalog']);
       _settings = settings;
       _loading = false;
     });
@@ -184,13 +194,13 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
     return Align(
       alignment: phone ? Alignment.bottomCenter : Alignment.centerRight,
       child: Padding(
-        padding: phone ? EdgeInsets.zero : const EdgeInsets.all(16),
+        padding: phone ? const EdgeInsets.fromLTRB(12, 12, 12, 96) : const EdgeInsets.all(16),
         child: VGlass(
           material: VMaterial.modal,
           radius: VRadius.card,
           child: SizedBox(
-            width: phone ? size.width : 460,
-            height: phone ? size.height * 0.94 : size.height * 0.9,
+            width: phone ? 340.0 : 460.0,
+            height: phone ? size.height * 0.78 : size.height * 0.9,
             child: Column(
               children: [
                 _header(),
@@ -251,26 +261,66 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
           color: Color(0x22000000),
           border: Border(top: BorderSide(color: VColors.borderSubtle)),
         ),
-        child: Row(children: [
-          Expanded(child: VPress(onTap: widget.onClose, minHitSize: 44, child: _ghost('Not now'))),
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 2,
-            child: VPress(
-              onTap: _busy ? null : _launch,
-              minHitSize: 44,
-              child: Container(
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: VColors.accentBlue,
-                  borderRadius: BorderRadius.circular(VRadius.row),
-                  boxShadow: VShadow.emissive(VColors.accentBlue, intensity: 0.45),
+        child: Column(children: [
+          if (_status != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(children: [
+                const Icon(Icons.check_circle_outline_rounded, size: 14, color: VColors.accentGreen),
+                const SizedBox(width: 6),
+                Expanded(child: Text(_status!, style: VType.caption(color: VColors.textSecondary))),
+              ]),
+            ),
+          Row(children: [
+            Expanded(child: VPress(onTap: widget.onClose, minHitSize: 44, child: _ghost('Not now'))),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 2,
+              child: VPress(
+                onTap: _busy ? null : () => _saveEntry(),
+                minHitSize: 44,
+                child: Container(
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: VColors.fillActive,
+                    borderRadius: BorderRadius.circular(VRadius.row),
+                    border: Border.all(color: VColors.borderSubtle, width: 0.6),
+                  ),
+                  child: Text(_busy ? 'Working…' : 'Save all to config file',
+                      style: VType.headline(color: VColors.textPrimary)),
                 ),
-                child: Text(_busy ? 'Launching…' : 'Launch', style: VType.headline(color: Colors.white)),
               ),
             ),
-          ),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: VPress(
+                onTap: _busy ? null : () => _restoreDefaults(),
+                minHitSize: 44,
+                child: _ghost('Restore defaults'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 2,
+              child: VPress(
+                onTap: _busy ? null : _launch,
+                minHitSize: 44,
+                child: Container(
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: VColors.accentBlue,
+                    borderRadius: BorderRadius.circular(VRadius.row),
+                    boxShadow: VShadow.emissive(VColors.accentBlue, intensity: 0.45),
+                  ),
+                  child: Text(_busy ? 'Launching…' : 'Launch', style: VType.headline(color: Colors.white)),
+                ),
+              ),
+            ),
+          ]),
         ]),
       );
 
@@ -365,10 +415,22 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
               _input('$id.ep', '${p['api_endpoint_url'] ?? ''}', (v) => p['api_endpoint_url'] = v),
               const SizedBox(height: 8),
               _label('API key'),
-              _input('$id.key', key, (v) => p['api_key'] = v, obscure: !_revealKeys),
+              Row(children: [
+                Expanded(child: _valueChip(_revealKeys ? key : _mask(key), () => _pickKey(id, p))),
+                const SizedBox(width: 6),
+                _iconButton(Icons.edit_outlined, 'Write in a key', () => _editOverride('$id.key', key)),
+              ]),
+              if (_editing.contains('$id.key')) _overrideField('$id.key', key, (v) => p['api_key'] = v),
               const SizedBox(height: 8),
-              _label('Extra model ids'),
-              _input('$id.models', '${p['extra_model_ids'] ?? ''}', (v) => p['extra_model_ids'] = v),
+              _label('Models on this key'),
+              Row(children: [
+                Expanded(child: _valueChip('${p['extra_model_ids'] ?? ''}', () => _pickModels(id, p))),
+                const SizedBox(width: 6),
+                _iconButton(Icons.edit_outlined, 'Write in model ids',
+                    () => _editOverride('$id.models', '${p['extra_model_ids'] ?? ''}')),
+              ]),
+              if (_editing.contains('$id.models'))
+                _overrideField('$id.models', '${p['extra_model_ids'] ?? ''}', (v) => p['extra_model_ids'] = v),
               const SizedBox(height: 10),
               Row(children: [
                 _pill(_revealKeys ? 'Hide keys' : 'Show keys', Icons.visibility_rounded,
@@ -382,10 +444,105 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
     );
   }
 
+  /// Picks a key from the catalog the server already holds: nobody has to go
+  /// and find one.
+  void _pickKey(String id, Map<String, dynamic> p) {
+    final items = <(String, String, VoidCallback)>[];
+    for (final k in _catalog) {
+      final provider = k['provider_name'].toString();
+      final label = k['label'].toString();
+      items.add((
+        label.isEmpty ? provider : label,
+        provider,
+        () => setState(() {
+          p['api_key'] = k['api_key'].toString();
+          p['api_endpoint_url'] = k['api_endpoint_url'].toString();
+          p['provider_name'] = provider;
+          p['extra_model_ids'] = k['extra_model_ids'].toString();
+          p['purpose_in_app'] = k['consequence'].toString();
+        }),
+      ));
+    }
+    items.add((
+      'Write in a key…',
+      'Type the key yourself, in place of a choice',
+      () => _editOverride('$id.key', p['api_key'].toString()),
+    ));
+    _openPicker('API key', items);
+  }
+
+  /// Picks the models a key may answer for: the catalog the server holds, one
+  /// tap each.
+  void _pickModels(String id, Map<String, dynamic> p) {
+    final chosen =
+        p['extra_model_ids'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toSet();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xF01A1E28),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(VRadius.card))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+            children: [
+              Text('Models on this key', style: VType.title2()),
+              const SizedBox(height: 2),
+              Text('Pick the models this key may answer for.', style: VType.caption(color: VColors.textTertiary)),
+              const SizedBox(height: 10),
+              for (final c in _modelCatalog)
+                VPress(
+                  minHitSize: 44,
+                  onTap: () => setSheet(() {
+                    final mid = c['model_id'].toString();
+                    if (chosen.contains(mid)) {
+                      chosen.remove(mid);
+                    } else {
+                      chosen.add(mid);
+                    }
+                  }),
+                  child: Row(children: [
+                    Icon(
+                      chosen.contains(c['model_id'].toString())
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
+                      size: 18,
+                      color: VColors.accentBlue,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        c['display_name'].toString().isEmpty
+                            ? c['model_id'].toString()
+                            : c['display_name'].toString(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: VType.callout(color: VColors.textPrimary),
+                      ),
+                    ),
+                  ]),
+                ),
+              const SizedBox(height: 12),
+              VPress(
+                minHitSize: 44,
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  setState(() => p['extra_model_ids'] = chosen.join(', '));
+                },
+                child: _ghost('Use these models'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // ---- ticker models -------------------------------------------------------
 
   Widget _modelsCard() => _card([
-        _cardHead('Ticker response models', 'One model per tab on the ticker tape.'),
+        _cardHead('Ticker response models', 'One model per tab on the ticker tape.',
+            trailing: _pill('Add model', Icons.add_rounded, _addModelFromCatalog)),
         const SizedBox(height: 8),
         for (var i = 0; i < _models.length; i++) _modelRow(i, _models[i]),
       ]);
@@ -424,18 +581,76 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _label('Model'),
+              Row(children: [
+                Expanded(child: _valueChip('${m['model_id'] ?? ''}', () => _pickTickerModel(id, m))),
+                const SizedBox(width: 6),
+                _iconButton(Icons.edit_outlined, 'Write in a model id',
+                    () => _editOverride('$id.model_id', '${m['model_id'] ?? ''}')),
+              ]),
+              if (_editing.contains('$id.model_id'))
+                _overrideField('$id.model_id', '${m['model_id'] ?? ''}', (v) => m['model_id'] = v),
               for (final f in m.entries)
                 if (f.key != 'model_id') ...[
-                  _label(_human(f.key)),
-                  _input('$id.${f.key}', '${f.value ?? ''}', (v) => m[f.key] = v),
                   const SizedBox(height: 8),
+                  _label(_human(f.key)),
+                  Row(children: [
+                    Expanded(
+                      child: _valueChip('${f.value ?? ''}',
+                          () => _pickValue('$id.${f.key}', '${f.key}', f.value, (v) => m[f.key] = v)),
+                    ),
+                    const SizedBox(width: 6),
+                    _iconButton(Icons.save_outlined, 'Save to config file', () => _saveEntry()),
+                  ]),
+                  if (_editing.contains('$id.${f.key}'))
+                    _overrideField('$id.${f.key}', '${f.value ?? ''}', (v) => m[f.key] = v),
                 ],
-              _label('model id'),
-              _input('$id.model_id', '${m['model_id'] ?? ''}', (v) => m['model_id'] = v),
             ]),
           ),
       ]),
     );
+  }
+
+  void _addModelFromCatalog() {
+    final items = <(String, String, VoidCallback)>[];
+    for (final c in _modelCatalog) {
+      final mid = c['model_id'].toString();
+      if (mid.isEmpty) continue;
+      final name = c['display_name'].toString().isEmpty ? mid : c['display_name'].toString();
+      items.add((name, mid, () => setState(() {
+            _models.add({
+              'model_id': mid,
+              'display_name': c['display_name'],
+              'ticker_badge': c['ticker_badge'],
+              'badge_color_hex': c['badge_color_hex'],
+              'consequence': c['consequence'],
+            });
+          })));
+    }
+    _openPicker('Add a model to the ticker', items);
+  }
+
+  void _pickTickerModel(String id, Map<String, dynamic> m) {
+    final items = <(String, String, VoidCallback)>[];
+    for (final c in _modelCatalog) {
+      final mid = c['model_id'].toString();
+      if (mid.isEmpty) continue;
+      final name = c['display_name'].toString().isEmpty ? mid : c['display_name'].toString();
+      final creator = c['model_creator'].toString();
+      items.add((name, creator.isEmpty ? mid : creator + ' · ' + mid, () => setState(() {
+            m['model_id'] = mid;
+            m['display_name'] = c['display_name'];
+            m['ticker_badge'] = c['ticker_badge'];
+            m['badge_color_hex'] = c['badge_color_hex'];
+            m['consequence'] = c['consequence'];
+          })));
+    }
+    items.add((
+      'Write in a model id…',
+      'Type it yourself, in place of a choice',
+      () => _editOverride('$id.model_id', m['model_id'].toString()),
+    ));
+    _openPicker('Model', items);
   }
 
   // ---- other setting groups ------------------------------------------------
@@ -447,14 +662,18 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
       _cardHead(
         title,
         null,
-        trailing: VPress(
-          minHitSize: 44,
-          onTap: () => setState(() => open ? _open.remove(id) : _open.add(id)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(open ? 'Hide' : 'Show', style: VType.caption(color: VColors.accentBlue, weight: FontWeight.w600)),
-            Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 16, color: VColors.accentBlue),
-          ]),
-        ),
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          _pill('Defaults', Icons.restart_alt_rounded, () => _restoreDefaults(group: key)),
+          const SizedBox(width: 8),
+          VPress(
+            minHitSize: 44,
+            onTap: () => setState(() => open ? _open.remove(id) : _open.add(id)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(open ? 'Hide' : 'Show', style: VType.caption(color: VColors.accentBlue, weight: FontWeight.w600)),
+              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 16, color: VColors.accentBlue),
+            ]),
+          ),
+        ]),
       ),
       if (open)
         for (final f in group.entries)
@@ -492,53 +711,255 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
         ]),
       );
     }
+    return _settingRow(path, label, value, onChanged);
+  }
+
+  /// True when a setting names a model, so it can be chosen from the catalog the
+  /// server holds rather than typed.
+  static bool _isModelLabel(String label) {
+    final l = label.toLowerCase();
+    return l.contains('model') || l.contains('agent') || l.contains('judge');
+  }
+
+  /// One setting: the value as a discrete choice, a written-in value in its
+  /// place, and a button that writes this entry to the config file.
+  Widget _settingRow(String path, String label, dynamic value, ValueChanged<dynamic> onChanged) {
+    final editing = _editing.contains(path);
+    final override = _overrides[path];
+    final shown = override ?? (value is bool ? (value ? 'On' : 'Off') : value.toString());
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _label(_human(label)),
-        _generic(path, value, onChanged),
+        Row(children: [
+          Expanded(
+            child: Text(_human(label),
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600)),
+          ),
+          const SizedBox(width: 8),
+          if (value is bool)
+            VToggle(value: value as bool, onChanged: (v) => onChanged(v))
+          else if (value is num)
+            _stepper(value, (v) => onChanged(v))
+          else
+            _valueChip(shown, () => _pickValue(path, label, value, onChanged)),
+          _iconButton(Icons.edit_outlined, 'Write in a value', () => _editOverride(path, value)),
+          _iconButton(Icons.save_outlined, 'Save to config file', () => _saveEntry()),
+        ]),
+        if (editing) _overrideField(path, value, onChanged),
       ]),
     );
   }
 
-  Widget _generic(String path, dynamic value, ValueChanged<dynamic> onChanged) {
-    if (value is bool) {
-      return VPress(
+  /// A number steps up and down; the written-in value stands in for it.
+  Widget _stepper(num value, ValueChanged<num> onChanged) {
+    final whole = value is int;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      _iconButton(Icons.remove_rounded, 'Lower', () => onChanged(whole ? value - 1 : value - 0.1)),
+      SizedBox(
+        width: 50,
+        child: Text(value.toString(),
+            textAlign: TextAlign.center, style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600)),
+      ),
+      _iconButton(Icons.add_rounded, 'Higher', () => onChanged(whole ? value + 1 : value + 0.1)),
+    ]);
+  }
+
+  Widget _valueChip(String value, VoidCallback onTap) => VPress(
         minHitSize: 44,
-        onTap: () => onChanged(!value),
-        child: Row(children: [
-          Expanded(
-            child: Text(value ? 'On' : 'Off',
-                style: VType.callout(color: value ? VColors.accentGreen : VColors.textSecondary, weight: FontWeight.w600)),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: VColors.fillActive,
+            borderRadius: BorderRadius.circular(VRadius.full),
+            border: Border.all(color: VColors.borderSubtle, width: 0.6),
           ),
-          Container(
-            width: 42,
-            height: 24,
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: value ? VColors.accentGreen.withValues(alpha: 0.85) : VColors.fillRecessed,
-              borderRadius: BorderRadius.circular(VRadius.full),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Flexible(
+              child: Text(value.isEmpty ? 'Not set' : value,
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600)),
             ),
-            child: AnimatedAlign(
-              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              duration: VMotion.fast,
-              child: Container(width: 18, height: 18, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+            const SizedBox(width: 4),
+            const Icon(Icons.expand_more_rounded, size: 14, color: VColors.textSecondary),
+          ]),
+        ),
+      );
+
+  Widget _iconButton(IconData icon, String tip, VoidCallback onTap) => VPress(
+        minHitSize: 44,
+        onTap: onTap,
+        tooltip: tip,
+        child: SizedBox(width: 30, height: 40, child: Icon(icon, size: 16, color: VColors.textSecondary)),
+      );
+
+  /// The choices for one setting. A model comes from the catalog the server
+  /// holds; anything else can be written in by hand.
+  void _pickValue(String path, String label, dynamic value, ValueChanged<dynamic> onChanged) {
+    final items = <(String, String, VoidCallback)>[];
+    if (_isModelLabel(label)) {
+      for (final m in _modelCatalog) {
+        final mid = m['model_id'].toString();
+        if (mid.isEmpty) continue;
+        final name = m['display_name'].toString().isEmpty ? mid : m['display_name'].toString();
+        final creator = m['model_creator'].toString();
+        items.add((name, creator.isEmpty ? mid : creator + ' · ' + mid, () => onChanged(mid)));
+      }
+    }
+    items.add((
+      'Write in a value…',
+      'Type the entry yourself, in place of a choice',
+      () => _editOverride(path, value),
+    ));
+    if (value is String && value.isNotEmpty) {
+      items.add(('Remove this entry', 'Leave it out of the config file', () => onChanged('')));
+    }
+    _openPicker(_human(label), items);
+  }
+
+  void _openPicker(String title, List<(String, String, VoidCallback)> items) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xF01A1E28),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(VRadius.card))),
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+          children: [
+            Text(title, style: VType.title2()),
+            const SizedBox(height: 2),
+            Text('Pick a value, or write one in.', style: VType.caption(color: VColors.textTertiary)),
+            const SizedBox(height: 10),
+            for (final it in items)
+              VPress(
+                minHitSize: 44,
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  it.$3();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(it.$1,
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: VType.callout(color: VColors.textPrimary, weight: FontWeight.w600)),
+                    if (it.$2.isNotEmpty)
+                      Text(it.$2,
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: VType.footnote(color: VColors.textTertiary)),
+                  ]),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _editOverride(String path, dynamic value) {
+    setState(() {
+      if (_editing.contains(path)) {
+        _editing.remove(path);
+      } else {
+        _editing.add(path);
+        if (!_overrideCtl.containsKey(path)) {
+          _overrideCtl[path] = TextEditingController(text: _overrides[path] ?? value.toString());
+        }
+      }
+    });
+  }
+
+  /// The written-in value. It stands in for the choice, and it is what the config
+  /// file receives.
+  Widget _overrideField(String path, dynamic value, ValueChanged<dynamic> onChanged) {
+    final ctl = _overrideCtl.putIfAbsent(
+        path, () => TextEditingController(text: _overrides[path] ?? value.toString()));
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(color: VColors.fillRecessed, borderRadius: BorderRadius.circular(VRadius.sm)),
+          child: TextField(
+            controller: ctl,
+            style: VType.callout(color: VColors.textPrimary),
+            cursorColor: VColors.accentBlue,
+            maxLines: 1,
+            decoration: const InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(vertical: 10),
+              border: InputBorder.none,
             ),
           ),
+        ),
+        const SizedBox(height: 6),
+        Row(children: [
+          _pill('Use this value', Icons.check_rounded, () {
+            setState(() {
+              _overrides[path] = ctl.text;
+              _editing.remove(path);
+            });
+            onChanged(ctl.text);
+          }),
+          const SizedBox(width: 6),
+          _pill('Discard', Icons.close_rounded, () {
+            setState(() {
+              _overrides.remove(path);
+              _editing.remove(path);
+            });
+            ctl.clear();
+          }),
         ]),
-      );
+      ]),
+    );
+  }
+
+  /// Writes the configuration to the file on the server: one entry or all of them.
+  Future<void> _saveEntry() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _status = null;
+    });
+    final ok = await ColliderApi.instance.saveConfig(
+      host: _hostCtl.text.trim(),
+      providers: _providers,
+      settings: _settings,
+    );
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _status = ok ? 'Saved to the config file.' : 'The server refused the save.';
+    });
+  }
+
+  /// Puts the shipped defaults back, for one group or for everything.
+  Future<void> _restoreDefaults({String? group}) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _status = null;
+    });
+    final d = await ColliderApi.instance.restoreDefaults(group: group);
+    if (!mounted) return;
+    if (d == null) {
+      setState(() {
+        _busy = false;
+        _status = 'The server refused.';
+      });
+      return;
     }
-    if (value is num) {
-      return _input(path, '$value', (v) => onChanged(num.tryParse(v.trim()) ?? value), numeric: true);
-    }
-    if (value is List) {
-      return _input(
-        path,
-        value.map((e) => '$e').join(', '),
-        (v) => onChanged(v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()),
-      );
-    }
-    return _input(path, '$value', (v) => onChanged(v));
+    final settings = _asMap(d['settings']);
+    setState(() {
+      _providers = _asMapList(d['providers']);
+      _models = _asMapList(settings['ticker_response_models']);
+      _settings = settings;
+      _busy = false;
+      _status = group == null ? 'Defaults restored.' : 'Defaults restored for that group.';
+    });
   }
 
   // ---- small parts ---------------------------------------------------------

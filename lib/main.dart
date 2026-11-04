@@ -572,8 +572,11 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 _filesPlace = 'purchased';
                 _requestSwitchSurface('files');
               },
-              // The way back into the Launch Configurator after it has been dismissed (D78).
-              onOpenLaunchConfigurator: () => _pushOverlay('launch'),
+              onOpenThemes: () => _openDrawer('themes'),
+              onOpenMusic: () {
+                _filesPlace = 'music';
+                _requestSwitchSurface('files');
+              },
               // Opens ON TOP of Settings, which stays mounted behind it.
               onOpenUpgrade: () => _pushOverlay('upgrade'),
             ),
@@ -1220,9 +1223,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     final TickerItem? openItem = activePills.where((p) => p.modelDef.id == openId).firstOrNull;
     final railVisible = _railVisible;
 
-    // The ticker strip hugs its content: the tape is a row, not a stack of rows.
-    final windowMaxWidth = isMobile ? (screenWidth - 24.0) : (media ? 520.0 : 460.0);
-    final cardMaxHeight = (screenHeight * 0.46).clamp(240.0, 420.0);
+    // The Law of Bounded Spatial Windows (CONVERSATION_TICKER_SPEC 2.1): nothing runs
+    // edge to edge. The ticker window, the prompt and the composer share one centred
+    // column, and the environment stays visible framing it on every side.
+    final windowMaxWidth = isMobile ? 244.0 : (media ? 460.0 : 420.0);
+    final cardWidth = isMobile ? 284.0 : windowMaxWidth;
+    final cardMaxHeight = (screenHeight * 0.40).clamp(220.0, 360.0);
 
     final Widget conversation = openItem == null
         ? const SizedBox.shrink()
@@ -1379,7 +1385,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         TickerTabs(
           items: activePills,
           focusedId: openId,
-          maxTabWidth: windowMaxWidth - 20,
+          // The tape scrolls: a tab may be wider than the window, so a summary is
+          // never cut short to fit (R10).
+          maxTabWidth: isMobile ? 460.0 : windowMaxWidth - 20,
           mutedIds: _mutedModelIds,
           onSelect: (item) => _focusModel(item.modelDef.id),
           onToggle: (item) => _toggleModel(item.modelDef.id),
@@ -1431,7 +1439,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
           // ================= PLANE 1: RESTING WORKSPACE =================
           Positioned.fill(
-            bottom: 72,
+            // 84 leaves the dock floating detached below the window, clear of it.
+            bottom: 84,
             child: Builder(builder: (context) {
               // R60: Full-view takeovers hide & pause the active layer; lightweight overlays (apps, settings, history)
               // are strictly exempt from hiding the underlying layer, only pausing it while open.
@@ -1471,7 +1480,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                               // The focused conversation rises out of the tape on a spring.
                               FocusCard(
                                 open: openItem != null,
-                                width: windowMaxWidth,
+                                width: cardWidth,
                                 maxHeight: cardMaxHeight,
                                 footer: cardFooter,
                                 child: conversation,
@@ -1493,7 +1502,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                     : Padding(
                                         padding: const EdgeInsets.only(top: 12),
                                         child: ConstrainedBox(
-                                          constraints: BoxConstraints(maxWidth: isMobile ? 284.0 : 460.0),
+                                          constraints: BoxConstraints(maxWidth: windowMaxWidth),
                                           child: FloatingPrompt(
                                             summoned: _isComposerSummoned,
                                             busy: _busy,
