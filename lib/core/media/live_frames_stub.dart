@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 
 class LiveFrames {
-  factory LiveFrames(String url, {int width = 480, int fps = 20, bool wantAmbient = false}) {
+  factory LiveFrames(String url, {int width = 0, int fps = 24, bool wantAmbient = false}) {
     final existing = _pool.remove(url);
     if (existing != null) {
       _pool[url] = existing;

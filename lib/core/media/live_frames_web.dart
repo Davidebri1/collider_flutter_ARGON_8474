@@ -17,7 +17,7 @@ class LiveFrames {
   static final Map<String, LiveFrames> _pool = {};
   static const int _maxPoolSize = 2;
 
-  factory LiveFrames(String url, {int width = 1280, int fps = 24, bool wantAmbient = false}) {
+  factory LiveFrames(String url, {int width = 0, int fps = 24, bool wantAmbient = false}) {
     final existing = _pool.remove(url);
     if (existing != null) {
       _pool[url] = existing;
@@ -47,8 +47,11 @@ class LiveFrames {
     return created;
   }
 
-  LiveFrames._internal(this.url, {this.width = 1280, int fps = 24, bool wantAmbient = false})
-      : _fps = fps.clamp(15, 30),
+  LiveFrames._internal(this.url, {this.width = 0, int fps = 24, bool wantAmbient = false})
+      // Temporal ceiling is the owner's call (UI runs 120fps; the wallpaper may match).
+      // The pipeline must not silently rewrite it — allow up to 120, floor 15 keeps
+      // ambient loops sane if a caller passes nonsense.
+      : _fps = fps.clamp(15, 120),
         _ambientRefs = wantAmbient ? 1 : 0 {
     final v = web.document.createElement('video') as web.HTMLVideoElement;
     v.muted = true;
@@ -80,6 +83,8 @@ class LiveFrames {
   }
 
   final String url;
+  /// Capture ceiling on the video's longest edge. `0` (default) means native —
+  /// the frame is taken at the source's own resolution, never downscaled.
   int width;
   final int _fps;
   int _refs = 1;
@@ -96,8 +101,9 @@ class LiveFrames {
 
   void _startTimer() {
     _tick?.cancel();
-    final ms = (1000 / _fps).round();
-    _tick = Timer.periodic(Duration(milliseconds: ms), (_) => _grab());
+    // Microsecond precision so 120fps (and any other owner-chosen rate) paces evenly.
+    final us = (1000000 / _fps).round();
+    _tick = Timer.periodic(Duration(microseconds: us), (_) => _grab());
   }
 
   Future<void> _grab() async {
@@ -115,7 +121,9 @@ class LiveFrames {
 
     _busy = true;
     try {
-      final maxEdge = math.min(width, math.max(vw, vh));
+      // width == 0 → capture at the source's native resolution (no silent downscale).
+      final cap = width > 0 ? width : math.max(vw, vh);
+      final maxEdge = math.min(cap, math.max(vw, vh));
       final scale = maxEdge / math.max(vw, vh);
       final targetW = math.max(2, (vw * scale).round());
       final targetH = math.max(2, (vh * scale).round());

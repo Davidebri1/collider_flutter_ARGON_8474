@@ -28,6 +28,9 @@ dependencies:
   in_app_purchase: ^3.2.0
   material_ui: ^1.0.0
   cupertino_ui: ^1.0.0
+  # The CupertinoIcons glyph font. cupertino_ui 1.1.x carries no font; without this
+  # every CupertinoIcons.* in the UI renders as a tofu box on web.
+  cupertino_icons: ^1.0.9
   device_preview: ^3.0.0
 
 dev_dependencies:
