@@ -17,6 +17,7 @@
 !/.gitignore
 !/render.yaml
 !/README_CLAUDE.md
+!/DEPLOY.md
 __pycache__/
 *.log
 /dev/editor/node_modules/
