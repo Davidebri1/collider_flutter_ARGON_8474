@@ -5,6 +5,8 @@
 /dev/.venv-build/
 !/lib/
 !/tools/
+!/worker/
+!/wrangler.toml
 !/web/
 !/docs/
 !/test/

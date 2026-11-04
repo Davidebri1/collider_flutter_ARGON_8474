@@ -36,77 +36,67 @@ has no API, and the theme catalog, history and models all come from it.
 
 ## Hosting
 
-### Live link
-
-Working now, serving this build:
+### Live link (Cloudflare, this account)
 
 ```
-https://herbs-lanes-intervention-brand.trycloudflare.com/?k=fF6fWTmdXwsu-iZGuNXTRL2A
+https://collider-crouton-alpha.ebridavid.workers.dev/?k=fF6fWTmdXwsu-iZGuNXTRL2A
 ```
 
-The stable alias is:
-
-```
-https://collider-phone.ebridavid.workers.dev/fF6fWTmdXwsu-iZGuNXTRL2A
-```
-
-This is a Cloudflare Worker that answers `/<key>` with a 302 to whichever host is current,
-appending `?k=<key>`. The key sets an `HttpOnly`, `SameSite=Lax` cookie and the server only
-answers requests that carry it. Nothing on this machine is reachable without it.
-
-Two hosts can sit behind that alias:
-
-- **Render** (`collider-66cj.onrender.com`) — always on, built from `render.yaml`
-  (`dev/space/Dockerfile`), pulling the web build and data from R2 at start. This is what the
-  alias resolves to by default, and it serves the last *pushed* build.
-- **A quick tunnel on this machine** — same address, but serving this working copy and a live
-  API. The Worker deliberately refuses to displace an online host with a tunnel
-  (`index.js`: `if (!hosted && ONLINE.test(now)) return kept:online`), so the alias keeps
-  pointing at Render while a tunnel is running.
-
-To put *this* build online behind Cloudflare:
+One Worker serves everything: the Flutter build as static assets, plus the whole API on the
+same origin. No tunnel, no second host, no local process needed.
 
 ```powershell
-bin\cloudflared.exe tunnel --no-autoupdate --url http://127.0.0.1:37418
+npx -y wrangler@4 deploy
 ```
 
-It prints `https://<name>.trycloudflare.com`. That address serves this build as soon as the
-browser lands on `/?k=fF6fWTmdXwsu-iZGuNXTRL2A`. The URL changes on every restart and the
-tunnel lives only as long as the process — that is Cloudflare's no-account quick tunnel, not
-a named one.
+| Piece | Where |
+| --- | --- |
+| Worker source | `worker/src/index.js` |
+| Theme catalog | `worker/themes.json`, served by `/api/themes` |
+| Static app | `build/web` via `[assets]` in `wrangler.toml` |
+| State | KV `STATE` (`ef855140e2154c7b91fd21bfc34f78f0`) |
+| Provider keys | secret `PROVIDERS_JSON` |
+| Access key | secret `APP_KEY` |
 
-### Why not Workers static assets or Pages
+Routes ported from `tools/collider_server.py`: `/api/models`, `/api/themes`, `/api/history`,
+`/api/store`, `/api/ask`, `/api/stream/<id>`, `/api/job/<id>`, `/api/reply`,
+`/api/reply/start`, `/api/stream/r/<id>`, `/api/smartgen`, `/api/page`, `/api/transcribe`.
+Every request needs `?k=<key>` or the `ck` cookie, otherwise 403.
 
-- **Workers static assets** cap a single asset at 5 MiB (`assets` `_headers`/`_redirects` and
-  per-file limit). Two files here break it: `assets/html/claude_documents.html` at 5,296,536 B
-  and `canvaskit.wasm` at 7,284,602 B. Nesting them under an R2 binding works but changes the
-  origin model the same-origin API depends on.
-- **Pages** needs `wrangler login`, which never completed in this environment, so no account
-  credential exists to deploy with.
+### How a job runs on Workers
 
-The tunnel avoids both without weakening the same-origin API.
+- The job runs **inside** the SSE request that streams it. Cloudflare cancels `waitUntil()`
+  work right after an invocation ends, so a job started there is killed mid-answer.
+- The stream is built with `new ReadableStream({ start })`. Passing a bare function leaves
+  `start` uncalled, which the runtime reports as "the Worker's code had hung".
+- Progress is written to KV on every update. A reconnect re-enters the stream, skips models
+  that already have an answer, and skips consensus that already ran.
+- A timed-out model call is not retried: one deadline, then the model is marked `error` so the
+  rest of the job and the consensus are not held hostage.
 
-### Making it permanent
+### Roster
 
-The tunnel dies with its process, so a permanent link needs an always-on host that already
-has credentials for this project:
+The roster is built from models this NVIDIA key actually answers. Every id was called and
+replied before being listed; `worker/roster_probe.json` is that probe. Ten models qualify
+(Bolt, 3.5 Lightning, 3 Ultra, 3.5 Super, 3 Nano, Muse Glimmer 30B, Llama 3.2 90B Vision,
+MiniMax M3.1 Flash, Mistral Large 4, Step 5 Preview). The consensus judge is
+`nvidia/nemotron-3.5-bolt-e4b`, with Ultra and Mistral Large 4 as fallbacks.
 
-- **Render** — point the service at `Davidebri1/collider-crouton-alpha`, branch `crouton-alpha`
-  (it already builds from `dev/space/Dockerfile` and pulls the web build at start). The alias
-  above then serves it without any tunnel.
-- **Cloudflare Pages/Workers** — needs `wrangler login` or `CLOUDFLARE_API_TOKEN` plus a tunnel
-  named under the account; neither exists on this machine.
+### What the Worker cannot do
+
+- `/api/imagine` returns empty `items` and `models`: the image generator spans Cloudflare
+  Workers AI, NVIDIA and fal (`tools/collider_imagine.py`) and was not ported. Discover still
+  lists its catalog; generation itself is absent.
+- `/api/files*` returns empty lists: a Worker has no disk. Uploads, generated files and the
+  Files library need object storage.
+- `/api/transcribe` is wired to the speech provider but has not been exercised with real audio.
 
 ### Data
 
 - `data/collider_config.json` holds the live provider keys and the port. It is git-ignored and
-  never leaves this machine. No key is compiled into `build/web`.
-- The premium catalog is 114,925 B of JSON served from `/api/themes`; it is the only app data a
-  browser fetches wholesale, and it is cached per build.
-- History and job snapshots live in `data/history.json` behind the same origin.
-- An R2 copy of the catalog exists at `collider-themes.ebridavid.workers.dev`, but it answers
-  with a raw bucket listing rather than the `/api/themes` shape, so it is not a drop-in
-  fallback for a deployed build.
+  never leaves this machine; the Worker gets the same rows through the `PROVIDERS_JSON` secret.
+- History and job snapshots live in KV (`history`, `job:<id>`, `reply:<id>`), behind the same
+  origin, capped at 200 sessions.
 
 ## Notes for a reviewer
 

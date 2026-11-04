@@ -1398,9 +1398,13 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         activePills.where((p) => p.modelDef.id == openId).firstOrNull;
     final railVisible = _railVisible;
 
-    // The ticker strip hugs its content: the tape is a row, not a stack of rows.
+    // The ticker strip hugs its content and never sprawls: at most 60% of the
+    // window, at most 460 (520 for media), and always clear of the edges. A
+    // fixed pixel cap alone lets the cluster go edge-to-edge on narrow windows,
+    // which is exactly what a floating surface must not do.
+    final widthCap = (screenWidth * 0.60).clamp(280.0, media ? 520.0 : 460.0);
     final windowMaxWidth =
-        isMobile ? (screenWidth - 24.0) : (media ? 520.0 : 460.0);
+        isMobile ? widthCap.clamp(280.0, screenWidth - 40.0) : widthCap;
     final cardMaxHeight = (screenHeight * 0.46).clamp(240.0, 420.0);
 
     final Widget conversation = openItem == null
@@ -1565,6 +1569,11 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             models: ModelRoster.forCategory(_activeCategory),
             selectedIds: _selectedModelIds,
             onToggle: _toggleModel,
+            onOpenList: () => setState(() {
+              _activeDrawer = null;
+              _chatSection = 'models';
+              _isMobileSideNavOpen = true;
+            }),
           ),
           const SizedBox(height: 4),
         ],
