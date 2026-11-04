@@ -164,7 +164,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   String _voicePhase = '';
   bool _musicHeldForVoice = false;
   String? _docName;
-  String _chatSection = 'history';
+  /// Models that have been switched off in the tape. They keep their place in the tape,
+  /// dimmed, and sit behind the models that are still answering.
+  final Set<String> _mutedModelIds = {};
 
   /// The rail ornament shows on the resting canvas and durable work surfaces.
   bool get _railVisible {
@@ -268,6 +270,17 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         setState(() {
           _currentTheme = found;
           _savedThemeBeforePreview = found;
+        });
+      }
+    }
+    // ?theme=<id> chooses the canvas for this load, over the saved one.
+    final wantTheme = Uri.base.queryParameters['theme'];
+    if (wantTheme != null) {
+      final t = WallpaperCatalog.allThemes.where((t) => t.id == wantTheme).firstOrNull;
+      if (t != null && mounted) {
+        setState(() {
+          _currentTheme = t;
+          _savedThemeBeforePreview = t;
         });
       }
     }
@@ -559,6 +572,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 _filesPlace = 'purchased';
                 _requestSwitchSurface('files');
               },
+              // The way back into the Launch Configurator after it has been dismissed (D78).
+              onOpenLaunchConfigurator: () => _pushOverlay('launch'),
               // Opens ON TOP of Settings, which stays mounted behind it.
               onOpenUpgrade: () => _pushOverlay('upgrade'),
             ),
@@ -1028,7 +1043,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   Widget _buildSideNav({required bool isMobile}) {
     final surface = _currentActiveSurface;
     final String? railKey = switch (surface) {
-      ActiveWorkSurface.chat => _activeOverlay == 'history' ? 'history' : (_isMobileSideNavOpen ? _chatSection : null),
+      ActiveWorkSurface.chat => _activeOverlay == 'history' ? 'history' : null,
       ActiveWorkSurface.smartgen => _smartGenView,
       ActiveWorkSurface.market => _marketCategory,
       ActiveWorkSurface.themes => _activeDrawer == 'premium' ? 'premium' : 'gallery',
@@ -1036,12 +1051,6 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       ActiveWorkSurface.files => _filesCategory,
     };
 
-    void togglePanel(void Function() apply, bool same) {
-      setState(() {
-        apply();
-        _isMobileSideNavOpen = same ? !_isMobileSideNavOpen : true;
-      });
-    }
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -1059,7 +1068,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 } else if (key == 'history') {
                   _openDrawer('history');
                 } else {
-                  togglePanel(() => _chatSection = key, key == _chatSection);
+                  setState(() => _isMobileSideNavOpen = !_isMobileSideNavOpen);
                 }
               case ActiveWorkSurface.smartgen:
                 setState(() {
@@ -1095,17 +1104,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           const SizedBox(width: 10),
           ContextualSideNav(
             activeSurface: _currentActiveSurface,
-            activeCategory: _activeCategory,
-            selectedModelIds: _selectedModelIds,
             localHistory: _localHistorySessions,
             globalHistory: _globalHistorySessions,
             consensusRatio: _consensusRatio,
             consensusSummary: _consensusSummary,
             expandedModelId: _focusModelId,
-            chatSection: _chatSection,
             onClose: () => setState(() => _isMobileSideNavOpen = false),
-            onSelectCategory: (cat) => setState(() => _activeCategory = cat),
-            onToggleModel: (modelId) => _toggleModel(modelId),
             onSelectSession: (sess) => _loadAndExpandSession(sess),
             onOpenConsensus: () => _requestSwitchSurface('consensus'),
             onNewConversation: _newConversation,
@@ -1149,14 +1153,19 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     );
   }
 
-  /// Selects a model, or removes it (one stays selected; nine at most), and persists selection.
+  /// Switches a model on or off, from the tape. One model stays on, or the ticker has
+  /// nothing to answer with. A model that is off keeps its place in the tape, dimmed, and
+  /// is no longer asked (D81).
   void _toggleModel(String id) {
     setState(() {
       if (_selectedModelIds.contains(id)) {
-        if (_selectedModelIds.length > 1) _selectedModelIds.remove(id);
-        if (_focusModelId == id) _focusModelId = null;
-      } else if (_selectedModelIds.length < 9) {
+        if (_selectedModelIds.length > 1) {
+          _selectedModelIds.remove(id);
+          _mutedModelIds.add(id);
+        }
+      } else {
         _selectedModelIds.add(id);
+        _mutedModelIds.remove(id);
       }
     });
     _persistState();
@@ -1187,10 +1196,17 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         _tickerItems.where((t) => t.modelDef.id == d.id).firstOrNull ??
         TickerItem(modelDef: d, relativeTime: '', summary: d.desc, conversation: const []);
     final roster = ModelRoster.forCategory(_activeCategory);
-    var activePills = [
+    final enabledTabs = [
       for (final id in _selectedModelIds)
         if (roster.where((m) => m.id == id).firstOrNull case final d?) rowFor(d),
     ];
+    // Models that were switched off keep their place in the tape, dimmed, behind the
+    // models that are still answering.
+    final mutedTabs = [
+      for (final id in _mutedModelIds)
+        if (roster.where((m) => m.id == id).firstOrNull case final d?) rowFor(d),
+    ];
+    var activePills = [...enabledTabs, ...mutedTabs];
     if (activePills.isEmpty && roster.isNotEmpty) {
       activePills = [rowFor(roster.first)];
     }
@@ -1364,7 +1380,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           items: activePills,
           focusedId: openId,
           maxTabWidth: windowMaxWidth - 20,
+          mutedIds: _mutedModelIds,
           onSelect: (item) => _focusModel(item.modelDef.id),
+          onToggle: (item) => _toggleModel(item.modelDef.id),
         ),
         if (media) ...[
           const TickerDivider(),
