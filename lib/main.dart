@@ -460,19 +460,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           ),
       ];
     }
-    if (restored) {
-      final answeredIds = j.results.entries
-          .where((e) => e.value.status == 'done' && e.value.text.isNotEmpty && ModelRoster.byId(e.key) != null)
-          .map((e) => e.key)
-          .toList();
-      if (answeredIds.isNotEmpty) {
-        final mediaIds = _selectedModelIds.where((id) => ModelRoster.byId(id)?.isMedia ?? false).toList();
-        _selectedModelIds
-          ..clear()
-          ..addAll(answeredIds)
-          ..addAll(mediaIds);
-      }
-    }
+    // Restoring a session shows its answers; it does not decide who answers next.
+    // The configured response models do that (D77).
     final c = j.consensus;
     _isConsensusGenerating = !j.done;
     _consensusRatio = c.score.isNotEmpty ? c.score : 'Consensus';
