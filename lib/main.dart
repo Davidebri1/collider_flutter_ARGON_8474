@@ -176,6 +176,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   /// The rail ornament shows on the resting canvas and durable work surfaces.
   bool get _railVisible {
     if (_localHistoryModel != null || _zoomedMessage != null || _browserOpen) return false;
+    if (_activeOverlay == 'settings' || _activeOverlay == 'upgrade' || _activeOverlay == 'apps') return false;
     const surfaces = {null, 'smartgen', 'market', 'themes', 'premium', 'history'};
     return surfaces.contains(_activeDrawer);
   }
@@ -1351,14 +1352,6 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             ),
           ),
 
-          if (_activeDrawer == 'themes')
-            Positioned.fill(
-              child: CachedThemeSurface(
-                assetPath: _currentTheme.assetPath,
-                preset: ThemeBlurPreset.galleryRoom,
-              ),
-            ),
-
           // ================= PLANE 1: RESTING WORKSPACE =================
           Positioned.fill(
             bottom: 72,
@@ -1375,7 +1368,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                     'documents',
                   }.contains(_activeDrawer);
               final restingEnabled = restingVisible && _activeOverlay == null && _localHistoryModel == null && _zoomedMessage == null;
-              final windowMaxWidth = isMobile ? (media ? 320.0 : 284.0) : (media ? 520.0 : 460.0);
+              final windowMaxWidth = isMobile ? (media ? 316.0 : 314.0) : (media ? 520.0 : 440.0);
               return Visibility(
                 visible: restingVisible,
                 maintainState: true,
@@ -1388,7 +1381,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                       child: Align(
                         alignment: Alignment.bottomCenter,
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                          padding: EdgeInsets.fromLTRB(isMobile && railVisible ? 56 : 12, 8, 12, 6),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -1408,8 +1401,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                   constraints: BoxConstraints(
                                     maxWidth: windowMaxWidth,
                                     maxHeight: (MediaQuery.of(context).size.height *
-                                            (openItem != null || (media && _mediaExpanded) ? 0.56 : 0.42))
-                                        .clamp(240.0, 500.0),
+                                            (openItem != null || (media && _mediaExpanded) ? (isMobile ? 0.46 : 0.56) : (isMobile ? 0.28 : 0.42)))
+                                        .clamp(isMobile ? 196.0 : 240.0, isMobile ? 380.0 : 500.0),
                                   ),
                                   child: VGlass(
                                     radius: VRadius.card,
@@ -1425,9 +1418,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                 child: openItem != null
                                     ? const SizedBox.shrink()
                                     : Padding(
-                                        padding: const EdgeInsets.only(top: 12),
+                                        padding: const EdgeInsets.only(top: 10),
                                         child: ConstrainedBox(
-                                          constraints: BoxConstraints(maxWidth: isMobile ? 284.0 : 460.0),
+                                          constraints: BoxConstraints(maxWidth: isMobile ? 308.0 : 440.0),
                                           child: FloatingPrompt(
                                             summoned: _isComposerSummoned,
                                             busy: _busy,
@@ -1465,7 +1458,13 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           // ================= PLANE 2: DURABLE WORK SURFACES =================
           if (!_browserOpen &&
               (_activeDrawer == 'smartgen' || _activeDrawer == 'market' || _activeDrawer == 'files' || _activeDrawer == 'documents'))
-            const Positioned.fill(child: VScrim()),
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _requestSwitchSurface(null),
+                child: const SizedBox.expand(),
+              ),
+            ),
 
           if (_mountedSurfaces.contains('smartgen') || _activeDrawer == 'smartgen')
             Positioned(
@@ -1745,6 +1744,31 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ),
             ),
 
+          // ================= PLANE 3: CONTEXTUAL SIDE NAV =================
+          if (isMobile) ...[
+            if (_isMobileSideNavOpen && railVisible)
+              Positioned.fill(
+                child: VScrim(soft: true, onTap: () => setState(() => _isMobileSideNavOpen = false)),
+              ),
+            if (railVisible)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: _buildSideNav(isMobile: true),
+                ),
+              ),
+          ] else ...[
+            if (railVisible)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: _buildSideNav(isMobile: false),
+                ),
+              ),
+          ],
+
           // ================= PLANE 4: LIGHTWEIGHT NON-TAKEOVER OVERLAYS =================
           if (_activeOverlay == 'history')
             Positioned.fill(
@@ -1806,45 +1830,20 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ),
             ),
 
-          // ================= PLANE 3: CONTEXTUAL SIDE NAV =================
-          if (isMobile) ...[
-            if (_isMobileSideNavOpen && railVisible)
-              Positioned.fill(
-                child: VScrim(soft: true, onTap: () => setState(() => _isMobileSideNavOpen = false)),
-              ),
-            if (railVisible)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: _buildSideNav(isMobile: true),
-                ),
-              ),
-          ] else ...[
-            if (railVisible)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 16),
-                  child: _buildSideNav(isMobile: false),
-                ),
-              ),
-          ],
-
           // ================= MUSIC WIDGET: smooth drag over browser & canvas =================
           if (_activeDrawer != 'premium')
             Builder(builder: (context) {
               final size = MediaQuery.of(context).size;
-              final pos = _musicPos ?? Offset((size.width - 280) / 2, 14);
+              final pos = _musicPos ?? Offset((size.width - 252) / 2, 12);
               return Positioned(
-                left: pos.dx.clamp(8.0, (size.width - 260).clamp(8.0, size.width)),
+                left: pos.dx.clamp(8.0, (size.width - 252).clamp(8.0, size.width)),
                 top: pos.dy.clamp(8.0, (size.height - 60).clamp(8.0, size.height)),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onPanStart: (_) => setState(() => _draggingMusic = true),
                   onPanUpdate: (d) => setState(() {
                     final n = (_musicPos ?? pos) + d.delta;
-                    _musicPos = Offset(n.dx.clamp(8.0, size.width - 260), n.dy.clamp(8.0, size.height - 60));
+                    _musicPos = Offset(n.dx.clamp(8.0, size.width - 252), n.dy.clamp(8.0, size.height - 60));
                   }),
                   onPanEnd: (_) => setState(() => _draggingMusic = false),
                   onPanCancel: () => setState(() => _draggingMusic = false),

@@ -360,21 +360,25 @@ class _MarketScreenState extends State<MarketScreen> {
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 6),
       child: SizedBox(
         height: 30,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: VSpace.sm),
-          itemCount: _labeledLooks.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 6),
-          itemBuilder: (_, i) {
-            final look = _labeledLooks[i];
-            final active = _selectedLook == look;
-            return VChip(
-              label: look,
-              selected: active,
-              onTap: () => setState(() => _selectedLook = look),
-            );
-          },
+        child: EdgeFade(
+          axis: Axis.horizontal,
+          fadeHeight: 18,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: VSpace.sm),
+            itemCount: _labeledLooks.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            itemBuilder: (_, i) {
+              final look = _labeledLooks[i];
+              final active = _selectedLook == look;
+              return VChip(
+                label: look,
+                selected: active,
+                onTap: () => setState(() => _selectedLook = look),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -523,8 +527,7 @@ class _MarketScreenState extends State<MarketScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final phone = size.width < 768;
-    final w = phone ? (size.width - 68).clamp(260.0, 520.0) : (size.width * 0.62).clamp(560.0, 860.0);
-    final h = (size.height * 0.66).clamp(360.0, 640.0);
+    final w = phone ? (size.width - 66).clamp(260.0, 326.0) : (size.width * 0.62).clamp(560.0, 860.0);
     final items = _items;
 
     if (_activeVideoUrl != null) {
@@ -541,9 +544,9 @@ class _MarketScreenState extends State<MarketScreen> {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final availH = (box.maxHeight - 58).clamp(200.0, 640.0);
+        final availH = (box.maxHeight - 66).clamp(200.0, phone ? 420.0 : 540.0);
         return Padding(
-          padding: EdgeInsets.fromLTRB(phone ? 52 : 0, 4, 0, 4),
+          padding: EdgeInsets.fromLTRB(phone ? 56 : 0, 8, phone ? 10 : 0, 8),
           child: Center(
             child: SizedBox(
               width: w,

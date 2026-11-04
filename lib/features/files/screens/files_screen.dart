@@ -293,41 +293,44 @@ class _FilesScreenState extends State<FilesScreen> {
     final size = MediaQuery.of(context).size;
     final compact = size.width < 768;
     return LayoutBuilder(builder: (context, box) {
-      const railW = 46.0;
-      const railGap = 10.0;
+      final railW = compact ? 38.0 : 46.0;
+      final railGap = compact ? 6.0 : 10.0;
       final winW = compact
-          ? (box.maxWidth - 32 - railW - railGap).clamp(260.0, 640.0)
+          ? (box.maxWidth - 20 - railW - railGap).clamp(240.0, 326.0)
           : (box.maxWidth - 140).clamp(460.0, 880.0);
       _u = compact ? (winW / 576).clamp(0.48, 0.65) : 0.64;
-      final maxWinH = (box.maxHeight - 12).clamp(220.0, 640.0);
-      final winH = compact ? math.min(size.height * 0.62, maxWinH) : math.min((box.maxHeight * 0.92).clamp(220.0, 640.0), maxWinH);
+      final maxWinH = (box.maxHeight - 24).clamp(220.0, compact ? 440.0 : 600.0);
+      final winH = compact ? math.min(size.height * 0.52, maxWinH) : math.min((box.maxHeight * 0.88).clamp(220.0, 600.0), maxWinH);
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onClose,
-        child: Align(
-          alignment: Alignment.center,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutCubic,
-            builder: (_, t, child) => Opacity(opacity: t, child: Transform.scale(scale: 0.96 + 0.04 * t, child: child)),
-            child: GestureDetector(
-              onTap: () {},
-              child: SizedBox(
-                width: winW + railW + railGap,
-                height: winH,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _sideMenu(),
-                    const SizedBox(width: railGap),
-                    Expanded(
-                      child: SizedBox(
-                        height: winH,
-                        child: _window(compact),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 0, vertical: compact ? 8 : 0),
+          child: Align(
+            alignment: Alignment.center,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              builder: (_, t, child) => Opacity(opacity: t, child: Transform.scale(scale: 0.96 + 0.04 * t, child: child)),
+              child: GestureDetector(
+                onTap: () {},
+                child: SizedBox(
+                  width: winW + railW + railGap,
+                  height: winH,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _sideMenu(compact),
+                      SizedBox(width: railGap),
+                      Expanded(
+                        child: SizedBox(
+                          height: winH,
+                          child: _window(compact),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -631,16 +634,18 @@ class _FilesScreenState extends State<FilesScreen> {
     );
   }
 
-  Widget _sideMenu() {
+  Widget _sideMenu([bool compact = false]) {
+    final btnSz = compact ? 28.0 : 32.0;
+    final icoSz = compact ? 15.0 : 18.0;
     return SizedBox(
-      width: 46,
+      width: compact ? 38 : 46,
       child: VGlass(
         material: VMaterial.elevated,
         radius: 23,
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: EdgeInsets.symmetric(vertical: compact ? 8 : 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (final s in [_home, ..._kinds]) ...[
-            if (s.key != 'home') const SizedBox(height: 10),
+            if (s.key != 'home') SizedBox(height: compact ? 6 : 10),
             VPress(
               tooltip: s.label,
               onTap: () {
@@ -651,15 +656,15 @@ class _FilesScreenState extends State<FilesScreen> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                width: 32,
-                height: 32,
+                width: btnSz,
+                height: btnSz,
                 decoration: BoxDecoration(
                   color: (s.key == 'home' ? _view.source == 'home' && _view.kind == null : _view.kind == s.key)
                       ? _N.chipOn
                       : Colors.transparent,
                   shape: BoxShape.circle,
                 ),
-                child: Center(child: _GradientIcon(s.icon, s.colors, 18)),
+                child: Center(child: _GradientIcon(s.icon, s.colors, icoSz)),
               ),
             ),
           ],
@@ -763,7 +768,7 @@ class _SourceCard extends StatelessWidget {
                       source.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _N.text(11.5, FontWeight.w600, _N.title),
+                      style: _N.text(10.5, FontWeight.w600, _N.title),
                     ),
                     const SizedBox(height: 2),
                     Text(

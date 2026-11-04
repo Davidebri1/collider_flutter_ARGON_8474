@@ -198,18 +198,18 @@ class VOverlay {
 
   static bool _phone(BuildContext c) => MediaQuery.sizeOf(c).width < 768;
 
-  /// Menus: settings, history, models, skills, tiers, zoom, alert.
+  /// Menus: settings, history, models, skills, tiers, zoom, alert (Snap Popovers <= 1/4 screen height).
   static double menuWidth(BuildContext c) {
     final w = MediaQuery.sizeOf(c).width;
-    return _phone(c) ? (w - 84).clamp(250.0, 320.0) : 340.0;
+    return _phone(c) ? (w * 0.60).clamp(220.0, 246.0) : 268.0;
   }
 
-  static double menuMaxHeight(BuildContext c) => MediaQuery.sizeOf(c).height * 0.48;
+  static double menuMaxHeight(BuildContext c) => (MediaQuery.sizeOf(c).height * 0.25).clamp(184.0, 224.0);
 
   /// Tools: Smart Gen, Discover, Files, Browser, Consensus.
   static double toolWidth(BuildContext c) {
     final w = MediaQuery.sizeOf(c).width;
-    return _phone(c) ? (w - 76).clamp(276.0, 340.0) : (w * 0.52).clamp(480.0, 680.0);
+    return _phone(c) ? (w - 64).clamp(276.0, 336.0) : (w * 0.52).clamp(480.0, 680.0);
   }
 
   static double toolMaxHeight(BuildContext c) => MediaQuery.sizeOf(c).height * (_phone(c) ? 0.62 : 0.66);

@@ -156,8 +156,8 @@ class VHistoryRowsGrouped extends StatelessWidget {
       if (g != group) {
         group = g;
         rows.add(Padding(
-          padding: EdgeInsets.fromLTRB(10, rows.isEmpty ? 2 : 12, 10, 2),
-          child: Text(g, style: VType.caption(color: VColors.textTertiary, weight: FontWeight.w600)),
+          padding: EdgeInsets.fromLTRB(8, rows.isEmpty ? 2 : 6, 8, 1),
+          child: Text(g, style: VType.caption(color: VColors.textTertiary, weight: FontWeight.w600).copyWith(fontSize: 10.0)),
         ));
       }
       final on = s.id == selectedId;
@@ -168,6 +168,6 @@ class VHistoryRowsGrouped extends StatelessWidget {
         child: VHistoryRow(title: s.title, onTap: () => onSelect(s)),
       ));
     }
-    return VFadeScroll(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows));
+    return VFadeScroll(padding: const EdgeInsets.fromLTRB(4, 0, 4, 6), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows));
   }
 }

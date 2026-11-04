@@ -40,7 +40,7 @@ class MusicBar extends StatefulWidget {
 class _MusicBarState extends State<MusicBar> {
   final GlobalKey _barKey = GlobalKey();
   static const _glyph = Color(0xEBFFFFFF);
-  static const _chipWidth = 128.0;
+  static const _chipWidth = 106.0;
 
   @override
   void initState() {
@@ -92,9 +92,9 @@ class _MusicBarState extends State<MusicBar> {
       transitionDuration: VMotion.fast,
       pageBuilder: (ctx, _, __) {
         final screen = MediaQuery.sizeOf(ctx);
-        const menuW = 268.0;
+        const menuW = 228.0;
         final left = (globalPos.dx - menuW / 2).clamp(12.0, screen.width - menuW - 12.0);
-        final top = globalPos.dy.clamp(12.0, screen.height - 340.0);
+        final top = globalPos.dy.clamp(12.0, screen.height - 220.0);
         return Stack(
           children: [
             Positioned.fill(
@@ -256,7 +256,7 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
         return VGlass(
           material: VMaterial.modal,
           radius: VRadius.card,
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -268,9 +268,9 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
                 active: _tab,
                 onSelect: (i) => setState(() => _tab = i),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 5),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 196),
+                constraints: const BoxConstraints(maxHeight: 112),
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
                   child: Column(
@@ -307,7 +307,7 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
                 ),
               ),
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 6),
+                padding: EdgeInsets.symmetric(vertical: 4),
                 child: Divider(height: 1, thickness: 0.5, color: VColors.borderLight),
               ),
               Row(
@@ -316,15 +316,15 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
                     child: VPress(
                       onTap: _tab == 1 && widget.onOpenPurchased != null ? widget.onOpenPurchased! : widget.onOpenLibrary,
                       child: Container(
-                        height: 32,
+                        height: 26,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: VColors.fillCell,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           _tab == 1 ? 'Open Purchased' : 'Music Player',
-                          style: VType.caption(color: Colors.white, weight: FontWeight.w600),
+                          style: VType.metaCaption(color: Colors.white, weight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -333,14 +333,14 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
                   VPress(
                     onTap: widget.onClosePlayer,
                     child: Container(
-                      height: 32,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      height: 26,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: VColors.fillCell,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Text('Close', style: VType.caption(color: VColors.textSecondary, weight: FontWeight.w600)),
+                      child: Text('Close', style: VType.metaCaption(color: VColors.textSecondary, weight: FontWeight.w600)),
                     ),
                   ),
                 ],
@@ -363,11 +363,11 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
     return VPress(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        margin: const EdgeInsets.only(bottom: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        margin: const EdgeInsets.only(bottom: 2),
         decoration: BoxDecoration(
           color: selected ? VColors.fillActive : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
@@ -375,11 +375,11 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
               onTap: onToggleEnable,
               child: Icon(
                 enabled ? (selected ? Icons.graphic_eq_rounded : Icons.music_note_rounded) : Icons.music_off_rounded,
-                size: 15,
+                size: 13,
                 color: selected ? VColors.accentBlue : (enabled ? VColors.textSecondary : VColors.textTertiary),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,7 +388,7 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: VType.callout(
+                    style: VType.caption(
                       color: enabled ? Colors.white : VColors.textTertiary,
                       weight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
@@ -402,7 +402,7 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
                 ],
               ),
             ),
-            if (selected) const Icon(Icons.check_rounded, size: 15, color: VColors.accentBlue),
+            if (selected) const Icon(Icons.check_rounded, size: 13, color: VColors.accentBlue),
           ],
         ),
       ),

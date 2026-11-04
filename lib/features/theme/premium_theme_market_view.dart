@@ -280,47 +280,48 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   }
 
   Widget _buildCategoryPills({required bool isMobile}) {
-    return SizedBox(
-      height: 34,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        shrinkWrap: true,
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 0),
-        itemCount: _categoryTags.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (_, idx) {
-          final tag = _categoryTags[idx];
-          final sel = tag == _activeTag;
-          return VPress(
-            onTap: () {
-              setState(() => _activeTag = tag);
-              _reload();
-            },
-            child: AnimatedContainer(
-              duration: VMotion.fast,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: sel ? VColors.accentBlue.withValues(alpha: 0.38) : VColors.glassElevated,
-                borderRadius: BorderRadius.circular(VRadius.full),
-                border: Border.all(
-                  color: sel ? VColors.accentBlue.withValues(alpha: 0.85) : VColors.borderLight,
-                  width: sel ? 1.0 : 0.6,
-                ),
-                boxShadow: sel ? VShadow.emissive(VColors.accentBlue, intensity: 0.65, radius: 14) : null,
+    final list = ListView.separated(
+      scrollDirection: Axis.horizontal,
+      shrinkWrap: true,
+      physics: const BouncingScrollPhysics(),
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 6 : 0),
+      itemCount: _categoryTags.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 8),
+      itemBuilder: (_, idx) {
+        final tag = _categoryTags[idx];
+        final sel = tag == _activeTag;
+        return VPress(
+          onTap: () {
+            setState(() => _activeTag = tag);
+            _reload();
+          },
+          child: AnimatedContainer(
+            duration: VMotion.fast,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: sel ? VColors.accentBlue.withValues(alpha: 0.38) : VColors.glassElevated,
+              borderRadius: BorderRadius.circular(VRadius.full),
+              border: Border.all(
+                color: sel ? VColors.accentBlue.withValues(alpha: 0.85) : VColors.borderLight,
+                width: sel ? 1.0 : 0.6,
               ),
-              child: Text(
-                tag,
-                style: VType.caption(
-                  color: sel ? Colors.white : VColors.textSecondary,
-                  weight: sel ? FontWeight.w700 : FontWeight.w500,
-                ),
+              boxShadow: sel ? VShadow.emissive(VColors.accentBlue, intensity: 0.65, radius: 14) : null,
+            ),
+            child: Text(
+              tag,
+              style: VType.caption(
+                color: sel ? Colors.white : VColors.textSecondary,
+                weight: sel ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
+    );
+    return SizedBox(
+      height: 34,
+      child: isMobile ? EdgeFade(axis: Axis.horizontal, fadeHeight: 20, child: list) : list,
     );
   }
 
@@ -364,14 +365,18 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
               children: [
                 if (isMobile) ...[
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                    padding: const EdgeInsets.fromLTRB(24, 8, 16, 6),
                     child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Expanded(child: _SearchBar(onSearch: _onSearch, onClear: _clearSearch)),
-                        const SizedBox(width: 10),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 236),
+                          child: _SearchBar(onSearch: _onSearch, onClear: _clearSearch),
+                        ),
+                        const SizedBox(width: 8),
                         VCircleButton(
                           icon: Icons.close_rounded,
-                          size: 34,
+                          size: 32,
                           tooltip: 'Close',
                           floating: true,
                           onTap: widget.onClose,
@@ -379,7 +384,10 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                       ],
                     ),
                   ),
-                  _buildCategoryPills(isMobile: true),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: _buildCategoryPills(isMobile: true),
+                  ),
                 ] else
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 14, 24, 6),
@@ -409,42 +417,40 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                       : LayoutBuilder(
                           builder: (context, box) {
                             final availH = box.maxHeight;
-                            final compactH = availH < 640;
-                            // Dynamically budget coverH so the 3D card + title + 3-row song wheel always fit inside availH without clipping
-                            final coverH = (availH - 128.0).clamp(184.0, isMobile ? 256.0 : 316.0);
-                            return SingleChildScrollView(
-                              physics: const BouncingScrollPhysics(),
-                              padding: EdgeInsets.fromLTRB(isMobile ? 16 : 32, 6, isMobile ? 16 : 32, 6),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _coverFlow(isMobile, size.width, coverH: coverH, compactH: compactH),
-                                  if (t != null) ...[
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      t.name,
-                                      textAlign: TextAlign.center,
-                                      style: VType.title2(color: Colors.white).copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 2))],
+                            final compactH = availH < 680;
+                            final coverH = (availH - 180.0).clamp(184.0, isMobile ? 248.0 : 316.0);
+                            return Center(
+                              child: SingleChildScrollView(
+                                physics: const BouncingScrollPhysics(),
+                                padding: EdgeInsets.fromLTRB(isMobile ? 44 : 32, 4, isMobile ? 12 : 32, 72),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _coverFlow(isMobile, size.width - (isMobile ? 56 : 0), coverH: coverH, compactH: compactH),
+                                    if (t != null) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        t.name,
+                                        textAlign: TextAlign.center,
+                                        style: VType.title2(color: Colors.white).copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 2))],
+                                        ),
                                       ),
-                                    ),
-                                    if (t.tracks.isNotEmpty) ...[
-                                      const SizedBox(height: 4),
-                                      _tracks(t, compactH: true),
+                                      if (t.tracks.isNotEmpty) ...[
+                                        const SizedBox(height: 4),
+                                        _tracks(t, compactH: true),
+                                      ],
+                                      const SizedBox(height: 12),
+                                      Center(child: _apply(t)),
                                     ],
                                   ],
-                                ],
+                                ),
                               ),
                             );
                           },
                         ),
                 ),
-                if (t != null)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: size.height < 640 ? 58 : 72),
-                    child: Center(child: _apply(t)),
-                  ),
               ],
             ),
           ),

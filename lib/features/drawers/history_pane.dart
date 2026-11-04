@@ -77,9 +77,10 @@ class _HistoryPaneState extends State<HistoryPane> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 768;
-    final listW = wide ? (size.width * 0.28).clamp(260.0, 340.0) : (size.width - 88).clamp(240.0, 300.0);
-    final previewW = wide ? (size.width * 0.30).clamp(280.0, 380.0) : listW;
-    final h = (size.height * (wide ? 0.42 : 0.46)).clamp(260.0, 410.0);
+    // Snap History popover: strictly <= 1/4 to 1/3 of screen size so the sacred background stage stays prominent.
+    final listW = wide ? (size.width * 0.24).clamp(236.0, 272.0) : (size.width * 0.59).clamp(216.0, 236.0);
+    final previewW = wide ? (size.width * 0.26).clamp(248.0, 296.0) : listW;
+    final h = (size.height * (wide ? 0.29 : 0.27)).clamp(204.0, 236.0);
     final q = _q.toLowerCase();
     final sessions = widget.sessions
         .where((s) => q.isEmpty || s.title.toLowerCase().contains(q) || s.summary.toLowerCase().contains(q))
@@ -94,39 +95,42 @@ class _HistoryPaneState extends State<HistoryPane> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(VSpace.sm, VSpace.sm, VSpace.xs, VSpace.xs),
+            padding: const EdgeInsets.fromLTRB(8, 6, 6, 3),
             child: SizedBox(
-              height: 32,
+              height: 26,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   Positioned.fill(
-                    left: 36,
-                    right: 36,
+                    left: 28,
+                    right: 28,
                     child: Center(
                       child: Text(
                         'History',
                         textAlign: TextAlign.center,
-                        style: VType.headline(),
+                        style: VType.headline().copyWith(fontSize: 12.0),
                       ),
                     ),
                   ),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: VCircleButton(icon: Icons.close_rounded, size: 30, tooltip: 'Close', onTap: widget.onClose),
+                    child: VCircleButton(icon: Icons.close_rounded, size: 24, tooltip: 'Close', onTap: widget.onClose),
                   ),
                 ],
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(VSpace.sm, 0, VSpace.sm, VSpace.xs),
-            child: Focus(
-              focusNode: _searchFocus,
-              child: VSearchField(
-                controller: _search,
-                hint: 'Search conversations...',
-                onChanged: (v) => setState(() => _q = v.trim()),
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+            child: SizedBox(
+              height: 28,
+              child: Focus(
+                focusNode: _searchFocus,
+                child: VSearchField(
+                  controller: _search,
+                  hint: 'Search conversations...',
+                  onChanged: (v) => setState(() => _q = v.trim()),
+                ),
               ),
             ),
           ),
@@ -134,7 +138,7 @@ class _HistoryPaneState extends State<HistoryPane> {
             child: VHistoryRowsGrouped(
               sessions: sessions,
               selectedId: open?.id,
-              onSelect: (s) => setState(() => _open = identical(_open, s) && wide ? null : s),
+              onSelect: (s) => widget.onLoad(s),
             ),
           ),
         ],
@@ -196,11 +200,11 @@ class _HistoryPaneState extends State<HistoryPane> {
           child: const SizedBox.expand(),
         ),
         Positioned(
-          left: wide ? 92 : 68,
-          bottom: wide ? 88 : 92,
+          left: wide ? 78 : 56,
+          top: ((size.height - h) / 2).clamp(64.0, size.height - h - 84.0),
           child: GestureDetector(
             onTap: () {},
-            child: VGlass(material: VMaterial.modal, radius: VRadius.card, child: pane),
+            child: VGlass(material: VMaterial.modal, radius: VRadius.lg, child: pane),
           ),
         ),
       ],

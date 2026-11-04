@@ -685,16 +685,16 @@ class VOrnamentRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = size <= 38;
-    final btnSize = compact ? 36.0 : 42.0;
+    final btnSize = compact ? 30.0 : 40.0;
     return VGlass(
       material: VMaterial.elevated,
       radius: VRadius.full,
-      padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 7, vertical: compact ? 8 : 10),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 7, vertical: compact ? 7 : 10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (int i = 0; i < items.length; i++) ...[
-            if (i > 0) SizedBox(height: compact ? 8 : 10),
+            if (i > 0) SizedBox(height: compact ? 6 : 10),
             Semantics(
               button: true,
               label: items[i].label,
@@ -702,7 +702,7 @@ class VOrnamentRail extends StatelessWidget {
                 tooltip: items[i].label,
                 onTap: dim.contains(i) ? null : () => onSelect(i),
                 child: SizedBox(
-                  width: compact ? 44 : 54,
+                  width: compact ? 38 : 50,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -731,7 +731,7 @@ class VOrnamentRail extends StatelessWidget {
                         ),
                         child: Icon(
                           items[i].icon,
-                          size: compact ? 18 : 20,
+                          size: compact ? 15.5 : 19,
                           color: dim.contains(i)
                               ? const Color(0x59FFFFFF)
                               : (i == active
@@ -739,7 +739,7 @@ class VOrnamentRail extends StatelessWidget {
                                   : (vHueFor(items[i].icon) ?? VColors.textPrimary)),
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text(
                         _shortLabel(items[i].label),
                         maxLines: 1,
@@ -750,7 +750,7 @@ class VOrnamentRail extends StatelessWidget {
                               ? const Color(0x59FFFFFF)
                               : (i == active ? VColors.textPrimary : VColors.textSecondary),
                           weight: i == active ? FontWeight.w600 : FontWeight.w500,
-                        ).copyWith(fontSize: compact ? 9.5 : 10.0),
+                        ).copyWith(fontSize: compact ? 8.0 : 9.5, letterSpacing: compact ? -0.15 : 0),
                       ),
                     ],
                   ),
@@ -777,7 +777,7 @@ class VHistoryRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         color: Colors.transparent,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
         child: Row(
           children: [
             Expanded(
@@ -786,11 +786,11 @@ class VHistoryRow extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
-                style: VType.callout(weight: FontWeight.w500),
+                style: VType.callout(weight: FontWeight.w500).copyWith(fontSize: 11.0),
               ),
             ),
             if (time != null) ...[
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Text(time!, style: VType.caption(color: VColors.textTertiary)),
             ],
           ],

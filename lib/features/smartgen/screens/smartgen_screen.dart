@@ -94,38 +94,29 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final isMobile = size.width < 768;
-    final w = isMobile ? (size.width - 70).clamp(288.0, 344.0) : VOverlay.toolWidth(context);
+    final w = isMobile ? (size.width - 70).clamp(276.0, 322.0) : VOverlay.toolWidth(context);
     return LayoutBuilder(
       builder: (context, box) {
-        final winH = (box.maxHeight - 54).clamp(220.0, 560.0);
+        final winH = (box.maxHeight - 24).clamp(220.0, isMobile ? 460.0 : 540.0);
         return Padding(
-          padding: EdgeInsets.fromLTRB(isMobile ? 54 : 0, 4, isMobile ? 8 : 0, 4),
+          padding: EdgeInsets.fromLTRB(isMobile ? 56 : 0, 8, isMobile ? 10 : 0, 8),
           child: Center(
             child: SizedBox(
               width: w,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _navbar(isMobile),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    height: winH,
-                    child: VGlass(
-                      material: VMaterial.work,
-                      radius: VRadius.card,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (_mode == 'boards') _tabsRow(),
-                          Expanded(
-                            child: _buildModeBody(),
-                          ),
-                          _searchBar(isMobile),
-                        ],
-                      ),
+              height: winH,
+              child: VGlass(
+                material: VMaterial.work,
+                radius: VRadius.card,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _windowHeader(),
+                    Expanded(
+                      child: _buildModeBody(),
                     ),
-                  ),
-                ],
+                    _searchBar(isMobile),
+                  ],
+                ),
               ),
             ),
           ),
@@ -165,113 +156,106 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
     };
   }
 
-  Widget _navbar(bool isMobile) => VGlass(
-        material: VMaterial.elevated,
-        radius: VRadius.full,
-        padding: EdgeInsets.fromLTRB(isMobile ? 10 : 14, 5, 5, 5),
-        child: Row(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final (id, label, icon) in const [
-                      ('boards', 'Boards', Icons.view_kanban_rounded),
-                      ('cards', 'Cards', Icons.grid_view_rounded),
-                      ('canvas', 'Canvas', Icons.hub_rounded),
-                      ('genie', 'Genie', Icons.bolt_rounded),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: VPress(
-                          onTap: () => _setMode(id),
-                          child: AnimatedContainer(
-                            duration: VMotion.fast,
-                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: _mode == id ? VColors.fillActive : Colors.transparent,
-                              borderRadius: BorderRadius.circular(VRadius.full),
-                              boxShadow: _mode == id ? VShadow.emissive(VColors.accentBlue, intensity: 0.55) : null,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(icon, size: 12, color: _mode == id ? Colors.white : VColors.textSecondary),
-                                const SizedBox(width: 4),
-                                Text(
-                                  label,
-                                  style: VType.caption(
-                                    color: _mode == id ? VColors.textPrimary : VColors.textSecondary,
-                                    weight: _mode == id ? FontWeight.w600 : FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 4),
-            VCircleButton(
-              icon: Icons.close_rounded,
-              size: 28,
-              tooltip: 'Close',
-              onTap: widget.onClose,
-            ),
-          ],
-        ),
-      );
-
-  Widget _tabsRow() => SizedBox(
+  Widget _windowHeader() {
+    if (_mode == 'boards') {
+      return SizedBox(
         height: 40,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (int i = 0; i < _tabs.length; i++)
-                VPress(
-                  onTap: () => setState(() => _tab = i),
-                  child: Padding(
-                    padding: EdgeInsets.only(right: i == _tabs.length - 1 ? 0 : 14),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
+              Expanded(
+                child: EdgeFade(
+                  axis: Axis.horizontal,
+                  fadeHeight: 16,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          _tabs[i],
-                          style: VType.callout(
-                            color: i == _tab ? VColors.textPrimary : VColors.textSecondary,
-                            weight: i == _tab ? FontWeight.w600 : FontWeight.w500,
+                        for (int i = 0; i < _tabs.length; i++)
+                          VPress(
+                            onTap: () => setState(() => _tab = i),
+                            child: Padding(
+                              padding: EdgeInsets.only(right: i == _tabs.length - 1 ? 0 : 12),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    _tabs[i],
+                                    style: VType.callout(
+                                      color: i == _tab ? VColors.textPrimary : VColors.textSecondary,
+                                      weight: i == _tab ? FontWeight.w600 : FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  AnimatedContainer(
+                                    duration: VMotion.base,
+                                    width: 18,
+                                    height: 2.5,
+                                    decoration: BoxDecoration(
+                                      color: i == _tab ? VColors.accentBlue : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(VRadius.full),
+                                      boxShadow: i == _tab ? VShadow.emissive(VColors.accentBlue, intensity: 0.7) : null,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 5),
-                        AnimatedContainer(
-                          duration: VMotion.base,
-                          width: 18,
-                          height: 2.5,
-                          decoration: BoxDecoration(
-                            color: i == _tab ? VColors.accentBlue : Colors.transparent,
-                            borderRadius: BorderRadius.circular(VRadius.full),
-                            boxShadow: i == _tab ? VShadow.emissive(VColors.accentBlue, intensity: 0.7) : null,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
                       ],
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(width: 6),
+              VCircleButton(
+                icon: Icons.close_rounded,
+                size: 28,
+                tooltip: 'Close',
+                onTap: widget.onClose,
+              ),
             ],
           ),
         ),
       );
+    }
+    final modeTitle = switch (_mode) {
+      'cards' => 'Portrait Cards',
+      'canvas' => 'Spatial Canvas',
+      'genie' => 'Genie Synthesis',
+      _ => 'Smart Gen',
+    };
+    return SizedBox(
+      height: 38,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 8, 2),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Center(
+              child: Text(
+                modeTitle,
+                textAlign: TextAlign.center,
+                style: VType.headline(),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: VCircleButton(
+                icon: Icons.close_rounded,
+                size: 28,
+                tooltip: 'Close',
+                onTap: widget.onClose,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _searchBar(bool isMobile) => Padding(
         padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),

@@ -152,7 +152,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
   }
 
   Widget _row(String label, Widget trailing, {String? sub}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           children: [
             Expanded(
@@ -160,22 +160,22 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(label, maxLines: 1, style: VType.callout(color: VColors.textPrimary, weight: FontWeight.w500)),
-                  if (sub != null) Text(sub, maxLines: 1, style: VType.caption(color: VColors.textTertiary)),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.callout(color: VColors.textPrimary, weight: FontWeight.w500).copyWith(fontSize: 11.0)),
+                  if (sub != null) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption(color: VColors.textTertiary).copyWith(fontSize: 9.5)),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
             trailing,
           ],
         ),
       );
 
   Widget _tabs() => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.only(bottom: 6),
         child: Row(children: [
           for (final (i, t) in const ['Settings', 'Account'].indexed) ...[
-            if (i > 0) const SizedBox(width: 18),
+            if (i > 0) const SizedBox(width: 14),
             VPress(
               onTap: () => setState(() => _tab = i),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -184,12 +184,12 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                   style: VType.callout(
                     color: i == _tab ? VColors.textPrimary : VColors.textSecondary,
                     weight: i == _tab ? FontWeight.w600 : FontWeight.w500,
-                  ),
+                  ).copyWith(fontSize: 11.5),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 AnimatedContainer(
                   duration: VMotion.fast,
-                  width: 20,
+                  width: 18,
                   height: 2,
                   decoration: BoxDecoration(
                     color: i == _tab ? VColors.accentBlue : Colors.transparent,
@@ -201,7 +201,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             ),
           ],
           const Spacer(),
-          VCircleButton(icon: Icons.close_rounded, size: 26, tooltip: 'Close', onTap: widget.onClose),
+          VCircleButton(icon: Icons.close_rounded, size: 22, tooltip: 'Close', onTap: widget.onClose),
         ]),
       );
 
@@ -214,17 +214,17 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             children: [
               if (badge != null) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                   decoration: BoxDecoration(
                     color: (badgeColor ?? VColors.accentBlue).withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(VRadius.full),
                     border: Border.all(color: (badgeColor ?? VColors.accentBlue).withValues(alpha: 0.55), width: 0.6),
                   ),
-                  child: Text(badge, style: VType.caption(color: Colors.white, weight: FontWeight.w600)),
+                  child: Text(badge, style: VType.caption(color: Colors.white, weight: FontWeight.w600).copyWith(fontSize: 9.5)),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
               ],
-              const Icon(Icons.chevron_right_rounded, size: 16, color: VColors.textSecondary),
+              const Icon(Icons.chevron_right_rounded, size: 14, color: VColors.textSecondary),
             ],
           ),
         ),
@@ -272,56 +272,43 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
       children: [
         // Identity & Tier card
         Container(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(
             color: const Color(0x1FFFFFFF),
             borderRadius: BorderRadius.circular(VRadius.row),
             border: Border.all(color: tierColor.withValues(alpha: 0.45), width: 0.6),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  VAvatar(label: AccountStore.name, color: tierColor, size: 32),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(AccountStore.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.callout(weight: FontWeight.w600)),
-                        Text('${AccountStore.email} · ${AccountStore.provider}', maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption()),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: tierColor.withValues(alpha: 0.24),
-                      borderRadius: BorderRadius.circular(VRadius.full),
-                      border: Border.all(color: tierColor.withValues(alpha: 0.7), width: 0.6),
-                      boxShadow: VShadow.emissive(tierColor, intensity: 0.7),
-                    ),
-                    child: Text(AccountStore.tier, style: VType.caption(color: Colors.white, weight: FontWeight.w700)),
-                  ),
-                ],
+              VAvatar(label: AccountStore.name, color: tierColor, size: 24),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(AccountStore.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption(color: Colors.white, weight: FontWeight.w600)),
+                    Text(quotaText, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.metaCaption(color: VColors.textSecondary)),
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(child: Text(quotaText, style: VType.caption(color: VColors.textSecondary))),
-                  Text(AccountStore.signedIn ? 'Synced' : 'Local', style: VType.caption(color: VColors.accentGreen, weight: FontWeight.w600)),
-                ],
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: tierColor.withValues(alpha: 0.24),
+                  borderRadius: BorderRadius.circular(VRadius.full),
+                  border: Border.all(color: tierColor.withValues(alpha: 0.7), width: 0.6),
+                ),
+                child: Text(AccountStore.tier, style: VType.metaCaption(color: Colors.white, weight: FontWeight.w700)),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 5),
         // Quick Tier Switcher (Free / Pro / Elite)
         Row(
           children: [
             for (final t in const ['Free', 'Pro', 'Elite']) ...[
-              if (t != 'Free') const SizedBox(width: 6),
+              if (t != 'Free') const SizedBox(width: 4),
               Expanded(
                 child: VPress(
                   onTap: () async {
@@ -329,21 +316,21 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                     if (mounted) setState(() {});
                   },
                   child: Container(
-                    height: 28,
+                    height: 22,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: AccountStore.tier == t ? VColors.fillActive : VColors.fillCell,
                       borderRadius: BorderRadius.circular(VRadius.full),
                       border: Border.all(color: AccountStore.tier == t ? VColors.borderHeavy : VColors.borderSubtle, width: 0.5),
                     ),
-                    child: Text(t, style: VType.caption(color: AccountStore.tier == t ? Colors.white : VColors.textSecondary, weight: FontWeight.w600)),
+                    child: Text(t, style: VType.metaCaption(color: AccountStore.tier == t ? Colors.white : VColors.textSecondary, weight: FontWeight.w600)),
                   ),
                 ),
               ),
             ],
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 5),
         if (!AccountStore.signedIn) ...[
           _authButton(Icons.g_mobiledata_rounded, 'Continue with Google', VColors.accentBlue, () async {
             await AccountStore.signIn(newProvider: 'Google', newName: 'David Ebri', newEmail: 'david@collider.ai', newTier: 'Pro');
@@ -357,19 +344,19 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             _authButton(Icons.auto_awesome_rounded, 'Sign in with Email', VColors.accentPurple, () => setState(() => _emailPrompt = true))
           else
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 4),
               child: VRecessed(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                height: 28,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
                   children: [
                     Expanded(
                       child: TextField(
                         controller: _emailCtrl,
-                        style: VType.body(),
+                        style: VType.caption(color: Colors.white),
                         decoration: InputDecoration(
                           hintText: 'you@domain.com',
-                          hintStyle: VType.body(color: VColors.textTertiary),
+                          hintStyle: VType.caption(color: VColors.textTertiary),
                           border: InputBorder.none,
                           isDense: true,
                         ),
@@ -382,7 +369,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                     ),
                     VCircleButton(
                       icon: Icons.check_rounded,
-                      size: 26,
+                      size: 22,
                       selected: true,
                       onTap: () async {
                         final em = _emailCtrl.text.trim().isEmpty ? 'david@collider.ai' : _emailCtrl.text.trim();
@@ -405,8 +392,8 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
               if (mounted) setState(() {});
             },
             child: _row(
-              'Sign Out (Switch to Guest)',
-              const Icon(Icons.logout_rounded, size: 15, color: VColors.accentRed),
+              'Sign Out',
+              const Icon(Icons.logout_rounded, size: 13, color: VColors.accentRed),
             ),
           ),
       ],
@@ -416,7 +403,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
   @override
   Widget build(BuildContext context) {
     final w = widget;
-    // Hologram Popup (R35, R47): No full-screen dimming scrim; transparent click-away layer + edge-faded floating projection.
+    // Compact snap popover (<= 1/4 of screen size) anchored cleanly above the bottom dock with zero background blur scrim.
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -425,59 +412,59 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
           onTap: w.onClose,
           child: const SizedBox.expand(),
         ),
-        Center(
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 260, maxWidth: 316, maxHeight: 460),
-                child: GestureDetector(
-                  onTap: () {},
-                  child: VGlass(
-                    material: VMaterial.modal,
-                    radius: VRadius.card,
-                    padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
-                    child: AnimatedSize(
-                      duration: VMotion.fast,
-                      curve: Curves.easeOutCubic,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _tabs(),
-                          Flexible(
-                            child: EdgeFade(
-                              fadeHeight: 16,
-                              child: SingleChildScrollView(
-                                physics: const BouncingScrollPhysics(),
-                                child: _tab == 0
-                                    ? Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: [
-                                          _row(
-                                            'Incognito Session',
-                                            VToggle(value: w.incognito, onChanged: w.onIncognito),
-                                            sub: 'Zero server history or disk trace',
-                                          ),
-                                          _row(
-                                            'Auto-Save to History',
-                                            VToggle(value: w.autosave, onChanged: w.incognito ? null : w.onAutosave),
-                                            sub: 'Persist threads & Smart Gen synthesis',
-                                          ),
-                                          _row(
-                                            'Spatial Light Emittance',
-                                            const VToggle(value: true),
-                                            sub: 'Live radial glow on active ornaments',
-                                          ),
-                                        ],
-                                      )
-                                    : _buildAccountTab(w),
-                              ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 68,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 214, maxWidth: 236, maxHeight: 198),
+              child: GestureDetector(
+                onTap: () {},
+                child: VGlass(
+                  material: VMaterial.modal,
+                  radius: VRadius.card,
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: AnimatedSize(
+                    duration: VMotion.fast,
+                    curve: Curves.easeOutCubic,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _tabs(),
+                        Flexible(
+                          child: EdgeFade(
+                            fadeHeight: 12,
+                            child: SingleChildScrollView(
+                              physics: const BouncingScrollPhysics(),
+                              child: _tab == 0
+                                  ? Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        _row(
+                                          'Incognito Session',
+                                          VToggle(value: w.incognito, onChanged: w.onIncognito),
+                                          sub: 'Zero server history or disk trace',
+                                        ),
+                                        _row(
+                                          'Auto-Save to History',
+                                          VToggle(value: w.autosave, onChanged: w.incognito ? null : w.onAutosave),
+                                          sub: 'Persist threads & Smart Gen',
+                                        ),
+                                        _row(
+                                          'Spatial Light Emittance',
+                                          const VToggle(value: true),
+                                          sub: 'Live radial glow on active pills',
+                                        ),
+                                      ],
+                                    )
+                                  : _buildAccountTab(w),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

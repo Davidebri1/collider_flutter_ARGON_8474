@@ -107,14 +107,15 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
+    final isMobile = size.width < 768;
     return LayoutBuilder(
       builder: (context, box) {
-        final margin = math.min(size.width, size.height) * 98 / 1080;
+        final availW = box.maxWidth - (isMobile ? 68.0 : 96.0);
         final maxPicH = (box.maxHeight - 60 - _thumbH - 28).clamp(160.0, 560.0);
-        final s = math.min(size.width - 2 * margin, math.min(size.height * 725 / 1080, maxPicH)).clamp(160.0, 560.0).toDouble();
+        final s = math.min(availW, math.min(size.height * 725 / 1080, maxPicH)).clamp(160.0, isMobile ? 308.0 : 560.0).toDouble();
         final k = s / 731;
         final pictureH = s * 725 / 731;
-        final stripW = math.max(240.0, 700 * k);
+        final stripW = math.min(availW, math.max(220.0, 700 * k));
 
         return GestureDetector(
           behavior: HitTestBehavior.translucent,
@@ -124,16 +125,19 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
             setState(() => _pull = 0);
             if (go) widget.onUpgradeTier();
           },
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(width: s, child: _LivePeek(pull: _pull, onTap: widget.onUpgradeTier)),
-                SizedBox(height: math.max(8.0, 18 * k)),
-                SizedBox(width: s, height: pictureH, child: _picture(k)),
-                SizedBox(height: math.max(8.0, 18 * k)),
-                SizedBox(width: stripW, height: _thumbH, child: _thumbnails(stripW)),
-              ],
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(isMobile ? 56 : 0, 4, isMobile ? 10 : 0, 4),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(width: s, child: _LivePeek(pull: _pull, onTap: widget.onUpgradeTier)),
+                  SizedBox(height: math.max(8.0, 18 * k)),
+                  SizedBox(width: s, height: pictureH, child: _picture(k)),
+                  SizedBox(height: math.max(8.0, 18 * k)),
+                  SizedBox(width: stripW, height: _thumbH, child: _thumbnails(stripW)),
+                ],
+              ),
             ),
           ),
         );

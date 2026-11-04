@@ -37,16 +37,16 @@ class AppsPopupPane extends StatelessWidget {
       _App('Smart Gen', 'smart_gen', onOpenSmartGen),
       _App('Discover Market', 'discover', onOpenDiscoverMarket),
       _App('Theme Gallery', 'theme_gallery', onOpenThemeGallery),
-      _App('Premium Theme Market', 'premium_market', onOpenPremiumMarketplace),
+      _App('Premium Market', 'premium_market', onOpenPremiumMarketplace),
       _App('Files', 'files', onOpenFiles),
       _App('Music Player', 'music', onOpenMusicPlayer),
       _App('Browser', 'browser', onOpenBrowser),
     ];
 
-    final width = MediaQuery.of(context).size.width;
+    final size = MediaQuery.of(context).size;
     const perRow = 4;
-    final iconSize = width < 480 ? 58.0 : 72.0;
-    final cell = iconSize + 24;
+    final iconSize = size.width < 480 ? 38.0 : 44.0;
+    final cell = iconSize + 18;
 
     final rows = <List<_App>>[];
     for (int i = 0; i < apps.length; i += perRow) {
@@ -57,9 +57,10 @@ class AppsPopupPane extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (int r = 0; r < rows.length; r++) ...[
-          if (r > 0) const SizedBox(height: VSpace.md),
+          if (r > 0) const SizedBox(height: 6),
           Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final a in rows[r])
@@ -84,26 +85,24 @@ class AppsPopupPane extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        VScrim(onTap: onClose, blur: true),
-        Center(
-          child: ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)],
-              stops: [0.0, 0.05, 0.95, 1.0],
-            ).createShader(rect),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20), child: grid),
-                Positioned(
-                  top: 2,
-                  right: -6,
-                  child: VCircleButton(icon: Icons.close_rounded, size: 28, tooltip: 'Close', floating: true, onTap: onClose),
-                ),
-              ],
+        GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: onClose,
+          child: const SizedBox.expand(),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 68,
+          child: Center(
+            child: GestureDetector(
+              onTap: () {},
+              child: VGlass(
+                material: VMaterial.modal,
+                radius: VRadius.lg,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: grid,
+              ),
             ),
           ),
         ),
