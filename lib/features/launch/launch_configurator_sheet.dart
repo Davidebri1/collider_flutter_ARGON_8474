@@ -345,7 +345,7 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
                     Text('${p['provider_name'] ?? 'Provider'}'.trim().isEmpty ? 'Provider' : '${p['provider_name']}',
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.headline()),
                     const SizedBox(height: 2),
-                    Text('$key  ·  ${p['api_endpoint_url'] ?? ''}',
+                    Text('${_mask(key)}  ·  ${p['api_endpoint_url'] ?? ''}',
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption(color: VColors.textTertiary)),
                   ],
                 ),

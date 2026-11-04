@@ -284,22 +284,19 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     ColliderApi.instance.files();
     SmartGenStore.instance.syncAutonomousCards();
     final savedModels = prefs.getStringList(_kSelectedModels);
-    final seen = <String>{};
+    // The responders are the models the configuration names — the roster the server
+    // serves. A saved choice only counts while those models still exist in it: the old
+    // local list held ids from a previous roster, which left the ticker asking one
+    // model and the tape with a single tab.
     final live = <String>[
-      for (final m in ModelRoster.allModels.where((m) => !m.isMedia))
-        if (seen.add(m.desc)) m.id,
+      for (final m in ModelRoster.allModels.where((m) => !m.isMedia)) m.id,
     ];
+    final kept = (savedModels ?? const <String>[]).where((id) => live.contains(id)).toList();
     setState(() {
-      if (savedModels != null && savedModels.isNotEmpty) {
-        _selectedModelIds
-          ..clear()
-          ..addAll(savedModels);
-      } else {
-        _selectedModelIds
-          ..clear()
-          ..addAll(live.take(5))
-          ..addAll(ModelRoster.forCategory(ModelCategory.image).take(1).map((m) => m.id));
-      }
+      _selectedModelIds
+        ..clear()
+        ..addAll(kept.isNotEmpty ? kept : live)
+        ..addAll(ModelRoster.forCategory(ModelCategory.image).take(1).map((m) => m.id));
     });
     await _reloadHistory(restoreLatest: true);
     final qp = Uri.base.queryParameters;
@@ -1803,7 +1800,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           // Overlays stack: the ones beneath stay mounted and visible behind
           // the top one, and closing the top restores them.
           for (final under in _overlayStack.reversed) _overlayPane(under),
-          if (_activeOverlay != null) _overlayPane(_activeOverlay!),
+          if (_activeOverlay != null && _activeOverlay != 'launch') _overlayPane(_activeOverlay!),
 
           // ================= PLANE 3: CONTEXTUAL SIDE NAV (Always anchored on left edge; never pushes ticker) =================
           if (isMobile) ...[
@@ -1881,6 +1878,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ),
             ),
           ),
+
+          // ================= THE LAUNCH CONFIGURATOR: above the dock, above everything =================
+          if (_activeOverlay == 'launch') _overlayPane('launch'),
         ],
       ),
     );

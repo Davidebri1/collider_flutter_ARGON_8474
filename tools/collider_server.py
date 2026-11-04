@@ -1578,8 +1578,8 @@ class Handler(SimpleHTTPRequestHandler):
         p = self.path.split("?")[0]
         if p == "/api/phone":
             if not self._local() or not TUNNEL:
-                return self._json({"link": "", "qr": ""})
-            return self._json({"link": TUNNEL.link(), "qr": TUNNEL.qr()})
+                return self._json({"link": "", "qr": "", "tunnel": ""})
+            return self._json({"link": TUNNEL.link(), "qr": TUNNEL.qr(), "tunnel": TUNNEL.url})
         if p == "/api/whoami":
             return self._json({"root": ROOT, "port": PORT})
         if p == "/api/models":
@@ -1766,7 +1766,10 @@ class Handler(SimpleHTTPRequestHandler):
             port = int(str(b.get("host", "")).strip())
         except (TypeError, ValueError):
             port = 0
-        if not (1024 <= port <= 65535) or not _port_free(port):
+        if not (1024 <= port <= 65535):
+            return {"error": "host"}
+        # The port this server already answers on is free to choose: it IS the host.
+        if port != PORT and not _port_free(port):
             return {"error": "host"}
         self._config_save(b)
         if port == PORT:
