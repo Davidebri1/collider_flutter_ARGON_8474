@@ -2,7 +2,6 @@ import '../../core/drafts.dart';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../../core/vision/vision_kit.dart';
-import '../../models/model_def.dart';
 import '../../models/ticker_item.dart';
 import '../browser/models/browser_tab.dart';
 import '../drawers/history_drawer.dart';
@@ -23,19 +22,14 @@ class ContextualSideNav extends StatefulWidget {
   final ActiveWorkSurface activeSurface;
 
   // AI Chat props
-  final ModelCategory activeCategory;
-  final List<String> selectedModelIds;
   final Map<String, List<ConversationHistorySession>> localHistory;
   final List<ConversationHistorySession> globalHistory;
   final String consensusRatio;
   final String consensusSummary;
   final String? expandedModelId;
-  final ValueChanged<ModelCategory> onSelectCategory;
-  final ValueChanged<String> onToggleModel;
   final ValueChanged<ConversationHistorySession> onSelectSession;
   final VoidCallback onOpenConsensus;
   final VoidCallback onNewConversation;
-  final String chatSection; // history | models
 
   // Smart Gen props
   final String activeSmartGenView;
@@ -69,19 +63,14 @@ class ContextualSideNav extends StatefulWidget {
   const ContextualSideNav({
     super.key,
     this.activeSurface = ActiveWorkSurface.chat,
-    required this.activeCategory,
-    required this.selectedModelIds,
     required this.localHistory,
     required this.globalHistory,
     required this.consensusRatio,
     required this.consensusSummary,
     required this.expandedModelId,
-    required this.onSelectCategory,
-    required this.onToggleModel,
     required this.onSelectSession,
     required this.onOpenConsensus,
     required this.onNewConversation,
-    this.chatSection = 'history',
     this.activeSmartGenView = 'cards',
     this.activeSmartGenBoardType = 'kanban',
     this.onSelectSmartGenView,
@@ -136,9 +125,9 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
     final width = isMobile ? math.min(236.0, size.width - 96) : 276.0;
     final maxHeight = math.min(460.0, size.height * 0.56);
 
-    final history = widget.activeSurface == ActiveWorkSurface.chat && widget.chatSection != 'models';
+    final history = widget.activeSurface == ActiveWorkSurface.chat;
     final title = switch (widget.activeSurface) {
-      ActiveWorkSurface.chat => history ? 'History' : 'Models',
+      ActiveWorkSurface.chat => 'History',
       ActiveWorkSurface.smartgen => 'Smart Gen',
       ActiveWorkSurface.market => 'Discover',
       ActiveWorkSurface.themes => 'Theme Studio',
@@ -150,7 +139,7 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
     final body = AnimatedSwitcher(
       duration: VMotion.base,
       child: KeyedSubtree(
-        key: ValueKey('${widget.activeSurface}-${widget.chatSection}-$_local'),
+        key: ValueKey('${widget.activeSurface}-$_local'),
         child: _content(),
       ),
     );
@@ -226,7 +215,6 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
   }
 
   Widget _chat() {
-    if (widget.chatSection == 'models') return _models();
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -239,155 +227,6 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
         ),
         const SizedBox(height: 6),
         Flexible(child: _history()),
-      ],
-    );
-  }
-
-  /// Models selector:
-  /// - Categories: General, Image, Video, Audio (Coding/Writing omitted per user directive).
-  /// - Active models are sorted to the top of the container and kept LIT; inactive models sit below and are DIMMED.
-  Widget _models() {
-    final cats = [
-      for (final c in ModelCategory.values)
-        if (ModelRoster.forCategory(c).isNotEmpty) c,
-    ];
-    final cat = cats.contains(widget.activeCategory) || cats.isEmpty ? widget.activeCategory : cats.first;
-    final rawModels = ModelRoster.forCategory(cat);
-    final activeModels = [
-      for (final m in rawModels)
-        if (widget.selectedModelIds.contains(m.id)) m,
-    ];
-    final inactiveModels = [
-      for (final m in rawModels)
-        if (!widget.selectedModelIds.contains(m.id)) m,
-    ];
-    final orderedModels = [...activeModels, ...inactiveModels];
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (cats.length > 1) ...[
-          GestureDetector(
-            onHorizontalDragEnd: (d) {
-              final v = d.primaryVelocity ?? 0;
-              if (v.abs() < 120) return;
-              final next = (cats.indexOf(cat) + (v < 0 ? 1 : -1)).clamp(0, cats.length - 1);
-              widget.onPaneInteraction();
-              widget.onSelectCategory(cats[next]);
-            },
-            child: VSegmented(
-              ornament: false,
-              labels: [for (final c in cats) _cap(c.name)],
-              active: cats.indexOf(cat),
-              onSelect: (i) {
-                widget.onPaneInteraction();
-                widget.onSelectCategory(cats[i]);
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-        Flexible(
-          child: EdgeFade(
-            fadeHeight: 12,
-            child: ListView.separated(
-              shrinkWrap: true,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 2),
-              itemCount: orderedModels.length,
-              separatorBuilder: (_, i) {
-                if (activeModels.isNotEmpty && i == activeModels.length - 1 && inactiveModels.isNotEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Divider(height: 1, thickness: 0.6, color: Colors.white.withValues(alpha: 0.14)),
-                  );
-                }
-                return const SizedBox(height: 5);
-              },
-              itemBuilder: (_, i) {
-                final m = orderedModels[i];
-                final isSelected = widget.selectedModelIds.contains(m.id);
-                final c = m.providerColor;
-                return AnimatedOpacity(
-                  duration: VMotion.base,
-                  opacity: isSelected ? 1.0 : 0.42,
-                  child: VPress(
-                    onTap: () {
-                      widget.onPaneInteraction();
-                      widget.onToggleModel(m.id);
-                    },
-                    child: AnimatedContainer(
-                      duration: VMotion.base,
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      decoration: BoxDecoration(
-                        gradient: isSelected
-                            ? LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  c.withValues(alpha: 0.28),
-                                  c.withValues(alpha: 0.12),
-                                ],
-                              )
-                            : null,
-                        color: isSelected ? null : const Color(0x1F10121A),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isSelected ? c.withValues(alpha: 0.55) : const Color(0x1AFFFFFF),
-                          width: isSelected ? 0.8 : 0.5,
-                        ),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: c.withValues(alpha: 0.16),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ]
-                            : const [],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isSelected ? c : c.withValues(alpha: 0.45),
-                              boxShadow: isSelected
-                                  ? [BoxShadow(color: c.withValues(alpha: 0.85), blurRadius: 6)]
-                                  : null,
-                            ),
-                          ),
-                          const SizedBox(width: 9),
-                          Expanded(
-                            child: Text(
-                              m.label,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.fade,
-                              style: VType.body(
-                                weight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                                color: isSelected ? VColors.textPrimary : VColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Icon(
-                            isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                            size: 17,
-                            color: isSelected ? c : VColors.textTertiary,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
       ],
     );
   }

@@ -20,16 +20,18 @@ class VColors {
   static const Color overlayDark = Color(0x66000000); // 0.40
 
   // Kit fallback surfaces
-  static const Color glassDark = Color(0xD90E121C);
-  static const Color glassDarkHeavy = Color(0xE60B0F17);
+  static const Color glassDark = Color(0xD90F0F10);
+  static const Color glassDarkHeavy = Color(0xE70A0A0B);
 
   // Unified VisionOS Optical Glass Materials (Shared across Side Nav, Bottom Dock, Composer, and Ticker)
-  // Translucent neutral-cool frosted glass so the living wallpaper refracts naturally through every surface.
+  // Translucent neutral frosted glass so the living wallpaper refracts naturally through every surface.
+  // The fills carry no hue of their own: a tinted fill paints its colour over the wallpaper instead of
+  // letting it through, which is what made every surface read as one dark blue (D80).
   static const Color glassPrompt = Color(0x22FFFFFF); // Plane 2: Floating Composer
-  static const Color glassResting = Color(0x2810141E); // Plane 1: Resting Ticker Window (translucent dark spatial glass for crisp text legibility)
-  static const Color glassElevated = Color(0x33F2F5F9); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock)
-  static const Color glassModal = Color(0xBF121622); // Plane 4: Floating Menus & Modals (high-legibility deep frosted glass)
-  static const Color glassWork = Color(0xB310141E); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files)
+  static const Color glassResting = Color(0x2A121212); // Plane 1: Resting Ticker Window (translucent dark spatial glass for crisp text legibility)
+  static const Color glassElevated = Color(0x35F4F4F2); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock)
+  static const Color glassModal = Color(0xC2141415); // Plane 4: Floating Menus & Modals (high-legibility deep frosted glass)
+  static const Color glassWork = Color(0xB5121213); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files)
 
   // Apple thickness scale
   static const Color glassThin = Color(0x22FFFFFF);

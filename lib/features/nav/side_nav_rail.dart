@@ -1,4 +1,5 @@
 // E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
+import 'package:flutter/cupertino.dart' as cu;
 import 'package:material_ui/material_ui.dart';
 import '../../core/vision/vision_kit.dart';
 import 'contextual_side_nav.dart';
@@ -15,43 +16,43 @@ class SideRailEntry {
 /// Surfaces themselves are reached from the Apps overlay, never from here.
 List<SideRailEntry> sideRailEntries(ActiveWorkSurface s) => switch (s) {
       ActiveWorkSurface.chat => const [
-          SideRailEntry('new', Icons.add_rounded, 'New'),
-          SideRailEntry('history', Icons.history_rounded, 'History'),
+          SideRailEntry('new', cu.CupertinoIcons.square_pencil_fill, 'New'),
+          SideRailEntry('history', cu.CupertinoIcons.clock_fill, 'History'),
         ],
       ActiveWorkSurface.smartgen => const [
-          SideRailEntry('cards', Icons.style_rounded, 'Cards'),
-          SideRailEntry('boards', Icons.dashboard_rounded, 'Boards'),
-          SideRailEntry('canvas', Icons.crop_free_rounded, 'Canvas'),
-          SideRailEntry('genie', Icons.assistant_rounded, 'Genie'),
-          SideRailEntry('new', Icons.add_rounded, 'New Card'),
+          SideRailEntry('cards', cu.CupertinoIcons.rectangle_grid_2x2_fill, 'Cards'),
+          SideRailEntry('boards', cu.CupertinoIcons.rectangle_grid_3x2_fill, 'Boards'),
+          SideRailEntry('canvas', cu.CupertinoIcons.crop, 'Canvas'),
+          SideRailEntry('genie', cu.CupertinoIcons.sparkles, 'Genie'),
+          SideRailEntry('new', cu.CupertinoIcons.plus_circle_fill, 'New Card'),
         ],
       ActiveWorkSurface.market => const [
-          SideRailEntry('all', Icons.grid_view_rounded, 'All Categories'),
-          SideRailEntry('cinematic', Icons.movie_filter_rounded, 'Cinematic'),
-          SideRailEntry('architecture', Icons.apartment_rounded, 'Architecture'),
-          SideRailEntry('glass', Icons.blur_on_rounded, '3D Glass'),
-          SideRailEntry('bioluminescent', Icons.flare_rounded, 'Bioluminescent'),
-          SideRailEntry('editorial', Icons.palette_rounded, 'Editorial'),
-          SideRailEntry('gallery', Icons.collections_bookmark_rounded, 'My Saved Gallery'),
+          SideRailEntry('all', cu.CupertinoIcons.square_grid_2x2_fill, 'All Categories'),
+          SideRailEntry('cinematic', cu.CupertinoIcons.film_fill, 'Cinematic'),
+          SideRailEntry('architecture', cu.CupertinoIcons.building_2_fill, 'Architecture'),
+          SideRailEntry('glass', cu.CupertinoIcons.circle_grid_3x3_fill, '3D Glass'),
+          SideRailEntry('bioluminescent', cu.CupertinoIcons.flame_fill, 'Bioluminescent'),
+          SideRailEntry('editorial', cu.CupertinoIcons.paintbrush_fill, 'Editorial'),
+          SideRailEntry('gallery', cu.CupertinoIcons.photo_fill_on_rectangle_fill, 'My Saved Gallery'),
         ],
       ActiveWorkSurface.themes => const [
-          SideRailEntry('all', Icons.auto_awesome_mosaic_rounded, 'All Themes'),
-          SideRailEntry('spatial', Icons.weekend_rounded, 'Spatial Rooms'),
-          SideRailEntry('nature', Icons.water_drop_rounded, 'Nature & Sea'),
-          SideRailEntry('scifi', Icons.rocket_launch_rounded, 'Sci-Fi & Cosmos'),
-          SideRailEntry('architecture', Icons.location_city_rounded, 'Architecture'),
-          SideRailEntry('installed', Icons.download_done_rounded, 'Installed Themes'),
+          SideRailEntry('all', cu.CupertinoIcons.square_grid_2x2_fill, 'All Themes'),
+          SideRailEntry('spatial', cu.CupertinoIcons.cube_box_fill, 'Spatial Rooms'),
+          SideRailEntry('nature', cu.CupertinoIcons.drop_fill, 'Nature & Sea'),
+          SideRailEntry('scifi', cu.CupertinoIcons.rocket_fill, 'Sci-Fi & Cosmos'),
+          SideRailEntry('architecture', cu.CupertinoIcons.building_2_fill, 'Architecture'),
+          SideRailEntry('installed', cu.CupertinoIcons.arrow_down_circle_fill, 'Installed Themes'),
         ],
       ActiveWorkSurface.browser => const [
-          SideRailEntry('tabs', Icons.tab_rounded, 'Tabs'),
-          SideRailEntry('engine', Icons.travel_explore_rounded, 'Search Engine'),
+          SideRailEntry('tabs', cu.CupertinoIcons.square_fill_on_square_fill, 'Tabs'),
+          SideRailEntry('engine', cu.CupertinoIcons.search_circle_fill, 'Search Engine'),
         ],
       ActiveWorkSurface.files => const [
-          SideRailEntry('all', Icons.folder_open_rounded, 'All Files'),
-          SideRailEntry('artifacts', Icons.description_outlined, 'Artifacts'),
-          SideRailEntry('attachments', Icons.attach_file_rounded, 'Attachments'),
-          SideRailEntry('outputs', Icons.output_rounded, 'Model Outputs'),
-          SideRailEntry('system', Icons.settings_suggest_outlined, 'System'),
+          SideRailEntry('all', cu.CupertinoIcons.folder_fill, 'All Files'),
+          SideRailEntry('artifacts', cu.CupertinoIcons.doc_text_fill, 'Artifacts'),
+          SideRailEntry('attachments', cu.CupertinoIcons.paperclip, 'Attachments'),
+          SideRailEntry('outputs', cu.CupertinoIcons.arrow_down_doc_fill, 'Model Outputs'),
+          SideRailEntry('system', cu.CupertinoIcons.gear_alt_fill, 'System'),
         ],
     };
 

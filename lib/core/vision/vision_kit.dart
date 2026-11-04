@@ -710,19 +710,16 @@ class VOrnamentRail extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i == active
-                        ? (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.24)
+                        ? VColors.accentBlue.withValues(alpha: 0.24)
                         : Colors.transparent,
                     border: i == active
                         ? Border.all(
-                            color: (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.55),
+                            color: VColors.accentBlue.withValues(alpha: 0.55),
                             width: 0.8,
                           )
                         : null,
                     boxShadow: i == active
-                        ? VShadow.emissive(
-                            vHueFor(items[i].icon) ?? VColors.accentBlue,
-                            intensity: 0.75,
-                          )
+                        ? VShadow.emissive(VColors.accentBlue, intensity: 0.85, radius: 14)
                         : null,
                   ),
                   child: Icon(
@@ -732,7 +729,7 @@ class VOrnamentRail extends StatelessWidget {
                         ? const Color(0x59FFFFFF)
                         : (i == active
                             ? Colors.white
-                            : (vHueFor(items[i].icon) ?? VColors.textPrimary)),
+                            : VColors.accentBlue.withValues(alpha: 0.95)),
                   ),
                 ),
               ),

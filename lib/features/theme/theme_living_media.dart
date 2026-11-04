@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 import '../../models/theme_def.dart';
 import '../../core/media/live_frames.dart';
 import '../../core/media/theme_blur_cache.dart';
+import 'ambient_canvas.dart';
 
 /// Still poster for CoverFlow thumbs & backdrops, backed by [ThemeBlurCache] for 0ms synchronous hits.
 class ThemePosterImage extends StatefulWidget {
@@ -256,6 +257,8 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
 
   @override
   Widget build(BuildContext context) {
+    // The app's own canvas: no picture was chosen, so none is shown.
+    if (widget.theme.assetPath.isEmpty) return const AmbientCanvas();
     if (widget.builderAmbient) {
       final cachedAmbientPoster = CachedThemeSurface(
         assetPath: widget.theme.assetPath,
@@ -328,6 +331,7 @@ class ThemeCoverMedia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (theme.assetPath.isEmpty) return const AmbientCanvas();
     final useVideo = playVideo && theme.videoPath != null && !kIsWeb;
     if (useVideo) {
       return ThemeLivingBackdrop(

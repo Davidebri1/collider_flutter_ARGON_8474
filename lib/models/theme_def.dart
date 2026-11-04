@@ -124,7 +124,7 @@ class WallpaperCatalog {
   /// The live wallpapers: David's Cloudflare bucket "collider-themes" (ThemeCloud). Nothing is built into the app;
   /// the last list read is kept on the device so the market opens at once.
   static List<WallpaperTheme> get premiumThemes => ThemeCloud.instance.themes;
-  static List<WallpaperTheme> get allThemes => [...freeThemes, ...premiumThemes];
+  static List<WallpaperTheme> get allThemes => [ambientCanvas, ...freeThemes, ...premiumThemes];
 
   /// A theme's songs. The live wallpapers carry their own (the bucket's songs); a built-in theme takes five of the
   /// bucket's songs, a different five for each theme. Made by Claude (2026-10-18), replacing the made-up titles.
@@ -146,5 +146,17 @@ class WallpaperCatalog {
 
 
 
-  static WallpaperTheme defaultTheme = freeThemes[1];
+  /// The canvas the app opens on. It is not a picture and it is not in the store: it is the
+  /// app's own light - a neutral field with a few slow coloured sources behind the glass. No
+  /// wallpaper was ever chosen on the user's behalf, and nothing paints one blue over the whole
+  /// field (D80).
+  static const WallpaperTheme ambientCanvas = WallpaperTheme(
+    id: 'ambient_canvas',
+    name: 'Ambient Canvas',
+    assetPath: '',
+    creator: 'Collider',
+    tier: 'App Canvas',
+  );
+
+  static WallpaperTheme defaultTheme = ambientCanvas;
 }

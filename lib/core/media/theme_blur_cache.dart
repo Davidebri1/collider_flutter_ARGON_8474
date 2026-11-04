@@ -64,7 +64,10 @@ class ThemeBlurCache extends ChangeNotifier {
   String get activeAssetPath => _activeAssetPath;
 
   void setActiveTheme(WallpaperTheme theme) {
-    if (theme.assetPath.isEmpty) return;
+    if (theme.assetPath.isEmpty) {
+      _activeAssetPath = '';
+      return;
+    }
     _activeAssetPath = theme.assetPath;
     unawaited(ensurePoster(theme.assetPath));
   }

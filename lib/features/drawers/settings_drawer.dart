@@ -83,6 +83,7 @@ class SettingsDrawer extends StatefulWidget {
   final ValueChanged<bool> onAutosave;
   final VoidCallback onOpenPurchased;
   final VoidCallback onOpenUpgrade;
+  final VoidCallback? onOpenLaunchConfigurator;
 
   const SettingsDrawer({
     super.key,
@@ -93,6 +94,7 @@ class SettingsDrawer extends StatefulWidget {
     required this.onAutosave,
     required this.onOpenPurchased,
     required this.onOpenUpgrade,
+    this.onOpenLaunchConfigurator,
   });
 
   @override
@@ -462,6 +464,13 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: [
+                                        if (w.onOpenLaunchConfigurator != null)
+                                          _link(
+                                            'Launch Configurator',
+                                            w.onOpenLaunchConfigurator!,
+                                            badge: 'Host & settings',
+                                            badgeColor: VColors.accentTeal,
+                                          ),
                                         _row(
                                           'Incognito Session',
                                           VToggle(value: w.incognito, onChanged: w.onIncognito),

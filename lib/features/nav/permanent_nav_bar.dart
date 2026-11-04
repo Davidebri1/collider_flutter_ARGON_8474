@@ -1,8 +1,16 @@
+import 'package:flutter/cupertino.dart' as cu;
 import 'package:material_ui/material_ui.dart';
 import '../../core/vision/vision_kit.dart';
 
-/// REQ-12 Permanent 3-Icon Bottom Dock — unified visionOS optical glass capsule ornament
-/// sharing the exact same material, elevation, and Light Emittance physics as SideNavRail and Ticker.
+/// The permanent bottom bar.
+///
+/// Three filled icons in one glass capsule, in the order a bar should read: Home
+/// (the conversation), Apps, then Settings. Settings is the door out of the app,
+/// so it belongs at the end, never in the middle of the path.
+///
+/// The bar is exactly as wide as its three 44pt targets need, every icon is the
+/// same colour and the same filled weight, and the active one is marked with
+/// light rather than a box around it (D81).
 class PermanentNavBar extends StatelessWidget {
   final bool isComposerSummoned;
   final VoidCallback onToggleComposer;
@@ -21,32 +29,48 @@ class PermanentNavBar extends StatelessWidget {
     this.activeDrawer,
   });
 
-  Widget _item(IconData icon, String tooltip, bool selected, VoidCallback onTap) {
-    final Color hue = vHueFor(icon) ?? VColors.accentBlue;
+  /// 44pt: the smallest target a finger may reliably hit.
+  static const double _target = 44;
+  static const double _gap = 4;
+  static const double _padX = 7;
+  static const double _padY = 4;
+
+  Widget _icon(IconData icon, String label, bool selected, VoidCallback onTap) {
     return Semantics(
       button: true,
-      label: tooltip,
+      selected: selected,
+      label: label,
       child: VPress(
         onTap: onTap,
-        tooltip: tooltip,
-        child: AnimatedContainer(
-          duration: VMotion.fast,
-          width: 44,
-          height: 40,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(VRadius.full),
-            color: selected ? hue.withValues(alpha: 0.22) : VColors.fillCell,
-            border: Border.all(
-              color: selected ? hue.withValues(alpha: 0.65) : VColors.borderSubtle,
-              width: selected ? 1.0 : 0.6,
-            ),
-            boxShadow: selected ? VShadow.emissive(hue, intensity: 0.48, radius: 12) : null,
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            icon,
-            size: 20,
-            color: selected ? Colors.white : hue.withValues(alpha: 0.92),
+        tooltip: label,
+        child: SizedBox(
+          width: _target,
+          height: _target,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: selected ? Colors.white : VColors.accentBlue.withValues(alpha: 0.95),
+                shadows: selected
+                    ? [Shadow(color: VColors.accentBlue.withValues(alpha: 0.9), blurRadius: 14)]
+                    : null,
+              ),
+              const SizedBox(height: 3),
+              AnimatedContainer(
+                duration: VMotion.fast,
+                width: 4,
+                height: 4,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected ? VColors.accentBlue : const Color(0x00FFFFFF),
+                  boxShadow: selected
+                      ? [BoxShadow(color: VColors.accentBlue.withValues(alpha: 0.8), blurRadius: 6)]
+                      : null,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -56,19 +80,20 @@ class PermanentNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeActive = activeDrawer == null;
+    final width = _target * 3 + _gap * 2 + _padX * 2;
     return VGlass(
       material: VMaterial.elevated,
       radius: VRadius.full,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: _padX, vertical: _padY),
       child: SizedBox(
-        width: 224,
-        height: 40,
+        width: width,
+        height: _target + _padY * 2,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _item(Icons.edit_note_rounded, 'Home / Compose', homeActive, onHome),
-            _item(Icons.tune_rounded, 'Settings & Account', activeDrawer == 'settings', onSettings),
-            _item(Icons.apps_rounded, 'Apps', activeDrawer == 'apps', onApps),
+            _icon(cu.CupertinoIcons.chat_bubble_fill, 'Home / Compose', homeActive, onHome),
+            _icon(cu.CupertinoIcons.square_grid_2x2_fill, 'Apps', activeDrawer == 'apps', onApps),
+            _icon(cu.CupertinoIcons.gear_alt_fill, 'Settings & Account', activeDrawer == 'settings', onSettings),
           ],
         ),
       ),
