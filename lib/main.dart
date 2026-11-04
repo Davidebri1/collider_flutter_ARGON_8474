@@ -283,19 +283,18 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (!mounted || !ok) return;
     ColliderApi.instance.files();
     SmartGenStore.instance.syncAutonomousCards();
-    final savedModels = prefs.getStringList(_kSelectedModels);
     // The responders are the models the configuration names — the roster the server
-    // serves. A saved choice only counts while those models still exist in it: the old
-    // local list held ids from a previous roster, which left the ticker asking one
-    // model and the tape with a single tab.
+    // serves (Ticker Response Models in the Launch Configurator). A saved local choice
+    // used to narrow that set, and it held ids from an older roster, which left the
+    // ticker asking one model and the tape with a single tab. The configuration is the
+    // source of truth; the side rail still narrows it for the session in hand.
     final live = <String>[
       for (final m in ModelRoster.allModels.where((m) => !m.isMedia)) m.id,
     ];
-    final kept = (savedModels ?? const <String>[]).where((id) => live.contains(id)).toList();
     setState(() {
       _selectedModelIds
         ..clear()
-        ..addAll(kept.isNotEmpty ? kept : live)
+        ..addAll(live)
         ..addAll(ModelRoster.forCategory(ModelCategory.image).take(1).map((m) => m.id));
     });
     await _reloadHistory(restoreLatest: true);
