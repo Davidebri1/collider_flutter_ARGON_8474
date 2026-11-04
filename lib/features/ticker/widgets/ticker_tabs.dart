@@ -14,6 +14,9 @@ class TickerTabs extends StatefulWidget {
   final String? focusedId;
   final ValueChanged<TickerItem> onSelect;
 
+  /// The model's name is its own target: it opens that model's history.
+  final ValueChanged<String>? onOpenModel;
+
   /// The widest a single tab may become before its summary starts to shrink.
   final double maxTabWidth;
 
@@ -22,6 +25,7 @@ class TickerTabs extends StatefulWidget {
     required this.items,
     required this.onSelect,
     this.focusedId,
+    this.onOpenModel,
     this.maxTabWidth = 361,
   });
 
@@ -77,6 +81,7 @@ class _TickerTabsState extends State<TickerTabs> {
             focused: item.modelDef.id == widget.focusedId,
             maxWidth: widget.maxTabWidth,
             onTap: () => widget.onSelect(item),
+            onOpenModel: widget.onOpenModel,
           );
         },
       ),
@@ -90,6 +95,7 @@ class _SummaryTab extends StatefulWidget {
   final bool focused;
   final double maxWidth;
   final VoidCallback onTap;
+  final ValueChanged<String>? onOpenModel;
 
   const _SummaryTab({
     super.key,
@@ -97,6 +103,7 @@ class _SummaryTab extends StatefulWidget {
     required this.focused,
     required this.maxWidth,
     required this.onTap,
+    this.onOpenModel,
   });
 
   @override
@@ -265,12 +272,18 @@ class _SummaryTabState extends State<_SummaryTab> {
                 ),
                 const SizedBox(width: 8),
                 Flexible(
-                  child: Text(
-                    item.modelDef.label,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.onOpenModel == null
+                        ? null
+                        : () => widget.onOpenModel!(item.modelDef.id),
+                    child: Text(
+                      item.modelDef.label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600),
+                    ),
                   ),
                 ),
                 if (item.relativeTime.isNotEmpty) ...[
@@ -281,17 +294,26 @@ class _SummaryTabState extends State<_SummaryTab> {
             ),
             const SizedBox(height: 3),
             // The complete summary on one line: it is measured to fit, not scaled
-            // down into illegibility.
-            SizedBox(
-              height: 16,
-              child: Text(
-                _summaryText,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.clip,
-                style: focused
-                    ? _summaryStyle.copyWith(color: VColors.textPrimary)
-                    : _summaryStyle,
+            // down into illegibility. Tapping it opens the whole conversation right
+            // here — the name above is the only thing that goes to History.
+            Semantics(
+              button: true,
+              label: 'Open ${item.modelDef.label} conversation',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                child: SizedBox(
+                  height: 16,
+                  child: Text(
+                    _summaryText,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.clip,
+                    style: focused
+                        ? _summaryStyle.copyWith(color: VColors.textPrimary)
+                        : _summaryStyle,
+                  ),
+                ),
               ),
             ),
           ],

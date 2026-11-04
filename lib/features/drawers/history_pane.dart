@@ -286,10 +286,10 @@ class _HistoryPaneState extends State<HistoryPane> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 768;
-    // Floating popup window (25%–33% of screen width and height, no scrim)
-    final listW = wide ? (size.width * 0.28).clamp(260.0, 340.0) : (size.width - 88).clamp(240.0, 300.0);
-    final previewW = wide ? (size.width * 0.30).clamp(280.0, 380.0) : listW;
-    final h = (size.height * (wide ? 0.38 : 0.44)).clamp(250.0, 390.0);
+    // A ribbon, not a window: one narrow column that lists sessions, and swaps to a
+    // single session's preview in place. History never grows past a third of the screen.
+    final listW = wide ? (size.width * 0.23).clamp(252.0, 300.0) : (size.width - 96).clamp(232.0, 288.0);
+    final h = (size.height * (wide ? 0.34 : 0.42)).clamp(228.0, 330.0);
     final sessions = _visible();
     _syncPreviewParam(sessions);
     final open = _open;
@@ -376,35 +376,18 @@ class _HistoryPaneState extends State<HistoryPane> {
                 onUpdated: widget.onUpdated,
               ));
 
-    Widget pane;
-    if (wide) {
-      pane = Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        list,
-        AnimatedSize(
-          duration: VMotion.base,
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.centerLeft,
-          child: preview == null
-              ? const SizedBox(height: 0)
-              : Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 0.5, height: h, color: VColors.borderLight),
-                  SizedBox(width: previewW, height: h, child: preview),
-                ]),
-        ),
-      ]);
-    } else {
-      pane = AnimatedSwitcher(
-        duration: VMotion.base,
-        child: preview == null
-            ? KeyedSubtree(key: const ValueKey('list'), child: list)
-            : SizedBox(
-                key: ValueKey(preview.key),
-                width: listW,
-                height: h,
-                child: preview,
-              ),
-      );
-    }
+    // One ribbon: the list, or the thing you picked from it. Never side by side.
+    final Widget pane = AnimatedSwitcher(
+      duration: VMotion.base,
+      child: preview == null
+          ? KeyedSubtree(key: const ValueKey('list'), child: list)
+          : SizedBox(
+              key: ValueKey(preview.key),
+              width: listW,
+              height: h,
+              child: preview,
+            ),
+    );
 
     return Stack(
       fit: StackFit.expand,

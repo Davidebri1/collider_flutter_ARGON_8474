@@ -48,14 +48,29 @@ class _ConversationViewState extends State<ConversationView> {
   late final List<String> _files = Drafts.files('reply:${widget.item.modelDef.id}');
   final ScrollController _scroll = ScrollController();
 
+  /// The newest exchange is brought to the top of the view and read downward —
+  /// the way a thread is read. Nothing jumps to the bottom of the conversation.
+  final GlobalKey _anchor = GlobalKey();
+  int _anchorIndex = 0;
+
   @override
   void initState() {
     super.initState();
-    if (widget.item.conversation.length > 2) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-      });
-    }
+    if (widget.item.conversation.length > 1) _revealNewest();
+  }
+
+  void _revealNewest() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final c = _anchor.currentContext;
+      if (c == null) return;
+      Scrollable.ensureVisible(
+        c,
+        alignment: 0.0,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    });
   }
 
   @override
@@ -69,12 +84,8 @@ class _ConversationViewState extends State<ConversationView> {
     super.didUpdateWidget(old);
     final a = old.item.conversation, b = widget.item.conversation;
     final grew = b.length != a.length || (b.isNotEmpty && a.isNotEmpty && b.last.text.length != a.last.text.length) || widget.item.isStreaming != old.item.isStreaming;
-    if (!grew || !_scroll.hasClients) return;
-    final p = _scroll.position;
-    if (p.maxScrollExtent - p.pixels > 120 && b.length == a.length) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-    });
+    if (!grew) return;
+    _revealNewest();
   }
 
   void _toast(String text) {
@@ -151,6 +162,12 @@ class _ConversationViewState extends State<ConversationView> {
         if (_filter.isEmpty || m.text.toLowerCase().contains(_filter)) m,
     ];
     final drafting = item.isStreaming && (item.conversation.isEmpty || item.conversation.last.sender == 'user');
+    for (var i = shown.length - 1; i >= 0; i--) {
+      if (shown[i].sender == 'user') {
+        _anchorIndex = i;
+        break;
+      }
+    }
     return Column(
       mainAxisSize: widget.fill ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -215,6 +232,7 @@ class _ConversationViewState extends State<ConversationView> {
                 final t = m.timestamp;
                 final time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
                 return GestureDetector(
+                  key: i == _anchorIndex ? _anchor : null,
                   onLongPressStart: (d) => _messageMenu(d.globalPosition, m),
                   onSecondaryTapDown: (d) => _messageMenu(d.globalPosition, m),
                   child: VPress(

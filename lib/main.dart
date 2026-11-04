@@ -15,6 +15,7 @@ import 'features/ticker/widgets/consensus_row.dart';
 import 'features/ticker/widgets/conversation_view.dart';
 import 'features/ticker/widgets/focus_card.dart';
 import 'features/ticker/widgets/ticker_tabs.dart';
+import 'features/ticker/widgets/model_check_strip.dart';
 import 'features/ticker/widgets/message_zoom_overlay.dart';
 import 'features/ticker/widgets/research_document.dart';
 import 'features/ticker/widgets/local_history_pane.dart';
@@ -1559,6 +1560,14 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         categoryHeader,
+        if (!media) ...[
+          ModelCheckStrip(
+            models: ModelRoster.forCategory(_activeCategory),
+            selectedIds: _selectedModelIds,
+            onToggle: _toggleModel,
+          ),
+          const SizedBox(height: 4),
+        ],
         if (_tickerItems.isNotEmpty &&
             !media &&
             (_isConsensusGenerating ||
@@ -1578,6 +1587,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           focusedId: openId,
           maxTabWidth: windowMaxWidth - 20,
           onSelect: (item) => _focusModel(item.modelDef.id),
+          onOpenModel: (id) => _openHistory(focus: 'm:$id'),
         ),
         if (media) ...[
           const TickerDivider(),
