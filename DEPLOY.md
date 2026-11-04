@@ -38,6 +38,14 @@ has no API, and the theme catalog, history and models all come from it.
 
 ### Live link
 
+Working now, serving this build:
+
+```
+https://herbs-lanes-intervention-brand.trycloudflare.com/?k=fF6fWTmdXwsu-iZGuNXTRL2A
+```
+
+The stable alias is:
+
 ```
 https://collider-phone.ebridavid.workers.dev/fF6fWTmdXwsu-iZGuNXTRL2A
 ```
@@ -77,6 +85,17 @@ a named one.
   credential exists to deploy with.
 
 The tunnel avoids both without weakening the same-origin API.
+
+### Making it permanent
+
+The tunnel dies with its process, so a permanent link needs an always-on host that already
+has credentials for this project:
+
+- **Render** — point the service at `Davidebri1/collider-crouton-alpha`, branch `crouton-alpha`
+  (it already builds from `dev/space/Dockerfile` and pulls the web build at start). The alias
+  above then serves it without any tunnel.
+- **Cloudflare Pages/Workers** — needs `wrangler login` or `CLOUDFLARE_API_TOKEN` plus a tunnel
+  named under the account; neither exists on this machine.
 
 ### Data
 
