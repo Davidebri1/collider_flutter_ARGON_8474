@@ -16,7 +16,7 @@ import '../../models/theme_def.dart';
 import 'theme_living_media.dart';
 import 'theme_pack_store.dart';
 
-/// Premium Theme Market — 3D CoverFlow showcase with spatial reflections, 5-track preview wheel, and store unlock.
+/// Premium Theme Market — 3D CoverFlow showcase with spatial reflections, track preview wheel, and store unlock.
 class PremiumThemeMarketView extends StatefulWidget {
   final WallpaperTheme currentTheme;
   final ValueChanged<WallpaperTheme> onApplyTheme;
@@ -268,15 +268,60 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   }
 
   ValueNotifier<ui.Image?>? _framesFor(int i, WallpaperTheme t) {
-    if ((i - _index).abs() > 4 || t.videoPath == null) return null;
-    return (_live[i] ??= LiveFrames(themeMediaUrl(t.videoPath!), fps: 20)).frame;
+    if (i != _index || t.videoPath == null) return null;
+    return (_live[i] ??= LiveFrames(themeMediaUrl(t.videoPath!), width: 720, fps: 24)).frame;
   }
 
   void _dropFrames() {
-    final gone = _live.keys.where((k) => (k - _index).abs() > 4).toList();
+    final gone = _live.keys.where((k) => k != _index).toList();
     for (final k in gone) {
       _live.remove(k)?.dispose();
     }
+  }
+
+  Widget _buildCategoryPills({required bool isMobile}) {
+    return SizedBox(
+      height: 34,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        shrinkWrap: true,
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 0),
+        itemCount: _categoryTags.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, idx) {
+          final tag = _categoryTags[idx];
+          final sel = tag == _activeTag;
+          return VPress(
+            onTap: () {
+              setState(() => _activeTag = tag);
+              _reload();
+            },
+            child: AnimatedContainer(
+              duration: VMotion.fast,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: sel ? VColors.accentBlue.withValues(alpha: 0.38) : VColors.glassElevated,
+                borderRadius: BorderRadius.circular(VRadius.full),
+                border: Border.all(
+                  color: sel ? VColors.accentBlue.withValues(alpha: 0.85) : VColors.borderLight,
+                  width: sel ? 1.0 : 0.6,
+                ),
+                boxShadow: sel ? VShadow.emissive(VColors.accentBlue, intensity: 0.65, radius: 14) : null,
+              ),
+              child: Text(
+                tag,
+                style: VType.caption(
+                  color: sel ? Colors.white : VColors.textSecondary,
+                  weight: sel ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -317,92 +362,77 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
           SafeArea(
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(width: 40),
-                      Expanded(child: Center(child: _SearchBar(onSearch: _onSearch, onClear: _clearSearch))),
-                      const SizedBox(width: 10),
-                      VCircleButton(
-                        icon: Icons.close_rounded,
-                        size: 34,
-                        tooltip: 'Close',
-                        floating: true,
-                        onTap: widget.onClose,
-                      ),
-                    ],
-                  ),
-                ),
-                // R44: Title-Cased Tag Category Filter Bar
-                SizedBox(
-                  height: 32,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.symmetric(horizontal: isMobile ? 56 : 24),
-                    itemCount: _categoryTags.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 6),
-                    itemBuilder: (_, idx) {
-                      final tag = _categoryTags[idx];
-                      final sel = tag == _activeTag;
-                      return VPress(
-                        onTap: () {
-                          setState(() => _activeTag = tag);
-                          _reload();
-                        },
-                        child: AnimatedContainer(
-                          duration: VMotion.fast,
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: sel ? VColors.fillActive : VColors.glassElevated,
-                            borderRadius: BorderRadius.circular(VRadius.full),
-                            border: Border.all(
-                              color: sel ? VColors.accentBlue.withValues(alpha: 0.7) : VColors.borderLight,
-                              width: sel ? 0.9 : 0.5,
-                            ),
-                            boxShadow: sel ? VShadow.emissive(VColors.accentBlue, intensity: 0.5) : null,
-                          ),
-                          child: Text(
-                            tag,
-                            style: VType.caption(
-                              color: sel ? Colors.white : VColors.textSecondary,
-                              weight: sel ? FontWeight.w600 : FontWeight.w500,
-                            ),
-                          ),
+                if (isMobile) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                    child: Row(
+                      children: [
+                        Expanded(child: _SearchBar(onSearch: _onSearch, onClear: _clearSearch)),
+                        const SizedBox(width: 10),
+                        VCircleButton(
+                          icon: Icons.close_rounded,
+                          size: 34,
+                          tooltip: 'Close',
+                          floating: true,
+                          onTap: widget.onClose,
                         ),
-                      );
-                    },
+                      ],
+                    ),
                   ),
-                ),
+                  _buildCategoryPills(isMobile: true),
+                ] else
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 14, 24, 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Flexible(child: _buildCategoryPills(isMobile: false)),
+                        const SizedBox(width: 16),
+                        SizedBox(
+                          width: (size.width * 0.28).clamp(240.0, 360.0),
+                          child: _SearchBar(onSearch: _onSearch, onClear: _clearSearch),
+                        ),
+                        const SizedBox(width: 12),
+                        VCircleButton(
+                          icon: Icons.close_rounded,
+                          size: 34,
+                          tooltip: 'Close',
+                          floating: true,
+                          onTap: widget.onClose,
+                        ),
+                      ],
+                    ),
+                  ),
                 Expanded(
                   child: _shown.isEmpty
                       ? _empty()
                       : LayoutBuilder(
                           builder: (context, box) {
                             final availH = box.maxHeight;
-                            final compactH = availH < 780;
-                            final coverH = (availH * 0.44).clamp(240.0, 350.0);
-                            final gapTitle = (availH * 0.025).clamp(12.0, 24.0);
-                            final gapTracks = (availH * 0.02).clamp(10.0, 18.0);
+                            final compactH = availH < 640;
+                            // Dynamically budget coverH so the 3D card + title + 3-row song wheel always fit inside availH without clipping
+                            final coverH = (availH - 128.0).clamp(184.0, isMobile ? 256.0 : 316.0);
                             return SingleChildScrollView(
                               physics: const BouncingScrollPhysics(),
-                              padding: EdgeInsets.fromLTRB(isMobile ? 16 : 32, 18, isMobile ? 16 : 32, 20),
+                              padding: EdgeInsets.fromLTRB(isMobile ? 16 : 32, 6, isMobile ? 16 : 32, 6),
                               child: Column(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   _coverFlow(isMobile, size.width, coverH: coverH, compactH: compactH),
                                   if (t != null) ...[
-                                    SizedBox(height: gapTitle),
+                                    const SizedBox(height: 8),
                                     Text(
                                       t.name,
                                       textAlign: TextAlign.center,
                                       style: VType.title2(color: Colors.white).copyWith(
-                                        fontWeight: FontWeight.w400,
-                                        shadows: const [Shadow(color: Color(0x80000000), blurRadius: 8, offset: Offset(0, 2))],
+                                        fontWeight: FontWeight.w600,
+                                        shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 2))],
                                       ),
                                     ),
-                                    if (t.tracks.isNotEmpty) ...[SizedBox(height: gapTracks), _tracks(t, compactH: compactH)],
+                                    if (t.tracks.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      _tracks(t, compactH: true),
+                                    ],
                                   ],
                                 ],
                               ),
@@ -412,7 +442,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                 ),
                 if (t != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 84),
+                    padding: EdgeInsets.only(bottom: size.height < 640 ? 58 : 72),
                     child: Center(child: _apply(t)),
                   ),
               ],
@@ -423,11 +453,11 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     );
   }
 
-  Widget _coverFlow(bool isMobile, double width, {double coverH = 340, bool compactH = false}) {
-    // R32 & Settled Decisions: Vertical portrait wallpaper cards showing the whole portrait subject (never square album art).
-    final cardW = isMobile ? 136.0 : (compactH ? 156.0 : 172.0);
-    final cardH = isMobile ? 214.0 : (compactH ? 242.0 : 268.0);
-    final spacing = isMobile ? 114.0 : 152.0;
+  Widget _coverFlow(bool isMobile, double width, {double coverH = 312, bool compactH = false}) {
+    // Vertical 9:16 portrait wallpaper cards scaled proportionally to coverH so 3D projection never clips
+    final cardH = (coverH * 0.76).clamp(140.0, isMobile ? 202.0 : 246.0);
+    final cardW = (cardH * 0.632).roundToDouble();
+    final spacing = isMobile ? 110.0 : (cardW * 0.94).clamp(112.0, 148.0);
     final drag = _dragging ? _dragOffset / 100 : 0.0;
     final pos = _pos - drag;
     final reach = math.min(math.min(4, (width / spacing / 2).ceil() + 1), (_shown.length - 1) ~/ 2);
@@ -459,10 +489,10 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     final m = Matrix4.identity()..setEntry(3, 2, 1 / 1500);
     if (center) {
       m
-        ..translate(0.0, 0.0, -240.0)
-        ..scale(1.18, 1.18, 1.18);
+        ..translate(0.0, 0.0, -140.0)
+        ..scale(1.12, 1.12, 1.12);
     } else {
-      final k = math.max(0.78, 1.06 - d * 0.05);
+      final k = math.max(0.78, 1.04 - d * 0.05);
       m
         ..translate(offset * spacing, 0.0, 80.0 * d)
         ..rotateY((offset < 0 ? 52 : -52) * math.pi / 180)
@@ -634,7 +664,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
               constraints: const BoxConstraints(minWidth: 90),
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: isCurrentlyPreviewed ? VColors.accentBlue : const Color(0x38FFFFFF),
+                color: isCurrentlyPreviewed ? VColors.accentBlue : VColors.glassElevated,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: const Color(0x4DFFFFFF), width: 0.8),
               ),
@@ -669,7 +699,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
               constraints: const BoxConstraints(minWidth: 112),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(
-                color: const Color(0x28FFFFFF),
+                color: VColors.glassElevated,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: const Color(0x4DFFFFFF), width: 0.8),
               ),
@@ -781,7 +811,7 @@ class _TrackWheelState extends State<_TrackWheel> with SingleTickerProviderState
   @override
   Widget build(BuildContext context) {
     final pos = _pos;
-    final base = VType.callout(color: Colors.white, weight: FontWeight.w400).copyWith(fontSize: widget.compactH ? 14 : 16, height: 1.2);
+    final base = VType.callout(color: Colors.white, weight: FontWeight.w500).copyWith(fontSize: widget.compactH ? 14 : 16, height: 1.2);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onVerticalDragStart: (_) => setState(() {
@@ -854,7 +884,7 @@ class _TrackWheelState extends State<_TrackWheel> with SingleTickerProviderState
             style: base.copyWith(
               color: enabled ? Colors.white : VColors.textTertiary,
               decoration: enabled ? null : TextDecoration.lineThrough,
-              fontWeight: FontWeight.lerp(FontWeight.w300, FontWeight.w600, focus),
+              fontWeight: FontWeight.lerp(FontWeight.w400, FontWeight.w600, focus),
               shadows: const [Shadow(color: Color(0x80000000), blurRadius: 8, offset: Offset(0, 2))],
             ),
           ),

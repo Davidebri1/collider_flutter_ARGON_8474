@@ -16,6 +16,7 @@ List<SideRailEntry> sideRailEntries(ActiveWorkSurface s) => switch (s) {
       ActiveWorkSurface.chat => const [
           SideRailEntry('new', Icons.add_rounded, 'New Chat'),
           SideRailEntry('history', Icons.history_rounded, 'History'),
+          SideRailEntry('search', Icons.search_rounded, 'Search'),
         ],
       ActiveWorkSurface.smartgen => const [
           SideRailEntry('cards', Icons.style_rounded, 'Cards'),

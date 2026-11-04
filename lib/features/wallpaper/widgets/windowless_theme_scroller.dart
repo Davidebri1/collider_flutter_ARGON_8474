@@ -107,36 +107,37 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    // The frame leaves 98 of its 1080 above the picture: 9.07% of its short side. The same margin is kept
-    // on this screen's short side, and the picture is never more of the height than it is in the frame.
-    final margin = math.min(size.width, size.height) * 98 / 1080;
-    final s = math.min(size.width - 2 * margin, size.height * 725 / 1080).clamp(200.0, 640.0).toDouble();
-    final k = s / 731;
-    final pictureH = s * 725 / 731;
-    final stripW = 700 * k;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final margin = math.min(size.width, size.height) * 98 / 1080;
+        final maxPicH = (box.maxHeight - 60 - _thumbH - 28).clamp(160.0, 560.0);
+        final s = math.min(size.width - 2 * margin, math.min(size.height * 725 / 1080, maxPicH)).clamp(160.0, 560.0).toDouble();
+        final k = s / 731;
+        final pictureH = s * 725 / 731;
+        final stripW = math.max(240.0, 700 * k);
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onVerticalDragUpdate: (d) => setState(() => _pull = (_pull - d.delta.dy / 150).clamp(0.0, 1.0)),
-      onVerticalDragEnd: (d) {
-        final go = (d.primaryVelocity ?? 0) < -300 || _pull > 0.55;
-        setState(() => _pull = 0);
-        if (go) widget.onUpgradeTier();
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onVerticalDragUpdate: (d) => setState(() => _pull = (_pull - d.delta.dy / 150).clamp(0.0, 1.0)),
+          onVerticalDragEnd: (d) {
+            final go = (d.primaryVelocity ?? 0) < -300 || _pull > 0.55;
+            setState(() => _pull = 0);
+            if (go) widget.onUpgradeTier();
+          },
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(width: s, child: _LivePeek(pull: _pull, onTap: widget.onUpgradeTier)),
+                SizedBox(height: math.max(8.0, 18 * k)),
+                SizedBox(width: s, height: pictureH, child: _picture(k)),
+                SizedBox(height: math.max(8.0, 18 * k)),
+                SizedBox(width: stripW, height: _thumbH, child: _thumbnails(stripW)),
+              ],
+            ),
+          ),
+        );
       },
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // The live wallpapers are one tier up: seen above the gallery, out of focus, fading upward.
-            // Pulling up brings them into focus and opens them. (Not in the frame: deviation D5.)
-            SizedBox(width: s, child: _LivePeek(pull: _pull, onTap: widget.onUpgradeTier)),
-            SizedBox(height: 22 * k),
-            SizedBox(width: s, height: pictureH, child: _picture(k)),
-            SizedBox(height: 22 * k),
-            SizedBox(width: stripW, height: _thumbH, child: _thumbnails(stripW)),
-          ],
-        ),
-      ),
     );
   }
 

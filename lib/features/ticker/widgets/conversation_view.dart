@@ -7,9 +7,10 @@ import '../../../core/api/collider_api.dart';
 import '../../../core/drafts.dart';
 import '../../../core/platform/open_url.dart';
 
-/// One model's conversation, opened.
+/// One model's conversation, opened, with centered auto-named conversation header.
 class ConversationView extends StatefulWidget {
   final TickerItem item;
+  final String? conversationTitle;
   final VoidCallback onClose;
   final void Function(String replyText, List<String> files)? onSendReply;
   final VoidCallback? onOpenBrowser;
@@ -23,6 +24,7 @@ class ConversationView extends StatefulWidget {
   const ConversationView({
     super.key,
     required this.item,
+    this.conversationTitle,
     required this.onClose,
     this.onSendReply,
     this.onOpenBrowser,
@@ -149,6 +151,9 @@ class _ConversationViewState extends State<ConversationView> {
         if (_filter.isEmpty || m.text.toLowerCase().contains(_filter)) m,
     ];
     final drafting = item.isStreaming && (item.conversation.isEmpty || item.conversation.last.sender == 'user');
+    final headerTitle = (widget.conversationTitle != null && widget.conversationTitle!.trim().isNotEmpty)
+        ? widget.conversationTitle!
+        : item.modelDef.label;
     return Column(
       mainAxisSize: widget.fill ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -158,29 +163,34 @@ class _ConversationViewState extends State<ConversationView> {
             padding: const EdgeInsets.fromLTRB(4, 0, 0, 4),
             child: SizedBox(
               height: 28,
-              child: Row(
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: item.modelDef.providerColor,
+                  Positioned.fill(
+                    left: 56,
+                    right: 56,
+                    child: Center(
+                      child: Text(
+                        headerTitle,
+                        maxLines: 1,
+                        softWrap: false,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: VType.callout(weight: FontWeight.w600),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Text(
-                      item.modelDef.label,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: VType.callout(weight: FontWeight.w600),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Builder(builder: (c) => VCircleButton(icon: Icons.more_horiz_rounded, size: 26, tooltip: 'More', onTap: () => _menu(c))),
+                        const SizedBox(width: 2),
+                        VCircleButton(icon: Icons.keyboard_arrow_up_rounded, size: 26, tooltip: 'Fold', onTap: widget.onClose),
+                      ],
                     ),
                   ),
-                  Builder(builder: (c) => VCircleButton(icon: Icons.more_horiz_rounded, size: 26, tooltip: 'More', onTap: () => _menu(c))),
-                  const SizedBox(width: 2),
-                  VCircleButton(icon: Icons.keyboard_arrow_up_rounded, size: 26, tooltip: 'Fold', onTap: widget.onClose),
                 ],
               ),
             ),
@@ -278,7 +288,7 @@ class _ConversationViewState extends State<ConversationView> {
                   child: TextField(
                     controller: _reply,
                     cursorColor: VColors.textPrimary,
-                    style: VType.body(weight: FontWeight.w400),
+                    style: VType.body(weight: FontWeight.w500),
                     decoration: InputDecoration(
                       hintText: 'Reply to ${item.modelDef.label}',
                       hintStyle: VType.body(color: VColors.textTertiary, weight: FontWeight.w400),
@@ -358,7 +368,7 @@ class _Bubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: isUser
             ? const Color(0xE00A84FF)
-            : Color.alphaBlend(hue.withValues(alpha: 0.14), const Color(0x2810141E)),
+            : Color.alphaBlend(hue.withValues(alpha: 0.14), const Color(0x4710141E)),
         border: Border.all(
           color: isUser ? const Color(0x59FFFFFF) : hue.withValues(alpha: 0.34),
           width: 0.6,

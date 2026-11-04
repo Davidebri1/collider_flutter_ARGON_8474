@@ -169,16 +169,28 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
             children: [
               SizedBox(
                 height: 28,
-                child: Row(
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    const SizedBox(width: 2),
-                    Expanded(
-                      child: history && widget.expandedModelId != null
-                          ? Align(alignment: Alignment.centerLeft, child: _historyTabs())
-                          : Text(title, maxLines: 1, style: VType.callout(weight: FontWeight.w600)),
+                    Positioned.fill(
+                      left: 28,
+                      right: 28,
+                      child: Center(
+                        child: history && widget.expandedModelId != null
+                            ? _historyTabs()
+                            : Text(
+                                title,
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                                style: VType.headline(),
+                              ),
+                      ),
                     ),
                     if (widget.onClose != null)
-                      VCircleButton(icon: Icons.close_rounded, size: 26, tooltip: 'Close', onTap: widget.onClose),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: VCircleButton(icon: Icons.close_rounded, size: 26, tooltip: 'Close', onTap: widget.onClose),
+                      ),
                   ],
                 ),
               ),
@@ -243,9 +255,6 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
     );
   }
 
-  /// Models selector:
-  /// - Categories: General, Image, Video, Audio (Coding/Writing omitted per user directive).
-  /// - Active models are sorted to the top of the container and kept LIT; inactive models sit below and are DIMMED.
   Widget _models() {
     final cats = [
       for (final c in ModelCategory.values)
@@ -311,7 +320,7 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
                 final c = m.providerColor;
                 return AnimatedOpacity(
                   duration: VMotion.base,
-                  opacity: isSelected ? 1.0 : 0.42,
+                  opacity: isSelected ? 1.0 : 0.48,
                   child: VPress(
                     onTap: () {
                       widget.onPaneInteraction();
@@ -326,26 +335,17 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  c.withValues(alpha: 0.28),
-                                  c.withValues(alpha: 0.12),
+                                  c.withValues(alpha: 0.24),
+                                  c.withValues(alpha: 0.10),
                                 ],
                               )
                             : null,
                         color: isSelected ? null : const Color(0x1F10121A),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isSelected ? c.withValues(alpha: 0.55) : const Color(0x1AFFFFFF),
+                          color: isSelected ? c.withValues(alpha: 0.50) : const Color(0x1AFFFFFF),
                           width: isSelected ? 0.8 : 0.5,
                         ),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: c.withValues(alpha: 0.16),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ]
-                            : const [],
                       ),
                       child: Row(
                         children: [

@@ -299,7 +299,8 @@ class _FilesScreenState extends State<FilesScreen> {
           ? (box.maxWidth - 32 - railW - railGap).clamp(260.0, 640.0)
           : (box.maxWidth - 140).clamp(460.0, 880.0);
       _u = compact ? (winW / 576).clamp(0.48, 0.65) : 0.64;
-      final winH = compact ? size.height * 0.62 : (box.maxHeight * 0.78).clamp(400.0, 640.0);
+      final maxWinH = (box.maxHeight - 12).clamp(220.0, 640.0);
+      final winH = compact ? math.min(size.height * 0.62, maxWinH) : math.min((box.maxHeight * 0.92).clamp(220.0, 640.0), maxWinH);
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onClose,

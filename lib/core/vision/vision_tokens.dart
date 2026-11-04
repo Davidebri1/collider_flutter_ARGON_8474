@@ -1,22 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Collider Vision design tokens (Rev 4 — Unified VisionOS Optical Glass, Light Emittance & 11pt Body Hierarchy).
+/// Collider Vision design tokens (Unified VisionOS Optical Glass, Light Emittance & Crisp Body Hierarchy).
 class VColors {
   VColors._();
 
   // Text (visionOS high-contrast optical legibility)
   static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xEBFFFFFF); // rgba(255,255,255,0.92)
-  static const Color textTertiary = Color(0xB3FFFFFF); // rgba(255,255,255,0.70)
+  static const Color textSecondary = Color(0xF0FFFFFF); // rgba(255,255,255,0.94)
+  static const Color textTertiary = Color(0xC2FFFFFF); // rgba(255,255,255,0.76)
 
   // Borders (specular optical rims)
-  static const Color borderSubtle = Color(0x29FFFFFF); // 0.16
-  static const Color borderLight = Color(0x3DFFFFFF); // 0.24
+  static const Color borderSubtle = Color(0x2EFFFFFF); // 0.18
+  static const Color borderLight = Color(0x42FFFFFF); // 0.26
   static const Color borderHeavy = Color(0x66FFFFFF); // 0.40
 
   // Overlays
-  static const Color overlayLight = Color(0x2EFFFFFF); // 0.18
+  static const Color overlayLight = Color(0x26FFFFFF); // 0.15
   static const Color overlayDark = Color(0x66000000); // 0.40
 
   // Kit fallback surfaces
@@ -24,23 +24,23 @@ class VColors {
   static const Color glassDarkHeavy = Color(0xE60B0F17);
 
   // Unified VisionOS Optical Glass Materials (Shared across Side Nav, Bottom Dock, Composer, and Ticker)
-  // Translucent neutral-cool frosted glass so the living wallpaper refracts naturally through every surface.
-  static const Color glassPrompt = Color(0x1AFFFFFF); // Plane 2: Floating Composer (10% white optical glass)
-  static const Color glassResting = Color(0x1AFFFFFF); // Plane 1: Resting Ticker Window (10% white optical glass)
-  static const Color glassElevated = Color(0x2EF2F5F9); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock, 18% cool white)
-  static const Color glassModal = Color(0x33F2F5F9); // Plane 4: Floating Menus & Modals (20% cool white)
-  static const Color glassWork = Color(0x24F2F5F9); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files, 14% cool white)
+  // Dark translucent optical glass for high contrast and crisp lettering/icon visibility over any living wallpaper.
+  static const Color glassPrompt = Color(0x8C0E121C); // Plane 2: Floating Composer (55% dark translucent glass)
+  static const Color glassResting = Color(0x940E121C); // Plane 1: Resting Ticker Window (58% dark translucent glass)
+  static const Color glassElevated = Color(0xA6101520); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock, 65% dark glass)
+  static const Color glassModal = Color(0xD90E121C); // Plane 4: Floating Menus & Modals (85% dark glass)
+  static const Color glassWork = Color(0xA60E121C); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files, 65% dark glass)
 
   // Apple thickness scale
-  static const Color glassThin = Color(0x22FFFFFF);
-  static const Color glassThick = Color(0x38F2F5F9);
-  static const Color glassUltraThin = Color(0x14FFFFFF);
+  static const Color glassThin = Color(0x730E121C);
+  static const Color glassThick = Color(0xB8101520);
+  static const Color glassUltraThin = Color(0x590E121C);
 
-  // Inner cell fills (no nested blur; pure luminance contrast)
+  // Inner cell fills (no nested blur; balanced luminance contrast)
   static const Color fillCell = Color(0x18FFFFFF); // 9.5% white
-  static const Color fillActive = Color(0x38FFFFFF); // 22% white active capsule
-  static const Color fillRecessed = Color(0x33000000); // 20% black recessed well
-  static const Color fillRow = Color(0x18000000);
+  static const Color fillActive = Color(0x26FFFFFF); // 15% white active capsule (toned down from glaring 0x38FFFFFF)
+  static const Color fillRecessed = Color(0x47000000); // 28% black recessed well
+  static const Color fillRow = Color(0x38000000);
 
   // Emissive Accents (Light Emittance palette)
   static const Color accentBlue = Color(0xFF0A84FF);
@@ -114,40 +114,33 @@ class VShadow {
     BoxShadow(color: Color(0x59000000), blurRadius: 18, offset: Offset(0, 10)),
   ];
 
-  /// Live Light Emittance helper: projects radial colored light bloom from active controls/badges onto surrounding glass.
+  /// Live Light Emittance helper: projects radial colored light bloom outside active controls/badges onto surrounding glass.
   static List<BoxShadow> emissive(Color hue, {double intensity = 0.55, double radius = 14}) => [
         BoxShadow(
-          color: hue.withValues(alpha: intensity),
+          color: hue.withValues(alpha: (intensity * 0.72).clamp(0.0, 1.0)),
           blurRadius: radius,
-          spreadRadius: 0.5,
+          spreadRadius: 0.0,
+          blurStyle: BlurStyle.outer,
         ),
         BoxShadow(
-          color: hue.withValues(alpha: intensity * 0.45),
-          blurRadius: radius * 1.8,
-          spreadRadius: 1.5,
+          color: hue.withValues(alpha: (intensity * 0.32).clamp(0.0, 1.0)),
+          blurRadius: radius * 1.6,
+          spreadRadius: 0.0,
+          blurStyle: BlurStyle.outer,
         ),
       ];
 }
 
-/// Standardized Collider Typography Hierarchy (`Collider-PRD 4` Rev 4 — 10pt Standardized Body & Micro-Ornament Scale):
-/// - Hierarchy 1 (`display`): 24pt w700 — Hero / Display Numerals
-/// - Hierarchy 2 (`title`): 18pt w700 — Window Header Title
-/// - Hierarchy 3 (`title2` / `sectionHeader`): 15pt w600 — Section Header
-/// - Hierarchy 4 (`headline` / `rowHeader`): 12.0pt w600 — Model Pill Name / Card Title / Control Label
-/// - Hierarchy 5 (`body` / `summary` / `footnote` / `callout`): **10pt (`10.0`)** — Standardized for ALL message body text,
-///   ticker summaries (up to 2 lines), consensus preview, and descriptions.
-/// - Hierarchy 6 (`caption`): **9.5pt (`9.5`)** w500 — Compact UI labels, timestamps, badges, and metadata tags.
-/// - Hierarchy 7 (`metaCaption`): **9.0pt (`9.0`)** w500 — Ultra-compact spatial ornament captions, rail labels, and tabular micro-readouts.
 class VType {
   VType._();
-  static const double xxs = 9.5; // Hierarchy 7: Ultra-compact Spatial Ornament / Micro Caption (9.5pt)
-  static const double xs = 9.5; // Hierarchy 6: Metadata Caption (9.5pt)
-  static const double sm = 10.0; // Hierarchy 5: Standardized 10pt Message Body & Summary
-  static const double md = 10.0; // Hierarchy 5: Standardized 10pt Message Body & Summary
-  static const double rowHdr = 12.0; // Hierarchy 4: Model Name / Card Header
-  static const double lg = 15.0; // Hierarchy 3: Section Header
-  static const double xl = 16.5; // Hierarchy 3+: Sub-window Title
-  static const double xxl = 18.5; // Hierarchy 2: Window Title
+  static const double xxs = 10.5; // Hierarchy 7: Spatial Ornament / Micro Caption (10.5pt)
+  static const double xs = 11.0; // Hierarchy 6: Metadata Caption (11.0pt)
+  static const double sm = 11.5; // Hierarchy 5: Message Body & Summary (11.5pt)
+  static const double md = 11.5; // Hierarchy 5: Message Body & Summary (11.5pt)
+  static const double rowHdr = 12.5; // Hierarchy 4: Model Name / Card Header (12.5pt)
+  static const double lg = 15.5; // Hierarchy 3: Section Header
+  static const double xl = 17.5; // Hierarchy 3+: Sub-window Title
+  static const double xxl = 19.5; // Hierarchy 2: Window Title
   static const double displaySm = 24.0; // Hierarchy 1: Display
   static const double displayMd = 30.0;
   static const double displayLg = 36.0;
@@ -172,29 +165,29 @@ class VType {
   static TextStyle headline({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w600}) =>
       _t(rowHdr, weight, color, normal, spacing: -0.1);
 
-  /// Hierarchy 5: Standardized 10pt Message Body & 2-Line Summary
-  static TextStyle body({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w400}) =>
+  /// Hierarchy 5: Crisp Message Body & 2-Line Summary
+  static TextStyle body({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w500}) =>
       _t(md, weight, color, relaxed, spacing: 0.0);
 
-  /// Hierarchy 5 (Alias): Standardized 10pt Summary (up to 2 lines)
-  static TextStyle summary({Color color = VColors.textSecondary, FontWeight weight = FontWeight.w400}) =>
+  /// Hierarchy 5 (Alias): Standardized Summary (up to 2 lines)
+  static TextStyle summary({Color color = VColors.textSecondary, FontWeight weight = FontWeight.w500}) =>
       _t(md, weight, color, normal, spacing: 0.0);
 
-  /// Hierarchy 5: Interactive Control / Callout (10pt w500)
-  static TextStyle callout({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w500}) =>
+  /// Hierarchy 5: Interactive Control / Callout
+  static TextStyle callout({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w600}) =>
       _t(sm, weight, color, normal, spacing: -0.05);
 
-  /// Hierarchy 5: Secondary Body / Footnote (10pt w400)
-  static TextStyle footnote({Color color = VColors.textSecondary, FontWeight weight = FontWeight.w400}) =>
+  /// Hierarchy 5: Secondary Body / Footnote
+  static TextStyle footnote({Color color = VColors.textSecondary, FontWeight weight = FontWeight.w500}) =>
       _t(sm, weight, color, normal, spacing: 0.0);
 
-  /// Hierarchy 6: Metadata / Timestamp / Badge (9.5pt w500)
-  static TextStyle caption({Color color = VColors.textTertiary, FontWeight weight = FontWeight.w500}) =>
-      _t(xs, weight, color, normal, spacing: 0.08);
+  /// Hierarchy 6: Metadata / Timestamp / Badge
+  static TextStyle caption({Color color = VColors.textTertiary, FontWeight weight = FontWeight.w600}) =>
+      _t(xs, weight, color, normal, spacing: 0.06);
 
-  /// Hierarchy 7: Ultra-Compact Ornament / Tabular Micro-Caption (9.0pt w500)
-  static TextStyle metaCaption({Color color = VColors.textTertiary, FontWeight weight = FontWeight.w500}) =>
-      _t(xxs, weight, color, tight, spacing: 0.12);
+  /// Hierarchy 7: Spatial Ornament / Tabular Micro-Caption
+  static TextStyle metaCaption({Color color = VColors.textTertiary, FontWeight weight = FontWeight.w600}) =>
+      _t(xxs, weight, color, tight, spacing: 0.08);
 }
 
 /// Overlay sizing law for 9:16 mobile portrait and desktop viewports.

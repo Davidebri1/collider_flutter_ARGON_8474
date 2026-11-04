@@ -539,87 +539,102 @@ class _MarketScreenState extends State<MarketScreen> {
       );
     }
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(phone ? 52 : 0, 0, 0, 76),
-        child: Center(
-          child: SizedBox(
-            width: w,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  height: h,
-                  child: VGlass(
-                    material: VMaterial.work,
-                    radius: VRadius.card,
-                    padding: const EdgeInsets.only(top: VSpace.sm),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(VSpace.md, 0, VSpace.sm, VSpace.xs),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  widget.view == 'gallery' ? 'My Gallery (${items.length})' : 'Discover Market',
-                                  style: VType.headline(),
-                                ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final availH = (box.maxHeight - 58).clamp(200.0, 640.0);
+        return Padding(
+          padding: EdgeInsets.fromLTRB(phone ? 52 : 0, 4, 0, 4),
+          child: Center(
+            child: SizedBox(
+              width: w,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: availH,
+                    child: VGlass(
+                      material: VMaterial.work,
+                      radius: VRadius.card,
+                      padding: const EdgeInsets.only(top: VSpace.sm),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(VSpace.md, 0, VSpace.sm, VSpace.xs),
+                            child: SizedBox(
+                              height: 32,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Positioned.fill(
+                                    left: 36,
+                                    right: 36,
+                                    child: Center(
+                                      child: Text(
+                                        widget.view == 'gallery' ? 'My Gallery (${items.length})' : 'Discover Market',
+                                        textAlign: TextAlign.center,
+                                        style: VType.headline(),
+                                      ),
+                                    ),
+                                  ),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: VCircleButton(icon: Icons.close_rounded, size: 30, tooltip: 'Close', onTap: widget.onClose),
+                                  ),
+                                ],
                               ),
-                              VCircleButton(icon: Icons.close_rounded, size: 30, tooltip: 'Close', onTap: widget.onClose),
-                            ],
-                          ),
-                        ),
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, box) => _buildFeed(items, box.maxWidth),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: VSpace.sm),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: phone ? 300.0 : 480.0),
-                  child: VGlass(
-                    material: VMaterial.elevated,
-                    radius: 26,
-                    padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.auto_awesome_rounded, size: 16, color: VColors.textSecondary),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: TextField(
-                            controller: _text,
-                            minLines: 1,
-                            maxLines: 3,
-                            cursorColor: VColors.textPrimary,
-                            textInputAction: TextInputAction.send,
-                            onSubmitted: (_) => _send(),
-                            style: VType.body(weight: FontWeight.w500),
-                            decoration: InputDecoration(
-                              hintText: 'Create or remix media...',
-                              hintStyle: VType.body(color: const Color(0x99FFFFFF), weight: FontWeight.w400),
-                              border: InputBorder.none,
-                              isDense: true,
-                              contentPadding: const EdgeInsets.symmetric(vertical: 8),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        VCircleButton(icon: Icons.arrow_upward_rounded, size: 32, selected: true, onTap: _send),
-                      ],
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, innerBox) => _buildFeed(items, innerBox.maxWidth),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: VSpace.xs),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: phone ? 300.0 : 480.0),
+                    child: VGlass(
+                      material: VMaterial.elevated,
+                      radius: 26,
+                      padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.auto_awesome_rounded, size: 16, color: VColors.textSecondary),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: _text,
+                              minLines: 1,
+                              maxLines: 3,
+                              cursorColor: VColors.textPrimary,
+                              textInputAction: TextInputAction.send,
+                              onSubmitted: (_) => _send(),
+                              style: VType.body(weight: FontWeight.w500),
+                              decoration: InputDecoration(
+                                hintText: 'Create or remix media...',
+                                hintStyle: VType.body(color: const Color(0x99FFFFFF), weight: FontWeight.w400),
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          VCircleButton(icon: Icons.arrow_upward_rounded, size: 32, selected: true, onTap: _send),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

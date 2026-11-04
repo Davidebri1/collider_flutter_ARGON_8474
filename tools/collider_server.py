@@ -1450,6 +1450,11 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=WEB, **k)
 
+    def end_headers(self):
+        if any(self.path.split('?')[0].endswith(ext) for ext in ('.js', '.html', '.json', '/')):
+            self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+        super().end_headers()
+
     def log_message(self, *a):
         pass
 

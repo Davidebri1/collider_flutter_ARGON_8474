@@ -51,6 +51,7 @@ class _LocalHistoryPaneState extends State<LocalHistoryPane> {
               padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.md, VSpace.md, 76),
               child: VWindow(
                 title: widget.modelDef.label,
+                centerTitle: true,
                 maxWidth: VOverlay.menuWidth(context),
                 maxHeight: VOverlay.menuMaxHeight(context),
                 actions: [VCircleButton(icon: Icons.close_rounded, tooltip: 'Close', onTap: widget.onClose)],

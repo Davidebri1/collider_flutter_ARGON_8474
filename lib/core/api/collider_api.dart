@@ -137,8 +137,24 @@ class JobState {
       },
       ConsensusResult.fromJson(cons is Map ? Map<String, dynamic>.from(cons) : null),
       [for (final e in (sources is List ? sources : const [])) if (e is Map) Map<String, dynamic>.from(e)],
-      DateTime.fromMillisecondsSinceEpoch(((created is num ? created : 0) * 1000).toInt()),
+      _parseCreated(created),
     );
+  }
+
+  static DateTime _parseCreated(Object? created) {
+    if (created is num && created > 0) {
+      return DateTime.fromMillisecondsSinceEpoch(created > 100000000000 ? created.toInt() : (created * 1000).toInt());
+    }
+    final s = _s(created).trim();
+    if (s.isNotEmpty) {
+      final n = double.tryParse(s);
+      if (n != null && n > 0) {
+        return DateTime.fromMillisecondsSinceEpoch(n > 100000000000 ? n.toInt() : (n * 1000).toInt());
+      }
+      final dt = DateTime.tryParse(s);
+      if (dt != null) return dt.toLocal();
+    }
+    return DateTime.now();
   }
 }
 

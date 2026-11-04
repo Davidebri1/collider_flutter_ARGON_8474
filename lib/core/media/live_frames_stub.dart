@@ -2,11 +2,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 
 class LiveFrames {
-  factory LiveFrames(String url, {int width = 480, int fps = 20, bool wantAmbient = false}) {
+  factory LiveFrames(String url, {int width = 1280, int fps = 24, bool wantAmbient = false}) {
     final existing = _pool.remove(url);
     if (existing != null) {
       _pool[url] = existing;
       existing._refs++;
+      if (width > existing.width) existing.width = width;
       if (wantAmbient) existing._ambientRefs++;
       existing.play();
       return existing;
@@ -16,13 +17,13 @@ class LiveFrames {
     return created;
   }
 
-  LiveFrames._internal(this.url, {this.width = 480, int fps = 20, bool wantAmbient = false})
+  LiveFrames._internal(this.url, {this.width = 1280, int fps = 24, bool wantAmbient = false})
       : _ambientRefs = wantAmbient ? 1 : 0;
 
   static final Map<String, LiveFrames> _pool = {};
 
   final String url;
-  final int width;
+  int width;
   int _refs = 1;
   int _ambientRefs;
 

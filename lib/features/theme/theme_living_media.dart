@@ -31,7 +31,7 @@ class _ThemePosterImageState extends State<ThemePosterImage> {
   void initState() {
     super.initState();
     if (widget.theme.assetPath.isNotEmpty) {
-      ThemeBlurCache.instance.ensurePoster(widget.theme.assetPath); // a still needs no blurred copies (Claude, 2026-10-21)
+      ThemeBlurCache.instance.ensurePoster(widget.theme.assetPath);
     }
   }
 
@@ -55,6 +55,22 @@ class _ThemePosterImageState extends State<ThemePosterImage> {
         filterQuality: widget.filterQuality,
       );
     }
+    final isNet = widget.theme.assetPath.startsWith('http://') || widget.theme.assetPath.startsWith('https://');
+    if (isNet) {
+      return Image.network(
+        widget.theme.assetPath,
+        fit: widget.fit,
+        gaplessPlayback: true,
+        filterQuality: widget.filterQuality,
+        frameBuilder: widget.placeholder == null ? null : (_, child, frame, sync) => frame == null && !sync ? widget.placeholder! : child,
+        errorBuilder: (_, __, ___) =>
+            widget.placeholder ??
+            Container(
+              color: const Color(0xFF1A1B22),
+              child: const Icon(Icons.wallpaper_rounded, color: Colors.white38),
+            ),
+      );
+    }
     return Image.asset(
       widget.theme.assetPath,
       fit: widget.fit,
@@ -71,14 +87,9 @@ class _ThemePosterImageState extends State<ThemePosterImage> {
   }
 }
 
-/// The Premium Theme Market's background, ported by Claude (2026-10-17) from David's Premium Theme Market source,
-/// SimpleBackgroundVideo.tsx (the one App.tsx plays): the video behind everything with
-/// `filter: blur(20px) brightness(0.5) contrast(1.2)`, opacity 0.7 (0.3 while it loads), over black,
-/// under `rgba(0,0,0,0.2)`. The YouTube video it played is the theme's live wallpaper here.
 class PremiumAmbient {
   PremiumAmbient._();
 
-  /// The market's play / pause (Player.tsx) drives this; the background follows it.
   static final ValueNotifier<bool> playing = ValueNotifier(true);
 }
 
@@ -87,9 +98,8 @@ class BuilderAmbientFilter {
 
   static const double blurSigma = 20.0;
   static const double layerOpacity = 0.7;
-  static const Color darkOverlay = Color(0x33000000); // rgba(0,0,0,0.2)
+  static const Color darkOverlay = Color(0x33000000);
 
-  // brightness(0.5)
   static const ColorFilter _brightness = ColorFilter.matrix(<double>[
     0.5, 0, 0, 0, 0,
     0, 0.5, 0, 0, 0,
@@ -97,7 +107,6 @@ class BuilderAmbientFilter {
     0, 0, 0, 1, 0,
   ]);
 
-  // contrast(1.2) — translate = 0.5 * (1 - c) * 255 = -25.5
   static const ColorFilter _contrast = ColorFilter.matrix(<double>[
     1.2, 0, 0, 0, -25.5,
     0, 1.2, 0, 0, -25.5,
@@ -105,7 +114,6 @@ class BuilderAmbientFilter {
     0, 0, 0, 1, 0,
   ]);
 
-  /// [child] with the source's treatment.
   static Widget wrap(Widget child, {double sigma = blurSigma, bool loading = false}) {
     final filtered = ColorFiltered(
       colorFilter: _contrast,
@@ -127,14 +135,12 @@ class BuilderAmbientFilter {
   }
 }
 
-/// Full-bleed living wallpaper: its loop when it has one, else its poster.
-/// Uses pooled [VideoPlayerController]s, pooled [LiveFrames], and [ThemeBlurCache]
-/// so switching themes or opening/closing overlays never regenerates blurs or re-downloads videos.
+/// Full-bleed living wallpaper: renders its clean 2D-canvas-synchronized [LiveFrames] on Web
+/// (eliminating WebGL YUV green-swamp chroma corruption and scanline tearing), with instant
+/// 0ms [ThemePosterImage] fallback while the video initializes.
 class ThemeLivingBackdrop extends StatefulWidget {
   final WallpaperTheme theme;
-  /// When false, always show poster.
   final bool preferVideo;
-  /// The Premium Theme Market's background (SimpleBackgroundVideo.tsx).
   final bool builderAmbient;
 
   const ThemeLivingBackdrop({
@@ -148,12 +154,11 @@ class ThemeLivingBackdrop extends StatefulWidget {
   State<ThemeLivingBackdrop> createState() => _ThemeLivingBackdropState();
 }
 
-/// Where the browser finds a theme's media: its own address, or the app's bundled asset.
 String themeMediaUrl(String path) => path.startsWith('http') ? path : 'assets/$path';
 
 class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
   static final Map<String, VideoPlayerController> _videoPool = {};
-  static const int _maxVideoPool = 6;
+  static const int _maxVideoPool = 2;
 
   VideoPlayerController? _controller;
   LiveFrames? _frames;
@@ -201,10 +206,15 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
       if (mounted) setState(() => _ready = false);
       return;
     }
-    if (widget.builderAmbient) {
-      _frames = LiveFrames(themeMediaUrl(path), fps: 15, wantAmbient: true);
+    if (kIsWeb || widget.builderAmbient) {
+      _frames = LiveFrames(
+        themeMediaUrl(path),
+        width: widget.builderAmbient ? 960 : 1440,
+        fps: widget.builderAmbient ? 18 : 24,
+        wantAmbient: widget.builderAmbient,
+      );
       _follow();
-      if (mounted) setState(() {});
+      if (mounted) setState(() => _ready = true);
       return;
     }
     try {
@@ -252,7 +262,6 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
       );
       final f = _frames;
       if (f == null) return cachedAmbientPoster;
-      // The live video frame through the same live look (Claude, 2026-10-23: each frame was copied and blurred again).
       return ValueListenableBuilder<ui.Image?>(
         valueListenable: f.frame,
         builder: (_, img, __) {
@@ -260,7 +269,7 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
             return ClipRect(
               child: themeBlurLook(
                 ThemeBlurPreset.ambient,
-                RawImage(image: img, fit: BoxFit.cover, width: double.infinity, height: double.infinity, filterQuality: FilterQuality.medium),
+                RawImage(image: img, fit: BoxFit.cover, width: double.infinity, height: double.infinity, filterQuality: FilterQuality.high),
               ),
             );
           }
@@ -268,19 +277,44 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
         },
       );
     }
-    final c = _controller;
-    if (_ready && c != null && c.value.isInitialized) {
-      return FittedBox(
-        fit: BoxFit.cover,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c)),
+    final f = _frames;
+    if (kIsWeb && f != null) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          ThemePosterImage(theme: widget.theme, filterQuality: FilterQuality.high),
+          ValueListenableBuilder<ui.Image?>(
+            valueListenable: f.frame,
+            builder: (_, img, __) {
+              if (img == null) return const SizedBox.shrink();
+              return RawImage(
+                image: img,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                filterQuality: FilterQuality.high,
+              );
+            },
+          ),
+        ],
       );
     }
-    return ThemePosterImage(theme: widget.theme, filterQuality: FilterQuality.high);
+    final c = _controller;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ThemePosterImage(theme: widget.theme, filterQuality: FilterQuality.high),
+        if (_ready && c != null && c.value.isInitialized && !c.value.hasError)
+          FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c)),
+          ),
+      ],
+    );
   }
 }
 
-/// Cover media: poster by default; optional center video when [playVideo] and web-safe.
 class ThemeCoverMedia extends StatelessWidget {
   final WallpaperTheme theme;
   final bool playVideo;
@@ -293,9 +327,7 @@ class ThemeCoverMedia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final useVideo = playVideo &&
-        theme.videoPath != null &&
-        !kIsWeb;
+    final useVideo = playVideo && theme.videoPath != null && !kIsWeb;
     if (useVideo) {
       return ThemeLivingBackdrop(
         key: ValueKey('cover-vid-${theme.id}'),

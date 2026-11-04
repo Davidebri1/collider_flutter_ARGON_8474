@@ -84,19 +84,19 @@ class _ModelPillState extends State<ModelPill> {
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              // HIG-MC-09: Nested model cards inside glass window remain transparent with light stroke borders
+              // HIG-MC-09: Nested model cards inside glass window remain dark translucent with crisp stroke borders
               color: widget.isExpanded
-                  ? hue.withValues(alpha: 0.16)
+                  ? Color.alphaBlend(hue.withValues(alpha: 0.08), const Color(0x520B0F18))
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(ModelPill.radius),
               border: Border.all(
                 color: widget.isExpanded
-                    ? hue.withValues(alpha: 0.65)
+                    ? hue.withValues(alpha: 0.52)
                     : (active ? hue.withValues(alpha: 0.34) : const Color(0x24FFFFFF)),
-                width: widget.isExpanded ? 1.0 : 0.6,
+                width: widget.isExpanded ? 0.9 : 0.6,
               ),
               boxShadow: widget.isExpanded
-                  ? VShadow.emissive(hue, intensity: 0.65)
+                  ? VShadow.emissive(hue, intensity: 0.45)
                   : null,
             ),
             child: Column(

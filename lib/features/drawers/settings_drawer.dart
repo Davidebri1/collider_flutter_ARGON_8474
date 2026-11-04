@@ -433,15 +433,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                 constraints: const BoxConstraints(minWidth: 260, maxWidth: 316, maxHeight: 460),
                 child: GestureDetector(
                   onTap: () {},
-                  child: ShaderMask(
-                    blendMode: BlendMode.dstIn,
-                    shaderCallback: (rect) => const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)],
-                      stops: [0.0, 0.04, 0.96, 1.0],
-                    ).createShader(rect),
-                    child: VGlass(
+                  child: VGlass(
                     material: VMaterial.modal,
                     radius: VRadius.card,
                     padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
@@ -487,7 +479,6 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                         ],
                       ),
                     ),
-                  ),
                   ),
                 ),
               ),

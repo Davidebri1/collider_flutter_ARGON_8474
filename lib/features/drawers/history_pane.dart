@@ -7,13 +7,14 @@ import '../../models/model_def.dart';
 import '../../models/ticker_item.dart';
 import 'history_drawer.dart' show VHistoryRowsGrouped;
 
-/// History overlay pane with Windows 11-style side-by-side preview pane.
+/// History overlay pane with Windows 11-style side-by-side preview pane and centered report header.
 class HistoryPane extends StatefulWidget {
   final List<ConversationHistorySession> sessions;
   final JobState? Function(String id) job;
   final ValueChanged<ConversationHistorySession> onLoad;
   final VoidCallback onClose;
   final VoidCallback? onUpdated;
+  final bool autoFocusSearch;
 
   const HistoryPane({
     super.key,
@@ -22,6 +23,7 @@ class HistoryPane extends StatefulWidget {
     required this.onLoad,
     required this.onClose,
     this.onUpdated,
+    this.autoFocusSearch = false,
   });
 
   @override
@@ -30,12 +32,34 @@ class HistoryPane extends StatefulWidget {
 
 class _HistoryPaneState extends State<HistoryPane> {
   final TextEditingController _search = Drafts.text('history.pane.search');
+  final FocusNode _searchFocus = FocusNode();
   String _q = '';
   ConversationHistorySession? _open;
   bool _previewInitDone = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.autoFocusSearch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocus.requestFocus();
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant HistoryPane oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.autoFocusSearch && !oldWidget.autoFocusSearch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocus.requestFocus();
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -53,10 +77,9 @@ class _HistoryPaneState extends State<HistoryPane> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 768;
-    // Floating popup window (25%–33% of screen width and height, no scrim)
     final listW = wide ? (size.width * 0.28).clamp(260.0, 340.0) : (size.width - 88).clamp(240.0, 300.0);
     final previewW = wide ? (size.width * 0.30).clamp(280.0, 380.0) : listW;
-    final h = (size.height * (wide ? 0.38 : 0.44)).clamp(250.0, 390.0);
+    final h = (size.height * (wide ? 0.42 : 0.46)).clamp(260.0, 410.0);
     final q = _q.toLowerCase();
     final sessions = widget.sessions
         .where((s) => q.isEmpty || s.title.toLowerCase().contains(q) || s.summary.toLowerCase().contains(q))
@@ -71,15 +94,41 @@ class _HistoryPaneState extends State<HistoryPane> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.sm, VSpace.xs, VSpace.xs),
-            child: Row(children: [
-              Expanded(child: Text('History', style: VType.headline())),
-              VCircleButton(icon: Icons.close_rounded, size: 30, tooltip: 'Close', onTap: widget.onClose),
-            ]),
+            padding: const EdgeInsets.fromLTRB(VSpace.sm, VSpace.sm, VSpace.xs, VSpace.xs),
+            child: SizedBox(
+              height: 32,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(
+                    left: 36,
+                    right: 36,
+                    child: Center(
+                      child: Text(
+                        'History',
+                        textAlign: TextAlign.center,
+                        style: VType.headline(),
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: VCircleButton(icon: Icons.close_rounded, size: 30, tooltip: 'Close', onTap: widget.onClose),
+                  ),
+                ],
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(VSpace.sm, 0, VSpace.sm, VSpace.xs),
-            child: VSearchField(controller: _search, hint: 'Search', onChanged: (v) => setState(() => _q = v.trim())),
+            child: Focus(
+              focusNode: _searchFocus,
+              child: VSearchField(
+                controller: _search,
+                hint: 'Search conversations...',
+                onChanged: (v) => setState(() => _q = v.trim()),
+              ),
+            ),
           ),
           Expanded(
             child: VHistoryRowsGrouped(
@@ -141,7 +190,6 @@ class _HistoryPaneState extends State<HistoryPane> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // No scrim — transparent click-away listener so History acts as a lightweight floating popup window.
         GestureDetector(
           behavior: HitTestBehavior.translucent,
           onTap: widget.onClose,
@@ -239,14 +287,14 @@ class _PreviewState extends State<_Preview> {
         borderRadius: BorderRadius.circular(VRadius.row),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(def?.label ?? mid, style: VType.caption(color: VColors.textSecondary, weight: FontWeight.w500)),
+        Text(def?.label ?? mid, style: VType.caption(color: VColors.textSecondary, weight: FontWeight.w600)),
         const SizedBox(height: 4),
         text == null
             ? const Padding(
                 padding: EdgeInsets.symmetric(vertical: 4),
                 child: CupertinoActivityIndicator(radius: 7, color: VColors.textSecondary),
               )
-            : MdText(text, style: VType.callout(weight: FontWeight.w400).copyWith(fontSize: 11, height: 1.4)),
+            : MdText(text, style: VType.callout(weight: FontWeight.w500).copyWith(fontSize: 11.5, height: 1.4)),
       ]),
     );
   }
@@ -299,7 +347,16 @@ class _PreviewState extends State<_Preview> {
               const SizedBox(width: 6),
             ] else
               const SizedBox(width: 8),
-            Expanded(child: Text(s.title, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: VType.callout(weight: FontWeight.w600))),
+            Expanded(
+              child: Text(
+                s.title,
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.fade,
+                style: VType.callout(weight: FontWeight.w600),
+              ),
+            ),
             const SizedBox(width: 8),
             VPress(
               onTap: widget.onLoad,

@@ -3,9 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../models/ticker_item.dart';
 import '../../../core/vision/vision_kit.dart';
 
-/// REQ-13 Global History Drawer — notes-list window (Vision OS Design System
-/// 417:8104 "All iCloud"): large title, recessed search capsule, rows with
-/// title, one-line summary and relative time; edges fade into the glass.
+/// REQ-13 Global History Drawer — notes-list window with centered History header and left-aligned date groups.
 class HistoryDrawer extends StatefulWidget {
   final List<ConversationHistorySession> sessions;
   final Function(ConversationHistorySession session) onSelectSession;
@@ -48,6 +46,7 @@ class _HistoryDrawerState extends State<HistoryDrawer> {
               padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.md, VSpace.md, 76),
               child: VWindow(
                 title: 'History',
+                centerTitle: true,
                 maxWidth: VOverlay.menuWidth(context),
                 maxHeight: VOverlay.menuMaxHeight(context),
                 actions: [VCircleButton(icon: Icons.close_rounded, tooltip: 'Close', onTap: widget.onClose)],

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/vision/vision_kit.dart';
 
 /// REQ-12 Permanent 3-Icon Bottom Dock — unified visionOS optical glass capsule ornament
-/// sharing the exact same material, elevation, and Light Emittance physics as SideNavRail and Ticker.
+/// sharing the exact same compact spacing, material, elevation, and Light Emittance physics as SideNavRail.
 class PermanentNavBar extends StatelessWidget {
   final bool isComposerSummoned;
   final VoidCallback onToggleComposer;
@@ -31,22 +31,22 @@ class PermanentNavBar extends StatelessWidget {
         tooltip: tooltip,
         child: AnimatedContainer(
           duration: VMotion.fast,
-          width: 44,
-          height: 40,
+          width: 42,
+          height: 38,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(VRadius.full),
-            color: selected ? hue.withValues(alpha: 0.22) : VColors.fillCell,
+            color: selected ? hue.withValues(alpha: 0.28) : VColors.fillCell,
             border: Border.all(
-              color: selected ? hue.withValues(alpha: 0.65) : VColors.borderSubtle,
+              color: selected ? hue.withValues(alpha: 0.75) : VColors.borderSubtle,
               width: selected ? 1.0 : 0.6,
             ),
-            boxShadow: selected ? VShadow.emissive(hue, intensity: 0.48, radius: 12) : null,
+            boxShadow: selected ? VShadow.emissive(hue, intensity: 0.55, radius: 12) : null,
           ),
           alignment: Alignment.center,
           child: Icon(
             icon,
             size: 20,
-            color: selected ? Colors.white : hue.withValues(alpha: 0.92),
+            color: selected ? Colors.white : hue,
           ),
         ),
       ),
@@ -59,18 +59,16 @@ class PermanentNavBar extends StatelessWidget {
     return VGlass(
       material: VMaterial.elevated,
       radius: VRadius.full,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      child: SizedBox(
-        width: 224,
-        height: 40,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _item(Icons.edit_note_rounded, 'Home / Compose', homeActive, onHome),
-            _item(Icons.tune_rounded, 'Settings & Account', activeDrawer == 'settings', onSettings),
-            _item(Icons.apps_rounded, 'Apps', activeDrawer == 'apps', onApps),
-          ],
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _item(Icons.edit_note_rounded, 'Home / Compose', homeActive, onHome),
+          const SizedBox(width: 10),
+          _item(Icons.tune_rounded, 'Settings & Account', activeDrawer == 'settings', onSettings),
+          const SizedBox(width: 10),
+          _item(Icons.apps_rounded, 'Apps', activeDrawer == 'apps', onApps),
+        ],
       ),
     );
   }

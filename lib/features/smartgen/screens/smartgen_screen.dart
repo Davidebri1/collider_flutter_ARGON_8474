@@ -95,40 +95,42 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
     final size = MediaQuery.sizeOf(context);
     final isMobile = size.width < 768;
     final w = isMobile ? (size.width - 70).clamp(288.0, 344.0) : VOverlay.toolWidth(context);
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(isMobile ? 54 : 0, 8, isMobile ? 8 : 0, 74),
-        child: Center(
-          child: SizedBox(
-            width: w,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _navbar(isMobile),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: (size.height * (isMobile ? 0.66 : 0.68)).clamp(380.0, 560.0),
-                  child: VGlass(
-                    material: VMaterial.work,
-                    radius: VRadius.card,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_mode == 'boards') _tabsRow(),
-                        Expanded(
-                          child: _buildModeBody(),
-                        ),
-                        _searchBar(isMobile),
-                      ],
+    return LayoutBuilder(
+      builder: (context, box) {
+        final winH = (box.maxHeight - 54).clamp(220.0, 560.0);
+        return Padding(
+          padding: EdgeInsets.fromLTRB(isMobile ? 54 : 0, 4, isMobile ? 8 : 0, 4),
+          child: Center(
+            child: SizedBox(
+              width: w,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _navbar(isMobile),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    height: winH,
+                    child: VGlass(
+                      material: VMaterial.work,
+                      radius: VRadius.card,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_mode == 'boards') _tabsRow(),
+                          Expanded(
+                            child: _buildModeBody(),
+                          ),
+                          _searchBar(isMobile),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -404,12 +406,11 @@ class _VerticalPortraitCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: VType.callout(
-                        color: card.done ? VColors.textTertiary : VColors.textPrimary,
+                        color: card.done ? VColors.textSecondary : VColors.textPrimary,
                         weight: FontWeight.w600,
                       ).copyWith(
                         fontSize: 11.5,
                         height: 1.22,
-                        decoration: card.done ? TextDecoration.lineThrough : null,
                       ),
                     ),
                     const SizedBox(height: 4),
