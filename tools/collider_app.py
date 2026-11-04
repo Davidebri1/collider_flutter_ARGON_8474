@@ -88,11 +88,22 @@ _WIN = None
 
 
 def initial():
-    """Everything the Launch Configurator form shows, filled in from data\\collider_config.json and API KEYS.txt."""
+    """Everything the Launch Configurator form shows, filled in from data\\collider_config.json and API KEYS.txt.
+
+    The host field opens on the port the last launch used, so the link already in
+    the user's hands keeps working and only a deliberate edit changes it. A fresh
+    random free port is offered only when that one is taken.
+    """
     import collider_server as cs
     cfg = ccfg.load(DATA)
     cs.CONFIG = cfg
-    return cs.build_form_initial(random_host())
+    saved = cfg.get("localhost_port") or cfg.get("host") or 0
+    try:
+        saved = int(saved)
+    except (TypeError, ValueError):
+        saved = 0
+    host = saved if 1024 <= saved <= 65535 and free(saved) else random_host()
+    return cs.build_form_initial(host)
 
 
 class Api:

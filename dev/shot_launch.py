@@ -5,8 +5,14 @@ sys.path.insert(0, os.path.join(here, "..", "tools"))
 import collider_app as app
 
 init = app.initial()
+# Hide every secret before anything is rendered or written out.
 for r in init["providers"]:
-    r["key"] = "•" * 12 if r.get("key") else ""
+    for field in ("key", "api_key"):
+        if r.get(field):
+            r[field] = "•" * 12
+for item in init.get("key_catalog", []):
+    if item.get("api_key"):
+        item["api_key"] = "•" * 12
 html = app.FORM.replace("WHERE", json.dumps(app.ccfg.path(app.DATA))).replace("INITIAL", json.dumps(init))
 html = html.replace("window.pywebview", "window.__nope")
 edge = shutil.which("msedge") or os.path.expandvars(r"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe")

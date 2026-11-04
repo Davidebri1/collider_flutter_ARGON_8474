@@ -6,6 +6,9 @@ import 'package:web/web.dart' as web;
 
 void openUrl(String url) => web.window.open(url, '_blank');
 
+/// Moves the app itself to [url] — the Launch Configurator's new host (2026-11-04).
+void navigateTo(String url) => web.window.location.href = url;
+
 /// System share sheet. Returns false when the browser has none, so the caller can copy instead.
 Future<bool> shareText(String text) async {
   try {

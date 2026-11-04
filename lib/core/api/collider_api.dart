@@ -339,6 +339,29 @@ class ColliderApi {
     }
   }
 
+  /// The running server's own configuration, exactly as the Launch Configurator shows it.
+  Future<Map<String, dynamic>?> configData() async {
+    try {
+      final r = await _dio.get('$_base/api/config/data');
+      return (r.data as Map).cast<String, dynamic>();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The Launch button: saves every field and moves Collider to the host the user chose.
+  /// Gives back the URL now serving the app, or null when the host was refused.
+  Future<Map<String, dynamic>?> launch(Map<String, dynamic> payload) async {
+    try {
+      final r = await _dio.post('$_base/api/launch', data: payload);
+      final d = (r.data as Map?)?.cast<String, dynamic>();
+      if (d == null || d['error'] != null) return null;
+      return d;
+    } catch (_) {
+      return null;
+    }
+  }
+
   String fileUrl(ColliderFile f) => f.asset ? '$_base/assets/${f.url}' : '$_base${f.url}';
 
   Future<String> fileText(ColliderFile f) async {

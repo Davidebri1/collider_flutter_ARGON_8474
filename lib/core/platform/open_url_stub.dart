@@ -8,6 +8,9 @@ void openUrl(String url) {
   if (u != null) launchUrl(u, mode: LaunchMode.externalApplication);
 }
 
+/// Moves the app itself to [url] — the Launch Configurator's new host (2026-11-04).
+void navigateTo(String url) => openUrl(url);
+
 Future<bool> shareText(String text) async => false;
 
 bool get canShareText => false;

@@ -18,6 +18,7 @@ import 'features/ticker/widgets/ticker_tabs.dart';
 import 'features/ticker/widgets/message_zoom_overlay.dart';
 import 'features/ticker/widgets/research_document.dart';
 import 'features/ticker/widgets/local_history_pane.dart';
+import 'features/launch/launch_configurator_sheet.dart';
 import 'features/prompt/floating_prompt.dart';
 import 'features/nav/permanent_nav_bar.dart';
 import 'features/nav/side_nav_rail.dart';
@@ -205,6 +206,13 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (Uri.base.queryParameters['composer'] == '1') _isComposerSummoned = true;
     if (Uri.base.queryParameters['rail'] == '1') _isMobileSideNavOpen = true;
     if (Uri.base.queryParameters['view'] != null) _smartGenView = Uri.base.queryParameters['view']!;
+    // The Launch Configurator opens with the link (2026-11-04): the existing inputs, the
+    // host the user wants, then Launch.
+    if (Uri.base.queryParameters['config'] != '0') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _activeOverlay == null) setState(() => _activeOverlay = 'launch');
+      });
+    }
     _initializeTickerItems();
     _initializeHistorySessions();
     _initializeBrowserTabs();
@@ -587,6 +595,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               onOpenBrowser: () => _openBrowserForTab('user_default'),
             ),
           ),
+        'launch' => Positioned.fill(
+            child: LaunchConfiguratorSheet(
+              onClose: _popOverlay,
+              onLaunched: _afterLaunch,
+            ),
+          ),
         _ => const SizedBox.shrink(),
       };
 
@@ -616,6 +630,17 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         }
       }
     });
+  }
+
+  /// The Launch Configurator was launched: move the app to the host the user chose,
+  /// but only when this app is running on the computer that serves it (a phone on the
+  /// tunnel keeps its address, since the tunnel points at one port).
+  Future<void> _afterLaunch(String url) async {
+    final target = Uri.tryParse(url);
+    final moved = target != null && target.port != Uri.base.port;
+    _popOverlay();
+    if (!moved || !onThisComputer) return;
+    navigateTo(url);
   }
 
   void _openDrawer(String drawer) {
@@ -1806,22 +1831,30 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           ],
 
           // ================= MUSIC WIDGET: draggable, stays where it is placed =================
+          // Contextual visibility (R32/R95/R98): the audio control appears only when an
+          // audio session exists (playing, or paused after playback) and never covers
+          // the Premium Theme Market's full-bleed stage.
           if (_activeDrawer != 'premium')
-            Builder(builder: (context) {
-              final size = MediaQuery.of(context).size;
-              final pos = _musicPos ?? Offset((size.width - 308) / 2, 16);
-              return Positioned(
-                left: pos.dx,
-                top: pos.dy,
-                child: GestureDetector(
-                  onPanUpdate: (d) => setState(() {
-                    final n = (_musicPos ?? pos) + d.delta;
-                    _musicPos = Offset(n.dx.clamp(0.0, size.width - 120), n.dy.clamp(0.0, size.height - 60));
-                  }),
-                  child: MusicWidget(onOpenLibrary: _openMusic),
-                ),
-              );
-            }),
+            ListenableBuilder(
+              listenable: MusicPlayer.instance,
+              builder: (context, _) {
+                final audio = MusicPlayer.instance;
+                if (audio.index == null && !audio.playing) return const SizedBox.shrink();
+                final size = MediaQuery.of(context).size;
+                final pos = _musicPos ?? Offset((size.width - 308) / 2, 16);
+                return Positioned(
+                  left: pos.dx,
+                  top: pos.dy,
+                  child: GestureDetector(
+                    onPanUpdate: (d) => setState(() {
+                      final n = (_musicPos ?? pos) + d.delta;
+                      _musicPos = Offset(n.dx.clamp(0.0, size.width - 120), n.dy.clamp(0.0, size.height - 60));
+                    }),
+                    child: MusicWidget(onOpenLibrary: _openMusic),
+                  ),
+                );
+              },
+            ),
 
           // ================= PLANE 4: PERMANENT BOTTOM DOCK =================
           Positioned(

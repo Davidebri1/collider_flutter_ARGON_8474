@@ -6,7 +6,7 @@ Every provider, key, model, and setting comes from data\\collider_config.json, w
 unit-explicit keys grouped by functional scope.
 Run:  python tools/collider_server.py   (asks nothing; uses the saved localhost_port, or a free one)
 """
-import base64, json, mimetypes, os, re, sys, threading, time, uuid, urllib.request, urllib.error, webbrowser
+import base64, json, mimetypes, os, re, subprocess, sys, threading, time, uuid, urllib.request, urllib.error, webbrowser
 import concurrent.futures as cf
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
@@ -1445,6 +1445,53 @@ def build_form_initial(host_val):
     }
 
 
+def _port_free(port):
+    """True when nothing is listening on [port] yet."""
+    import socket
+    s = socket.socket()
+    try:
+        s.bind(("0.0.0.0", int(port)))
+        return True
+    except (OSError, ValueError, OverflowError):
+        return False
+    finally:
+        s.close()
+
+
+def _spawn_host_server(port):
+    """Brings Collider up on [port] in its own process and returns the URL it serves.
+
+    The running server keeps its own port; this is the new host the user chose
+    in the Launch Configurator, so it gets its own process (and its own copy
+    of the configuration) instead of disturbing the one already running.
+    """
+    app = os.path.join(ROOT, "tools", "collider_app.py")
+    if not os.path.isfile(app):
+        return ""
+    flags = 0
+    if os.name == "nt":
+        flags = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+    try:
+        p = subprocess.Popen(
+            [sys.executable, app, "--go", "--host", str(port), "--server-only"],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+            creationflags=flags, text=True)
+    except Exception as e:
+        print("host server failed", repr(e))
+        return ""
+    try:
+        for _ in range(200):
+            line = p.stdout.readline()
+            if not line:
+                break
+            line = line.strip()
+            if line.startswith("http"):
+                return line
+    except Exception:
+        pass
+    return ""
+
+
 # ---------------- HTTP ----------------
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
@@ -1713,6 +1760,22 @@ class Handler(SimpleHTTPRequestHandler):
         _extend_roster()
         return {"ok": True, "uses": [uses(r) for r in CONFIG["api_providers_and_keys"]]}
 
+    def _launch(self, b):
+        """The Launch button: save every field, then serve Collider on the host the user chose."""
+        try:
+            port = int(str(b.get("host", "")).strip())
+        except (TypeError, ValueError):
+            port = 0
+        if not (1024 <= port <= 65535) or not _port_free(port):
+            return {"error": "host"}
+        self._config_save(b)
+        if port == PORT:
+            return {"url": f"http://127.0.0.1:{PORT}/", "port": PORT}
+        url = _spawn_host_server(port)
+        if not url:
+            return {"error": "launch"}
+        return {"url": url, "port": port}
+
     def do_HEAD(self):
         if not self._let_in():
             return self._send(403, "text/plain", b"")
@@ -1725,6 +1788,8 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if p == "/api/config":
                 return self._json(self._config_save(self._body()))
+            if p == "/api/launch":
+                return self._json(self._launch(self._body()))
             if p == "/api/ask":
                 job = new_job(self._body())
                 return self._json({"id": job["id"]})
