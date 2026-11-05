@@ -437,7 +437,7 @@ async function saveSession(env, job) {
           results: Object.fromEntries(Object.entries(s.results || {}).map(([m, r]) => [m, { ...r, messages: [] }])),
         };
         const sn = bytes(slim) + 1;
-        if (sn <= HISTORY_BYTES) {
+        if (sn <= HISTORY_BYTES && size + sn <= HISTORY_BYTES) {
           list.push(slim);
           size += sn;
         }
