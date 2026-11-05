@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/audio/music_player.dart';
 import '../../core/media/live_frames.dart';
@@ -42,13 +43,159 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   List<WallpaperTheme> _shown = const [];
   int _index = 0;
 
-  static const _categoryTags = [
+  static const _kCategoriesKey = 'collider_premium_categories_v1';
+  static const _defaultCategoryTags = [
     'All Themes',
     'Spatial Rooms',
     'Nature & Sea',
     'Sci-Fi & Cosmos',
     'Architecture',
   ];
+  List<String> _categoryTags = List<String>.from(_defaultCategoryTags);
+
+  Future<void> _loadCategories() async {
+    final p = await SharedPreferences.getInstance();
+    final saved = p.getStringList(_kCategoriesKey);
+    if (saved != null && saved.isNotEmpty && mounted) {
+      setState(() {
+        _categoryTags = saved.contains('All Themes') ? saved : ['All Themes', ...saved];
+        if (!_categoryTags.contains(_activeTag)) _activeTag = 'All Themes';
+      });
+    }
+  }
+
+  Future<void> _saveCategories() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList(_kCategoriesKey, _categoryTags);
+  }
+
+  void _openEditCategoriesModal() {
+    final addCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      barrierColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320, maxHeight: 360),
+              child: Material(
+                color: Colors.transparent,
+                child: VGlass(
+                  material: VMaterial.modal,
+                  radius: VRadius.card,
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Edit Theme Categories',
+                              style: VType.callout(color: Colors.white, weight: FontWeight.w700),
+                            ),
+                          ),
+                          VCircleButton(
+                            icon: Icons.close_rounded,
+                            size: 24,
+                            onTap: () => Navigator.of(ctx).pop(),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      VRecessed(
+                        height: 34,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: addCtrl,
+                                style: VType.caption(color: Colors.white),
+                                decoration: InputDecoration(
+                                  hintText: 'Add category (e.g. Cyberpunk, Zen)...',
+                                  hintStyle: VType.caption(color: VColors.textTertiary),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                ),
+                                onSubmitted: (v) {
+                                  final clean = v.trim();
+                                  if (clean.isNotEmpty && !_categoryTags.contains(clean)) {
+                                    setState(() => _categoryTags.add(clean));
+                                    setModalState(() => addCtrl.clear());
+                                    _saveCategories();
+                                  }
+                                },
+                              ),
+                            ),
+                            VPress(
+                              onTap: () {
+                                final clean = addCtrl.text.trim();
+                                if (clean.isNotEmpty && !_categoryTags.contains(clean)) {
+                                  setState(() => _categoryTags.add(clean));
+                                  setModalState(() => addCtrl.clear());
+                                  _saveCategories();
+                                }
+                              },
+                              child: const Icon(Icons.add_circle_rounded, size: 20, color: VColors.accentBlue),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final tag in _categoryTags)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: VColors.glassElevated,
+                                    borderRadius: BorderRadius.circular(VRadius.full),
+                                    border: Border.all(color: VColors.borderLight, width: 0.6),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(tag, style: VType.caption(color: Colors.white, weight: FontWeight.w600)),
+                                      if (tag != 'All Themes') ...[
+                                        const SizedBox(width: 6),
+                                        GestureDetector(
+                                          onTap: () {
+                                            setState(() {
+                                              _categoryTags.remove(tag);
+                                              if (_activeTag == tag) _activeTag = 'All Themes';
+                                            });
+                                            setModalState(() {});
+                                            _saveCategories();
+                                            _reload();
+                                          },
+                                          child: const Icon(Icons.close_rounded, size: 13, color: VColors.textSecondary),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   static bool _matchesTag(WallpaperTheme t, String tag) {
     if (tag == 'All Themes') return true;
@@ -57,7 +204,8 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
       'Nature & Sea' => n.contains('sea') || n.contains('ocean') || n.contains('forest') || n.contains('rain') || n.contains('mountain') || n.contains('beach') || n.contains('aurora') || n.contains('water'),
       'Sci-Fi & Cosmos' => n.contains('nebula') || n.contains('space') || n.contains('cyber') || n.contains('galaxy') || n.contains('star') || n.contains('neon') || n.contains('orbit') || n.contains('moon'),
       'Architecture' => n.contains('villa') || n.contains('loft') || n.contains('tokyo') || n.contains('city') || n.contains('sanctuary') || n.contains('temple') || n.contains('studio') || n.contains('hall'),
-      _ => true, // Spatial Rooms matches curated spatial scenes
+      'Spatial Rooms' => true,
+      _ => n.contains(tag.toLowerCase()),
     };
   }
 
@@ -80,6 +228,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   @override
   void initState() {
     super.initState();
+    _loadCategories();
     PremiumAmbient.playing.value = true;
     ThemeCloud.instance.addListener(_reload);
     ThemeCloud.instance.init();
@@ -153,10 +302,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
       _from = _to = _index.toDouble();
       _dropFrames();
     });
-    final s = _selected;
-    if (s != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => widget.onPreviewTheme(s));
-    }
   }
 
   Timer? _search;
@@ -189,7 +334,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     final t = _selected!;
     ThemeBlurCache.instance.setActiveTheme(t);
     ThemeBlurCache.instance.prewarmThemes([_at(i - 2), _at(i - 1), t, _at(i + 1), _at(i + 2)]);
-    widget.onPreviewTheme(t);
     if (PremiumAmbient.playing.value) _playSong(t);
   }
 
@@ -280,11 +424,33 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   }
 
   Widget _buildCategoryPills({required bool isMobile}) {
+    final editBtn = VPress(
+      onTap: _openEditCategoriesModal,
+      tooltip: 'Edit Categories',
+      child: Container(
+        height: 30,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: VColors.glassElevated,
+          borderRadius: BorderRadius.circular(VRadius.full),
+          border: Border.all(color: VColors.borderLight, width: 0.7),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.tune_rounded, size: 13, color: Colors.white),
+            const SizedBox(width: 4),
+            Text('Edit', style: VType.caption(color: Colors.white, weight: FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
     final list = ListView.separated(
       scrollDirection: Axis.horizontal,
       shrinkWrap: true,
       physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 6 : 0),
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 4 : 0),
       itemCount: _categoryTags.length,
       separatorBuilder: (_, __) => const SizedBox(width: 8),
       itemBuilder: (_, idx) {
@@ -297,7 +463,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
           },
           child: AnimatedContainer(
             duration: VMotion.fast,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: sel ? VColors.accentBlue.withValues(alpha: 0.38) : VColors.glassElevated,
@@ -320,8 +486,17 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
       },
     );
     return SizedBox(
-      height: 34,
-      child: isMobile ? EdgeFade(axis: Axis.horizontal, fadeHeight: 20, child: list) : list,
+      height: 32,
+      child: Row(
+        mainAxisSize: isMobile ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          Flexible(
+            child: isMobile ? EdgeFade(axis: Axis.horizontal, fadeHeight: 16, child: list) : list,
+          ),
+          const SizedBox(width: 6),
+          editBtn,
+        ],
+      ),
     );
   }
 
@@ -418,17 +593,17 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                           builder: (context, box) {
                             final availH = box.maxHeight;
                             final compactH = availH < 680;
-                            final coverH = (availH - 180.0).clamp(184.0, isMobile ? 248.0 : 316.0);
+                            final coverH = (availH - 210.0).clamp(168.0, isMobile ? 226.0 : 304.0);
                             return Center(
                               child: SingleChildScrollView(
                                 physics: const BouncingScrollPhysics(),
-                                padding: EdgeInsets.fromLTRB(isMobile ? 44 : 32, 4, isMobile ? 12 : 32, 72),
+                                padding: EdgeInsets.fromLTRB(isMobile ? 44 : 32, 2, isMobile ? 12 : 32, 96),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     _coverFlow(isMobile, size.width - (isMobile ? 56 : 0), coverH: coverH, compactH: compactH),
                                     if (t != null) ...[
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: 6),
                                       Text(
                                         t.name,
                                         textAlign: TextAlign.center,
@@ -441,7 +616,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                                         const SizedBox(height: 4),
                                         _tracks(t, compactH: true),
                                       ],
-                                      const SizedBox(height: 12),
+                                      const SizedBox(height: 10),
                                       Center(child: _apply(t)),
                                     ],
                                   ],

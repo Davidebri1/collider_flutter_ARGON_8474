@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/vision/vision_kit.dart';
 
 /// REQ-01 App Grid (Vision OS Design System 2:6774, visionOS Home 97:34752):
-/// circular app icons float directly over a spatial depth-of-field backdrop.
-class AppsPopupPane extends StatelessWidget {
+/// circular app icons float directly over a spatial depth-of-field backdrop with unified visionOS materialization.
+class AppsPopupPane extends StatefulWidget {
   final VoidCallback onClose;
   final VoidCallback onOpenSmartGen;
   final VoidCallback onOpenDiscoverMarket;
@@ -31,22 +31,42 @@ class AppsPopupPane extends StatelessWidget {
   });
 
   @override
+  State<AppsPopupPane> createState() => _AppsPopupPaneState();
+}
+
+class _AppsPopupPaneState extends State<AppsPopupPane> with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  )..forward();
+  late final Animation<double> _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
+  late final Animation<double> _scale = Tween<double>(begin: 0.96, end: 1.0).animate(
+    CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
+  );
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     // R13 & D4: Seven apps on the platter (Smart Gen, Discover Market, Theme Gallery, Premium Theme Marketplace, Files, Music Player, Browser).
     final apps = [
-      _App('Smart Gen', 'smart_gen', onOpenSmartGen),
-      _App('Discover Market', 'discover', onOpenDiscoverMarket),
-      _App('Theme Gallery', 'theme_gallery', onOpenThemeGallery),
-      _App('Premium Market', 'premium_market', onOpenPremiumMarketplace),
-      _App('Files', 'files', onOpenFiles),
-      _App('Music Player', 'music', onOpenMusicPlayer),
-      _App('Browser', 'browser', onOpenBrowser),
+      _App('Smart Gen', 'smart_gen', widget.onOpenSmartGen),
+      _App('Discover Market', 'discover', widget.onOpenDiscoverMarket),
+      _App('Theme Gallery', 'theme_gallery', widget.onOpenThemeGallery),
+      _App('Premium Market', 'premium_market', widget.onOpenPremiumMarketplace),
+      _App('Files', 'files', widget.onOpenFiles),
+      _App('Music Player', 'music', widget.onOpenMusicPlayer),
+      _App('Browser', 'browser', widget.onOpenBrowser),
     ];
 
     final size = MediaQuery.of(context).size;
     const perRow = 4;
-    final iconSize = size.width < 480 ? 38.0 : 44.0;
-    final cell = iconSize + 18;
+    final iconSize = size.width < 480 ? 40.0 : 46.0;
+    final cell = iconSize + 22;
 
     final rows = <List<_App>>[];
     for (int i = 0; i < apps.length; i += perRow) {
@@ -57,7 +77,7 @@ class AppsPopupPane extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (int r = 0; r < rows.length; r++) ...[
-          if (r > 0) const SizedBox(height: 6),
+          if (r > 0) const SizedBox(height: 8),
           Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -71,7 +91,7 @@ class AppsPopupPane extends StatelessWidget {
                     app: a,
                     size: iconSize,
                     onTap: () {
-                      onClose();
+                      widget.onClose();
                       a.onTap();
                     },
                   ),
@@ -87,21 +107,28 @@ class AppsPopupPane extends StatelessWidget {
       children: [
         GestureDetector(
           behavior: HitTestBehavior.translucent,
-          onTap: onClose,
+          onTap: widget.onClose,
           child: const SizedBox.expand(),
         ),
         Positioned(
           left: 0,
           right: 0,
-          bottom: 68,
+          bottom: 72,
           child: Center(
-            child: GestureDetector(
-              onTap: () {},
-              child: VGlass(
-                material: VMaterial.modal,
-                radius: VRadius.lg,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                child: grid,
+            child: FadeTransition(
+              opacity: _fade,
+              child: ScaleTransition(
+                scale: _scale,
+                alignment: Alignment.bottomCenter,
+                child: GestureDetector(
+                  onTap: () {},
+                  child: VGlass(
+                    material: VMaterial.modal,
+                    radius: VRadius.card,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    child: grid,
+                  ),
+                ),
               ),
             ),
           ),
@@ -135,79 +162,67 @@ class _AppIconState extends State<_AppIcon> {
   @override
   Widget build(BuildContext context) {
     final size = widget.size;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 320 + widget.index * 40),
-      curve: Curves.easeOutBack,
-      builder: (_, t, child) => Opacity(
-        opacity: t.clamp(0.0, 1.0),
-        child: Transform.translate(
-          offset: Offset(0, (1 - t) * 16),
-          child: Transform.scale(scale: 0.86 + 0.14 * t, child: child),
-        ),
-      ),
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: VPress(
-          onTap: widget.onTap,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedScale(
-                scale: _hover ? 1.07 : 1.0,
-                duration: VMotion.fast,
-                curve: Curves.easeOutCubic,
-                child: Container(
-                  width: size,
-                  height: size,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: _hover ? const Color(0x66FFFFFF) : const Color(0x28FFFFFF),
-                      width: _hover ? 1.2 : 0.7,
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: VPress(
+        onTap: widget.onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedScale(
+              scale: _hover ? 1.06 : 1.0,
+              duration: VMotion.fast,
+              curve: Curves.easeOutCubic,
+              child: Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: _hover ? const Color(0x80FFFFFF) : const Color(0x3DFFFFFF),
+                    width: _hover ? 1.2 : 0.8,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0x42000000),
+                      blurRadius: _hover ? 20 : 12,
+                      offset: Offset(0, _hover ? 8 : 5),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0x73000000),
-                        blurRadius: _hover ? 22 : 14,
-                        offset: Offset(0, _hover ? 10 : 7),
+                    if (_hover)
+                      const BoxShadow(
+                        color: Color(0x38FFFFFF),
+                        blurRadius: 16,
+                        spreadRadius: 1,
                       ),
-                      if (_hover)
-                        const BoxShadow(
-                          color: Color(0x33FFFFFF),
-                          blurRadius: 16,
-                          spreadRadius: 1,
-                        ),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/icons/apps/claude_app_${widget.app.art}.png',
-                      width: size,
-                      height: size,
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.high,
-                    ),
+                  ],
+                ),
+                child: ClipOval(
+                  child: Image.asset(
+                    'assets/icons/apps/claude_app_${widget.app.art}.png',
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.high,
                   ),
                 ),
               ),
-              const SizedBox(height: VSpace.xs - 1),
-              SizedBox(
-                height: 30,
-                child: Text(
-                  widget.app.label,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: VType.caption(
-                    color: _hover ? Colors.white : VColors.textPrimary,
-                    weight: _hover ? FontWeight.w600 : FontWeight.w500,
-                  ).copyWith(shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 8)]),
+            ),
+            const SizedBox(height: 5),
+            SizedBox(
+              height: 28,
+              child: Text(
+                widget.app.label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: VType.caption(
+                  color: _hover ? Colors.white : VColors.textPrimary,
+                  weight: _hover ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

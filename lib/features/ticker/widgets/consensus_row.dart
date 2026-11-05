@@ -24,7 +24,8 @@ class ConsensusRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final score = agreementRatio.replaceAll('Consensus', '').trim();
-    final m = RegExp(r'^(\d+)\s*/\s*(\d+)$').firstMatch(score);
+    final m = RegExp(r'(\d+)\s*/\s*(\d+)').firstMatch(score);
+    final cleanScore = m != null ? '${m.group(1)}/${m.group(2)}' : score;
     final double? agree = m == null || int.parse(m.group(2)!) == 0 ? null : int.parse(m.group(1)!) / int.parse(m.group(2)!);
     final Color ink = agree == null ? VColors.accentBlue : HSVColor.fromAHSV(1, 130 * agree.clamp(0.0, 1.0), 0.72, 1).toColor();
     return VPress(
@@ -49,7 +50,7 @@ class ConsensusRow extends StatelessWidget {
                 boxShadow: VShadow.emissive(ink, intensity: 0.75),
               ),
               child: Text(
-                agree == null ? '–/–' : score,
+                agree == null ? '–/–' : cleanScore,
                 style: VType.caption(color: Colors.white, weight: FontWeight.w700),
               ),
             ),

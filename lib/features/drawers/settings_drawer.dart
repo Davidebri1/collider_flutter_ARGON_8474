@@ -152,7 +152,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
   }
 
   Widget _row(String label, Widget trailing, {String? sub}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(
           children: [
             Expanded(
@@ -160,22 +160,25 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.callout(color: VColors.textPrimary, weight: FontWeight.w500).copyWith(fontSize: 11.0)),
-                  if (sub != null) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption(color: VColors.textTertiary).copyWith(fontSize: 9.5)),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.callout(color: VColors.textPrimary, weight: FontWeight.w600).copyWith(fontSize: 12.0)),
+                  if (sub != null) ...[
+                    const SizedBox(height: 2),
+                    Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption(color: VColors.textSecondary).copyWith(fontSize: 10.5)),
+                  ],
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             trailing,
           ],
         ),
       );
 
   Widget _tabs() => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.only(bottom: 10),
         child: Row(children: [
           for (final (i, t) in const ['Settings', 'Account'].indexed) ...[
-            if (i > 0) const SizedBox(width: 14),
+            if (i > 0) const SizedBox(width: 18),
             VPress(
               onTap: () => setState(() => _tab = i),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -183,14 +186,14 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                   t,
                   style: VType.callout(
                     color: i == _tab ? VColors.textPrimary : VColors.textSecondary,
-                    weight: i == _tab ? FontWeight.w600 : FontWeight.w500,
-                  ).copyWith(fontSize: 11.5),
+                    weight: i == _tab ? FontWeight.w700 : FontWeight.w500,
+                  ).copyWith(fontSize: 13.0),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 AnimatedContainer(
                   duration: VMotion.fast,
-                  width: 18,
-                  height: 2,
+                  width: 22,
+                  height: 2.2,
                   decoration: BoxDecoration(
                     color: i == _tab ? VColors.accentBlue : Colors.transparent,
                     borderRadius: BorderRadius.circular(2),
@@ -201,7 +204,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             ),
           ],
           const Spacer(),
-          VCircleButton(icon: Icons.close_rounded, size: 22, tooltip: 'Close', onTap: widget.onClose),
+          VCircleButton(icon: Icons.close_rounded, size: 26, tooltip: 'Close', onTap: widget.onClose),
         ]),
       );
 
@@ -403,7 +406,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
   @override
   Widget build(BuildContext context) {
     final w = widget;
-    // Compact snap popover (<= 1/4 of screen size) anchored cleanly above the bottom dock with zero background blur scrim.
+    // Centered translucent floating overlay with generous margins and feathered edge blurs (R35, R36, R47).
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -412,19 +415,17 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
           onTap: w.onClose,
           child: const SizedBox.expand(),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 68,
-          child: Center(
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 214, maxWidth: 236, maxHeight: 198),
+              constraints: const BoxConstraints(minWidth: 276, maxWidth: 324, maxHeight: 330),
               child: GestureDetector(
                 onTap: () {},
                 child: VGlass(
                   material: VMaterial.modal,
                   radius: VRadius.card,
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
                   child: AnimatedSize(
                     duration: VMotion.fast,
                     curve: Curves.easeOutCubic,
@@ -435,9 +436,10 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                         _tabs(),
                         Flexible(
                           child: EdgeFade(
-                            fadeHeight: 12,
+                            fadeHeight: 16,
                             child: SingleChildScrollView(
                               physics: const BouncingScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(vertical: 4),
                               child: _tab == 0
                                   ? Column(
                                       mainAxisSize: MainAxisSize.min,

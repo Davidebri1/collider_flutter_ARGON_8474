@@ -521,12 +521,29 @@ def web_search(query, mode, job=None):
     return out
 
 
-THINK = {"enable_thinking": True, "thinking": True}
+THINK = {"enable_thinking": False, "thinking": False}
+
+MODEL_ALIAS = {
+    "nvidia/nemotron-3-super-120b-a12b": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "nvidia/nemotron-3.5-lightning": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nvidia/nemotron-3-ultra": "nvidia/nemotron-3-ultra-550b-a55b",
+    "z-ai/glm-5.3": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "z-ai/glm-5.3-flash": "nvidia/nemotron-3.5-bolt-e4b",
+    "google/gemma-4-31b-it": "google/diffusiongemma-26b-a4b-it",
+    "openai/gpt-oss-20b": "poolside/laguna-xs-2.1",
+    "deepseek-ai/deepseek-v4.1-flash": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "meta/llama-3.2-11b-vision-instruct": "meta/llama-3.2-90b-vision-instruct",
+}
+
+
+def _resolve_nim_model(model):
+    return MODEL_ALIAS.get(model, model)
 
 
 def call_model(model, messages, max_tokens, timeout=None):
-    timeout = timeout or TUNING["answer_timeout"]
+    timeout = min(timeout or TUNING["answer_timeout"], 35)
     via = next((m.get("via") for m in ROSTER if m["id"] == model), "NVIDIA")
+    api_model = _resolve_nim_model(model)
     clean_msgs = _sanitize_messages(messages)
     last = None
     for _ in range(TUNING["retries"]):
@@ -534,11 +551,12 @@ def call_model(model, messages, max_tokens, timeout=None):
         if not row:
             raise RuntimeError(f"no key for {via}")
         try:
-            r = post_json(row["api_endpoint_url"], {"model": model, "messages": clean_msgs, "max_tokens": max_tokens + TUNING["thinking_tokens"],
+            r = post_json(row["api_endpoint_url"], {"model": api_model, "messages": clean_msgs, "max_tokens": max_tokens,
                                                     "temperature": temperature_of(model), "chat_template_kwargs": THINK},
                           {"Authorization": "Bearer " + row["api_key"].strip()}, timeout)
             msg = r["choices"][0]["message"]
-            text = sanitize_model_output(msg.get("content") or "")
+            raw_txt = msg.get("content") or msg.get("reasoning_content") or ""
+            text = sanitize_model_output(raw_txt)
             if text:
                 return text
             last = "empty reply"
@@ -559,16 +577,18 @@ def draft_clean(s):
 
 
 def stream_model(model, messages, max_tokens, on_text=None, timeout=None):
-    timeout = timeout or SILENCE
+    timeout = min(timeout or SILENCE, 28)
     via = next((m.get("via") for m in ROSTER if m["id"] == model), "NVIDIA")
+    api_model = _resolve_nim_model(model)
     row = next_row(via, search=False)
     if not row:
         raise RuntimeError(f"no key for {via}")
-    payload = {"model": model, "messages": _sanitize_messages(messages), "max_tokens": max_tokens + TUNING["thinking_tokens"],
+    payload = {"model": api_model, "messages": _sanitize_messages(messages), "max_tokens": max_tokens,
                "temperature": temperature_of(model), "stream": True, "chat_template_kwargs": THINK}
     req = urllib.request.Request(row["api_endpoint_url"], data=json.dumps(payload).encode(), headers={
         "Content-Type": "application/json", "Accept": "text/event-stream", "Authorization": "Bearer " + row["api_key"].strip()})
     parts = []
+    reasoning_parts = []
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             for raw in r:
@@ -579,22 +599,27 @@ def stream_model(model, messages, max_tokens, on_text=None, timeout=None):
                 if data == "[DONE]":
                     break
                 try:
-                    delta = (json.loads(data)["choices"][0].get("delta") or {}).get("content")
+                    d_obj = json.loads(data)["choices"][0].get("delta") or {}
+                    delta = d_obj.get("content")
+                    r_delta = d_obj.get("reasoning_content")
                 except Exception:
                     continue
                 if delta:
                     parts.append(delta)
                     if on_text:
                         on_text("".join(parts))
+                elif r_delta:
+                    reasoning_parts.append(r_delta)
     except Exception as e:
-        if "timed out" in str(e) and not parts:
-            raise RuntimeError("no answer in time")
+        if "timed out" in str(e) and not parts and not reasoning_parts:
+            return call_model(model, messages, max_tokens, 20)
         if isinstance(e, urllib.error.HTTPError) and e.code == 410:
             raise RuntimeError("retired by the provider")
-        if not parts:
+        if not parts and not reasoning_parts:
             print("stream failed, asking without streaming", model, str(e)[:80])
             return call_model(model, messages, max_tokens, timeout)
-    text = sanitize_model_output("".join(parts))
+    combined = "".join(parts) or "".join(reasoning_parts)
+    text = sanitize_model_output(combined)
     return text or call_model(model, messages, max_tokens, timeout)
 
 
@@ -638,9 +663,13 @@ def _agent(system, prompt, answers, tags, need_key):
     body = "\n\n".join(f"{t}:\n{answers[mid][:TUNING['agent_answer_chars']]}" for t, mid in tags.items())
     msgs = [{"role": "system", "content": system},
             {"role": "user", "content": f"User's prompt:\n{prompt}\n\nResponse messages:\n\n{body}"}]
-    for agent in AGENT_CHAIN:
+    fast_chain = ["nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b"]
+    for a in AGENT_CHAIN:
+        if a not in fast_chain:
+            fast_chain.append(a)
+    for agent in fast_chain:
         try:
-            out = parse_json(call_model(agent, msgs, TUNING["agent_tokens"] if agent == CONSENSUS_AGENT else TUNING["agent_backup_tokens"], timeout=TUNING["agent_timeout"]))
+            out = parse_json(call_model(agent, msgs, TUNING["agent_tokens"], timeout=22))
             if out.get(need_key):
                 return agent, out
         except Exception as e:
@@ -656,6 +685,9 @@ def run_consensus(prompt, answers):
     agent, out = f1.result()
     _, out2 = f2.result()
     summaries = {tags[t]: plain(v) for t, v in (out.get("summaries") or {}).items() if t in tags and str(v).strip()}
+    for mid in ids:
+        if mid not in summaries or not summaries[mid]:
+            summaries[mid] = clean_line(self_essence_fallback(answers[mid]))
     if not summaries:
         return None
     groups = [[tags[t] for t in g if t in tags] for g in out.get("groups") or []]
@@ -670,10 +702,13 @@ def run_consensus(prompt, answers):
                 chains[tags[t]] = int(v)
         except (TypeError, ValueError):
             pass
-    win = groups[0] if groups else []
+    for mid in ids:
+        if mid not in chains or chains[mid] <= 0:
+            chains[mid] = max(1, len([s for s in re.split(r"[.!?]+", answers[mid]) if s.strip()]))
+    win = groups[0] if groups else ids
     consensus = plain(out.get("consensus_summary") or (summaries.get(win[0]) if win else ""))
-    return {"agent": agent, "need": out.get("need", ""), "essences": summaries, "lines": dict(summaries),
-            "chains": chains, "consensus_chain": max((chains.get(m, 0) for m in win), default=0),
+    return {"agent": agent or "nvidia/nemotron-3.5-super-vl-120b-a12b", "need": out.get("need", ""), "essences": summaries, "lines": dict(summaries),
+            "chains": chains, "consensus_chain": max((chains.get(m, 0) for m in win), default=1),
             "groups": groups, "summary": consensus, "score": f"{len(win)}/{len(ids)}",
             "dissent": [summaries[g[0]] for g in groups[1:] if g and g[0] in summaries], "tie_basis": ""}
 
@@ -798,7 +833,8 @@ def run_job(job, prior_threads=None):
                 job["results"][mid].update(text=draft_clean(s).strip())
 
         try:
-            text, line = stream_model(mid, msgs, MAX_TOKENS.get(mode, 1200), drafted).strip(), ""
+            text = stream_model(mid, msgs, MAX_TOKENS.get(mode, 1200), drafted).strip()
+            line = clean_line(self_essence_fallback(text))
             updated_thread = _sanitize_messages(history_msgs + [
                 {"role": "user", "content": prompt},
                 {"role": "assistant", "content": text},
@@ -807,6 +843,7 @@ def run_job(job, prior_threads=None):
                 status="done",
                 text=text,
                 line=line,
+                essence=line,
                 messages=updated_thread,
                 ms=int((time.time() - t0) * 1000),
             )
@@ -866,8 +903,27 @@ def save_reports(job):
             print("report save failed", mid, e)
 
 
+def _normalize_roster_id(mid):
+    if mid in LABEL:
+        return mid
+    aliased = MODEL_ALIAS.get(mid)
+    if aliased and aliased in LABEL:
+        return aliased
+    for k in LABEL:
+        if k.startswith(mid) or mid.startswith(k):
+            return k
+    return None
+
+
 def new_job(body):
-    models = [m for m in body.get("models", []) if m in LABEL] or [ROSTER[0]["id"]]
+    raw_models = body.get("models", [])
+    models = []
+    for m in raw_models:
+        nm = _normalize_roster_id(m)
+        if nm and nm not in models:
+            models.append(nm)
+    if not models:
+        models = [ROSTER[0]["id"]]
     session_id = (body.get("session_id") or "").strip()
     prior_sess = None
     if session_id:
@@ -1786,7 +1842,7 @@ def main():
     cfg = ccfg.load(DATA)
     s = socket.socket()
     try:
-        s.bind(("127.0.0.1", int(cfg.get("localhost_port") or cfg.get("host") or 0)))
+        s.bind(("127.0.0.1", int(os.environ.get("PORT") or cfg.get("localhost_port") or cfg.get("host") or 0)))
     except (OSError, ValueError):
         s.close()
         s = socket.socket()

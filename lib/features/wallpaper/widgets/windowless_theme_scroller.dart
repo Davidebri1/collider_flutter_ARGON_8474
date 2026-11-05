@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 import '../../../models/theme_def.dart';
-import '../../../core/audio/music_player.dart';
 import '../../../core/media/theme_blur_cache.dart';
 import '../../../core/vision/vision_kit.dart';
 import '../../theme/theme_living_media.dart';
@@ -41,7 +40,6 @@ class WindowlessThemeScroller extends StatefulWidget {
 class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
   late WallpaperTheme _previewed;
   final ScrollController _strip = ScrollController();
-  final _p = MusicPlayer.instance;
 
   /// How far the gallery has been pulled up toward the live wallpapers: 0 at rest, 1 in focus.
   double _pull = 0;
@@ -86,9 +84,7 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
 
   void _select(WallpaperTheme t) {
     if (t.id == _previewed.id) return;
-    ThemeBlurCache.instance.setActiveTheme(t);
     setState(() => _previewed = t);
-    widget.onLivePreview(t);
     final i = _themes.indexWhere((x) => x.id == t.id);
     // the chosen thumbnail comes to the middle of the strip, as in the frame
     if (_strip.hasClients) _strip.animateTo(i * (_thumbW + _gap), duration: VMotion.base, curve: Curves.easeOutCubic);
@@ -99,11 +95,6 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
     _select(_themes[(i + by).clamp(0, _themes.length - 1)]);
   }
 
-  /// True while the player is on this theme's own music.
-  bool get _mine => _p.queueId == _previewed.id && _p.index != null;
-
-  void _playPause() => _mine ? _p.toggle() : _p.play(0, list: MusicPlayer.forTheme(_previewed), id: _previewed.id);
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -111,8 +102,8 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
     return LayoutBuilder(
       builder: (context, box) {
         final availW = box.maxWidth - (isMobile ? 68.0 : 96.0);
-        final maxPicH = (box.maxHeight - 60 - _thumbH - 28).clamp(160.0, 560.0);
-        final s = math.min(availW, math.min(size.height * 725 / 1080, maxPicH)).clamp(160.0, isMobile ? 308.0 : 560.0).toDouble();
+        final maxPicH = (box.maxHeight - 108 - _thumbH - 28).clamp(150.0, 480.0);
+        final s = math.min(availW, math.min(size.height * 725 / 1080, maxPicH)).clamp(150.0, isMobile ? 276.0 : 480.0).toDouble();
         final k = s / 731;
         final pictureH = s * 725 / 731;
         final stripW = math.min(availW, math.max(220.0, 700 * k));
@@ -132,9 +123,11 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(width: s, child: _LivePeek(pull: _pull, onTap: widget.onUpgradeTier)),
-                  SizedBox(height: math.max(8.0, 18 * k)),
+                  SizedBox(height: math.max(8.0, 14 * k)),
                   SizedBox(width: s, height: pictureH, child: _picture(k)),
-                  SizedBox(height: math.max(8.0, 18 * k)),
+                  const SizedBox(height: 10),
+                  _footerControls(s),
+                  const SizedBox(height: 10),
                   SizedBox(width: stripW, height: _thumbH, child: _thumbnails(stripW)),
                 ],
               ),
@@ -145,8 +138,9 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
     );
   }
 
+  /// Unobstructed preview card: zero buttons, checkboxes, play/volume icons, or text overlays on the artwork (R30, R33, R63).
   Widget _picture(double k) {
-    final radius = math.max(25 * k, 12.0);
+    final radius = math.max(25 * k, 14.0);
     final image = ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: AnimatedSwitcher(
@@ -186,67 +180,53 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
             ),
           ),
           Positioned.fill(child: image),
-          // Deviation D2: the round controls are 36 across, not 50 x k (23 on a phone): a finger has to hit them.
-          // Deviation D1: the left one is the cross, the right one the check; the frame's middle capsule is not carried.
-          Positioned(
-            left: 31 * k,
-            top: 26 * k,
-            child: VCircleButton(icon: Icons.close_rounded, floating: true, selected: true, tooltip: 'Close', onTap: widget.onCancel),
-          ),
-          Positioned(
-            right: 24 * k,
-            top: 26 * k,
-            child: VCircleButton(icon: Icons.check_rounded, floating: true, selected: true, tooltip: 'Set Wallpaper', onTap: () => widget.onConfirmTheme(_previewed)),
-          ),
-          Positioned(
-            left: 49 * k,
-            right: 36 * k,
-            bottom: 33 * k,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Deviation D4: the name is 20, not 24 x k (11 on a phone): it has to be read.
-                Opacity(
-                  opacity: 1 - 0.7 * _pull,
-                  child: Text(
-                    _previewed.name,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.fade,
-                    style: VType.title().copyWith(fontSize: 20, height: 24 / 20, fontWeight: FontWeight.w700, letterSpacing: 1.2, shadows: _shadow),
-                  ),
-                ),
-                if (WallpaperCatalog.tracksFor(_previewed).isNotEmpty) ...[
-                  SizedBox(height: math.max(35 * k, 12)),
-                  AnimatedBuilder(animation: _p, builder: (_, __) => _playRow(k)),
-                ],
-              ],
-            ),
-          ),
         ],
       ),
     );
   }
 
-  /// Play and speaker controls for the theme's ambient audio (no progress bar outside VideoPlayer).
-  Widget _playRow(double k) {
-    const white = Colors.white;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        VPress(
-          onTap: _playPause,
-          tooltip: _mine && _p.playing ? 'Pause' : 'Play',
-          child: Icon(_mine && _p.playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 24, color: white, shadows: _shadow),
-        ),
-        const SizedBox(width: 16),
-        VPress(
-          onTap: _p.toggleMute,
-          tooltip: _p.muted ? 'Sound On' : 'Mute',
-          child: Icon(_p.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, size: 22, color: white, shadows: _shadow),
-        ),
-      ],
+  Widget _footerControls(double maxW) {
+    final isCurrent = widget.currentTheme.id == _previewed.id;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: math.max(maxW, 256)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              _previewed.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: VType.callout(color: Colors.white, weight: FontWeight.w700).copyWith(fontSize: 13.5, shadows: _shadow),
+            ),
+          ),
+          const SizedBox(width: 10),
+          VPress(
+            onTap: () => widget.onConfirmTheme(_previewed),
+            child: Container(
+              height: 30,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: isCurrent ? VColors.glassElevated : VColors.accentBlue,
+                borderRadius: BorderRadius.circular(VRadius.full),
+                border: Border.all(color: const Color(0x52FFFFFF), width: 0.7),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(isCurrent ? Icons.check_rounded : Icons.wallpaper_rounded, size: 13, color: Colors.white),
+                  const SizedBox(width: 5),
+                  Text(
+                    isCurrent ? 'Active' : 'Set Wallpaper',
+                    style: VType.caption(color: Colors.white, weight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

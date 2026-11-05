@@ -297,14 +297,14 @@ class _VerticalPortraitCard extends StatelessWidget {
       child: Container(
         height: 182,
         decoration: BoxDecoration(
-          color: const Color(0xD9161B26),
+          color: const Color(0x47828A9A),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: card.done ? VColors.accentGreen.withValues(alpha: 0.45) : const Color(0x2EFFFFFF),
+            color: card.done ? VColors.accentGreen.withValues(alpha: 0.45) : const Color(0x38FFFFFF),
             width: 0.7,
           ),
           boxShadow: const [
-            BoxShadow(color: Color(0x4D000000), blurRadius: 10, offset: Offset(0, 4)),
+            BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 4)),
           ],
         ),
         clipBehavior: Clip.antiAlias,
@@ -323,7 +323,7 @@ class _VerticalPortraitCard extends StatelessWidget {
                     errorBuilder: (_, __, ___) => DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [tagHue.withValues(alpha: 0.45), const Color(0xFF0F172A)],
+                          colors: [tagHue.withValues(alpha: 0.45), const Color(0x527A8496)],
                         ),
                       ),
                     ),
@@ -333,7 +333,7 @@ class _VerticalPortraitCard extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x33000000), Color(0xB30E121C)],
+                        colors: [Color(0x14000000), Color(0x526E788A)],
                       ),
                     ),
                   ),
@@ -525,10 +525,10 @@ class _KanbanSwimlaneBoardState extends State<_KanbanSwimlaneBoard> {
         width: 146,
         padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(
-          color: over.isNotEmpty ? const Color(0x4D000000) : const Color(0x33000000),
+          color: over.isNotEmpty ? const Color(0x47828A9A) : const Color(0x2E828A9A),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: over.isNotEmpty ? laneHue : const Color(0x22FFFFFF),
+            color: over.isNotEmpty ? laneHue : const Color(0x2EFFFFFF),
             width: 0.7,
           ),
         ),
@@ -775,7 +775,7 @@ class _MondayPulseBoardView extends StatelessWidget {
         .toList();
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0x38000000),
+        color: const Color(0x33828A9A),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: groupColor.withValues(alpha: 0.40), width: 0.7),
       ),
@@ -880,7 +880,7 @@ class _NotebookCounterpartView extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xD9141923),
+          color: const Color(0x42828A9A),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: const Color(0x33FFFFFF), width: 0.7),
         ),

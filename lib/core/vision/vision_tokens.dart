@@ -19,28 +19,27 @@ class VColors {
   static const Color overlayLight = Color(0x26FFFFFF); // 0.15
   static const Color overlayDark = Color(0x66000000); // 0.40
 
-  // Kit fallback surfaces
-  static const Color glassDark = Color(0xD90E121C);
-  static const Color glassDarkHeavy = Color(0xE60B0F17);
+  // Kit fallback surfaces (translucent neutral frosted optical glass per UI-001)
+  static const Color glassDark = Color(0x66788092);
+  static const Color glassDarkHeavy = Color(0x7370788A);
 
-  // Unified VisionOS Optical Glass Materials (Shared across Side Nav, Bottom Dock, Composer, and Ticker)
-  // Dark translucent optical glass for high contrast and crisp lettering/icon visibility over any living wallpaper.
-  static const Color glassPrompt = Color(0x8C0E121C); // Plane 2: Floating Composer (55% dark translucent glass)
-  static const Color glassResting = Color(0x940E121C); // Plane 1: Resting Ticker Window (58% dark translucent glass)
-  static const Color glassElevated = Color(0xA6101520); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock, 65% dark glass)
-  static const Color glassModal = Color(0xD90E121C); // Plane 4: Floating Menus & Modals (85% dark glass)
-  static const Color glassWork = Color(0xA60E121C); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files, 65% dark glass)
+  // Unified VisionOS Optical Glass Materials (UI-001: Translucent Optical Glass Substrate RGBA 128,128,128,0.30, Blur σ32, Hairline 1px)
+  static const Color glassPrompt = Color(0x47828A9A); // Plane 2: Floating Composer (28% translucent neutral frosted glass)
+  static const Color glassResting = Color(0x4D828A9A); // Plane 1: Resting Ticker Window (30% translucent neutral frosted glass)
+  static const Color glassElevated = Color(0x54848C9C); // Plane 3: Unified Ornaments (Side Nav Rail & Bottom Dock, 33% frosted glass)
+  static const Color glassModal = Color(0x5E7E8698); // Plane 4: Floating Menus & Modals (37% translucent frosted glass forelayer)
+  static const Color glassWork = Color(0x5480889A); // Plane 3: Durable Work Windows (Smart Gen, Discover, Files, 33% frosted glass)
 
   // Apple thickness scale
-  static const Color glassThin = Color(0x730E121C);
-  static const Color glassThick = Color(0xB8101520);
-  static const Color glassUltraThin = Color(0x590E121C);
+  static const Color glassThin = Color(0x38828A9A);
+  static const Color glassThick = Color(0x667C8496);
+  static const Color glassUltraThin = Color(0x29828A9A);
 
   // Inner cell fills (no nested blur; balanced luminance contrast)
-  static const Color fillCell = Color(0x18FFFFFF); // 9.5% white
-  static const Color fillActive = Color(0x26FFFFFF); // 15% white active capsule (toned down from glaring 0x38FFFFFF)
-  static const Color fillRecessed = Color(0x47000000); // 28% black recessed well
-  static const Color fillRow = Color(0x38000000);
+  static const Color fillCell = Color(0x22FFFFFF); // 13.5% luminous white cell
+  static const Color fillActive = Color(0x33FFFFFF); // 20% luminous active capsule
+  static const Color fillRecessed = Color(0x2E1C2230); // 18% soft translucent recessed well
+  static const Color fillRow = Color(0x1FFFFFFF);
 
   // Emissive Accents (Light Emittance palette)
   static const Color accentBlue = Color(0xFF0A84FF);
@@ -114,18 +113,23 @@ class VShadow {
     BoxShadow(color: Color(0x59000000), blurRadius: 18, offset: Offset(0, 10)),
   ];
 
-  /// Live Light Emittance helper: projects radial colored light bloom outside active controls/badges onto surrounding glass.
-  static List<BoxShadow> emissive(Color hue, {double intensity = 0.55, double radius = 14}) => [
+  /// Live Light Emittance helper: projects multi-stage radial colored light bloom onto surrounding glass (Frosted Micro UI Kit 1-69).
+  static List<BoxShadow> emissive(Color hue, {double intensity = 0.72, double radius = 16}) => [
         BoxShadow(
-          color: hue.withValues(alpha: (intensity * 0.72).clamp(0.0, 1.0)),
-          blurRadius: radius,
-          spreadRadius: 0.0,
+          color: hue.withValues(alpha: (intensity * 0.92).clamp(0.0, 1.0)),
+          blurRadius: radius * 0.65,
+          spreadRadius: 1.5,
+        ),
+        BoxShadow(
+          color: hue.withValues(alpha: (intensity * 0.76).clamp(0.0, 1.0)),
+          blurRadius: radius * 1.35,
+          spreadRadius: 2.0,
           blurStyle: BlurStyle.outer,
         ),
         BoxShadow(
-          color: hue.withValues(alpha: (intensity * 0.32).clamp(0.0, 1.0)),
-          blurRadius: radius * 1.6,
-          spreadRadius: 0.0,
+          color: hue.withValues(alpha: (intensity * 0.44).clamp(0.0, 1.0)),
+          blurRadius: radius * 2.4,
+          spreadRadius: 4.0,
           blurStyle: BlurStyle.outer,
         ),
       ];
@@ -149,8 +153,19 @@ class VType {
   static const double normal = 1.28;
   static const double relaxed = 1.40;
 
+  static const List<Shadow> _opticalTextShadow = [
+    Shadow(color: Color(0x52000000), blurRadius: 4, offset: Offset(0, 1)),
+  ];
+
   static TextStyle _t(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) =>
-      GoogleFonts.instrumentSans(fontSize: size, fontWeight: w, color: c, height: h, letterSpacing: spacing);
+      GoogleFonts.instrumentSans(
+        fontSize: size,
+        fontWeight: w,
+        color: c,
+        height: h,
+        letterSpacing: spacing,
+        shadows: _opticalTextShadow,
+      );
 
   /// Hierarchy 1: Hero Display
   static TextStyle display({Color color = VColors.textPrimary}) => _t(displaySm, FontWeight.w700, color, tight, spacing: -0.3);

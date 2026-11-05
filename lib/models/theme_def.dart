@@ -50,13 +50,6 @@ class WallpaperTheme {
 class WallpaperCatalog {
   static const List<WallpaperTheme> freeThemes = [
     WallpaperTheme(
-      id: 'visionos_living_room',
-      name: 'VisionOS Spatial Room',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/visionos_living_room.png',
-      creator: 'Apple Design Lab',
-      tier: 'Free Spatial Canvas',
-    ),
-    WallpaperTheme(
       id: 'starbridge',
       name: 'Star Bridge',
       assetPath: 'https://collider-media.ebridavid.workers.dev/free/starbridge.jpg',

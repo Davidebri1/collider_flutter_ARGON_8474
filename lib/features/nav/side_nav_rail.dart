@@ -30,8 +30,9 @@ List<SideRailEntry> sideRailEntries(ActiveWorkSurface s) => switch (s) {
           SideRailEntry('gallery', Icons.collections_outlined, 'My Gallery'),
         ],
       ActiveWorkSurface.themes => const [
-          SideRailEntry('premium', Icons.workspace_premium_rounded, 'Premium Theme Market'),
-          SideRailEntry('gallery', Icons.collections_rounded, 'Theme Gallery'),
+          SideRailEntry('premium', Icons.workspace_premium_rounded, 'Live Wallpapers'),
+          SideRailEntry('gallery', Icons.collections_rounded, 'Free Wallpapers'),
+          SideRailEntry('music', Icons.music_note_rounded, 'Soundtracks'),
         ],
       ActiveWorkSurface.browser => const [
           SideRailEntry('tabs', Icons.tab_rounded, 'Tabs'),

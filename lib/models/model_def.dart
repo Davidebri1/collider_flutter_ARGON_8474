@@ -82,6 +82,33 @@ class ModelRoster {
   static const List<ModelDef> _seed = [
     // General Models (aligned with live server roster + high-tier reasoning)
     ModelDef(
+      id: 'nvidia/nemotron-3.5-lightning-30b-a3b',
+      label: 'Nemotron 3.5 Lightning',
+      short: 'N35L',
+      desc: 'NVIDIA ultra-low-latency high-precision synthesis engine.',
+      tier: ModelTier.free,
+      categories: [ModelCategory.general, ModelCategory.coding],
+      providerColor: Color(0xFF4ADE80),
+    ),
+    ModelDef(
+      id: 'nvidia/nemotron-3-ultra-550b-a55b',
+      label: 'Nemotron 3 Ultra',
+      short: 'N3U',
+      desc: 'NVIDIA deep frontier reasoning & high-consensus verifier.',
+      tier: ModelTier.free,
+      categories: [ModelCategory.general, ModelCategory.coding],
+      providerColor: Color(0xFF84CC16),
+    ),
+    ModelDef(
+      id: 'nvidia/nemotron-3-super-120b-a12b',
+      label: 'Nemotron 3 Super',
+      short: 'N3S',
+      desc: 'NVIDIA 120B MoE hybrid reasoning model.',
+      tier: ModelTier.free,
+      categories: [ModelCategory.general, ModelCategory.coding],
+      providerColor: Color(0xFF22C55E),
+    ),
+    ModelDef(
       id: 'z-ai/glm-5.3',
       label: 'GLM 5.3',
       short: 'GLM5',
@@ -91,31 +118,13 @@ class ModelRoster {
       providerColor: Color(0xFF60A5FA),
     ),
     ModelDef(
-      id: 'nvidia/nemotron-3.5-lightning',
-      label: 'Nemotron 3.5 Lightning',
-      short: 'N35L',
-      desc: 'NVIDIA ultra-low-latency high-precision synthesis engine.',
-      tier: ModelTier.free,
-      categories: [ModelCategory.general],
-      providerColor: Color(0xFF4ADE80),
-    ),
-    ModelDef(
-      id: 'nvidia/nemotron-3-ultra',
-      label: 'Nemotron 3 Ultra',
-      short: 'N3U',
-      desc: 'NVIDIA deep frontier reasoning & high-consensus verifier.',
+      id: 'google/gemma-4-31b-it',
+      label: 'Gemma 4 31B',
+      short: 'Gm4',
+      desc: 'Google open-weights 31B instruction-tuned reasoning model.',
       tier: ModelTier.free,
       categories: [ModelCategory.general, ModelCategory.coding],
-      providerColor: Color(0xFF84CC16),
-    ),
-    ModelDef(
-      id: 'z-ai/glm-5.3-flash',
-      label: 'GLM 5.3 Flash',
-      short: 'GLM5F',
-      desc: 'Z.ai rapid-response general intelligence model.',
-      tier: ModelTier.free,
-      categories: [ModelCategory.general],
-      providerColor: Color(0xFF38BDF8),
+      providerColor: Color(0xFF7FD8C4),
     ),
     ModelDef(
       id: 'meta/muse-glimmer-30b',
@@ -127,22 +136,13 @@ class ModelRoster {
       providerColor: Color(0xFFA78BFA),
     ),
     ModelDef(
-      id: 'nvidia/nemotron-3-super-120b-a12b',
-      label: 'Nemotron 3 Super',
-      short: 'N3S',
-      desc: 'NVIDIA 120B MoE hybrid reasoning model.',
+      id: 'nvidia/nemotron-3.5-bolt-e4b',
+      label: 'Nemotron 3.5 Bolt',
+      short: 'N35B',
+      desc: 'NVIDIA rapid-response general intelligence model.',
       tier: ModelTier.free,
       categories: [ModelCategory.general],
-      providerColor: Color(0xFF22C55E),
-    ),
-    ModelDef(
-      id: 'google/gemma-4-31b-it',
-      label: 'Gemma 4 31B',
-      short: 'Gm4',
-      desc: 'Google open-weights 31B instruction-tuned reasoning model.',
-      tier: ModelTier.free,
-      categories: [ModelCategory.general, ModelCategory.coding],
-      providerColor: Color(0xFF7FD8C4),
+      providerColor: Color(0xFF38BDF8),
     ),
     ModelDef(
       id: 'openai/gpt-oss-20b',
@@ -367,6 +367,12 @@ class ModelRoster {
   }
 
   static ModelDef? byId(String id) {
+    if (id.isEmpty ||
+        id.startsWith('free/') ||
+        id.startsWith('pro/') ||
+        id.startsWith('image/')) {
+      return null;
+    }
     for (final m in allModels) {
       if (m.id == id) return m;
     }
@@ -374,7 +380,6 @@ class ModelRoster {
       if (m.id == id) return m;
     }
     if (_legacyModels.containsKey(id)) return _legacyModels[id];
-    if (id.isEmpty) return null;
     final rawName = id.contains('/') ? id.split('/').last : id;
     final cleanLabel = rawName
         .split(RegExp(r'[-_]'))

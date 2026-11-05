@@ -95,15 +95,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   WallpaperTheme _savedThemeBeforePreview = WallpaperCatalog.defaultTheme;
 
   final List<String> _selectedModelIds = [
-    'free/gpt-5-nano',
-    'free/gemini-3-6-flash-lite',
-    'free/mistral-small',
-    'pro/claude-3-7-sonnet',
-    'image/flux-1-1-pro',
-    'free/qwen-3-6-27b',
-    'free/minimax-m3',
-    'free/laguna-s-2-1',
-    'pro/mistral-large',
+    'nvidia/nemotron-3.5-lightning-30b-a3b',
+    'nvidia/nemotron-3-ultra-550b-a55b',
+    'nvidia/nemotron-3-super-120b-a12b',
+    'z-ai/glm-5.3',
+    'google/gemma-4-31b-it',
+    'Cloudflare:@cf/black-forest-labs/flux-2-dev',
   ];
 
   ModelCategory _activeCategory = ModelCategory.general;
@@ -291,16 +288,18 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     ColliderApi.instance.files();
     SmartGenStore.instance.syncAutonomousCards();
     final savedModels = prefs.getStringList(_kSelectedModels);
+    final validRosterIds = {for (final m in ModelRoster.allModels) m.id};
     final seen = <String>{};
     final live = <String>[
       for (final m in ModelRoster.allModels.where((m) => !m.isMedia))
         if (seen.add(m.desc)) m.id,
     ];
+    final validSaved = savedModels?.where((id) => validRosterIds.contains(id)).toList() ?? const <String>[];
     setState(() {
-      if (savedModels != null && savedModels.isNotEmpty) {
+      if (validSaved.isNotEmpty) {
         _selectedModelIds
           ..clear()
-          ..addAll(savedModels);
+          ..addAll(validSaved.take(8));
       } else {
         _selectedModelIds
           ..clear()
@@ -483,8 +482,11 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       }
     }
     final c = j.consensus;
-    _isConsensusGenerating = !j.done;
-    _consensusRatio = c.score.isNotEmpty ? c.score : 'Consensus';
+    _isConsensusGenerating = !j.done && !restored;
+    final answeredCount = j.results.values.where((r) => r.status == 'done' && r.text.isNotEmpty).length;
+    _consensusRatio = c.score.isNotEmpty
+        ? c.score
+        : ((j.done || restored) && answeredCount > 0 ? '$answeredCount/$answeredCount' : 'Consensus');
     _consensusSummary = c.line.isNotEmpty ? c.line : c.summary;
   }
 
@@ -702,6 +704,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   }
 
   final GlobalKey _openKey = GlobalKey();
+  final ScrollController _tickerScrollController = ScrollController();
 
   String _conversationText(TickerItem it) => [
         for (final m in it.conversation) '${m.sender == 'user' ? 'You' : it.modelDef.label}:\n${m.text}',
@@ -863,6 +866,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           ),
       ];
     });
+    if (_tickerScrollController.hasClients) {
+      _tickerScrollController.animateTo(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
+    }
     try {
       final id = await ColliderApi.instance.ask(
         prompt: prompt,
@@ -1013,11 +1019,15 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                   _marketCategory = key;
                 });
               case ActiveWorkSurface.themes:
-                setState(() {
-                  _isMobileSideNavOpen = false;
-                  _themeSection = key;
-                  _activeDrawer = key == 'gallery' ? 'themes' : key;
-                });
+                if (key == 'music') {
+                  _openMusic();
+                } else {
+                  setState(() {
+                    _isMobileSideNavOpen = false;
+                    _themeSection = key;
+                    _activeDrawer = key == 'gallery' ? 'themes' : key;
+                  });
+                }
               case ActiveWorkSurface.browser:
                 break;
               case ActiveWorkSurface.files:
@@ -1100,11 +1110,26 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   /// Selects a model, or removes it (one stays selected; nine at most), and persists selection.
   void _toggleModel(String id) {
+    final validIds = {for (final m in ModelRoster.allModels) m.id};
     setState(() {
+      _selectedModelIds.removeWhere((x) => !validIds.contains(x));
       if (_selectedModelIds.contains(id)) {
-        if (_selectedModelIds.length > 1) _selectedModelIds.remove(id);
+        final activeInCurrentCat = _selectedModelIds
+            .where((x) => ModelRoster.byId(x)?.categories.contains(_activeCategory) ?? false)
+            .length;
+        if (activeInCurrentCat > 1 || _selectedModelIds.length > 1) {
+          _selectedModelIds.remove(id);
+        }
         _expandedModelIds.remove(id);
-      } else if (_selectedModelIds.length < 9) {
+      } else {
+        if (_selectedModelIds.length >= 9) {
+          // Drop oldest model from another category or oldest non-pinned so activation never silently fails
+          final removable = _selectedModelIds.firstWhere(
+            (x) => !(ModelRoster.byId(x)?.categories.contains(_activeCategory) ?? false),
+            orElse: () => _selectedModelIds.first,
+          );
+          _selectedModelIds.remove(removable);
+        }
         _selectedModelIds.add(id);
       }
     });
@@ -1277,6 +1302,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         ],
         Flexible(
           child: SingleChildScrollView(
+            controller: _tickerScrollController,
             physics: const BouncingScrollPhysics(),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1348,7 +1374,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             child: ThemeLivingBackdrop(
               theme: _currentTheme,
               preferVideo: true,
-              builderAmbient: _activeDrawer == 'premium' && _locked(_currentTheme),
+              builderAmbient: false,
             ),
           ),
 
@@ -1577,7 +1603,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                     ignoring: _activeOverlay != null,
                     child: WindowlessThemeScroller(
                       currentTheme: _currentTheme,
-                      onLivePreview: (theme) => setState(() => _currentTheme = theme),
+                      onLivePreview: (_) {},
                       onConfirmTheme: (theme) {
                         setState(() {
                           _currentTheme = theme;
@@ -1587,7 +1613,6 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                         _persistState();
                       },
                       onCancel: () => setState(() {
-                        _currentTheme = _savedThemeBeforePreview;
                         _activeDrawer = null;
                       }),
                       onUpgradeTier: () => _requestSwitchSurface('premium'),

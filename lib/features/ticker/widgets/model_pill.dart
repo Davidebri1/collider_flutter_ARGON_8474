@@ -84,36 +84,42 @@ class _ModelPillState extends State<ModelPill> {
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              // HIG-MC-09: Nested model cards inside glass window remain dark translucent with crisp stroke borders
+              // Translucent frosted glass tint for expanded model card (never opaque black)
               color: widget.isExpanded
-                  ? Color.alphaBlend(hue.withValues(alpha: 0.08), const Color(0x520B0F18))
-                  : Colors.transparent,
+                  ? Color.alphaBlend(hue.withValues(alpha: 0.14), const Color(0x38828A9A))
+                  : (active ? hue.withValues(alpha: 0.06) : Colors.transparent),
               borderRadius: BorderRadius.circular(ModelPill.radius),
               border: Border.all(
                 color: widget.isExpanded
-                    ? hue.withValues(alpha: 0.52)
-                    : (active ? hue.withValues(alpha: 0.34) : const Color(0x24FFFFFF)),
-                width: widget.isExpanded ? 0.9 : 0.6,
+                    ? hue.withValues(alpha: 0.62)
+                    : (active ? hue.withValues(alpha: 0.42) : const Color(0x28FFFFFF)),
+                width: widget.isExpanded ? 1.0 : 0.7,
               ),
               boxShadow: widget.isExpanded
-                  ? VShadow.emissive(hue, intensity: 0.45)
-                  : null,
+                  ? VShadow.emissive(hue, intensity: 0.55)
+                  : (active ? VShadow.emissive(hue, intensity: 0.22, radius: 10) : null),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: active ? hue : hue.withValues(alpha: 0.45),
-                      boxShadow: active ? VShadow.emissive(hue, intensity: 0.9) : null,
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: active && widget.onDeactivate != null ? widget.onDeactivate : widget.onToggleExpand,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8, top: 2, bottom: 2),
+                      child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: active ? hue : hue.withValues(alpha: 0.40),
+                          boxShadow: active ? VShadow.emissive(hue, intensity: 0.95) : null,
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       item.modelDef.label,
@@ -123,10 +129,32 @@ class _ModelPillState extends State<ModelPill> {
                       style: name,
                     ),
                   ),
-                  if (active && !waiting && !widget.compact && item.relativeTime.isNotEmpty)
-                    Text(item.relativeTime, style: time)
-                  else if (!active)
-                    Text('Tap to enable', style: VType.caption(color: VColors.textTertiary).copyWith(fontSize: 9.5)),
+                  if (active && !waiting && !widget.compact && item.relativeTime.isNotEmpty) ...[
+                    Text(item.relativeTime, style: time),
+                    const SizedBox(width: 6),
+                  ],
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: active && widget.onDeactivate != null ? widget.onDeactivate : widget.onToggleExpand,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: active ? hue.withValues(alpha: 0.22) : const Color(0x1FFFFFFF),
+                        borderRadius: BorderRadius.circular(VRadius.full),
+                        border: Border.all(
+                          color: active ? hue.withValues(alpha: 0.65) : const Color(0x38FFFFFF),
+                          width: 0.6,
+                        ),
+                      ),
+                      child: Text(
+                        active ? 'Active' : '+ Enable',
+                        style: VType.caption(
+                          color: active ? Colors.white : VColors.textSecondary,
+                          weight: active ? FontWeight.w600 : FontWeight.w500,
+                        ).copyWith(fontSize: 9.5),
+                      ),
+                    ),
+                  ),
                 ]),
                 if (hasSummary && !widget.isExpanded) ...[
                   const SizedBox(height: 3),
