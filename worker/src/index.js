@@ -40,6 +40,8 @@ const AGENT_TOKENS = 2500;
 const AGENT_TIMEOUT = 110000;
 const REPLY_TOKENS = 1400;
 const HISTORY_KEPT = 200;
+const HISTORY_BYTES = 12 * 1024 * 1024;
+const STALE_SECONDS = 600;
 
 const AGENT_PROMPT = `Inputs:
 -User's prompt
@@ -415,12 +417,40 @@ async function runJob(env, job, priorThreads, onUpdate) {
 }
 
 async function saveSession(env, job) {
-  const hist = await loadHistory(env);
-  const entry = Object.fromEntries(
-    ["id", "prompt", "mode", "created", "models", "results", "consensus", "sources"].map((k) => [k, job[k]]),
-  );
-  const next = [entry, ...hist.filter((s) => s.id !== job.id)].slice(0, HISTORY_KEPT);
-  await env.STATE.put("history", JSON.stringify(next));
+  try {
+    const hist = await loadHistory(env);
+    const entry = Object.fromEntries(
+      ["id", "prompt", "mode", "created", "models", "results", "consensus", "sources"].map((k) => [k, job[k]]),
+    );
+    // KV caps one value at 25 MiB, so the list is bounded by stored bytes, newest
+    // first. 12 MiB leaves room for the JSON wrapper and stays well under the cap.
+    const enc = new TextEncoder();
+    const bytes = (s) => enc.encode(JSON.stringify(s)).length;
+    const list = [];
+    let size = 2;
+    for (const s of [entry, ...hist.filter((x) => x.id !== job.id)].slice(0, HISTORY_KEPT)) {
+      const n = bytes(s) + 1;
+      if (n > HISTORY_BYTES) {
+        // One session this large keeps what was asked and answered, without its threads.
+        const slim = {
+          ...s,
+          results: Object.fromEntries(Object.entries(s.results || {}).map(([m, r]) => [m, { ...r, messages: [] }])),
+        };
+        const sn = bytes(slim) + 1;
+        if (sn <= HISTORY_BYTES) {
+          list.push(slim);
+          size += sn;
+        }
+        continue;
+      }
+      if (size + n > HISTORY_BYTES && list.length) break;
+      list.push(s);
+      size += n;
+    }
+    await env.STATE.put("history", JSON.stringify(list));
+  } catch (_) {
+    // History is best-effort: a failed write must never turn a finished job into an error.
+  }
 }
 
 async function loadHistory(env) {
@@ -434,7 +464,7 @@ async function loadHistory(env) {
 }
 
 // ---------- replies ----------
-async function makeReply(env, body, onUpdate, rec) {
+async function makeReply(env, body) {
   const mid = body.model;
   const raw = sanitizeMessages(body.messages || []);
   const msgs = [
@@ -555,7 +585,19 @@ export default {
     if (path.startsWith("/api/job/")) {
       const jid = path.split("/").pop();
       const raw = await env.STATE.get("job:" + jid);
-      if (raw) return json(JSON.parse(raw));
+      if (raw) {
+        const job = JSON.parse(raw);
+        // A stream that died leaves its job "running" until the 24 h TTL. Past any
+        // deadline, say so, so the client stops polling and the job reads as closed.
+        if (job.status === "running" && Date.now() / 1000 - (job.touched || job.created || 0) > STALE_SECONDS) {
+          job.status = "error";
+          job.stage = "done";
+          job.error = "timed out";
+          job.touched = Date.now() / 1000;
+          await env.STATE.put("job:" + jid, JSON.stringify(job), { expirationTtl: 86400 }).catch(() => {});
+        }
+        return json(job);
+      }
       const found = (await loadHistory(env)).find((s) => s.id === jid);
       return found ? json({ ...found, status: "done", stage: "done" }) : json({ error: "not found" }, 404);
     }
@@ -611,6 +653,7 @@ export default {
           };
           const persist = async () => {
             try {
+              job.touched = Date.now() / 1000;
               await env.STATE.put("job:" + job.id, JSON.stringify({ ...job, priorThreads: job.priorThreads || {} }), {
                 expirationTtl: 86400,
               });
@@ -759,7 +802,13 @@ export default {
         const bodyText = await r.text();
         return new Response(bodyText, {
           status: 200,
-          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store",
+            // Remote and untrusted. A sandbox without allow-same-origin gives the
+            // page an opaque origin, so it cannot read /api/history or reach the app.
+            "Content-Security-Policy": "sandbox allow-scripts allow-forms allow-popups",
+          },
         });
       } catch (e) {
         return new Response("", { status: 502 });

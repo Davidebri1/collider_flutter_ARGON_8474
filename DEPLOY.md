@@ -39,8 +39,11 @@ has no API, and the theme catalog, history and models all come from it.
 ### Live link (Cloudflare, this account)
 
 ```
-https://collider-crouton-alpha.ebridavid.workers.dev/?k=fF6fWTmdXwsu-iZGuNXTRL2A
+https://collider-crouton-alpha.ebridavid.workers.dev/
 ```
+
+The app is gated: append `?k=` with the value of the `APP_KEY` secret once, and a
+one-year `ck` cookie carries it after that. The key itself is kept out of this repo.
 
 One Worker serves everything: the Flutter build as static assets, plus the whole API on the
 same origin. No tunnel, no second host, no local process needed.
@@ -90,6 +93,9 @@ MiniMax M3.1 Flash, Mistral Large 4, Step 5 Preview). The consensus judge is
 - `/api/files*` returns empty lists: a Worker has no disk. Uploads, generated files and the
   Files library need object storage.
 - `/api/transcribe` is wired to the speech provider but has not been exercised with real audio.
+- Smart Gen's autonomous extraction (`_smartgen_agent` in `tools/collider_server.py`) was not
+  ported: `/api/smartgen` returns stored cards, and nothing writes conversation-derived ones.
+  The Smart Gen tab still works from its local board and its seeded cards.
 
 ### Data
 
