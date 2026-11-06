@@ -494,18 +494,22 @@ class _KanbanSwimlaneBoardState extends State<_KanbanSwimlaneBoard> {
   @override
   Widget build(BuildContext context) {
     final q = widget.query.toLowerCase();
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (int i = 0; i < _SmartGenScreenState._kanbanLists.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            _buildSwimlane(_SmartGenScreenState._kanbanLists[i], q),
+    return EdgeFade(
+      axis: Axis.horizontal,
+      fadeHeight: 22,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (int i = 0; i < _SmartGenScreenState._kanbanLists.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              _buildSwimlane(_SmartGenScreenState._kanbanLists[i], q),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -625,12 +629,16 @@ class _KanbanSwimlaneBoardState extends State<_KanbanSwimlaneBoard> {
               ),
             // Vertical Portrait Cards inside the Swimlane
             Expanded(
-              child: ListView.separated(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: cards.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (_, idx) {
+              child: EdgeFade(
+                axis: Axis.vertical,
+                fadeHeight: 18,
+                focus: FadeFocus.top,
+                child: ListView.separated(
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  itemCount: cards.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (_, idx) {
                   final card = cards[idx];
                   if (identical(_editingCard, card)) {
                     return Container(
@@ -710,6 +718,7 @@ class _KanbanSwimlaneBoardState extends State<_KanbanSwimlaneBoard> {
                     ),
                   );
                 },
+                ),
               ),
             ),
             const SizedBox(height: 6),
@@ -752,19 +761,24 @@ class _MondayPulseBoardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final q = query.toLowerCase();
-    return ListView(
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-      children: [
-        for (final (laneKey, groupTitle, groupColor) in const [
-          ('Medium', 'Active Sprint · Working On It', VColors.accentOrange),
-          ('High', 'Up Next · Backlog', VColors.accentBlue),
-          ('Low', 'Completed Sprint', VColors.accentGreen),
-        ]) ...[
-          _buildGroupTable(laneKey, groupTitle, groupColor, q),
-          const SizedBox(height: 12),
+    return EdgeFade(
+      axis: Axis.vertical,
+      fadeHeight: 20,
+      focus: FadeFocus.top,
+      child: ListView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+        children: [
+          for (final (laneKey, groupTitle, groupColor) in const [
+            ('Medium', 'Active Sprint · Working On It', VColors.accentOrange),
+            ('High', 'Up Next · Backlog', VColors.accentBlue),
+            ('Low', 'Completed Sprint', VColors.accentGreen),
+          ]) ...[
+            _buildGroupTable(laneKey, groupTitle, groupColor, q),
+            const SizedBox(height: 12),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -894,11 +908,15 @@ class _NotebookCounterpartView extends StatelessWidget {
               bottom: 0,
               child: Container(width: 1.2, color: VColors.accentRed.withValues(alpha: 0.45)),
             ),
-            ListView.builder(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: items.length + 1,
-              itemBuilder: (_, i) {
+            EdgeFade(
+              axis: Axis.vertical,
+              fadeHeight: 18,
+              focus: FadeFocus.top,
+              child: ListView.builder(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                itemCount: items.length + 1,
+                itemBuilder: (_, i) {
                 if (i == 0) {
                   return Padding(
                     padding: const EdgeInsets.fromLTRB(44, 4, 12, 8),
@@ -955,6 +973,7 @@ class _NotebookCounterpartView extends StatelessWidget {
                   ),
                 );
               },
+              ),
             ),
           ],
         ),
@@ -1014,19 +1033,24 @@ class _CalendarCounterpartView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Expanded(
-            child: GridView.builder(
-              physics: const BouncingScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 0.72,
-              ),
-              itemCount: all.length,
-              itemBuilder: (_, i) => _VerticalPortraitCard(
-                card: all[i],
-                laneKey: i.isEven ? 'High' : 'Medium',
-                onToggleDone: () => store.update(all[i], done: !all[i].done),
+            child: EdgeFade(
+              axis: Axis.vertical,
+              fadeHeight: 18,
+              focus: FadeFocus.top,
+              child: GridView.builder(
+                physics: const BouncingScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 0.72,
+                ),
+                itemCount: all.length,
+                itemBuilder: (_, i) => _VerticalPortraitCard(
+                  card: all[i],
+                  laneKey: i.isEven ? 'High' : 'Medium',
+                  onToggleDone: () => store.update(all[i], done: !all[i].done),
+                ),
               ),
             ),
           ),
@@ -1052,24 +1076,29 @@ class _PortraitCardsGridView extends StatelessWidget {
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-      child: GridView.builder(
-        physics: const BouncingScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 0.72,
+      child: EdgeFade(
+        axis: Axis.vertical,
+        fadeHeight: 20,
+        focus: FadeFocus.top,
+        child: GridView.builder(
+          physics: const BouncingScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 0.72,
+          ),
+          itemCount: items.length,
+          itemBuilder: (_, idx) {
+            final (laneKey, card) = items[idx];
+            return _VerticalPortraitCard(
+              card: card,
+              laneKey: laneKey,
+              onToggleDone: () => store.update(card, done: !card.done),
+              onDelete: () => store.remove(card),
+            );
+          },
         ),
-        itemCount: items.length,
-        itemBuilder: (_, idx) {
-          final (laneKey, card) = items[idx];
-          return _VerticalPortraitCard(
-            card: card,
-            laneKey: laneKey,
-            onToggleDone: () => store.update(card, done: !card.done),
-            onDelete: () => store.remove(card),
-          );
-        },
       ),
     );
   }
@@ -1102,32 +1131,37 @@ class _SpatialCanvasView extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             CustomPaint(painter: _CanvasGridPainter()),
-            GridView.builder(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.all(10),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.72,
+            EdgeFade(
+              axis: Axis.vertical,
+              fadeHeight: 20,
+              focus: FadeFocus.top,
+              child: GridView.builder(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.all(10),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.72,
+                ),
+                itemCount: items.length,
+                itemBuilder: (_, idx) {
+                  final (laneKey, card) = items[idx];
+                  return Transform.rotate(
+                    angle: idx.isEven ? -0.014 : 0.014,
+                    child: _VerticalPortraitCard(
+                      card: card,
+                      laneKey: laneKey,
+                      onToggleDone: () => store.update(card, done: !card.done),
+                      onAdvanceLane: () {
+                        const lanes = ['High', 'Medium', 'Low'];
+                        final next = lanes[(lanes.indexOf(laneKey) + 1) % lanes.length];
+                        store.move(card, next, 0);
+                      },
+                    ),
+                  );
+                },
               ),
-              itemCount: items.length,
-              itemBuilder: (_, idx) {
-                final (laneKey, card) = items[idx];
-                return Transform.rotate(
-                  angle: idx.isEven ? -0.014 : 0.014,
-                  child: _VerticalPortraitCard(
-                    card: card,
-                    laneKey: laneKey,
-                    onToggleDone: () => store.update(card, done: !card.done),
-                    onAdvanceLane: () {
-                      const lanes = ['High', 'Medium', 'Low'];
-                      final next = lanes[(lanes.indexOf(laneKey) + 1) % lanes.length];
-                      store.move(card, next, 0);
-                    },
-                  ),
-                );
-              },
             ),
           ],
         ),
@@ -1212,24 +1246,29 @@ class _GenieSynthesisView extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: GridView.builder(
-              physics: const BouncingScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 0.72,
+            child: EdgeFade(
+              axis: Axis.vertical,
+              fadeHeight: 20,
+              focus: FadeFocus.top,
+              child: GridView.builder(
+                physics: const BouncingScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 0.72,
+                ),
+                itemCount: items.length,
+                itemBuilder: (_, idx) {
+                  final (laneKey, card) = items[idx];
+                  return _VerticalPortraitCard(
+                    card: card,
+                    laneKey: laneKey,
+                    onToggleDone: () => store.update(card, done: !card.done),
+                    onAdvanceLane: () => store.move(card, 'Medium', 0),
+                  );
+                },
               ),
-              itemCount: items.length,
-              itemBuilder: (_, idx) {
-                final (laneKey, card) = items[idx];
-                return _VerticalPortraitCard(
-                  card: card,
-                  laneKey: laneKey,
-                  onToggleDone: () => store.update(card, done: !card.done),
-                  onAdvanceLane: () => store.move(card, 'Medium', 0),
-                );
-              },
             ),
           ),
         ],

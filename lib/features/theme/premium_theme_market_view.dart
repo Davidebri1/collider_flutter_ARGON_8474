@@ -643,21 +643,30 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     final pos = _pos - drag;
     final reach = math.min(math.min(4, (width / spacing / 2).ceil() + 1), (_shown.length - 1) ~/ 2);
     final order = [for (int k = -reach; k <= reach; k++) _index + k]..sort((a, b) => (b - pos).abs().compareTo((a - pos).abs()));
-    return SizedBox(
-      height: coverH,
-      width: double.infinity,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragStart: (d) => _dragStartAt(d.globalPosition.dx),
-        onHorizontalDragUpdate: (d) => _dragMoveTo(d.globalPosition.dx),
-        onHorizontalDragEnd: (_) => _dragEnd(),
-        onHorizontalDragCancel: _dragEnd,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            for (final i in order) _cover(i, i - pos, cardW, cardH, spacing),
-          ],
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)],
+        stops: [0.0, 0.11, 0.89, 1.0],
+      ).createShader(r),
+      child: SizedBox(
+        height: coverH,
+        width: double.infinity,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragStart: (d) => _dragStartAt(d.globalPosition.dx),
+          onHorizontalDragUpdate: (d) => _dragMoveTo(d.globalPosition.dx),
+          onHorizontalDragEnd: (_) => _dragEnd(),
+          onHorizontalDragCancel: _dragEnd,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              for (final i in order) _cover(i, i - pos, cardW, cardH, spacing),
+            ],
+          ),
         ),
       ),
     );

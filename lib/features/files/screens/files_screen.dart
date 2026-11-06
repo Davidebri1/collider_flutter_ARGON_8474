@@ -293,7 +293,7 @@ class _FilesScreenState extends State<FilesScreen> {
     final size = MediaQuery.of(context).size;
     final compact = size.width < 768;
     return LayoutBuilder(builder: (context, box) {
-      final railW = compact ? 38.0 : 46.0;
+      final railW = compact ? 42.0 : 50.0;
       final railGap = compact ? 6.0 : 10.0;
       final winW = compact
           ? (box.maxWidth - 20 - railW - railGap).clamp(240.0, 326.0)
@@ -423,10 +423,14 @@ class _FilesScreenState extends State<FilesScreen> {
   Widget _browse() {
     final home = _view.source == 'home';
     final list = _shown();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-      physics: const BouncingScrollPhysics(),
-      children: [
+    return EdgeFade(
+      axis: Axis.vertical,
+      fadeHeight: 22,
+      focus: FadeFocus.top,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+        physics: const BouncingScrollPhysics(),
+        children: [
           if (home) ...[
             LayoutBuilder(builder: (context, c) {
               Widget card(_Source s) => Expanded(
@@ -517,7 +521,8 @@ class _FilesScreenState extends State<FilesScreen> {
                   _FileRow(file: f, api: _api, onTap: () => _open(f), onLongPress: f.asset ? null : () => _detail(f)),
             ]),
         ],
-      );
+      ),
+    );
   }
 
   Future<void> _send(ColliderFile f) async {
@@ -635,57 +640,55 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   Widget _sideMenu([bool compact = false]) {
-    final btnSz = compact ? 28.0 : 32.0;
-    final icoSz = compact ? 15.0 : 18.0;
+    final btnSz = compact ? 30.0 : 34.0;
     return SizedBox(
-      width: compact ? 38 : 46,
+      width: compact ? 42 : 50,
       child: VGlass(
         material: VMaterial.elevated,
-        radius: 23,
+        radius: 25,
         padding: EdgeInsets.symmetric(vertical: compact ? 8 : 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (final s in [_home, ..._kinds]) ...[
             if (s.key != 'home') SizedBox(height: compact ? 6 : 10),
-            VPress(
-              tooltip: s.label,
-              onTap: () {
-                final next = s.key == 'home'
-                    ? const _View('home')
-                    : _View(_view.source, kind: _view.kind == s.key ? null : s.key, model: _view.model);
-                if (!next.same(_view)) _go(next);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: btnSz,
-                height: btnSz,
-                decoration: BoxDecoration(
-                  color: (s.key == 'home' ? _view.source == 'home' && _view.kind == null : _view.kind == s.key)
-                      ? _N.chipOn
-                      : Colors.transparent,
-                  shape: BoxShape.circle,
+            Builder(builder: (_) {
+              final sel = s.key == 'home' ? (_view.source == 'home' && _view.kind == null) : (_view.kind == s.key);
+              return VPress(
+                tooltip: s.label,
+                onTap: () {
+                  final next = s.key == 'home'
+                      ? const _View('home')
+                      : _View(_view.source, kind: _view.kind == s.key ? null : s.key, model: _view.model);
+                  if (!next.same(_view)) _go(next);
+                },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    VOsAppIcon(
+                      iconKey: s.key == 'home' ? 'files' : s.key,
+                      fallbackIcon: s.icon,
+                      size: btnSz,
+                      selected: sel,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      s.key == 'documents' ? 'Docs' : s.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _N.text(
+                        compact ? 8.2 : 9.0,
+                        sel ? FontWeight.w700 : FontWeight.w500,
+                        sel ? Colors.white : VColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-                child: Center(child: _GradientIcon(s.icon, s.colors, icoSz)),
-              ),
-            ),
+              );
+            }),
           ],
         ]),
       ),
     );
   }
-}
-
-class _GradientIcon extends StatelessWidget {
-  final IconData icon;
-  final List<Color> colors;
-  final double size;
-  const _GradientIcon(this.icon, this.colors, this.size);
-
-  @override
-  Widget build(BuildContext context) => ShaderMask(
-        blendMode: BlendMode.srcIn,
-        shaderCallback: (r) => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors).createShader(r),
-        child: Icon(icon, size: size, color: Colors.white),
-      );
 }
 
 class _RoundButton extends StatelessWidget {
@@ -749,14 +752,10 @@ class _SourceCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: source.colors.first.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Center(child: _GradientIcon(source.icon, source.colors, 20)),
+              VOsAppIcon(
+                iconKey: source.key,
+                fallbackIcon: source.icon,
+                size: 34,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -793,7 +792,7 @@ class _Thumb extends StatelessWidget {
 
   static const _word = (Icons.description_rounded, [Color(0xFF6CC8FF), Color(0xFF0A63F0)]);
   static const _pdf = (Icons.picture_as_pdf_rounded, [Color(0xFFFF7A70), Color(0xFFE0221B)]);
-  static const _note = (Icons.notes_rounded, [Color(0xFFD1D1D6), Color(0xFF8E8E93)]);
+  static const _note = (Icons.article_rounded, [Color(0xFF38BDF8), Color(0xFF2563EB)]);
   static const _web = (Icons.html_rounded, [Color(0xFFFFB15C), Color(0xFFFF6A00)]);
   static const _code = (Icons.code_rounded, [Color(0xFF46E6CF), Color(0xFF0087A8)]);
   static const _data = (Icons.data_object_rounded, [Color(0xFFFFD95A), Color(0xFFFF9F0A)]);
@@ -897,17 +896,15 @@ class _Thumb extends StatelessWidget {
         height: h,
         child: file.asset
             ? (file.kind == 'image' ? Image.asset(file.url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => tile()) : tile())
-            : Image.network(
-                api.thumbUrl(file),
-                fit: (file.kind == 'image' && !file.name.toLowerCase().endsWith('.svg')) || file.kind == 'video'
-                    ? BoxFit.cover
-                    : BoxFit.contain,
-                filterQuality: FilterQuality.high,
-                frameBuilder: (_, child, frame, sync) => frame == null && !sync
-                    ? tile()
-                    : (file.kind == 'image' || file.kind == 'video' ? child : ColoredBox(color: const Color(0x14FFFFFF), child: child)),
-                errorBuilder: (_, __, ___) => tile(),
-              ),
+            : (file.kind == 'image' || file.kind == 'video')
+                ? Image.network(
+                    api.thumbUrl(file),
+                    fit: !file.name.toLowerCase().endsWith('.svg') ? BoxFit.cover : BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                    frameBuilder: (_, child, frame, sync) => frame == null && !sync ? tile() : child,
+                    errorBuilder: (_, __, ___) => tile(),
+                  )
+                : tile(),
       ),
     );
   }

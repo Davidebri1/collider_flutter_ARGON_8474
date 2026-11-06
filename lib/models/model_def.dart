@@ -324,25 +324,67 @@ class ModelRoster {
   /// Live roster. Starts from the full seed (including General, Image, Video, Audio).
   static List<ModelDef> allModels = List<ModelDef>.from(_seed);
 
+  /// Returns a rich 2-line capability description for any model ID, preserving seed descriptions
+  /// over 1-word provider strings ("NVIDIA", "Meta", "Google") returned by `/api/models`.
+  static String richDescriptionFor(String id, String label, String fallbackDesc) {
+    for (final s in _seed) {
+      if (s.id == id) return s.desc;
+    }
+    if (_legacyModels.containsKey(id)) return _legacyModels[id]!.desc;
+    final clean = fallbackDesc.trim();
+    if (clean.split(RegExp(r'\s+')).length >= 4) return clean;
+    final low = '$id $label'.toLowerCase();
+    if (low.contains('llama-3.2-90b') || low.contains('vision')) {
+      return 'Meta 90B multimodal vision & deep analytical synthesis model with spatial reasoning.';
+    }
+    if (low.contains('glm')) {
+      return 'Z.ai flagship multi-step analytical, coding & general reasoning architecture.';
+    }
+    if (low.contains('nemotron') && low.contains('ultra')) {
+      return 'NVIDIA 550B frontier reasoning engine & high-consensus multi-agent verifier.';
+    }
+    if (low.contains('nemotron') && low.contains('super')) {
+      return 'NVIDIA 120B MoE hybrid reasoning model for rapid technical & analytical synthesis.';
+    }
+    if (low.contains('nemotron')) {
+      return 'NVIDIA ultra-low-latency high-precision synthesis & real-time instruction engine.';
+    }
+    if (low.contains('deepseek')) {
+      return 'DeepSeek sparse-attention high-throughput reasoning & algorithmic synthesis engine.';
+    }
+    if (low.contains('muse') || low.contains('glimmer')) {
+      return 'Meta expressive 30B dense reasoning, creative writing & synthesis architecture.';
+    }
+    if (low.contains('gpt')) {
+      return 'OpenAI open-weights compact general reasoning & structured problem-solving engine.';
+    }
+    if (low.contains('gemma') || low.contains('gemini')) {
+      return 'Google open-weights instruction-tuned reasoning & cross-domain synthesis model.';
+    }
+    if (low.contains('flux')) {
+      return 'Black Forest Labs next-gen photorealistic spatial image synthesis & lighting engine.';
+    }
+    return '$label — high-precision multi-agent synthesis & spatial reasoning model.';
+  }
+
   /// Live text & picture models from the Collider server replace General/Image while preserving Video, Audio & Coding categories.
   static void setLive(List<ModelDef> live) {
     final enrichedLive = [
       for (final m in live)
-        if (!m.isMedia &&
-            !m.categories.contains(ModelCategory.coding) &&
-            RegExp(r'glm|deepseek|qwen|claude|gpt|nemotron|gemma|coder', caseSensitive: false).hasMatch(m.id))
-          ModelDef(
-            id: m.id,
-            label: m.label,
-            short: m.short,
-            desc: m.desc,
-            tier: m.tier,
-            categories: [...m.categories, ModelCategory.coding],
-            providerColor: m.providerColor,
-            isMedia: m.isMedia,
-          )
-        else
-          m,
+        ModelDef(
+          id: m.id,
+          label: m.label,
+          short: m.short,
+          desc: richDescriptionFor(m.id, m.label, m.desc),
+          tier: m.tier,
+          categories: (!m.isMedia &&
+                  !m.categories.contains(ModelCategory.coding) &&
+                  RegExp(r'glm|deepseek|qwen|claude|gpt|nemotron|gemma|coder|llama', caseSensitive: false).hasMatch(m.id))
+              ? [...m.categories, ModelCategory.coding]
+              : m.categories,
+          providerColor: m.providerColor,
+          isMedia: m.isMedia,
+        ),
     ];
     final hasImage = enrichedLive.any((m) => m.categories.contains(ModelCategory.image));
     final hasVideo = enrichedLive.any((m) => m.categories.contains(ModelCategory.video));
@@ -390,7 +432,7 @@ class ModelRoster {
       id: id,
       label: cleanLabel,
       short: cleanLabel.split(' ').map((w) => w.isEmpty ? '' : w[0]).take(4).join(),
-      desc: id.contains('/') ? id.split('/').first : 'Collider Model',
+      desc: richDescriptionFor(id, cleanLabel, ''),
       tier: ModelTier.free,
       categories: const [ModelCategory.general],
       providerColor: colorForProvider(id),

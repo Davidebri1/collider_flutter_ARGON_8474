@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 import '../../core/vision/vision_kit.dart';
 
@@ -105,10 +106,34 @@ class _AppsPopupPaneState extends State<AppsPopupPane> with SingleTickerProvider
     return Stack(
       fit: StackFit.expand,
       children: [
-        GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: widget.onClose,
-          child: const SizedBox.expand(),
+        // Spatial depth-of-field backdrop: soft optical blur + subtle radial focus vignette around the App Drawer
+        Positioned.fill(
+          child: FadeTransition(
+            opacity: _fade,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onClose,
+              child: ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: RadialGradient(
+                        center: Alignment(0.0, 0.55),
+                        radius: 0.95,
+                        colors: [
+                          Color(0x14080C18),
+                          Color(0x47080C18),
+                        ],
+                        stops: [0.0, 1.0],
+                      ),
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
         Positioned(
           left: 0,
@@ -122,11 +147,30 @@ class _AppsPopupPaneState extends State<AppsPopupPane> with SingleTickerProvider
                 alignment: Alignment.bottomCenter,
                 child: GestureDetector(
                   onTap: () {},
-                  child: VGlass(
-                    material: VMaterial.modal,
-                    radius: VRadius.card,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    child: grid,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(VRadius.card),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x88000000),
+                          blurRadius: 44,
+                          spreadRadius: 4,
+                          offset: Offset(0, 18),
+                        ),
+                        BoxShadow(
+                          color: Color(0x285AC8FA),
+                          blurRadius: 32,
+                          spreadRadius: -2,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: VGlass(
+                      material: VMaterial.modal,
+                      radius: VRadius.card,
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                      child: grid,
+                    ),
                   ),
                 ),
               ),

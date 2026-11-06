@@ -201,7 +201,11 @@ class _ConversationViewState extends State<ConversationView> {
         ],
         Flexible(
           fit: widget.fill ? FlexFit.tight : FlexFit.loose,
-          child: ListView.builder(
+          child: EdgeFade(
+            axis: Axis.vertical,
+            fadeHeight: 22,
+            focus: FadeFocus.bottom,
+            child: ListView.builder(
               controller: _scroll,
               shrinkWrap: true,
               physics: const BouncingScrollPhysics(),
@@ -253,6 +257,7 @@ class _ConversationViewState extends State<ConversationView> {
                 );
               },
             ),
+          ),
         ),
         if (_files.isNotEmpty) ...[
           const SizedBox(height: VSpace.xs),

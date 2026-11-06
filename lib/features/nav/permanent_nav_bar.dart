@@ -21,32 +21,20 @@ class PermanentNavBar extends StatelessWidget {
     this.activeDrawer,
   });
 
-  Widget _item(IconData icon, String tooltip, bool selected, VoidCallback onTap) {
-    final Color hue = vHueFor(icon) ?? VColors.accentBlue;
+  Widget _item(String iconKey, IconData icon, String tooltip, bool selected, VoidCallback onTap) {
     return Semantics(
       button: true,
       label: tooltip,
       child: VPress(
         onTap: onTap,
         tooltip: tooltip,
-        child: AnimatedContainer(
-          duration: VMotion.fast,
-          width: 42,
-          height: 38,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(VRadius.full),
-            color: selected ? hue.withValues(alpha: 0.28) : VColors.fillCell,
-            border: Border.all(
-              color: selected ? hue.withValues(alpha: 0.75) : VColors.borderSubtle,
-              width: selected ? 1.0 : 0.6,
-            ),
-            boxShadow: selected ? VShadow.emissive(hue, intensity: 0.55, radius: 12) : null,
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            icon,
-            size: 20,
-            color: selected ? Colors.white : hue,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+          child: VOsAppIcon(
+            iconKey: iconKey,
+            fallbackIcon: icon,
+            size: 36,
+            selected: selected,
           ),
         ),
       ),
@@ -59,15 +47,15 @@ class PermanentNavBar extends StatelessWidget {
     return VGlass(
       material: VMaterial.elevated,
       radius: VRadius.full,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _item(Icons.edit_note_rounded, 'Home / Compose', homeActive, onHome),
+          _item('compose', Icons.edit_note_rounded, 'Home / Compose', homeActive, onHome),
           const SizedBox(width: 10),
-          _item(Icons.tune_rounded, 'Settings & Account', activeDrawer == 'settings', onSettings),
+          _item('settings', Icons.tune_rounded, 'Settings & Account', activeDrawer == 'settings', onSettings),
           const SizedBox(width: 10),
-          _item(Icons.apps_rounded, 'Apps', activeDrawer == 'apps', onApps),
+          _item('apps', Icons.apps_rounded, 'Apps', activeDrawer == 'apps', onApps),
         ],
       ),
     );

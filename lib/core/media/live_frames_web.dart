@@ -17,7 +17,7 @@ class LiveFrames {
   static final Map<String, LiveFrames> _pool = {};
   static const int _maxPoolSize = 2;
 
-  factory LiveFrames(String url, {int width = 1280, int fps = 24, bool wantAmbient = false}) {
+  factory LiveFrames(String url, {int width = 2560, int fps = 24, bool wantAmbient = false}) {
     final existing = _pool.remove(url);
     if (existing != null) {
       _pool[url] = existing;
@@ -47,7 +47,7 @@ class LiveFrames {
     return created;
   }
 
-  LiveFrames._internal(this.url, {this.width = 1280, int fps = 24, bool wantAmbient = false})
+  LiveFrames._internal(this.url, {this.width = 2560, int fps = 24, bool wantAmbient = false})
       : _fps = fps.clamp(15, 30),
         _ambientRefs = wantAmbient ? 1 : 0 {
     final v = web.document.createElement('video') as web.HTMLVideoElement;
@@ -125,6 +125,8 @@ class LiveFrames {
       }
       // Atomic 2D canvas blit converts hardware YUV420/NV12 to clean sRGB RGBA8888,
       // preventing green-swamp chroma loss and scanline tearing in WebGL.
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(v, 0, 0, targetW.toDouble(), targetH.toDouble());
       try {
         final px = ctx.getImageData(targetW >> 1, math.max(0, targetH - 4), 1, 1).data.toDart;

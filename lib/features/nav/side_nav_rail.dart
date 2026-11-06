@@ -70,7 +70,7 @@ class SideNavRail extends StatelessWidget {
       child: VOrnamentRail(
         key: ValueKey(surface),
         size: compact ? 36 : 40,
-        items: [for (final e in entries) VRailItem(e.icon, e.label)],
+        items: [for (final e in entries) VRailItem(e.icon, e.label, iconKey: e.key)],
         active: entries.indexWhere((e) => e.key == activeKey),
         onSelect: (i) => onSelect(entries[i].key),
       ),

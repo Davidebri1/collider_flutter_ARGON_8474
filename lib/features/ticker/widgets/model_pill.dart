@@ -62,8 +62,11 @@ class _ModelPillState extends State<ModelPill> {
     );
     final time = VType.caption(color: VColors.textTertiary, weight: FontWeight.w500);
     final live = _liveText;
-    // Both active and unselected models retain their 2-line summary in place (R08), or stream live tokens.
-    final hasSummary = item.summary.isNotEmpty || waiting || live.isNotEmpty;
+    final summaryText = item.summary.trim().isNotEmpty
+        ? item.summary.trim()
+        : (live.trim().isNotEmpty ? live.trim() : item.modelDef.desc);
+    // Both active and unselected models always retain a rich 2-line summary in place (R08), or stream live tokens.
+    final hasSummary = summaryText.isNotEmpty || waiting;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -76,28 +79,28 @@ class _ModelPillState extends State<ModelPill> {
           : null,
       child: AnimatedOpacity(
         duration: VMotion.base,
-        opacity: active ? 1.0 : 0.76,
+        opacity: active ? 1.0 : 0.72,
         child: VPress(
           onTap: widget.onToggleExpand,
           child: AnimatedContainer(
             duration: VMotion.base,
             curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
             decoration: BoxDecoration(
               // Translucent frosted glass tint for expanded model card (never opaque black)
               color: widget.isExpanded
                   ? Color.alphaBlend(hue.withValues(alpha: 0.14), const Color(0x38828A9A))
-                  : (active ? hue.withValues(alpha: 0.06) : Colors.transparent),
+                  : (active ? hue.withValues(alpha: 0.07) : Colors.transparent),
               borderRadius: BorderRadius.circular(ModelPill.radius),
               border: Border.all(
                 color: widget.isExpanded
                     ? hue.withValues(alpha: 0.62)
-                    : (active ? hue.withValues(alpha: 0.42) : const Color(0x28FFFFFF)),
-                width: widget.isExpanded ? 1.0 : 0.7,
+                    : (active ? hue.withValues(alpha: 0.36) : const Color(0x1EFFFFFF)),
+                width: widget.isExpanded ? 1.0 : 0.65,
               ),
               boxShadow: widget.isExpanded
-                  ? VShadow.emissive(hue, intensity: 0.55)
-                  : (active ? VShadow.emissive(hue, intensity: 0.22, radius: 10) : null),
+                  ? VShadow.emissive(hue, intensity: 0.50)
+                  : (active ? VShadow.emissive(hue, intensity: 0.18, radius: 10) : null),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -110,12 +113,12 @@ class _ModelPillState extends State<ModelPill> {
                     child: Padding(
                       padding: const EdgeInsets.only(right: 8, top: 2, bottom: 2),
                       child: Container(
-                        width: 9,
-                        height: 9,
+                        width: 8,
+                        height: 8,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: active ? hue : hue.withValues(alpha: 0.40),
-                          boxShadow: active ? VShadow.emissive(hue, intensity: 0.95) : null,
+                          color: active ? hue : hue.withValues(alpha: 0.38),
+                          boxShadow: active ? VShadow.emissive(hue, intensity: 0.90) : null,
                         ),
                       ),
                     ),
@@ -137,21 +140,23 @@ class _ModelPillState extends State<ModelPill> {
                     behavior: HitTestBehavior.opaque,
                     onTap: active && widget.onDeactivate != null ? widget.onDeactivate : widget.onToggleExpand,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      width: 18,
+                      height: 18,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: active ? hue.withValues(alpha: 0.22) : const Color(0x1FFFFFFF),
-                        borderRadius: BorderRadius.circular(VRadius.full),
+                        shape: BoxShape.circle,
+                        color: active ? hue.withValues(alpha: 0.22) : const Color(0x14FFFFFF),
                         border: Border.all(
-                          color: active ? hue.withValues(alpha: 0.65) : const Color(0x38FFFFFF),
+                          color: active ? hue.withValues(alpha: 0.62) : const Color(0x33FFFFFF),
                           width: 0.6,
                         ),
                       ),
-                      child: Text(
-                        active ? 'Active' : '+ Enable',
-                        style: VType.caption(
-                          color: active ? Colors.white : VColors.textSecondary,
-                          weight: active ? FontWeight.w600 : FontWeight.w500,
-                        ).copyWith(fontSize: 9.5),
+                      child: Icon(
+                        active
+                            ? (widget.isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.check_rounded)
+                            : Icons.add_rounded,
+                        size: 11.5,
+                        color: active ? Colors.white : VColors.textSecondary,
                       ),
                     ),
                   ),
@@ -168,7 +173,7 @@ class _ModelPillState extends State<ModelPill> {
                       child: waiting
                           ? (live.isNotEmpty ? _LiveTicker(text: live) : const _SkeletonLines())
                           : Text(
-                              item.summary.isNotEmpty ? item.summary : live,
+                              summaryText,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: VType.summary(

@@ -440,11 +440,18 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 TickerMessage(id: '${j.id}_draft_$mid', sender: 'model', text: r.text, timestamp: j.created),
             ]
           : serverConv;
-      final summaryText = r.status == 'error'
+      final rawSummary = r.status == 'error'
           ? ''
           : (r.line.isNotEmpty
               ? r.line
               : (r.essence.isNotEmpty ? _plain(r.essence) : _firstSentence(r.text)));
+      final prevSummary = prev.isNotEmpty && prev.first.summary.trim().isNotEmpty ? prev.first.summary : '';
+      final histSummary = _localHistorySessions[mid]?.firstOrNull?.summary ?? '';
+      final summaryText = rawSummary.trim().isNotEmpty
+          ? rawSummary.trim()
+          : (prevSummary.isNotEmpty
+              ? prevSummary
+              : (histSummary.trim().isNotEmpty ? histSummary.trim() : def.desc));
       items.add(TickerItem(
         modelDef: def,
         relativeTime: restored ? _ago(j.created) : 'just now',
@@ -1157,9 +1164,20 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    TickerItem rowFor(ModelDef d) =>
-        _tickerItems.where((t) => t.modelDef.id == d.id).firstOrNull ??
-        TickerItem(modelDef: d, relativeTime: '', summary: d.desc, conversation: const []);
+    TickerItem rowFor(ModelDef d) {
+      final hit = _tickerItems.where((t) => t.modelDef.id == d.id).firstOrNull;
+      final hist = _localHistorySessions[d.id]?.firstOrNull;
+      final fallbackSummary = (hist != null && hist.summary.trim().isNotEmpty) ? hist.summary.trim() : d.desc;
+      if (hit != null) {
+        return hit.summary.trim().isNotEmpty ? hit : hit.copyWith(summary: fallbackSummary);
+      }
+      return TickerItem(
+        modelDef: d,
+        relativeTime: hist?.relativeTime ?? '',
+        summary: fallbackSummary,
+        conversation: hist?.messages ?? const [],
+      );
+    }
     final roster = ModelRoster.forCategory(_activeCategory);
     var activePills = [
       for (final id in _selectedModelIds)
@@ -1198,40 +1216,68 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             onOpen: () => _openTextAsDocument(openItem.modelDef.label, _conversationText(openItem), openItem.modelDef.label),
           );
 
-    // Centered category header inside Ticker
-    const cats = ModelCategory.values;
+    // Dotless spatial category selector inside Ticker (General, Coding, Image, Video, Music)
+    const orderedCats = [
+      ModelCategory.general,
+      ModelCategory.coding,
+      ModelCategory.image,
+      ModelCategory.video,
+      ModelCategory.audio,
+    ];
     final Widget categoryHeader = Padding(
-      padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.chevron_left_rounded, size: 15, color: VColors.textTertiary),
-          const SizedBox(width: 8),
-          Text(
-            _categoryLabel(_activeCategory),
-            textAlign: TextAlign.center,
-            style: VType.callout(weight: FontWeight.w600),
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
+      child: SizedBox(
+        height: 28,
+        child: EdgeFade(
+          axis: Axis.horizontal,
+          fadeHeight: 18,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (int i = 0; i < orderedCats.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  Builder(builder: (context) {
+                    final c = orderedCats[i];
+                    final sel = c == _activeCategory;
+                    return VPress(
+                      onTap: () {
+                        if (_activeCategory != c) {
+                          setState(() {
+                            _activeCategory = c;
+                            _expandedModelIds.clear();
+                          });
+                          _persistState();
+                        }
+                      },
+                      child: AnimatedContainer(
+                        duration: VMotion.fast,
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: sel ? const Color(0x38FFFFFF) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(VRadius.full),
+                          border: Border.all(
+                            color: sel ? const Color(0x66FFFFFF) : Colors.transparent,
+                            width: 0.6,
+                          ),
+                        ),
+                        child: Text(
+                          _categoryLabel(c),
+                          style: VType.caption(
+                            color: sel ? Colors.white : VColors.textSecondary,
+                            weight: sel ? FontWeight.w600 : FontWeight.w500,
+                          ).copyWith(fontSize: 11.0, letterSpacing: -0.1),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(width: 8),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final c in cats)
-                AnimatedContainer(
-                  duration: VMotion.fast,
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  width: c == _activeCategory ? 12 : 4,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: c == _activeCategory ? VColors.textPrimary : const Color(0x47FFFFFF),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(width: 8),
-          const Icon(Icons.chevron_right_rounded, size: 15, color: VColors.textTertiary),
-        ],
+        ),
       ),
     );
 
@@ -1286,12 +1332,15 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             ),
           );
 
+    final showConsensus = _tickerItems.isNotEmpty &&
+        !media &&
+        (_consensusSummary.trim().isNotEmpty || _isConsensusGenerating);
     final Widget rows = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         categoryHeader,
-        if (_tickerItems.isNotEmpty && !media) ...[
+        if (showConsensus) ...[
           ConsensusRow(
             agreementRatio: _consensusRatio,
             summary: _consensusSummary,
@@ -1301,10 +1350,14 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           const TickerDivider(),
         ],
         Flexible(
-          child: SingleChildScrollView(
-            controller: _tickerScrollController,
-            physics: const BouncingScrollPhysics(),
-            child: Column(
+          child: EdgeFade(
+            axis: Axis.vertical,
+            fadeHeight: 24,
+            focus: FadeFocus.top,
+            child: SingleChildScrollView(
+              controller: _tickerScrollController,
+              physics: const BouncingScrollPhysics(),
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1356,6 +1409,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ],
             ),
           ),
+        ),
         ),
       ],
     );

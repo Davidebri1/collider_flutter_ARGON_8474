@@ -651,7 +651,310 @@ class VOrnament extends StatelessWidget {
 class VRailItem {
   final IconData icon;
   final String label;
-  const VRailItem(this.icon, this.label);
+  final String? iconKey;
+  const VRailItem(this.icon, this.label, {this.iconKey});
+}
+
+/// Full-color OS-grade 3D App Icon (macOS Sequoia / iOS 18 / visionOS style) with multi-stop
+/// vibrant gradients, specular inner rim, and layered white/translucent 3D iconography.
+class VOsAppIcon extends StatelessWidget {
+  final String? iconKey;
+  final IconData? fallbackIcon;
+  final double size;
+  final bool selected;
+  final bool dimmed;
+
+  const VOsAppIcon({
+    super.key,
+    this.iconKey,
+    this.fallbackIcon,
+    this.size = 34,
+    this.selected = false,
+    this.dimmed = false,
+  });
+
+  static String? _assetFor(String? key, IconData? icon) {
+    final k = (key ?? '').toLowerCase();
+    if (k == 'smartgen' || k == 'cards' || k == 'boards' || k == 'generated') return 'assets/icons/apps/claude_app_smart_gen.png';
+    if (k == 'discover' || k == 'downloaded') return 'assets/icons/apps/claude_app_discover.png';
+    if (k == 'gallery' || k == 'free' || k == 'images') return 'assets/icons/apps/claude_app_theme_gallery.png';
+    if (k == 'premium' || k == 'live' || k == 'videos') return 'assets/icons/apps/claude_app_premium_market.png';
+    if (k == 'music' || k == 'purchased') return 'assets/icons/apps/claude_app_music.png';
+    if (k == 'all' || k == 'files' || k == 'attachments' || k == 'uploaded') return 'assets/icons/apps/claude_app_files.png';
+    if (k == 'artifacts' || k == 'documents') return 'assets/icons/apps/claude_app_documents.png';
+    if (k == 'browser' || k == 'engine' || k == 'tabs') return 'assets/icons/apps/claude_app_browser.png';
+    if (icon == Icons.workspace_premium_rounded) return 'assets/icons/apps/claude_app_premium_market.png';
+    if (icon == Icons.collections_rounded) return 'assets/icons/apps/claude_app_theme_gallery.png';
+    if (icon == Icons.music_note_rounded) return 'assets/icons/apps/claude_app_music.png';
+    if (icon == Icons.folder_open_rounded) return 'assets/icons/apps/claude_app_files.png';
+    if (icon == Icons.description_outlined) return 'assets/icons/apps/claude_app_documents.png';
+    if (icon == Icons.explore_outlined) return 'assets/icons/apps/claude_app_discover.png';
+    return null;
+  }
+
+  static (List<Color>, String) _specFor(String? key, IconData? icon) {
+    final k = (key ?? '').toLowerCase();
+    if (k == 'compose' || k == 'home' || icon == Icons.edit_note_rounded) {
+      return (const [Color(0xFF38BDF8), Color(0xFF2563EB), Color(0xFF1D4ED8)], 'compose');
+    }
+    if (k == 'settings' || k == 'system' || icon == Icons.tune_rounded || icon == Icons.settings_suggest_outlined) {
+      return (const [Color(0xFF94A3B8), Color(0xFF475569), Color(0xFF1E293B)], 'settings');
+    }
+    if (k == 'apps' || icon == Icons.apps_rounded) {
+      return (const [Color(0xFFC084FC), Color(0xFF6366F1), Color(0xFF0EA5E9)], 'apps');
+    }
+    if (k == 'new' || icon == Icons.add_rounded) {
+      return (const [Color(0xFF34D399), Color(0xFF10B981), Color(0xFF059669)], 'new');
+    }
+    if (k == 'history' || icon == Icons.history_rounded) {
+      return (const [Color(0xFFFBBF24), Color(0xFFF59E0B), Color(0xFFD97706)], 'history');
+    }
+    if (k == 'search' || icon == Icons.search_rounded) {
+      return (const [Color(0xFF60A5FA), Color(0xFF3B82F6), Color(0xFF4F46E5)], 'search');
+    }
+    if (k == 'canvas' || icon == Icons.crop_free_rounded) {
+      return (const [Color(0xFF2DD4BF), Color(0xFF0D9488), Color(0xFF0F766E)], 'canvas');
+    }
+    if (k == 'genie' || k == 'outputs' || icon == Icons.assistant_rounded || icon == Icons.output_rounded) {
+      return (const [Color(0xFFF472B6), Color(0xFFDB2777), Color(0xFF9333EA)], 'genie');
+    }
+    return (const [Color(0xFF60A5FA), Color(0xFF3B82F6), Color(0xFF1D4ED8)], 'compose');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = _assetFor(iconKey, fallbackIcon);
+    final (colors, glyphKind) = _specFor(iconKey, fallbackIcon);
+    final glowColor = colors[1];
+
+    Widget iconSurface;
+    if (asset != null) {
+      iconSurface = ClipOval(
+        child: Image.asset(
+          asset,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.high,
+        ),
+      );
+    } else {
+      iconSurface = CustomPaint(
+        size: Size.square(size),
+        painter: _OsAppIconPainter(colors: colors, kind: glyphKind),
+      );
+    }
+
+    return AnimatedOpacity(
+      duration: VMotion.fast,
+      opacity: dimmed ? 0.48 : 1.0,
+      child: AnimatedContainer(
+        duration: VMotion.fast,
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: selected ? Colors.white.withValues(alpha: 0.92) : Colors.white.withValues(alpha: 0.34),
+            width: selected ? 1.4 : 0.7,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0x52000000),
+              blurRadius: selected ? 12 : 7,
+              offset: const Offset(0, 3),
+            ),
+            if (selected)
+              BoxShadow(
+                color: glowColor.withValues(alpha: 0.72),
+                blurRadius: 16,
+                spreadRadius: 1,
+              ),
+          ],
+        ),
+        child: iconSurface,
+      ),
+    );
+  }
+}
+
+class _OsAppIconPainter extends CustomPainter {
+  final List<Color> colors;
+  final String kind;
+  const _OsAppIconPainter({required this.colors, required this.kind});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final center = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+
+    // 1. Multi-stop OS disc gradient
+    final bgPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: colors,
+        stops: const [0.0, 0.52, 1.0],
+      ).createShader(rect);
+    canvas.drawCircle(center, r, bgPaint);
+
+    // 2. Top-left optical specular gloss
+    final glossPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.38, -0.45),
+        radius: 0.85,
+        colors: [
+          Colors.white.withValues(alpha: 0.36),
+          Colors.white.withValues(alpha: 0.0),
+        ],
+      ).createShader(rect);
+    canvas.drawCircle(center, r, glossPaint);
+
+    final backPlate = Paint()..color = Colors.white.withValues(alpha: 0.38);
+    final frontWhite = Paint()..color = Colors.white;
+    final shadowPaint = Paint()
+      ..color = const Color(0x38000000)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2);
+
+    switch (kind) {
+      case 'compose':
+        // Layered iOS Messages / Compose 3D speech bubble + spark
+        final backRRect = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: center + Offset(-r * 0.10, -r * 0.10), width: r * 0.90, height: r * 0.72),
+          Radius.circular(r * 0.22),
+        );
+        canvas.drawRRect(backRRect, backPlate);
+        final frontRect = Rect.fromCenter(center: center + Offset(r * 0.08, r * 0.08), width: r * 0.96, height: r * 0.76);
+        final frontRRect = RRect.fromRectAndRadius(frontRect, Radius.circular(r * 0.24));
+        canvas.drawRRect(frontRRect.shift(const Offset(0, 1.5)), shadowPaint);
+        canvas.drawRRect(frontRRect, frontWhite);
+        // Subtle message lines inside bubble
+        final linePaint = Paint()
+          ..color = colors[1].withValues(alpha: 0.82)
+          ..strokeWidth = r * 0.10
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(
+          Offset(frontRect.left + r * 0.20, frontRect.top + r * 0.26),
+          Offset(frontRect.right - r * 0.20, frontRect.top + r * 0.26),
+          linePaint,
+        );
+        canvas.drawLine(
+          Offset(frontRect.left + r * 0.20, frontRect.top + r * 0.48),
+          Offset(frontRect.right - r * 0.38, frontRect.top + r * 0.48),
+          linePaint,
+        );
+      case 'settings':
+        // macOS System Settings 3D layered sliders + metallic ring
+        final cardRRect = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: center, width: r * 1.12, height: r * 1.02),
+          Radius.circular(r * 0.24),
+        );
+        canvas.drawRRect(cardRRect, Paint()..color = Colors.white.withValues(alpha: 0.16));
+        final trackPaint = Paint()
+          ..color = Colors.white.withValues(alpha: 0.48)
+          ..strokeWidth = r * 0.11
+          ..strokeCap = StrokeCap.round;
+        final activeTrack = Paint()
+          ..color = const Color(0xFF38BDF8)
+          ..strokeWidth = r * 0.11
+          ..strokeCap = StrokeCap.round;
+        final y1 = center.dy - r * 0.22;
+        final y2 = center.dy + r * 0.22;
+        final xL = center.dx - r * 0.36;
+        final xR = center.dx + r * 0.36;
+        canvas.drawLine(Offset(xL, y1), Offset(xR, y1), trackPaint);
+        canvas.drawLine(Offset(xL, y1), Offset(center.dx + r * 0.12, y1), activeTrack);
+        canvas.drawLine(Offset(xL, y2), Offset(xR, y2), trackPaint);
+        canvas.drawLine(Offset(xL, y2), Offset(center.dx - r * 0.10, y2), Paint()
+          ..color = const Color(0xFF34D399)
+          ..strokeWidth = r * 0.11
+          ..strokeCap = StrokeCap.round);
+        canvas.drawCircle(Offset(center.dx + r * 0.12, y1 + 1), r * 0.17, shadowPaint);
+        canvas.drawCircle(Offset(center.dx + r * 0.12, y1), r * 0.16, frontWhite);
+        canvas.drawCircle(Offset(center.dx - r * 0.10, y2 + 1), r * 0.17, shadowPaint);
+        canvas.drawCircle(Offset(center.dx - r * 0.10, y2), r * 0.16, frontWhite);
+      case 'apps':
+        // macOS Launchpad 2x2 multi-colored jewel tiles
+        final tileColors = [
+          const Color(0xFFFF6B8B),
+          const Color(0xFF38BDF8),
+          const Color(0xFFFBBF24),
+          const Color(0xFF4ADE80),
+        ];
+        final tileS = r * 0.46;
+        final gap = r * 0.12;
+        int idx = 0;
+        for (int row = 0; row < 2; row++) {
+          for (int col = 0; col < 2; col++) {
+            final dx = center.dx + (col == 0 ? -(tileS / 2 + gap / 2) : (tileS / 2 + gap / 2));
+            final dy = center.dy + (row == 0 ? -(tileS / 2 + gap / 2) : (tileS / 2 + gap / 2));
+            final tr = RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset(dx, dy), width: tileS, height: tileS),
+              Radius.circular(r * 0.13),
+            );
+            canvas.drawRRect(tr.shift(const Offset(0, 1.2)), shadowPaint);
+            canvas.drawRRect(tr, Paint()..color = Colors.white);
+            canvas.drawRRect(
+              tr.deflate(r * 0.05),
+              Paint()..color = tileColors[idx++],
+            );
+          }
+        }
+      case 'new':
+        // 3D Glass Plus Card
+        final backCard = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: center + Offset(-r * 0.08, -r * 0.08), width: r * 0.92, height: r * 0.92),
+          Radius.circular(r * 0.22),
+        );
+        canvas.drawRRect(backCard, backPlate);
+        final plusPaint = Paint()
+          ..color = Colors.white
+          ..strokeWidth = r * 0.20
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(Offset(center.dx, center.dy - r * 0.36), Offset(center.dx, center.dy + r * 0.36), plusPaint);
+        canvas.drawLine(Offset(center.dx - r * 0.36, center.dy), Offset(center.dx + r * 0.36, center.dy), plusPaint);
+      case 'history':
+        // Time Machine / Clock face in 3D white plate
+        canvas.drawCircle(center + const Offset(0, 1.5), r * 0.56, shadowPaint);
+        canvas.drawCircle(center, r * 0.56, frontWhite);
+        final handPaint = Paint()
+          ..color = colors[2]
+          ..strokeWidth = r * 0.11
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(center, center + Offset(0, -r * 0.30), handPaint);
+        canvas.drawLine(center, center + Offset(r * 0.24, r * 0.12), handPaint);
+      case 'search':
+        // Spotlight 3D Magnifying Glass
+        final lensCenter = center + Offset(-r * 0.08, -r * 0.08);
+        canvas.drawCircle(lensCenter, r * 0.34, backPlate);
+        final ringPaint = Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.16;
+        canvas.drawCircle(lensCenter, r * 0.34, ringPaint);
+        final handlePaint = Paint()
+          ..color = Colors.white
+          ..strokeWidth = r * 0.18
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(lensCenter + Offset(r * 0.24, r * 0.24), center + Offset(r * 0.42, r * 0.42), handlePaint);
+      default:
+        // Canvas / Genie 3D Star Sparkle
+        final path = Path()
+          ..moveTo(center.dx, center.dy - r * 0.52)
+          ..quadraticBezierTo(center.dx, center.dy, center.dx + r * 0.52, center.dy)
+          ..quadraticBezierTo(center.dx, center.dy, center.dx, center.dy + r * 0.52)
+          ..quadraticBezierTo(center.dx, center.dy, center.dx - r * 0.52, center.dy)
+          ..quadraticBezierTo(center.dx, center.dy, center.dx, center.dy - r * 0.52)
+          ..close();
+        canvas.drawPath(path.shift(const Offset(0, 1.5)), shadowPaint);
+        canvas.drawPath(path, frontWhite);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _OsAppIconPainter old) =>
+      old.kind != kind || old.colors != colors;
 }
 
 /// Side navigation rail: visionOS glass capsule floating beside the main spatial window.
@@ -714,46 +1017,16 @@ class VOrnamentRail extends StatelessWidget {
                   child: SizedBox(
                     width: compact ? 40 : 50,
                     child: Builder(builder: (context) {
-                      final hue = vHueFor(items[i].icon) ?? VColors.accentBlue;
                       final isSel = i == active;
                       return Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          AnimatedContainer(
-                            duration: VMotion.fast,
-                            width: btnSize,
-                            height: btnSize,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: isSel
-                                  ? RadialGradient(
-                                      center: const Alignment(-0.2, -0.25),
-                                      radius: 0.95,
-                                      colors: [
-                                        Color.lerp(hue, Colors.white, 0.42)!.withValues(alpha: 0.78),
-                                        hue.withValues(alpha: 0.48),
-                                        hue.withValues(alpha: 0.22),
-                                      ],
-                                      stops: const [0.0, 0.58, 1.0],
-                                    )
-                                  : null,
-                              color: isSel ? null : Colors.transparent,
-                              border: isSel
-                                  ? Border.all(
-                                      color: Color.lerp(hue, Colors.white, 0.55)!.withValues(alpha: 0.88),
-                                      width: 1.1,
-                                    )
-                                  : null,
-                              boxShadow: isSel ? VShadow.emissive(hue, intensity: 0.95, radius: 16) : null,
-                            ),
-                            child: Icon(
-                              items[i].icon,
-                              size: compact ? 16.0 : 19,
-                              color: dim.contains(i)
-                                  ? const Color(0x59FFFFFF)
-                                  : (isSel ? Colors.white : hue),
-                            ),
+                          VOsAppIcon(
+                            iconKey: items[i].iconKey,
+                            fallbackIcon: items[i].icon,
+                            size: btnSize,
+                            selected: isSel,
+                            dimmed: dim.contains(i),
                           ),
                           const SizedBox(height: 3),
                           Text(

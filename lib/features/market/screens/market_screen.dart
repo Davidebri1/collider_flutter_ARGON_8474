@@ -301,56 +301,60 @@ class _MarketScreenState extends State<MarketScreen> {
     if (featured.isEmpty) return const SizedBox.shrink();
     return SizedBox(
       height: 112,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: VSpace.sm),
-        itemCount: featured.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (_, i) {
-          final it = featured[i];
-          return VPress(
-            onTap: () => _open(featured, i),
-            child: SizedBox(
-              width: 156,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.network(
-                      it.url,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0x22FFFFFF)),
-                    ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.72)],
+      child: EdgeFade(
+        axis: Axis.horizontal,
+        fadeHeight: 22,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: VSpace.sm),
+          itemCount: featured.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (_, i) {
+            final it = featured[i];
+            return VPress(
+              onTap: () => _open(featured, i),
+              child: SizedBox(
+                width: 156,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.network(
+                        it.url,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0x22FFFFFF)),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Colors.black.withValues(alpha: 0.72)],
+                          ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                      left: 8,
-                      right: 8,
-                      bottom: 7,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(it.model, maxLines: 1, style: VType.caption(color: VColors.accentCyan, weight: FontWeight.w600).copyWith(fontSize: 9.5)),
-                          Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.body(color: Colors.white, weight: FontWeight.w600)),
-                        ],
+                      Positioned(
+                        left: 8,
+                        right: 8,
+                        bottom: 7,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(it.model, maxLines: 1, style: VType.caption(color: VColors.accentCyan, weight: FontWeight.w600).copyWith(fontSize: 9.5)),
+                            Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.body(color: Colors.white, weight: FontWeight.w600)),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -589,8 +593,13 @@ class _MarketScreenState extends State<MarketScreen> {
                             ),
                           ),
                           Expanded(
-                            child: LayoutBuilder(
-                              builder: (context, innerBox) => _buildFeed(items, innerBox.maxWidth),
+                            child: EdgeFade(
+                              axis: Axis.vertical,
+                              fadeHeight: 22,
+                              focus: FadeFocus.top,
+                              child: LayoutBuilder(
+                                builder: (context, innerBox) => _buildFeed(items, innerBox.maxWidth),
+                              ),
                             ),
                           ),
                         ],

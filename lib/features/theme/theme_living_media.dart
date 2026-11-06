@@ -7,12 +7,114 @@ import '../../models/theme_def.dart';
 import '../../core/media/live_frames.dart';
 import '../../core/media/theme_blur_cache.dart';
 
+/// Renders a decoded [ui.Image] at native sharpness: fits completely without cropping when
+/// aspect ratios diverge, seamlessly blending into an optical atmospheric extension fill so the
+/// viewport is 100% filled with zero stretching and zero loss of composition.
+class _NativeStageFrame extends StatelessWidget {
+  final ui.Image image;
+  final BoxFit fit;
+  final FilterQuality filterQuality;
+  final bool adaptiveStageFit;
+
+  const _NativeStageFrame({
+    required this.image,
+    required this.fit,
+    required this.filterQuality,
+    this.adaptiveStageFit = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (!adaptiveStageFit || fit != BoxFit.cover) {
+      return RawImage(
+        image: image,
+        fit: fit,
+        width: double.infinity,
+        height: double.infinity,
+        filterQuality: filterQuality,
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final vw = box.maxWidth;
+        final vh = box.maxHeight;
+        final iw = image.width.toDouble();
+        final ih = image.height.toDouble();
+        if (vw <= 0 || vh <= 0 || iw <= 0 || ih <= 0) {
+          return RawImage(
+            image: image,
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+            filterQuality: filterQuality,
+          );
+        }
+        final vAspect = vw / vh;
+        final iAspect = iw / ih;
+        final ratioDiff = (vAspect - iAspect).abs() / iAspect;
+        // When aspect ratios match closely (e.g. 9:16 portrait wallpaper on 9:16 phone),
+        // render full-bleed native resolution directly.
+        if (ratioDiff < 0.18) {
+          return RawImage(
+            image: image,
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+            filterQuality: filterQuality,
+          );
+        }
+        // When aspect ratios diverge (e.g. 2:3 or 16:9 artwork vs 9:16 phone or 16:9 desktop),
+        // show 100% of the uncropped artwork (BoxFit.contain) with soft feathered edges over
+        // a seamless atmospheric extension of the exact same frame so nothing is cropped or stretched.
+        final horizontalBars = vAspect > iAspect;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
+              child: RawImage(
+                image: image,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                filterQuality: FilterQuality.medium,
+              ),
+            ),
+            ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (rect) => LinearGradient(
+                begin: horizontalBars ? Alignment.centerLeft : Alignment.topCenter,
+                end: horizontalBars ? Alignment.centerRight : Alignment.bottomCenter,
+                colors: const [
+                  Color(0x00FFFFFF),
+                  Color(0xFFFFFFFF),
+                  Color(0xFFFFFFFF),
+                  Color(0x00FFFFFF),
+                ],
+                stops: const [0.0, 0.06, 0.94, 1.0],
+              ).createShader(rect),
+              child: RawImage(
+                image: image,
+                fit: BoxFit.contain,
+                width: double.infinity,
+                height: double.infinity,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// Still poster for CoverFlow thumbs & backdrops, backed by [ThemeBlurCache] for 0ms synchronous hits.
 class ThemePosterImage extends StatefulWidget {
   final WallpaperTheme theme;
   final BoxFit fit;
   final FilterQuality filterQuality;
   final Widget? placeholder;
+  final bool adaptiveStageFit;
 
   const ThemePosterImage({
     super.key,
@@ -20,6 +122,7 @@ class ThemePosterImage extends StatefulWidget {
     this.fit = BoxFit.cover,
     this.filterQuality = FilterQuality.high,
     this.placeholder,
+    this.adaptiveStageFit = false,
   });
 
   @override
@@ -45,44 +148,52 @@ class _ThemePosterImageState extends State<ThemePosterImage> {
 
   @override
   Widget build(BuildContext context) {
-    final cached = ThemeBlurCache.instance.posterOf(widget.theme.assetPath);
-    if (cached != null) {
-      return RawImage(
-        image: cached,
-        fit: widget.fit,
-        width: double.infinity,
-        height: double.infinity,
-        filterQuality: widget.filterQuality,
-      );
-    }
-    final isNet = widget.theme.assetPath.startsWith('http://') || widget.theme.assetPath.startsWith('https://');
-    if (isNet) {
-      return Image.network(
-        widget.theme.assetPath,
-        fit: widget.fit,
-        gaplessPlayback: true,
-        filterQuality: widget.filterQuality,
-        frameBuilder: widget.placeholder == null ? null : (_, child, frame, sync) => frame == null && !sync ? widget.placeholder! : child,
-        errorBuilder: (_, __, ___) =>
-            widget.placeholder ??
-            Container(
-              color: const Color(0xFF1A1B22),
-              child: const Icon(Icons.wallpaper_rounded, color: Colors.white38),
-            ),
-      );
-    }
-    return Image.asset(
-      widget.theme.assetPath,
-      fit: widget.fit,
-      gaplessPlayback: true,
-      filterQuality: widget.filterQuality,
-      frameBuilder: widget.placeholder == null ? null : (_, child, frame, sync) => frame == null && !sync ? widget.placeholder! : child,
-      errorBuilder: (_, __, ___) =>
-          widget.placeholder ??
-          Container(
-            color: const Color(0xFF1A1B22),
-            child: const Icon(Icons.wallpaper_rounded, color: Colors.white38),
-          ),
+    return ListenableBuilder(
+      listenable: ThemeBlurCache.instance,
+      builder: (context, _) {
+        final cached = ThemeBlurCache.instance.posterOf(widget.theme.assetPath);
+        if (cached != null) {
+          return _NativeStageFrame(
+            image: cached,
+            fit: widget.fit,
+            filterQuality: widget.filterQuality,
+            adaptiveStageFit: widget.adaptiveStageFit,
+          );
+        }
+        final isNet = widget.theme.assetPath.startsWith('http://') || widget.theme.assetPath.startsWith('https://');
+        if (isNet) {
+          return Image.network(
+            widget.theme.assetPath,
+            fit: widget.fit,
+            width: double.infinity,
+            height: double.infinity,
+            gaplessPlayback: true,
+            filterQuality: widget.filterQuality,
+            frameBuilder: widget.placeholder == null ? null : (_, child, frame, sync) => frame == null && !sync ? widget.placeholder! : child,
+            errorBuilder: (_, __, ___) =>
+                widget.placeholder ??
+                Container(
+                  color: const Color(0xFF1A1B22),
+                  child: const Icon(Icons.wallpaper_rounded, color: Colors.white38),
+                ),
+          );
+        }
+        return Image.asset(
+          widget.theme.assetPath,
+          fit: widget.fit,
+          width: double.infinity,
+          height: double.infinity,
+          gaplessPlayback: true,
+          filterQuality: widget.filterQuality,
+          frameBuilder: widget.placeholder == null ? null : (_, child, frame, sync) => frame == null && !sync ? widget.placeholder! : child,
+          errorBuilder: (_, __, ___) =>
+              widget.placeholder ??
+              Container(
+                color: const Color(0xFF1A1B22),
+                child: const Icon(Icons.wallpaper_rounded, color: Colors.white38),
+              ),
+        );
+      },
     );
   }
 }
@@ -209,7 +320,7 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
     if (kIsWeb || widget.builderAmbient) {
       _frames = LiveFrames(
         themeMediaUrl(path),
-        width: widget.builderAmbient ? 960 : 1440,
+        width: widget.builderAmbient ? 1080 : 2560,
         fps: widget.builderAmbient ? 18 : 24,
         wantAmbient: widget.builderAmbient,
       );
@@ -282,17 +393,20 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
       return Stack(
         fit: StackFit.expand,
         children: [
-          ThemePosterImage(theme: widget.theme, filterQuality: FilterQuality.high),
+          ThemePosterImage(
+            theme: widget.theme,
+            filterQuality: FilterQuality.high,
+            adaptiveStageFit: true,
+          ),
           ValueListenableBuilder<ui.Image?>(
             valueListenable: f.frame,
             builder: (_, img, __) {
               if (img == null) return const SizedBox.shrink();
-              return RawImage(
+              return _NativeStageFrame(
                 image: img,
                 fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
                 filterQuality: FilterQuality.high,
+                adaptiveStageFit: true,
               );
             },
           ),
@@ -303,7 +417,11 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ThemePosterImage(theme: widget.theme, filterQuality: FilterQuality.high),
+        ThemePosterImage(
+          theme: widget.theme,
+          filterQuality: FilterQuality.high,
+          adaptiveStageFit: true,
+        ),
         if (_ready && c != null && c.value.isInitialized && !c.value.hasError)
           FittedBox(
             fit: BoxFit.cover,
