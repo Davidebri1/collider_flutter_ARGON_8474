@@ -1,0 +1,24 @@
+{
+  // Collider's server and web app on Cloudflare (see src/index.ts). Deploy with: python dev/deploy_cloudflare.py
+  "name": "collider",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "../build/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/files/*"]
+  },
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "collider-app-files" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "ACCOUNT", "class_name": "Account" },
+      { "name": "HUB", "class_name": "Hub" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Account", "Hub"] }],
+  "vars": { "OWNER_EMAIL": "ebridavid@gmail.com" },
+  "observability": { "enabled": true }
+}

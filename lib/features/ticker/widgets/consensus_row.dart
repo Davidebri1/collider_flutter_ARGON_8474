@@ -51,16 +51,17 @@ class ConsensusRow extends StatelessWidget {
                   border: Border.all(color: ink.withValues(alpha: 0.65), width: 0.6),
                   boxShadow: VShadow.emissive(ink, intensity: 0.75),
                 ),
+                constraints: const BoxConstraints(minWidth: 30, minHeight: 16),
+                alignment: Alignment.center,
                 child: Text(
-                  agree == null ? '–/–' : score,
+                  agree == null ? '' : score,
                   style: VType.caption(color: Colors.white, weight: FontWeight.w700),
                 ),
               ),
               Expanded(
                 child: Text(
-                  summary.isNotEmpty ? summary : (isGenerating ? 'Synthesizing multi-model consensus…' : 'Tap to inspect 3D Consensus Galaxy'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  summary,
+                  softWrap: true,
                   style: VType.summary(color: VColors.textPrimary, weight: FontWeight.w500),
                 ),
               ),

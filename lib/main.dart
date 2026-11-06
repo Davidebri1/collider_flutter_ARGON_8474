@@ -305,10 +305,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       for (final m in ModelRoster.allModels.where((m) => !m.isMedia)) m.id,
     ];
     setState(() {
+      // Up to 9 models in view at once (R05): the rest keep their place in the ticker, dimmed.
       _selectedModelIds
         ..clear()
-        ..addAll(live)
+        ..addAll(live.take(_maxInView))
         ..addAll(ModelRoster.forCategory(ModelCategory.image).take(1).map((m) => m.id));
+      _mutedModelIds.addAll(live.skip(_maxInView));
     });
     await _reloadHistory(restoreLatest: true);
     final qp = Uri.base.queryParameters;
@@ -455,6 +457,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         relativeTime: restored ? _ago(j.created) : 'just now',
         summary: summaryText,
         isStreaming: waiting,
+        failed: r.status == 'error',
         isIsolated: prev.isNotEmpty && prev.first.isIsolated && !restored,
         conversation: conv,
       ));
@@ -810,9 +813,43 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     _openDocument(f.url, f.name);
   }
 
+  static const _maxInView = 9;
+
+  void _notice(String text) {
+    final w = MediaQuery.sizeOf(context).width;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      duration: const Duration(seconds: 2),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: VColors.glassDark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VRadius.full)),
+      margin: EdgeInsets.fromLTRB(w * 0.18, 0, w * 0.18, 100),
+      elevation: 0,
+      content: Text(text, textAlign: TextAlign.center, style: VType.callout()),
+    ));
+  }
+
+  /// R07: one app send counts once; on Free the 21st and later sends that day are rejected.
+  Future<bool> _takeSend() async {
+    if (await AccountStore.takeSend()) return true;
+    if (!mounted) return false;
+    final w = MediaQuery.sizeOf(context).width;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      duration: const Duration(seconds: 3),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: VColors.glassDark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VRadius.full)),
+      margin: EdgeInsets.fromLTRB(w * 0.12, 0, w * 0.12, 100),
+      elevation: 0,
+      content: Text("You've Sent Today's ${AccountStore.freeDailySends} Messages. Pro Is Unlimited.",
+          textAlign: TextAlign.center, style: VType.callout()),
+    ));
+    return false;
+  }
+
   Future<void> _onSendInlineReply(String modelId, String text, [List<String> files = const []]) async {
     final idx = _tickerItems.indexWhere((it) => it.modelDef.id == modelId);
     if (idx == -1 || text.trim().isEmpty) return;
+    if (!await _takeSend()) return;
     final now = DateTime.now();
     final activeJobId = _currentJobId;
     setState(() {
@@ -920,6 +957,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       return d != null && !d.isMedia;
     }).toList();
     if (models.isEmpty) return;
+    if (!await _takeSend()) return;
     final now = DateTime.now();
     final continuingSessionId = (_tickerItems.isNotEmpty && _currentJobId != null) ? _currentJobId : null;
     final prevConvByModel = <String, List<TickerMessage>>{
@@ -970,7 +1008,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       setState(() {
         _isConsensusGenerating = false;
         _consensusSummary = '';
-        _tickerItems = [for (final t in _tickerItems) t.copyWith(isStreaming: false, summary: '')];
+        _tickerItems = [for (final t in _tickerItems) t.copyWith(isStreaming: false, summary: '', failed: t.summary.isEmpty)];
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1167,6 +1205,11 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           _mutedModelIds.add(id);
         }
       } else {
+        final general = _selectedModelIds.where((m) => !(ModelRoster.byId(m)?.isMedia ?? false)).length;
+        if (!(ModelRoster.byId(id)?.isMedia ?? false) && general >= _maxInView) {
+          _notice('Up to $_maxInView Models at Once');
+          return;
+        }
         _selectedModelIds.add(id);
         _mutedModelIds.remove(id);
       }

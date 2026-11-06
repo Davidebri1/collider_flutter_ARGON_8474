@@ -24,6 +24,8 @@ class TickerItem {
   final bool isIsolated;
   final List<String>? mediaUrls;
   final bool isStreaming;
+  /// The model gave no answer to this send (provider error or timeout).
+  final bool failed;
 
   const TickerItem({
     required this.modelDef,
@@ -33,6 +35,7 @@ class TickerItem {
     this.isIsolated = false,
     this.mediaUrls,
     this.isStreaming = false,
+    this.failed = false,
   });
 
   TickerItem copyWith({
@@ -43,6 +46,7 @@ class TickerItem {
     bool? isIsolated,
     List<String>? mediaUrls,
     bool? isStreaming,
+    bool? failed,
   }) {
     return TickerItem(
       modelDef: modelDef ?? this.modelDef,
@@ -52,6 +56,7 @@ class TickerItem {
       isIsolated: isIsolated ?? this.isIsolated,
       mediaUrls: mediaUrls ?? this.mediaUrls,
       isStreaming: isStreaming ?? this.isStreaming,
+      failed: failed ?? this.failed,
     );
   }
 }

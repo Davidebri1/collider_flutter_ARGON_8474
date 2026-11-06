@@ -15,22 +15,86 @@ class AccountStore {
   static const _kProvider = 'collider_acct_provider_v1';
   static const _kTier = 'collider_acct_tier_v1';
 
-  static bool signedIn = true;
-  static String name = 'David Ebri';
-  static String email = 'david@collider.ai';
-  static String provider = 'Google';
-  static String tier = 'Pro'; // Free | Pro | Elite
+  static const _kDevice = 'collider_device_id_v1';
+  static const _kSendDay = 'collider_acct_send_day_v1';
+  static const _kSendCount = 'collider_acct_send_count_v1';
+
+  /// Free: 20 app sends a day (R07). One send counts once, whatever number of models receive it.
+  static const freeDailySends = 20;
+
+  // First launch is a guest (R01): no sign-in wall, local persistence (R04).
+  static bool signedIn = false;
+  static String name = 'Guest';
+  static String email = '';
+  static String provider = 'Guest';
+  static String tier = 'Free'; // Free | Pro | Elite
+  static int sendsToday = 0;
+  static String _sendDay = '';
+  static String _device = '';
   static bool _loaded = false;
+
+  /// The server-side account key: a signed-in account follows its email to any device (R03); a guest is this device (R04).
+  static String get accountId {
+    final e = email.trim().toLowerCase();
+    if (signedIn && e.contains('@')) {
+      var h = 0x811c9dc5; // FNV-1a of the address: the same account on every device
+      for (final c in e.codeUnits) {
+        h = ((h ^ c) * 0x01000193) & 0xffffffff;
+      }
+      final stem = e.replaceAll(RegExp(r'[^a-z0-9]'), '').padRight(6, '0').substring(0, 6);
+      return 'u_${h.toRadixString(16).padLeft(8, '0')}$stem';
+    }
+    return _device;
+  }
+
+  static void _bind() => ColliderApi.account = accountId;
 
   static Future<void> load() async {
     if (_loaded) return;
     final p = await SharedPreferences.getInstance();
-    signedIn = p.getBool(_kSignedIn) ?? true;
-    name = p.getString(_kName) ?? 'David Ebri';
-    email = p.getString(_kEmail) ?? 'david@collider.ai';
-    provider = p.getString(_kProvider) ?? 'Google';
-    tier = p.getString(_kTier) ?? 'Pro';
+    signedIn = p.getBool(_kSignedIn) ?? false;
+    name = p.getString(_kName) ?? 'Guest';
+    email = p.getString(_kEmail) ?? '';
+    provider = p.getString(_kProvider) ?? 'Guest';
+    tier = p.getString(_kTier) ?? 'Free';
+    _sendDay = p.getString(_kSendDay) ?? '';
+    sendsToday = _sendDay == _today() ? (p.getInt(_kSendCount) ?? 0) : 0;
+    _device = p.getString(_kDevice) ?? '';
+    if (_device.isEmpty) {
+      _device = 'g_${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Object().hashCode.toRadixString(36)}';
+      await p.setString(_kDevice, _device);
+    }
+    _bind();
     _loaded = true;
+  }
+
+  static String _today() {
+    final n = DateTime.now();
+    return '${n.year}-${n.month}-${n.day}';
+  }
+
+  static bool get unlimitedGeneral => tier == 'Pro' || tier == 'Elite';
+
+  /// Sends left today on Free; null when General is unlimited.
+  static int? get sendsLeft {
+    if (unlimitedGeneral) return null;
+    if (_sendDay != _today()) return freeDailySends;
+    return (freeDailySends - sendsToday).clamp(0, freeDailySends);
+  }
+
+  /// Counts one app send. False when the daily allowance is spent: the send must be rejected (21st and later).
+  static Future<bool> takeSend() async {
+    await load();
+    if (_sendDay != _today()) {
+      _sendDay = _today();
+      sendsToday = 0;
+    }
+    if (!unlimitedGeneral && sendsToday >= freeDailySends) return false;
+    sendsToday++;
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_kSendDay, _sendDay);
+    await p.setInt(_kSendCount, sendsToday);
+    return true;
   }
 
   static Future<void> signIn({
@@ -50,6 +114,7 @@ class AccountStore {
     await p.setString(_kName, name);
     await p.setString(_kEmail, email);
     await p.setString(_kTier, tier);
+    _bind();
   }
 
   static Future<void> setTier(String newTier) async {
@@ -61,8 +126,8 @@ class AccountStore {
   static Future<void> signOut() async {
     signedIn = false;
     provider = 'Guest';
-    name = 'Guest Session';
-    email = 'Local device storage only';
+    name = 'Guest';
+    email = '';
     tier = 'Free';
     final p = await SharedPreferences.getInstance();
     await p.setBool(_kSignedIn, false);
@@ -70,6 +135,7 @@ class AccountStore {
     await p.setString(_kName, name);
     await p.setString(_kEmail, email);
     await p.setString(_kTier, tier);
+    _bind();
   }
 }
 
@@ -111,7 +177,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
   int _tab = Uri.base.queryParameters['sub'] == 'account' ? 1 : 0;
   String _phone = '', _qr = '';
   bool _emailPrompt = false;
-  final TextEditingController _emailCtrl = TextEditingController(text: 'david@collider.ai');
+  final TextEditingController _emailCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -287,11 +353,10 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
       'Pro' => VColors.accentBlue,
       _ => VColors.textSecondary,
     };
-    final quotaText = switch (AccountStore.tier) {
-      'Elite' => 'Unlimited Frontier + Cinema Video',
-      'Pro' => '462 / 500 Pro Queries Left Today',
-      _ => '12 / 20 Free Daily Queries Left',
-    };
+    final left = AccountStore.sendsLeft;
+    final quotaText = left == null
+        ? 'Unlimited General Messages'
+        : '$left of ${AccountStore.freeDailySends} Messages Left Today';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -316,8 +381,8 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(AccountStore.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.callout(weight: FontWeight.w600)),
-                        Text('${AccountStore.email} · ${AccountStore.provider}', maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption()),
+                        Text(AccountStore.signedIn ? AccountStore.name : 'Guest', maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.callout(weight: FontWeight.w600)),
+                        Text(AccountStore.signedIn ? '${AccountStore.email} · ${AccountStore.provider}' : 'Saved on This Device', maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption()),
                       ],
                     ),
                   ),
@@ -401,7 +466,8 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                           isDense: true,
                         ),
                         onSubmitted: (v) async {
-                          final em = v.trim().isEmpty ? 'david@collider.ai' : v.trim();
+                          final em = v.trim();
+                          if (!em.contains('@')) return;
                           await AccountStore.signIn(newProvider: 'Email', newName: em.split('@').first, newEmail: em);
                           if (mounted) setState(() => _emailPrompt = false);
                         },
@@ -412,7 +478,8 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                       size: 26,
                       selected: true,
                       onTap: () async {
-                        final em = _emailCtrl.text.trim().isEmpty ? 'david@collider.ai' : _emailCtrl.text.trim();
+                        final em = _emailCtrl.text.trim();
+                        if (!em.contains('@')) return;
                         await AccountStore.signIn(newProvider: 'Email', newName: em.split('@').first, newEmail: em);
                         if (mounted) setState(() => _emailPrompt = false);
                       },

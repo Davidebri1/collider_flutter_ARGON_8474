@@ -204,9 +204,21 @@ class ColliderApi {
     const named = String.fromEnvironment('COLLIDER_SERVER');
     if (named.isNotEmpty) return named;
     if (kIsWeb) return Uri.base.origin;
-    return defaultTargetPlatform == TargetPlatform.android ? 'http://10.0.2.2:48210' : 'http://127.0.0.1:48210';
+    // The phone apps talk to Collider's hosted server on Cloudflare.
+    return hosted;
   }();
-  final Dio _dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 180)));
+  static const hosted = 'https://collider.ebridavid.workers.dev';
+
+  /// Whose sessions, history, Smart Gen items and Files these are: the signed-in account, or this device for a guest
+  /// (R03/R04). Set by AccountStore; every request carries it.
+  static String account = 'guest';
+  String _a(String url) => '$url${url.contains('?') ? '&' : '?'}a=${Uri.encodeQueryComponent(account)}';
+
+  final Dio _dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 180)))
+    ..interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
+      o.headers['X-Collider-Account'] = ColliderApi.account;
+      h.next(o);
+    }));
 
   String get _base => base;
   bool online = false;
@@ -282,7 +294,7 @@ class ColliderApi {
 
   /// The preview picture of a file in Files (the server makes and keeps it).
   String thumbUrl(ColliderFile f) =>
-      '$_base/api/files/thumb?source=${Uri.encodeQueryComponent(f.source)}&name=${Uri.encodeQueryComponent(f.name)}&v=${f.modified.millisecondsSinceEpoch}';
+      _a('$_base/api/files/thumb?source=${Uri.encodeQueryComponent(f.source)}&name=${Uri.encodeQueryComponent(f.name)}&v=${f.modified.millisecondsSinceEpoch}');
 
   /// Discover Market (Claude, 2026-10-20): what has been made through fal, newest first.
   Future<List<Creation>> creations() async {
@@ -383,6 +395,18 @@ class ColliderApi {
 
   /// The Launch button: saves every field and moves Collider to the host the user chose.
   /// Gives back the URL now serving the app, or null when the host was refused.
+  /// Enterprise contact (R09): the server emails the person and the owner. Returns null on success, else the reason.
+  Future<String?> enterprise({required String name, required String email, required String company, required String message}) async {
+    try {
+      final r = await _dio.post('$_base/api/enterprise',
+          data: {'name': name, 'email': email, 'company': company, 'message': message});
+      final d = (r.data as Map?)?.cast<String, dynamic>();
+      return d?['ok'] == true ? null : '${d?['error'] ?? 'Not sent'}';
+    } catch (e) {
+      return 'Not sent';
+    }
+  }
+
   Future<Map<String, dynamic>?> launch(Map<String, dynamic> payload) async {
     try {
       final r = await _dio.post('$_base/api/launch', data: payload);
@@ -473,7 +497,7 @@ class ColliderApi {
   /// A job as it happens, answers drafting word by word: the server's event stream, or polling where there is none.
   Stream<JobState> watch(String id) async* {
     try {
-      await for (final data in sseEvents('$_base/api/stream/$id')) {
+      await for (final data in sseEvents(_a('$_base/api/stream/$id'))) {
         final s = JobState.fromJson(Map<String, dynamic>.from(jsonDecode(data) as Map));
         yield s;
         if (s.done) return;
@@ -510,7 +534,7 @@ class ColliderApi {
     }
 
     try {
-      await for (final data in sseEvents('$_base/api/stream/r/$id')) {
+      await for (final data in sseEvents(_a('$_base/api/stream/r/$id'))) {
         final d = read(jsonDecode(data) as Map);
         yield d;
         if (d.done) return;

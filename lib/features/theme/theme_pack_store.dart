@@ -136,6 +136,7 @@ class ThemePackStore extends ChangeNotifier {
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
+      if (!p.productID.startsWith('collider.theme.') && !_packOf.containsKey(p.productID)) continue; // plans: PlanStore
       final outcome = switch (p.status) {
         PurchaseStatus.purchased || PurchaseStatus.restored => PurchaseOutcome.purchased,
         PurchaseStatus.pending => PurchaseOutcome.pending,

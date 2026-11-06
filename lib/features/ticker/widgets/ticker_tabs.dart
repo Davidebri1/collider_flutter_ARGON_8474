@@ -170,11 +170,9 @@ class _SummaryTabState extends State<_SummaryTab> {
   String get _rawSummary {
     final item = widget.item;
     if (item.summary.trim().isNotEmpty) return item.summary.trim();
-    if (item.isStreaming) {
-      final live = _liveText;
-      return live.isNotEmpty ? live : 'Receiving…';
-    }
-    return item.modelDef.desc;
+    if (item.isStreaming) return _liveText; // its own words as they arrive; nothing until the first word
+    if (item.failed) return 'No Answer';
+    return _liveText.isNotEmpty ? _liveText : item.modelDef.desc;
   }
 
   /// Fits the summary onto one line without making it unreadable.
