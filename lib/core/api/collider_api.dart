@@ -218,6 +218,41 @@ class ColliderApi {
   List<JobState>? cachedHistory;
   final Map<String, String> _fileTextCache = {};
 
+  /// Files written in this session, by source then name. A Worker keeps them in
+  /// KV, whose listing is eventually consistent: a new key can take up to a
+  /// minute to show up. These are merged into the next Files fetch so an upload
+  /// or a saved answer appears at once, and dropped once the server lists them.
+  final Map<String, Map<String, ColliderFile>> _recent = {};
+
+  void _remember(ColliderFile f) {
+    if (f.asset || f.name.isEmpty) return;
+    (_recent[f.source] ??= {})[f.name] = f;
+  }
+
+  static const _imageExt = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg'};
+  static const _audioExt = {'.mp3', '.wav', '.ogg', '.m4a', '.flac', '.aac'};
+  static const _videoExt = {'.mp4', '.webm', '.mov', '.mkv'};
+  static const _textExt = {
+    '.txt', '.md', '.markdown', '.csv', '.json', '.xml', '.yaml', '.yml',
+    '.html', '.htm', '.py', '.dart', '.js', '.ts', '.css', '.sql', '.log',
+    '.ini', '.toml', '.sh', '.bat', '.ps1', '.c', '.cpp', '.h', '.java',
+    '.go', '.rs',
+  };
+
+  /// The same kind the server's listing would report, worked out locally.
+  static String _kindOf(String name) {
+    final at = name.lastIndexOf('.');
+    final ext = at < 0 ? '' : name.substring(at).toLowerCase();
+    if (_imageExt.contains(ext)) return 'image';
+    if (_audioExt.contains(ext)) return 'audio';
+    if (_videoExt.contains(ext)) return 'video';
+    if (ext == '.pdf') return 'pdf';
+    return _textExt.contains(ext) ? 'text' : 'file';
+  }
+
+  static String _urlOf(String source, String name) =>
+      '/files/$source/${Uri.encodeComponent(name)}';
+
   static Color _hex(String h) => Color(int.parse('FF${h.replaceAll('#', '')}', radix: 16));
 
   /// Loads the live roster from the server into [ModelRoster]. Returns true when connected.
@@ -270,10 +305,25 @@ class ColliderApi {
     if (!forceRefresh && cachedFiles != null) return cachedFiles!;
     try {
       final r = await _dio.get('$_base/api/files');
-      cachedFiles = {
+      final fetched = <String, List<ColliderFile>>{
         for (final e in (r.data as Map).entries)
           '${e.key}': [for (final f in e.value as List) ColliderFile.fromJson(Map<String, dynamic>.from(f as Map))],
       };
+      // Keep what this session wrote visible until the listing agrees, then
+      // forget it so the server's own entry (size, mtime) takes over.
+      for (final source in _recent.keys.toList()) {
+        final known = fetched[source] ??= <ColliderFile>[];
+        final mine = _recent[source]!;
+        for (final name in mine.keys.toList()) {
+          if (known.any((f) => f.name == name)) {
+            mine.remove(name);
+            continue;
+          }
+          known.insert(0, mine[name]!);
+        }
+        if (mine.isEmpty) _recent.remove(source);
+      }
+      cachedFiles = fetched;
       return cachedFiles!;
     } catch (_) {
       return cachedFiles ?? const {};
@@ -298,7 +348,7 @@ class ColliderApi {
   Future<void> make(String text, String kind,
       {String? from, String? replace, String? model, List<String>? references, String? aspect, int? count}) async {
     try {
-      await _dio.post('$_base/api/imagine', data: {
+      final r = await _dio.post('$_base/api/imagine', data: {
         'text': text,
         'kind': kind,
         if (from != null) 'from': from,
@@ -308,6 +358,17 @@ class ColliderApi {
         if (aspect != null) 'aspect': aspect,
         if (count != null) 'count': count,
       });
+      // The answer carries the names it saved, so Files can show them before
+      // KV's listing catches up.
+      final label = _s(r.data is Map ? (r.data as Map)['label'] : '');
+      for (final m in ((r.data is Map ? (r.data as Map)['media'] : null) as List? ?? const [])) {
+        if (m is! Map) continue;
+        final name = _s(m['name']);
+        if (name.isEmpty) continue;
+        _remember(ColliderFile(name, 'generated', 0, DateTime.now(), 'image',
+            _s(m['url']).isNotEmpty ? _s(m['url']) : _urlOf('generated', name),
+            model: label));
+      }
       cachedFiles = null;
     } catch (_) {}
   }
@@ -354,8 +415,13 @@ class ColliderApi {
   Future<String?> uploadFile(String name, List<int> bytes) async {
     try {
       final r = await _dio.post('$_base/api/files/upload', data: {'name': name, 'b64': base64Encode(bytes)});
+      final saved = r.data['name'] as String?;
+      if (saved != null) {
+        _remember(ColliderFile(saved, 'uploaded', bytes.length, DateTime.now(),
+            _kindOf(saved), _urlOf('uploaded', saved)));
+      }
       cachedFiles = null;
-      return r.data['name'] as String?;
+      return saved;
     } catch (_) {
       return null;
     }
@@ -376,8 +442,14 @@ class ColliderApi {
   Future<String?> saveGenerated(String name, String text, {String model = ''}) async {
     try {
       final r = await _dio.post('$_base/api/files/generated', data: {'name': name, 'text': text, 'model': model});
+      final saved = r.data['name'] as String?;
+      if (saved != null) {
+        _remember(ColliderFile(saved, 'generated', utf8.encode(text).length,
+            DateTime.now(), _kindOf(saved), _urlOf('generated', saved),
+            model: model));
+      }
       cachedFiles = null;
-      return r.data['name'] as String?;
+      return saved;
     } catch (_) {
       return null;
     }
@@ -387,8 +459,13 @@ class ColliderApi {
   Future<String?> download(String url) async {
     try {
       final r = await _dio.post('$_base/api/files/download', data: {'url': url});
+      final saved = r.data['name'] as String?;
+      if (saved != null) {
+        _remember(ColliderFile(saved, 'downloaded', 0, DateTime.now(),
+            _kindOf(saved), _urlOf('downloaded', saved)));
+      }
       cachedFiles = null;
-      return r.data['name'] as String?;
+      return saved;
     } catch (_) {
       return null;
     }

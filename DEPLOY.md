@@ -91,7 +91,9 @@ MiniMax M3.1 Flash, Mistral Large 4, Step 5 Preview). The consensus judge is
 - **Files** live in KV, one key per file (`file:<source>/<name>`), with size, mtime, kind and
   model in KV metadata. Listing is a prefix scan, Range requests work, and `thumb` returns the
   original bytes for images and 404 for everything else (the app draws its own coloured tile).
-  Sources are `uploaded`, `generated` and `downloaded`.
+  Sources are `uploaded`, `generated` and `downloaded`. KV's listing is eventually consistent
+  (a new key can take up to a minute to appear), so the app remembers what it just wrote and
+  shows it at once; the server's own entry replaces it as soon as the listing agrees.
 - **Pictures** (`/api/imagine`) go Cloudflare Workers AI first, then NVIDIA, then fal (queued and
   polled). Cloudflare is reached through the `IMAGINE` service binding: Worker-to-Worker fetch on
   the same `workers.dev` zone is refused with error 1042, so `wrangler.toml` binds
