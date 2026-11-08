@@ -11,6 +11,7 @@ import '../../core/audio/music_player.dart';
 import '../../core/media/live_frames.dart';
 import '../../core/media/theme_blur_cache.dart';
 import '../../core/media/theme_cloud.dart';
+import '../../core/media/theme_media_bundle.dart';
 import '../../core/vision/vision_kit.dart';
 import '../../models/theme_def.dart';
 import 'theme_living_media.dart';
@@ -1107,6 +1108,19 @@ class _Poster extends StatelessWidget {
           );
         }
         ThemeBlurCache.instance.ensurePoster(theme.assetPath);
+        // A cloud theme's poster is a URL, which Image.asset cannot open; the
+        // browser's own image cache paints it while the decoded poster is made.
+        if (ThemeMediaAssetBundle.isNetworkKey(theme.assetPath)) {
+          return Image.network(
+            theme.assetPath,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.medium,
+            gaplessPlayback: true,
+            frameBuilder: (_, child, frame, sync) =>
+                frame == null && !sync ? empty : child,
+            errorBuilder: (_, __, ___) => empty,
+          );
+        }
         return Image.asset(
           theme.assetPath,
           fit: BoxFit.cover,

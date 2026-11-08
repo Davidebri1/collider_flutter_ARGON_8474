@@ -15,7 +15,7 @@ const ROSTER = [
   { id: "mistralai/mistral-large-4-1t-a52b", label: "Mistral Large 4", short: "ML4", provider: "Mistral", via: "NVIDIA", color: "#FB923C" },
   { id: "stepfun-ai/step-5-preview", label: "Step 5 Preview", short: "S5", provider: "StepFun", via: "NVIDIA", color: "#38BDF8" },
 ];
-const CONSENSUS_AGENT = "nvidia/nemotron-3.5-bolt-e4b";
+const CONSENSUS_AGENT = "minimaxai/minimax-m3.1-flash";
 const AGENT_CHAIN = [CONSENSUS_AGENT, "nvidia/nemotron-3-ultra-550b-a55b", "mistralai/mistral-large-4-1t-a52b"];
 const LABEL = Object.fromEntries(ROSTER.map((m) => [m.id, m.label]));
 
@@ -139,7 +139,7 @@ function parseJsonLoose(text) {
         if (depth === 0) {
           try {
             const obj = JSON.parse(cleaned.slice(i, j + 1));
-            if (obj && typeof obj === "object" && ("summaries" in obj || "chains" in obj || "create" in obj)) return obj;
+            if (obj && typeof obj === "object" && ("summaries" in obj || "chains" in obj || "create" in obj || "update" in obj)) return obj;
           } catch (_) {}
           break;
         }
@@ -358,6 +358,9 @@ async function runJob(env, job, priorThreads, onUpdate) {
   onUpdate();
   const system = DEPTH[mode] || DEPTH.chat;
   const src = sourcesBlock(job.sources);
+  // An attachment the composer was given is text the models should read, not a name.
+  const attached = await attachmentText(env, job.attachments);
+  const asked = prompt + (attached ? "\n\n" + attached : "");
 
   await Promise.all(
     job.models.map(async (mid) => {
@@ -369,7 +372,7 @@ async function runJob(env, job, priorThreads, onUpdate) {
       const msgs = [
         { role: "system", content: (SYSTEM_OF[mid] ? SYSTEM_OF[mid] + "\n\n" : "") + system + (src ? "\n\n" + src : "") },
         ...historyMsgs,
-        { role: "user", content: prompt },
+        { role: "user", content: asked },
       ];
       try {
         const text = await callModel(env, mid, msgs, MAX_TOKENS[mode] || 1200, DEADLINE[mode] || 100000);
@@ -410,10 +413,30 @@ async function runJob(env, job, priorThreads, onUpdate) {
     }
     job.consensus_done = true;
   }
+  if ((mode === "research" || mode === "deep") && !job.incognito && !job.reports_done) {
+    await saveReports(env, job);
+    job.reports_done = true;
+  }
   job.stage = "done";
   job.status = "done";
   onUpdate();
-  if (job.save && !job.incognito) await saveSession(env, job);
+  if (job.save && !job.incognito) {
+    await saveSession(env, job);
+    await enqueueSmartGen(env, job);
+  }
+}
+
+async function saveReports(env, job) {
+  const kind = job.mode === "deep" ? "Deep Research" : "Research";
+  const words = String(job.prompt || "").replace(/[^\w\s-]/g, " ").split(/\s+/).filter(Boolean).slice(0, 8).join(" ") || kind;
+  for (const [mid, r] of Object.entries(job.results || {})) {
+    if (r.status !== "done" || !r.text) continue;
+    try {
+      const listed = (job.sources || []).map((s, i) => `${i + 1}. [${s.title || s.url}](${s.url})`).join("\n");
+      const text = r.text.trim() + (listed ? "\n\n## Sources\n\n" + listed : "") + "\n";
+      r.file = await saveFile(env, "generated", `${kind} - ${words} - ${LABEL[mid] || mid}.md`, new TextEncoder().encode(text), LABEL[mid] || mid);
+    } catch (_) {}
+  }
 }
 
 async function saveSession(env, job) {
@@ -481,6 +504,512 @@ async function makeReply(env, body) {
   if (!line) line = selfEssence(text);
   const updated = sanitizeMessages([...raw, { role: "assistant", content: text }]);
   return { ok: true, text, essence: line, line, messages: updated };
+}
+
+// ---------- files: a Worker has no disk, so the library lives in KV ----------
+// One key per file ("file:<source>/<name>") with its size, time, kind and model as KV
+// metadata; listing is a prefix scan, so there is no index to keep in step.
+const FILE_SOURCES = ["uploaded", "generated", "downloaded"];
+const FILE_TEXT_EXT = new Set([
+  ".txt", ".md", ".markdown", ".csv", ".json", ".xml", ".yaml", ".yml", ".html", ".htm", ".py", ".dart", ".js", ".ts",
+  ".css", ".sql", ".log", ".ini", ".toml", ".sh", ".bat", ".ps1", ".c", ".cpp", ".h", ".java", ".go", ".rs",
+]);
+const FILE_KINDS = {
+  image: [".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg"],
+  audio: [".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac"],
+  video: [".mp4", ".webm", ".mov", ".mkv"],
+  pdf: [".pdf"],
+};
+const MIME = {
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
+  ".bmp": "image/bmp", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg",
+  ".m4a": "audio/mp4", ".flac": "audio/flac", ".aac": "audio/aac", ".mp4": "video/mp4", ".webm": "video/webm",
+  ".mov": "video/quicktime", ".mkv": "video/x-matroska", ".pdf": "application/pdf", ".md": "text/markdown; charset=utf-8",
+  ".markdown": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".json": "application/json; charset=utf-8",
+  ".csv": "text/csv; charset=utf-8", ".html": "text/html; charset=utf-8", ".htm": "text/html; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8", ".yaml": "text/yaml; charset=utf-8", ".yml": "text/yaml; charset=utf-8",
+  ".py": "text/plain; charset=utf-8", ".dart": "text/plain; charset=utf-8", ".js": "text/plain; charset=utf-8",
+  ".ts": "text/plain; charset=utf-8", ".css": "text/plain; charset=utf-8", ".sql": "text/plain; charset=utf-8",
+  ".log": "text/plain; charset=utf-8", ".ini": "text/plain; charset=utf-8", ".toml": "text/plain; charset=utf-8",
+  ".sh": "text/plain; charset=utf-8",
+};
+
+function safeName(name) {
+  const base = String(name || "").replace(/\\/g, "/").split("/").pop().trim() || "file";
+  return base.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").slice(0, 120) || "file";
+}
+function extOf(name) {
+  const s = String(name || "");
+  const i = s.lastIndexOf(".");
+  return i > 0 ? s.slice(i).toLowerCase() : "";
+}
+function fileKind(name) {
+  const e = extOf(name);
+  for (const [k, list] of Object.entries(FILE_KINDS)) if (list.includes(e)) return k;
+  return FILE_TEXT_EXT.has(e) ? "text" : "file";
+}
+const mimeFor = (name) => MIME[extOf(name)] || "application/octet-stream";
+
+function b64decode(text) {
+  const bin = atob(String(text || "").replace(/\s+/g, ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function b64encode(bytes) {
+  const CH = 0x8000;
+  let s = "";
+  for (let i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s);
+}
+
+async function uniqueName(env, source, name) {
+  const clean = safeName(name);
+  const dot = clean.lastIndexOf(".");
+  const base = dot > 0 ? clean.slice(0, dot) : clean;
+  const ext = dot > 0 ? clean.slice(dot) : "";
+  let candidate = clean;
+  for (let i = 2; i < 100; i++) {
+    // list() is metadata-only, so checking a name never downloads the file.
+    const found = await env.STATE.list({ prefix: "file:" + source + "/" + candidate, limit: 1 }).catch(() => null);
+    if (!found || !(found.keys || []).some((k) => k.name === "file:" + source + "/" + candidate)) return candidate;
+    candidate = `${base} (${i})${ext}`;
+  }
+  return `${base} (${Date.now().toString(36)})${ext}`;
+}
+
+async function putFile(env, source, name, bytes, model = "") {
+  const clean = safeName(name);
+  const size = bytes.byteLength ?? bytes.length ?? 0;
+  // KV takes an ArrayBuffer, not a view.
+  const value = bytes instanceof Uint8Array ? bytes.slice().buffer : bytes;
+  await env.STATE.put("file:" + source + "/" + clean, value, {
+    metadata: { size, modified: Date.now() / 1000, kind: fileKind(clean), model: String(model || "") },
+  });
+  return clean;
+}
+
+async function saveFile(env, source, name, bytes, model = "") {
+  return putFile(env, source, await uniqueName(env, source, name), bytes, model);
+}
+
+async function listFiles(env) {
+  const out = { uploaded: [], generated: [], downloaded: [] };
+  let cursor;
+  do {
+    const page = await env.STATE.list({ prefix: "file:", cursor });
+    for (const k of page.keys || []) {
+      const rest = k.name.slice(5);
+      const at = rest.indexOf("/");
+      if (at < 0) continue;
+      const source = rest.slice(0, at);
+      if (!out[source]) continue;
+      const name = rest.slice(at + 1);
+      const md = k.metadata || {};
+      out[source].push({
+        name,
+        source,
+        size: md.size || 0,
+        modified: md.modified || 0,
+        kind: md.kind || fileKind(name),
+        url: "/files/" + source + "/" + encodeURIComponent(name),
+        model: md.model || "",
+      });
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  for (const s of FILE_SOURCES) out[s].sort((a, b) => b.modified - a.modified);
+  return out;
+}
+
+async function fileBytes(env, source, name) {
+  if (!FILE_SOURCES.includes(source)) return null;
+  try {
+    return await env.STATE.get("file:" + source + "/" + safeName(name), "arrayBuffer");
+  } catch (_) {
+    return null;
+  }
+}
+
+async function serveFile(env, source, name, request) {
+  const buf = await fileBytes(env, source, name);
+  if (!buf) return new Response("", { status: 404 });
+  const clean = safeName(name);
+  const size = buf.byteLength;
+  const headers = {
+    "Content-Type": mimeFor(clean),
+    "Cache-Control": "private, max-age=3600",
+    "Accept-Ranges": "bytes",
+  };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(request.headers.get("Range") || "").trim());
+  if (m && (m[1] || m[2])) {
+    let start, end;
+    if (!m[1]) {
+      start = Math.max(0, size - Number(m[2]));
+      end = size - 1;
+    } else {
+      start = Number(m[1]);
+      end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+    }
+    if (!(start >= 0) || start > end || start >= size) {
+      return new Response("", { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+    }
+    headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
+    headers["Content-Length"] = String(end - start + 1);
+    return new Response(buf.slice(start, end + 1), { status: 206, headers });
+  }
+  headers["Content-Length"] = String(size);
+  return new Response(buf, { headers });
+}
+
+// The text of attachments for the models, same rule as the Python server: text files
+// are quoted, anything else is named.
+async function attachmentText(env, names) {
+  const parts = [];
+  for (const raw of (names || []).slice(0, 12)) {
+    const ref = String(raw || "");
+    const at = ref.indexOf("/");
+    const source = at >= 0 ? ref.slice(0, at) : "uploaded";
+    const name = at >= 0 ? ref.slice(at + 1) : ref;
+    let decoded = name;
+    try {
+      decoded = decodeURIComponent(name);
+    } catch (_) {}
+    const buf = await fileBytes(env, source, decoded);
+    if (!buf) continue;
+    if (fileKind(decoded) === "text") {
+      parts.push(`--- ${decoded} ---\n${new TextDecoder().decode(buf).slice(0, 6000)}`);
+      continue;
+    }
+    parts.push(`--- ${decoded} --- (attached; its contents are not text)`);
+  }
+  return parts.length ? "Attached files:\n\n" + parts.join("\n\n") : "";
+}
+
+// ---------- imagine: pictures from words ----------
+const IMAGINE_KEY = "imagine";
+const IMAGINE_ITEMS = 60;
+const IMAGINE_ORDER = ["Cloudflare", "NVIDIA", "fal"];
+const CF_SIZE = { "9:16": [1152, 2048], "16:9": [2048, 1152], "1:1": [2048, 2048], "3:4": [1536, 2048], "4:3": [2048, 1536] };
+const NV_SIZE = { "9:16": [768, 1344], "16:9": [1344, 768], "1:1": [1024, 1024], "3:4": [896, 1152], "4:3": [1152, 896] };
+const IMAGINE_LABELS = {
+  "@cf/black-forest-labs/flux-2-klein-4b": "FLUX.2 Klein 4B",
+  "@cf/black-forest-labs/flux-2-klein-9b": "FLUX.2 Klein 9B",
+  "@cf/black-forest-labs/flux-2-dev": "FLUX.2 Dev",
+  "@cf/black-forest-labs/flux-1-schnell": "FLUX.1 Schnell",
+  "black-forest-labs/flux.1-dev": "FLUX.1 Dev",
+  "xai/grok-imagine-image/v2.0/text-to-image": "FLUX / Studio 2K",
+};
+const IMAGINE_MODEL = {
+  Cloudflare: "@cf/black-forest-labs/flux-2-klein-4b",
+  NVIDIA: "black-forest-labs/flux.1-dev",
+  fal: "xai/grok-imagine-image/v2.0/text-to-image",
+};
+
+function imagineLabel(model) {
+  const s = String(model || "");
+  const at = s.indexOf(":");
+  const bare = at >= 0 && IMAGINE_ORDER.includes(s.slice(0, at)) ? s.slice(at + 1) : s;
+  return IMAGINE_LABELS[bare] || bare.split("/").pop() || bare || "Picture";
+}
+
+function imagineRow(env, provider) {
+  const want = String(provider || "").toLowerCase();
+  return providers(env).find((p) => p.imagine && p.key && String(p.name || "").toLowerCase() === want) || null;
+}
+
+function imagineModels(env) {
+  const out = [];
+  for (const p of IMAGINE_ORDER) {
+    const row = imagineRow(env, p);
+    if (!row) continue;
+    let ids;
+    if (p === "Cloudflare") {
+      const raw = String(row.extra_model_ids || row.models || IMAGINE_MODEL.Cloudflare);
+      ids = raw.split(",").map((s) => s.trim()).filter(Boolean);
+    } else {
+      ids = [IMAGINE_MODEL[p]];
+    }
+    for (const id of ids) out.push({ id: p + ":" + id, label: imagineLabel(id), provider: p });
+  }
+  return out;
+}
+
+async function loadImagine(env) {
+  let items = [];
+  try {
+    const raw = await env.STATE.get(IMAGINE_KEY);
+    items = raw ? JSON.parse(raw) : [];
+  } catch (_) {
+    items = [];
+  }
+  if (!Array.isArray(items)) items = [];
+  // A generation whose request died must not spin "making" forever.
+  let changed = false;
+  const now = Date.now() / 1000;
+  for (const it of items) {
+    if (it && it.status === "making" && now - (it.created || 0) > 300) {
+      it.status = "failed";
+      it.error = "timed out";
+      changed = true;
+    }
+  }
+  if (changed) await env.STATE.put(IMAGINE_KEY, JSON.stringify(items)).catch(() => {});
+  return items;
+}
+
+async function saveImagine(env, items) {
+  const capped = items.slice(0, IMAGINE_ITEMS);
+  await env.STATE.put(IMAGINE_KEY, JSON.stringify(capped));
+  return capped;
+}
+
+async function pictureReferences(env, refs) {
+  const out = [];
+  for (const raw of (refs || []).slice(0, 4)) {
+    const ref = String(raw || "");
+    const at = ref.indexOf("/");
+    const source = at >= 0 ? ref.slice(0, at) : "uploaded";
+    let name = at >= 0 ? ref.slice(at + 1) : ref;
+    try {
+      name = decodeURIComponent(name);
+    } catch (_) {}
+    const buf = await fileBytes(env, source, name);
+    // The provider wants small reference pictures; anything large is left out
+    // rather than failing the whole generation.
+    if (!buf || buf.byteLength > 1500000) continue;
+    out.push(b64encode(new Uint8Array(buf)));
+  }
+  return out;
+}
+
+async function cfPicture(env, row, item, model, aspect) {
+  const [w, h] = CF_SIZE[aspect] || CF_SIZE["9:16"];
+  const references = await pictureReferences(env, item.references);
+  const init = {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Key " + String(row.key).trim() },
+    body: JSON.stringify({ model, prompt: item.text, width: w, height: h, seed: Math.floor(Math.random() * 2 ** 31), references }),
+    signal: AbortSignal.timeout(180000),
+  };
+  // Cloudflare refuses a Worker fetching another Worker on the same workers.dev zone
+  // (error 1042), so the picture proxy is called over a service binding when present.
+  const r = env.IMAGINE ? await env.IMAGINE.fetch("https://imagine/", init) : await fetch(row.url, init);
+  if (!r.ok) throw new Error(r.status + " " + (await r.text()).slice(0, 120));
+  const type = r.headers.get("Content-Type") || "";
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  if (!bytes.length) throw new Error("empty picture");
+  return { bytes, ext: type.includes("jpeg") ? ".jpg" : ".png", width: w, height: h, remote: "" };
+}
+
+async function nvPicture(env, row, item, model, aspect) {
+  const [w, h] = NV_SIZE[aspect] || NV_SIZE["9:16"];
+  const r = await fetch("https://ai.api.nvidia.com/v1/genai/" + model, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: "Bearer " + String(row.key).trim(),
+    },
+    body: JSON.stringify({
+      prompt: item.text,
+      mode: "base",
+      cfg_scale: 3.5,
+      width: w,
+      height: h,
+      seed: Math.floor(Math.random() * 2 ** 31),
+      steps: 50,
+    }),
+    signal: AbortSignal.timeout(180000),
+  });
+  if (!r.ok) throw new Error(r.status + " " + (await r.text()).slice(0, 120));
+  const j = await r.json();
+  const art = (j.artifacts || [{}])[0];
+  if (art.finishReason && art.finishReason !== "SUCCESS") throw new Error(String(art.finishReason));
+  if (!art.base64) throw new Error("no picture");
+  return { bytes: b64decode(art.base64), ext: ".jpg", width: w, height: h, remote: "" };
+}
+
+async function falPictures(env, row, item, model, aspect, n) {
+  const key = String(row.key).trim();
+  const call = async (method, url, body) => {
+    const r = await fetch(url, {
+      method,
+      headers: { Authorization: "Key " + key, "Content-Type": "application/json", Accept: "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0, 120));
+    return r.json();
+  };
+  const job = await call("POST", "https://queue.fal.run/" + model, {
+    prompt: item.text,
+    num_images: n,
+    resolution: "2k",
+    quality: "medium",
+    aspect_ratio: aspect,
+    output_format: "png",
+  });
+  const statusUrl = job.status_url || `https://queue.fal.run/${model}/requests/${job.request_id}/status`;
+  const resultUrl = job.response_url || `https://queue.fal.run/${model}/requests/${job.request_id}`;
+  const giveUp = Date.now() + 150000;
+  for (;;) {
+    await new Promise((res) => setTimeout(res, 2000));
+    const st = await call("GET", statusUrl);
+    if (st.status === "COMPLETED") break;
+    if (st.status === "FAILED" || st.status === "ERROR" || Date.now() > giveUp) throw new Error(st.status || "timeout");
+  }
+  const out = await call("GET", resultUrl);
+  const got = [];
+  for (const im of out.images || []) {
+    if (!im || !im.url) continue;
+    try {
+      const r = await fetch(im.url, { signal: AbortSignal.timeout(120000) });
+      if (!r.ok) continue;
+      got.push({
+        bytes: new Uint8Array(await r.arrayBuffer()),
+        ext: extOf(String(im.url).split("?")[0]) || ".png",
+        width: im.width || 0,
+        height: im.height || 0,
+        remote: im.url,
+      });
+    } catch (_) {}
+  }
+  return got;
+}
+
+async function runImagine(env, item) {
+  const wanted = String(item.model || "");
+  const order = wanted ? [wanted] : [];
+  for (const p of IMAGINE_ORDER) if (!wanted.startsWith(p + ":")) order.push(p + ":");
+  const n = Math.max(1, Math.min(Number(item.count) || 4, 8));
+  const aspect = item.aspect || "9:16";
+  let last = "";
+  for (const choice of order) {
+    const at = choice.indexOf(":");
+    const provider = at >= 0 ? choice.slice(0, at) : choice;
+    const model = at >= 0 ? choice.slice(at + 1) : "";
+    const row = imagineRow(env, provider);
+    if (!row) continue;
+    try {
+      let found = [];
+      if (provider === "Cloudflare") {
+        const id = model || IMAGINE_MODEL.Cloudflare;
+        const settled = await Promise.allSettled(Array.from({ length: n }, () => cfPicture(env, row, item, id, aspect)));
+        found = settled.filter((r) => r.status === "fulfilled").map((r) => r.value);
+        if (found.length) item.model = "Cloudflare:" + id;
+      } else if (provider === "NVIDIA") {
+        const id = model || IMAGINE_MODEL.NVIDIA;
+        const settled = await Promise.allSettled(Array.from({ length: n }, () => nvPicture(env, row, item, id, aspect)));
+        found = settled.filter((r) => r.status === "fulfilled").map((r) => r.value);
+        if (found.length) item.model = "NVIDIA:" + id;
+      } else {
+        const id = model || IMAGINE_MODEL.fal;
+        found = await falPictures(env, row, item, id, aspect, n);
+        if (found.length) item.model = "fal:" + id;
+      }
+      if (found.length) return found;
+      last = provider + ": no picture";
+    } catch (e) {
+      last = provider + ": " + String((e && e.message) || e).slice(0, 120);
+    }
+  }
+  throw new Error(last || "no provider");
+}
+
+// ---------- Smart Gen: cards the conversation already contains ----------
+const SMARTGEN_KEY = "smartgen";
+const SMARTGEN_QUEUE = "sg:queue";
+const SMARTGEN_KEPT = 100;
+const SMARTGEN_PROMPT = `Smart Gen holds projects, tasks, reminders, memories, and artifacts.
+Creates the item when the conversation already contains it, unless that item exists for the same project, type, and model. A timed reminder also lands on the calendar.
+When ongoing conversation modifies facts/dates of an existing task or project, Smart Gen automatically updates existing records rather than duplicating.
+Artifacts, reminders, tasks, projects, and memories can be bidirectionally attached and embedded in any combination.`;
+const SMARTGEN_FORMAT = `Reply with JSON only, in this shape, so the app can file it:
+{"create": [{"type": "project | task | reminder | memory | artifact", "title": "...", "content": "...", "due": "date and time, or empty", "project": "..."}],
+ "update": [{"id": "an existing item's id", "title": "...", "content": "...", "due": "..."}]}
+The existing items are listed with their ids. Empty lists when the conversation contains no item.`;
+
+async function loadSmartGen(env) {
+  try {
+    const raw = await env.STATE.get(SMARTGEN_KEY);
+    const cards = raw ? JSON.parse(raw) : [];
+    return Array.isArray(cards) ? cards : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+async function enqueueSmartGen(env, job) {
+  try {
+    const answers = {};
+    for (const [m, r] of Object.entries(job.results || {})) {
+      if (r.status === "done" && r.text) answers[m] = String(r.text).slice(0, AGENT_CHARS);
+    }
+    if (!Object.keys(answers).length) return;
+    const raw = await env.STATE.get(SMARTGEN_QUEUE);
+    const q = raw ? JSON.parse(raw) : [];
+    q.push({ job: job.id, prompt: job.prompt, mode: job.mode, answers, created: Date.now() / 1000 });
+    await env.STATE.put(SMARTGEN_QUEUE, JSON.stringify(q.slice(-20)));
+  } catch (_) {}
+}
+
+async function runSmartGen(env, entry) {
+  const cards = await loadSmartGen(env);
+  const said = Object.entries(entry.answers || {})
+    .map(([m, t]) => `${LABEL[m] || m}:\n${t}`)
+    .join("\n\n");
+  const have = cards
+    .slice(0, SMARTGEN_KEPT)
+    .map((c) => `- ${c.id}: ${c.type || "card"} | ${c.project || ""} | ${c.title || ""}`)
+    .join("\n");
+  const user = `Existing items:\n${have || "(none)"}\n\nUser's message:\n${entry.prompt || ""}\n\nResponses:\n\n${said}`;
+  const msgs = [
+    { role: "system", content: SMARTGEN_PROMPT + "\n\n" + SMARTGEN_FORMAT },
+    { role: "user", content: user },
+  ];
+  for (const agent of AGENT_CHAIN) {
+    try {
+      const text = await callModel(env, agent, msgs, AGENT_TOKENS, AGENT_TIMEOUT);
+      const out = parseJsonLoose(text);
+      const stamp = Date.now().toString(36);
+      let changed = false;
+      (out.create || []).forEach((it, i) => {
+        const title = String((it && it.title) || "").trim();
+        if (!title) return;
+        const type = String((it && it.type) || "task").trim().toLowerCase() || "task";
+        // The app's board has fixed columns; every extracted type maps to one.
+        const list = type === "reminder" ? "Reminders" : type === "project" ? "Projects" : "Medium";
+        cards.unshift({
+          id: `sg_${String(entry.job || "").slice(0, 8)}_${stamp}_${i}`,
+          session_id: entry.job,
+          type,
+          list,
+          title,
+          content: String((it && it.content) || "").trim(),
+          due: String((it && it.due) || "").trim(),
+          project: String((it && it.project) || "").trim(),
+          prompt: entry.prompt || "",
+          mode: entry.mode || "chat",
+          created: Date.now() / 1000,
+          done: false,
+        });
+        changed = true;
+      });
+      for (const it of out.update || []) {
+        const hit = cards.find((c) => c.id === (it && it.id));
+        if (!hit) continue;
+        for (const k of ["title", "content", "due"]) {
+          if (String((it && it[k]) || "").trim()) hit[k] = String(it[k]).trim();
+        }
+        changed = true;
+      }
+      if (changed) await env.STATE.put(SMARTGEN_KEY, JSON.stringify(cards.slice(0, SMARTGEN_KEPT)));
+      return;
+    } catch (_) {
+      // try the next judge
+    }
+  }
 }
 
 // ---------- helpers ----------
@@ -577,8 +1106,23 @@ export default {
     if (path === "/api/store") return json({ bypass: false });
     if (path === "/api/history") return json({ sessions: await loadHistory(env) });
     if (path === "/api/smartgen") {
-      const raw = await env.STATE.get("smartgen");
-      return json({ cards: raw ? JSON.parse(raw) : [] });
+      let cards = await loadSmartGen(env);
+      // The app calls this right after a job, so one queued conversation is
+      // extracted here; a Worker cannot work after the response is sent.
+      let queue = [];
+      try {
+        const raw = await env.STATE.get(SMARTGEN_QUEUE);
+        queue = raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        queue = [];
+      }
+      if (Array.isArray(queue) && queue.length) {
+        const entry = queue.shift();
+        await env.STATE.put(SMARTGEN_QUEUE, JSON.stringify(queue)).catch(() => {});
+        await runSmartGen(env, entry).catch(() => {});
+        cards = await loadSmartGen(env);
+      }
+      return json({ cards });
     }
     if (path === "/api/jobs") return json([]);
 
@@ -783,12 +1327,165 @@ export default {
       }
     }
 
-    if (path === "/api/files") return json({ uploaded: [], generated: [], downloaded: [] });
-    if (path === "/api/files/thumb") return new Response("", { status: 404 });
-    if (path.startsWith("/api/files/")) return json({ ok: true });
-    if (path === "/api/imagine") {
-      if (request.method === "POST") return json({ ok: true, items: [] });
-      return json({ items: [], models: [] });
+    // ---- files: upload, generated notes, downloads, listing, serving ----
+    if (path === "/api/files" && request.method === "GET") return json(await listFiles(env));
+
+    if (path === "/api/files/thumb" && request.method === "GET") {
+      const source = url.searchParams.get("source") || "";
+      const name = safeName(url.searchParams.get("name") || "");
+      if (!FILE_SOURCES.includes(source) || fileKind(name) !== "image") return new Response("", { status: 404 });
+      const buf = await fileBytes(env, source, name);
+      if (!buf) return new Response("", { status: 404 });
+      return new Response(buf, { headers: { "Content-Type": mimeFor(name), "Cache-Control": "private, max-age=3600" } });
+    }
+
+    if (path === "/api/files/upload" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      try {
+        const bytes = b64decode(body.b64 || "");
+        if (!bytes.length) return json({ error: "empty" }, 400);
+        const name = await saveFile(env, "uploaded", body.name || "file", bytes, "");
+        return json({ name });
+      } catch (e) {
+        return json({ error: String((e && e.message) || e).slice(0, 120) }, 500);
+      }
+    }
+
+    if (path === "/api/files/generated" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      try {
+        const bytes = new TextEncoder().encode(String(body.text || ""));
+        const name = await saveFile(env, "generated", body.name || "note.md", bytes, String(body.model || ""));
+        return json({ name });
+      } catch (e) {
+        return json({ error: String((e && e.message) || e).slice(0, 120) }, 500);
+      }
+    }
+
+    if (path === "/api/files/save" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      try {
+        const bytes = b64decode(body.b64 || "");
+        const wanted = safeName(body.name || "document.docx");
+        const replace = safeName(body.replace || "");
+        let name = "";
+        if (replace && extOf(replace) === extOf(wanted) && (await fileBytes(env, "generated", replace))) name = replace;
+        if (!name) name = await saveFile(env, "generated", wanted, bytes, String(body.model || "Documents"));
+        else await putFile(env, "generated", name, bytes, String(body.model || "Documents"));
+        return json({ name });
+      } catch (e) {
+        return json({ error: String((e && e.message) || e).slice(0, 120) }, 500);
+      }
+    }
+
+    if (path === "/api/files/download" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const target = String(body.url || "");
+      if (!/^https?:\/\//i.test(target)) return json({ error: "bad url" }, 400);
+      try {
+        const r = await fetch(target, {
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; Collider/1.0)" },
+          signal: AbortSignal.timeout(60000),
+        });
+        if (!r.ok) return json({ error: "HTTP " + r.status }, 502);
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        let name = "";
+        const disp = r.headers.get("Content-Disposition") || "";
+        const m = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disp);
+        if (m) {
+          try {
+            name = decodeURIComponent(m[1]);
+          } catch (_) {
+            name = m[1];
+          }
+        }
+        if (!name) {
+          try {
+            const pathname = new URL(r.url || target).pathname;
+            name = decodeURIComponent(pathname.split("/").filter(Boolean).pop() || "");
+          } catch (_) {}
+        }
+        const saved = await saveFile(env, "downloaded", name || "download", bytes, "");
+        return json({ name: saved });
+      } catch (e) {
+        return json({ error: String((e && e.message) || e).slice(0, 120) }, 502);
+      }
+    }
+
+    // A Worker has no desktop to open a file on, and no browser to print with.
+    if (path === "/api/files/openwith") return json({ ok: false }, 404);
+    if (path === "/api/files/pdf") return json({ error: "pdf" }, 500);
+    if (path.startsWith("/api/files/")) return json({ error: "unknown" }, 404);
+
+    // ---- imagine ----
+    if (path === "/api/imagine" && request.method === "GET") {
+      return json({ items: await loadImagine(env), models: imagineModels(env) });
+    }
+    if (path === "/api/imagine" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const text = String(body.text || "").trim();
+      if (!text) return json({ error: "no words" }, 400);
+      const before = await loadImagine(env);
+      if (body.replace) {
+        const at = before.findIndex((i) => i.id === body.replace);
+        if (at >= 0) before.splice(at, 1);
+      }
+      const item = {
+        id: crypto.randomUUID().replace(/-/g, "").slice(0, 12),
+        kind: "image",
+        text,
+        status: "making",
+        created: Date.now() / 1000,
+        from: body.from || null,
+        media: [],
+        model: String(body.model || ""),
+        label: "",
+        references: (body.references || []).slice(0, 4).map((r) => String(r)),
+        aspect: String(body.aspect || ""),
+        count: Number(body.count) || 0,
+      };
+      try {
+        const found = await runImagine(env, item);
+        const stem = text.replace(/[^\w\- ]/g, "").slice(0, 48).trim() || "Picture";
+        const media = [];
+        for (let i = 0; i < found.length; i++) {
+          const f = found[i];
+          const name = await saveFile(env, "generated", `${stem}${i ? " " + (i + 1) : ""}${f.ext}`, f.bytes, imagineLabel(item.model));
+          media.push({
+            name,
+            url: "/files/generated/" + encodeURIComponent(name),
+            remote: f.remote || "",
+            kind: "image",
+            width: f.width || 0,
+            height: f.height || 0,
+          });
+        }
+        item.status = "done";
+        item.media = media;
+        item.label = imagineLabel(item.model);
+      } catch (e) {
+        item.status = "failed";
+        item.error = String((e && e.message) || e).slice(0, 160);
+      }
+      try {
+        const fresh = await loadImagine(env);
+        await saveImagine(env, [item, ...fresh.filter((i) => i.id !== item.id)]);
+      } catch (_) {}
+      return json(item);
+    }
+
+    // ---- files served under their own path ----
+    if (path.startsWith("/files/")) {
+      const bits = path.slice(7).split("/");
+      let source = "",
+        name = "";
+      try {
+        source = decodeURIComponent(bits.shift() || "");
+        name = decodeURIComponent(bits.join("/") || "");
+      } catch (_) {
+        return new Response("", { status: 400 });
+      }
+      return serveFile(env, source, name, request);
     }
 
     if (path === "/api/page") {

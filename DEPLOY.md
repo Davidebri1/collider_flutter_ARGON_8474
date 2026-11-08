@@ -60,6 +60,7 @@ npx -y wrangler@4 deploy
 | State | KV `STATE` (`ef855140e2154c7b91fd21bfc34f78f0`) |
 | Provider keys | secret `PROVIDERS_JSON` |
 | Access key | secret `APP_KEY` |
+| Pictures | service binding `IMAGINE` → `collider-imagine` |
 
 Routes ported from `tools/collider_server.py`: `/api/models`, `/api/themes`, `/api/history`,
 `/api/store`, `/api/ask`, `/api/stream/<id>`, `/api/job/<id>`, `/api/reply`,
@@ -85,24 +86,34 @@ replied before being listed; `worker/roster_probe.json` is that probe. Ten model
 MiniMax M3.1 Flash, Mistral Large 4, Step 5 Preview). The consensus judge is
 `nvidia/nemotron-3.5-bolt-e4b`, with Ultra and Mistral Large 4 as fallbacks.
 
-### What the Worker cannot do
+### Files, pictures, Smart Gen
 
-- `/api/imagine` returns empty `items` and `models`: the image generator spans Cloudflare
-  Workers AI, NVIDIA and fal (`tools/collider_imagine.py`) and was not ported. Discover still
-  lists its catalog; generation itself is absent.
-- `/api/files*` returns empty lists: a Worker has no disk. Uploads, generated files and the
-  Files library need object storage.
-- `/api/transcribe` is wired to the speech provider but has not been exercised with real audio.
-- Smart Gen's autonomous extraction (`_smartgen_agent` in `tools/collider_server.py`) was not
-  ported: `/api/smartgen` returns stored cards, and nothing writes conversation-derived ones.
-  The Smart Gen tab still works from its local board and its seeded cards.
+- **Files** live in KV, one key per file (`file:<source>/<name>`), with size, mtime, kind and
+  model in KV metadata. Listing is a prefix scan, Range requests work, and `thumb` returns the
+  original bytes for images and 404 for everything else (the app draws its own coloured tile).
+  Sources are `uploaded`, `generated` and `downloaded`.
+- **Pictures** (`/api/imagine`) go Cloudflare Workers AI first, then NVIDIA, then fal (queued and
+  polled). Cloudflare is reached through the `IMAGINE` service binding: Worker-to-Worker fetch on
+  the same `workers.dev` zone is refused with error 1042, so `wrangler.toml` binds
+  `collider-imagine` instead of calling it by hostname.
+- **Smart Gen** extraction runs inside the `/api/smartgen` GET. The client calls that route after
+  each job; a Worker cannot work once the response is sent, so one queued conversation is
+  processed per call and the cards are returned in the same response.
+- **Research and deep jobs** save every answer as `Generated/<Kind> - <words> - <label>.md`.
+- **Attachments** are resolved to their uploaded text (6000 characters each) and appended to the
+  prompt before the job runs.
+- **Transcription** is wired to the speech provider and returns the spoken text.
+
+Still absent: `pdf` export (`/api/files/pdf` answers 500) and `openwith` (404 — a Worker has no
+desktop). The current client calls neither.
 
 ### Data
 
 - `data/collider_config.json` holds the live provider keys and the port. It is git-ignored and
   never leaves this machine; the Worker gets the same rows through the `PROVIDERS_JSON` secret.
 - History and job snapshots live in KV (`history`, `job:<id>`, `reply:<id>`), behind the same
-  origin, capped at 200 sessions.
+  origin. One history value is capped at 12 MiB of exact UTF-8 bytes, newest first; a single
+  session larger than that keeps its answers and drops `messages`.
 
 ## Notes for a reviewer
 
