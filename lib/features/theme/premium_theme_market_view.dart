@@ -95,6 +95,18 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
   int _track = 0;
   bool _buying = false;
 
+  /// The pack whose unlock is being celebrated, and when to clear it.
+  String? _celebrating;
+  Timer? _celebrateTimer;
+
+  void _celebrate(String id) {
+    _celebrateTimer?.cancel();
+    setState(() => _celebrating = id);
+    _celebrateTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _celebrating = null);
+    });
+  }
+
   /// One carousel, one rebuild path: the drag offset and the settle animation drive a
   /// single AnimatedBuilder around the card strip instead of a screen-wide setState per
   /// frame, and each card's body is built once per catalog/selection and reused.
@@ -128,6 +140,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
     ThemeCloud.instance.removeListener(_reload);
     ThemePackStore.instance.removeListener(_storeChanged);
     _search?.cancel();
+    _celebrateTimer?.cancel();
     _move.dispose();
     _dragPos.dispose();
     _cardCache.clear();
@@ -517,7 +530,40 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
                   Padding(
                     padding:
                         EdgeInsets.only(bottom: size.height < 640 ? 58 : 72),
-                    child: Center(child: _apply(t)),
+                    child: Center(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.center,
+                        children: [
+                          // Locked → bought is a state change, so it fades and
+                          // scales into the Apply button instead of snapping.
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 420),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, anim) {
+                              final curve = CurvedAnimation(
+                                  parent: anim, curve: Curves.easeOutBack);
+                              return FadeTransition(
+                                opacity: anim,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(begin: 0.9, end: 1)
+                                      .animate(curve),
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: KeyedSubtree(
+                              key: ValueKey('${t.id}-'
+                                  '${ThemePackStore.instance.isUnlocked(t.id)}'),
+                              child: _apply(t),
+                            ),
+                          ),
+                          if (_celebrating == t.id)
+                            const IgnorePointer(child: _UnlockBurst()),
+                        ],
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -763,6 +809,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
     final store = ThemePackStore.instance;
     final price = store.priceFor(t);
     final isLocked = price != null && !store.isUnlocked(t.id);
+    final isFree = ThemePackStore.isFree(price);
 
     if (isLocked) {
       final isCurrentlyPreviewed = widget.currentTheme.id == t.id;
@@ -816,10 +863,15 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
               final outcome = await store.buy(t);
               if (!mounted) return;
               setState(() => _buying = false);
+              // Claimed is not applied: the pack turns into "Apply Theme" in
+              // place, so the unlock stays visible instead of the market
+              // vanishing under the animation.
+              if (outcome == PurchaseOutcome.purchased && mounted) {
+                _celebrate(t.id);
+                return;
+              }
               await PurchaseNotice.show(context, outcome,
                   bypassed: store.bypass);
-              if (outcome == PurchaseOutcome.purchased && mounted)
-                widget.onApplyTheme(t);
             },
             child: AnimatedContainer(
               duration: VMotion.fast,
@@ -839,10 +891,14 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.lock_outline_rounded,
-                              size: 15, color: Colors.white),
+                          Icon(
+                              isFree
+                                  ? Icons.redeem_rounded
+                                  : Icons.lock_outline_rounded,
+                              size: 15,
+                              color: Colors.white),
                           const SizedBox(width: 6),
-                          Text('Unlock $price',
+                          Text(isFree ? 'Get' : 'Unlock $price',
                               style: VType.callout(
                                   color: Colors.white,
                                   weight: FontWeight.w600)),
@@ -1168,6 +1224,107 @@ class _SearchBarState extends State<_SearchBar> {
           }
         },
       ),
+    );
+  }
+}
+
+/// The moment a pack becomes yours: a ring opens out of the button and a
+/// "Unlocked" badge lifts and fades, once, over 1.2 s.
+class _UnlockBurst extends StatefulWidget {
+  const _UnlockBurst();
+
+  @override
+  State<_UnlockBurst> createState() => _UnlockBurstState();
+}
+
+class _UnlockBurstState extends State<_UnlockBurst>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = _c.value;
+        final ring = Curves.easeOutCubic.transform((t / 0.62).clamp(0.0, 1.0));
+        final lift = Curves.easeOutCubic.transform((t / 0.5).clamp(0.0, 1.0));
+        final pop = Curves.easeOutBack.transform((t / 0.3).clamp(0.0, 1.0));
+        final fade = 1 - Curves.easeIn.transform(((t - 0.55) / 0.45).clamp(0.0, 1.0));
+        return SizedBox(
+          width: 260,
+          height: 38,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              // The ring that opens out of the pills.
+              Opacity(
+                opacity: (fade * 0.85).clamp(0.0, 1.0),
+                child: Transform.scale(
+                  scale: 0.5 + ring * 3.2,
+                  child: Container(
+                    width: 44,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: VColors.accentBlue.withValues(alpha: 0.9),
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // The badge with the word.
+              Opacity(
+                opacity: fade,
+                child: Transform.translate(
+                  offset: Offset(0, -26 * lift),
+                  child: Transform.scale(
+                    scale: 0.55 + pop * 0.45,
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: VColors.accentBlue,
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: [
+                          BoxShadow(
+                            color: VColors.accentBlue.withValues(alpha: 0.45),
+                            blurRadius: 18,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.lock_open_rounded,
+                              size: 15, color: Colors.white),
+                          const SizedBox(width: 6),
+                          Text('Unlocked',
+                              style: VType.callout(
+                                  color: Colors.white, weight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

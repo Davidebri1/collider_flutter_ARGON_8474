@@ -76,6 +76,15 @@ class ThemePackStore extends ChangeNotifier {
   /// The store's local price when it has answered, otherwise the catalog's.
   String? priceFor(WallpaperTheme t) => _products[productIdFor(t)]?.price ?? t.priceLabel;
 
+  /// A pack priced at zero is claimed, not bought: no store, no payment sheet.
+  static bool isFree(String? price) {
+    if (price == null) return false;
+    final digits = price.replaceAll(RegExp(r'[^0-9.]'), '');
+    if (digits.isEmpty) return false;
+    final value = double.tryParse(digits);
+    return value != null && value == 0;
+  }
+
   /// Asks the store for the local prices of these packs.
   Future<void> loadPrices(Iterable<WallpaperTheme> packs) async {
     await init();
@@ -95,6 +104,10 @@ class ThemePackStore extends ChangeNotifier {
   Future<PurchaseOutcome> buy(WallpaperTheme t) async {
     await init();
     if (isUnlocked(t.id)) return PurchaseOutcome.purchased;
+    if (isFree(priceFor(t))) {
+      await _unlock(t.id);
+      return PurchaseOutcome.purchased;
+    }
     if (_bypass) {
       await _unlock(t.id);
       return PurchaseOutcome.purchased;
