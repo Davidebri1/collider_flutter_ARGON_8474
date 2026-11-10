@@ -618,7 +618,7 @@ class _PreviewState extends State<_Preview> {
     _ctrl.clear();
     final turn = _Turn(text);
     setState(() => _turns.add(turn));
-    final mode = AskMode.values.firstWhere((m) => m.wire == job.mode, orElse: () => AskMode.chat);
+    final mode = MessageMode.values.firstWhere((m) => m.wire == job.mode, orElse: () => MessageMode.standard);
     for (final e in job.results.entries) {
       if (e.value.status != 'done') continue;
       final mid = e.key;

@@ -1,17 +1,23 @@
-// Music player state. Made by Claude.
+﻿// Music player state. Made by Claude.
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import '../../models/theme_def.dart';
 import 'audio_engine_stub.dart' if (dart.library.js_interop) 'audio_engine_web.dart';
 
-// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
-enum PlaybackMode {
-  shuffle('Shuffle'),
-  shuffleOnce('Shuffle Once'),
-  loop('Loop Queue'),
-  loopOnce('Repeat Track');
+// E.D. â€” Collider â€” Signed: Gemini 4 Argon (2026-10-27)
+
+/// How the queue behaves when a track ends. Repeat off = stop after the last
+/// track. Repeat all = wrap around forever. Repeat one = play the same track
+/// again. Shuffle is a separate flag so the two controls stay independent,
+/// like a standard music player.
+enum RepeatKind {
+  off('Repeat Off'),
+  all('Repeat Queue'),
+  one('Repeat Track');
 
   final String label;
-  const PlaybackMode(this.label);
+  const RepeatKind(this.label);
 }
 
 class MusicTrack {
@@ -42,7 +48,7 @@ class MusicTrack {
 
 class MusicPlayer extends ChangeNotifier {
   MusicPlayer._() {
-    _engine.onEnded = next;
+    _engine.onEnded = _onEnded;
     _engine.onBlocked = () {
       playing = false;
       notifyListeners();
@@ -76,12 +82,49 @@ class MusicPlayer extends ChangeNotifier {
   int? index; // null = nothing loaded, widget hidden
   bool playing = false;
   bool muted = false;
-  PlaybackMode playbackMode = PlaybackMode.loop;
+  double volume = 1.0; // 0..1, master volume; mute is on top of this
 
-  void cyclePlaybackMode() {
-    final vals = PlaybackMode.values;
-    playbackMode = vals[(vals.indexOf(playbackMode) + 1) % vals.length];
+  /// Shuffle: on = random advance (next/previous and auto-advance).
+  bool shuffle = false;
+
+  /// Shuffle Once: play every track once in random order, then stop. When the
+  /// pass is exhausted it stops (repeat off) or starts a fresh pass (repeat all).
+  bool shuffleOnce = false;
+
+  RepeatKind repeat = RepeatKind.off;
+
+  /// Files already played in the current shuffle-once pass.
+  final Set<String> _playedPass = {};
+
+  bool get _shuffling => shuffle || shuffleOnce;
+
+  void setShuffle(bool on) {
+    shuffle = on;
+    if (shuffle) shuffleOnce = false;
+    _playedPass.clear();
     notifyListeners();
+  }
+
+  void setShuffleOnce(bool on) {
+    shuffleOnce = on;
+    if (shuffleOnce) shuffle = false;
+    _playedPass.clear();
+    notifyListeners();
+  }
+
+  void setRepeat(RepeatKind r) {
+    repeat = r;
+    _playedPass.clear();
+    notifyListeners();
+  }
+
+  /// Every enabled track has already played in this shuffle-once pass.
+  bool get _passDone {
+    for (final t in queue) {
+      if (disabledFiles.contains(t.file)) continue;
+      if (!_playedPass.contains(t.file)) return false;
+    }
+    return queue.isNotEmpty;
   }
   double position = 0; // seconds
   double duration = 0; // seconds, 0 until known
@@ -139,38 +182,97 @@ class MusicPlayer extends ChangeNotifier {
 
   void toggleMute() {
     muted = !muted;
-    _engine.setMuted(muted);
+    _applyVolume();
     notifyListeners();
+  }
+
+  void setVolume(double v) {
+    volume = v.clamp(0.0, 1.0);
+    if (volume > 0 && muted) muted = false;
+    _applyVolume();
+    notifyListeners();
+  }
+
+  void _applyVolume() {
+    _engine.setVolume(muted ? 0.0 : volume);
+  }
+
+  /// The next/previous candidate index, honoring shuffle. Returns -1 when the
+  /// queue has nothing left to offer under the current mode (exhausted pass).
+  int _pick({required bool forward}) {
+    if (queue.isEmpty) return -1;
+    if (_shuffling) {
+      final start = index ?? -1;
+      final candidates = <int>[
+        for (int i = 0; i < queue.length; i++)
+          if (!disabledFiles.contains(queue[i].file) && i != start) i
+      ];
+      if (candidates.isEmpty) return start >= 0 && !disabledFiles.contains(queue[start.clamp(0, queue.length - 1)].file) ? start : -1;
+      return candidates[math.Random().nextInt(candidates.length)];
+    }
+    final start = forward ? (index ?? -1) : (index ?? 0);
+    for (int step = 1; step <= queue.length; step++) {
+      final candidate =
+          (start + (forward ? step : -step) + queue.length) % queue.length;
+      if (!disabledFiles.contains(queue[candidate].file)) return candidate;
+    }
+    return -1;
   }
 
   void next() {
     if (queue.isEmpty) return;
-    final start = index ?? -1;
-    for (int step = 1; step <= queue.length; step++) {
-      final candidate = (start + step) % queue.length;
-      if (!disabledFiles.contains(queue[candidate].file)) {
-        play(candidate);
-        return;
-      }
+    final n = _pick(forward: true);
+    if (n < 0) {
+      _engine.stop();
+      playing = false;
+      notifyListeners();
+      return;
     }
-    _engine.stop();
-    playing = false;
-    notifyListeners();
+    play(n);
   }
 
   void previous() {
     if (queue.isEmpty) return;
-    final start = index ?? 1;
-    for (int step = 1; step <= queue.length; step++) {
-      final candidate = (start - step + queue.length) % queue.length;
-      if (!disabledFiles.contains(queue[candidate].file)) {
-        play(candidate);
+    final n = _pick(forward: false);
+    if (n < 0) {
+      _engine.stop();
+      playing = false;
+      notifyListeners();
+      return;
+    }
+    play(n);
+  }
+
+  /// A track ended on its own. This is where shuffle / shuffle once / repeat
+  /// really mean something instead of being just icons.
+  void _onEnded() {
+    position = 0;
+    if (repeat == RepeatKind.one) {
+      play(index ?? 0);
+      return;
+    }
+    final cur = current;
+    if (cur != null) _playedPass.add(cur.file);
+    // A shuffle-once pass is over when every enabled track has played. With
+    // repeat-all a new pass starts; otherwise the queue ends there.
+    if (shuffleOnce && _passDone) {
+      if (repeat == RepeatKind.all) {
+        _playedPass.clear();
+      } else {
+        _engine.stop();
+        playing = false;
+        notifyListeners();
         return;
       }
     }
-    _engine.stop();
-    playing = false;
-    notifyListeners();
+    final n = _pick(forward: true);
+    if (n < 0) {
+      _engine.stop();
+      playing = false;
+      notifyListeners();
+      return;
+    }
+    play(n);
   }
 
   /// Moves to a point in the track, 0 to 1.
@@ -193,3 +295,4 @@ class MusicPlayer extends ChangeNotifier {
 
 /// Seconds as m:ss.
 String musicTime(double s) => '${s ~/ 60}:${(s.toInt() % 60).toString().padLeft(2, '0')}';
+

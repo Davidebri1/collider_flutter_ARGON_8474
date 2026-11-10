@@ -40,7 +40,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
     with SingleTickerProviderStateMixin {
   String _query = '';
   String _activeTag = 'All Themes';
-  final Set<int> _disabledTracks = {};
+  // (per-track off lives in the music bar, PRD R31)
   List<WallpaperTheme> _shown = const [];
   int _index = 0;
 
@@ -126,7 +126,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
   @override
   void initState() {
     super.initState();
-    PremiumAmbient.playing.value = true;
     ThemeCloud.instance.addListener(_reload);
     ThemeCloud.instance.init();
     ThemePackStore.instance.addListener(_storeChanged);
@@ -250,7 +249,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
     ThemeBlurCache.instance
         .prewarmThemes([_at(i - 2), _at(i - 1), t, _at(i + 1), _at(i + 2)]);
     widget.onPreviewTheme(t);
-    if (PremiumAmbient.playing.value) _playSong(t);
   }
 
   void _dragStartAt(double x) {
@@ -313,21 +311,15 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
     return KeyEventResult.handled;
   }
 
-  void _playSong(WallpaperTheme t) {
+  void _focusTrack(WallpaperTheme t, int i) {
     final p = MusicPlayer.instance;
-    if (t.tracks.isEmpty) {
-      if (p.playing) p.toggle();
+    final samePlaying = p.queueId == t.id && p.index == i && p.playing;
+    setState(() => _track = i);
+    if (samePlaying) {
+      p.toggle();
       return;
     }
-    final i = _track.clamp(0, t.tracks.length - 1);
-    if (p.queueId == t.id && p.index == i && p.playing) return;
     p.play(i, list: MusicPlayer.forTheme(t), id: t.id);
-  }
-
-  void _focusTrack(WallpaperTheme t, int i) {
-    setState(() => _track = i);
-    PremiumAmbient.playing.value = true;
-    _playSong(t);
   }
 
   ValueNotifier<ui.Image?>? _framesFor(int i, WallpaperTheme t) {
@@ -500,21 +492,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
                                   _coverFlow(isMobile, size.width,
                                       coverH: coverH, compactH: compactH),
                                   if (t != null) ...[
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      t.name,
-                                      textAlign: TextAlign.center,
-                                      style: VType.title2(color: Colors.white)
-                                          .copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        shadows: const [
-                                          Shadow(
-                                              color: Color(0x99000000),
-                                              blurRadius: 8,
-                                              offset: Offset(0, 2))
-                                        ],
-                                      ),
-                                    ),
                                     if (t.tracks.isNotEmpty) ...[
                                       const SizedBox(height: 4),
                                       _tracks(t, compactH: true),
@@ -713,6 +690,26 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
               ),
             ),
           ),
+          if (isCurrent)
+            // Title sits ON the artwork, bottom-left, in Fraunces —
+            // like a print on the cover, not a caption under it.
+            Positioned(
+              left: 10,
+              right: 10,
+              bottom: 8,
+              child: IgnorePointer(
+                child: Text(
+                  t.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: VType.title2(color: Colors.white, weight: FontWeight.w600).copyWith(
+                    fontSize: 14.5,
+                    letterSpacing: -0.2,
+                    shadows: const [Shadow(color: Color(0xB3000000), blurRadius: 10, offset: Offset(0, 1))],
+                  ),
+                ),
+              ),
+            ),
           Positioned(
             top: cardH,
             left: 0,
@@ -789,14 +786,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
           return _TrackWheel(
             tracks: t.tracks,
             selected: (mine ? p.index! : _track).clamp(0, t.tracks.length - 1),
-            disabledTracks: _disabledTracks,
-            onToggleTrackEnabled: (i) => setState(() {
-              if (_disabledTracks.contains(i)) {
-                _disabledTracks.remove(i);
-              } else if (_disabledTracks.length < t.tracks.length - 1) {
-                _disabledTracks.add(i);
-              }
-            }),
             onSelect: (i) => _focusTrack(t, i),
             compactH: compactH,
           );
@@ -846,7 +835,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
                         size: 16,
                         color: Colors.white),
                     const SizedBox(width: 6),
-                    Text(isCurrentlyPreviewed ? 'Active' : 'Preview',
+                    Text(isCurrentlyPreviewed ? 'Set' : 'Preview',
                         style: VType.callout(
                             color: Colors.white, weight: FontWeight.w600)),
                   ],
@@ -937,15 +926,11 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
 class _TrackWheel extends StatefulWidget {
   final List<AmbientTrack> tracks;
   final int selected;
-  final Set<int> disabledTracks;
-  final ValueChanged<int> onToggleTrackEnabled;
   final ValueChanged<int> onSelect;
   final bool compactH;
   const _TrackWheel({
     required this.tracks,
     required this.selected,
-    required this.disabledTracks,
-    required this.onToggleTrackEnabled,
     required this.onSelect,
     this.compactH = false,
   });
@@ -1061,26 +1046,10 @@ class _TrackWheelState extends State<_TrackWheel>
   Widget _row(int i, double offset, double pos, TextStyle base) {
     final d = offset.abs().clamp(0.0, 2.5);
     final focus = (1 - d).clamp(0.0, 1.0);
-    final enabled = !widget.disabledTracks.contains(i);
     final isCenter = d < 0.35;
     Widget rowContent = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        GestureDetector(
-          onTap: () => widget.onToggleTrackEnabled(i),
-          child: Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Icon(
-              enabled
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              size: 14,
-              color: enabled
-                  ? (isCenter ? VColors.accentBlue : VColors.textSecondary)
-                  : VColors.textTertiary,
-            ),
-          ),
-        ),
         Flexible(
           child: Text(
             widget.tracks[i].title,
@@ -1088,8 +1057,7 @@ class _TrackWheelState extends State<_TrackWheel>
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: base.copyWith(
-              color: enabled ? Colors.white : VColors.textTertiary,
-              decoration: enabled ? null : TextDecoration.lineThrough,
+              color: Colors.white,
               fontWeight:
                   FontWeight.lerp(FontWeight.w400, FontWeight.w600, focus),
               shadows: const [
@@ -1101,13 +1069,20 @@ class _TrackWheelState extends State<_TrackWheel>
             ),
           ),
         ),
-        if (isCenter) ...[
-          const SizedBox(width: 6),
-          const Icon(Icons.graphic_eq_rounded,
-              size: 14, color: VColors.accentBlue),
-        ],
       ],
     );
+    if (isCenter) {
+      rowContent = DecoratedBox(
+        decoration: BoxDecoration(
+          color: Color.lerp(const Color(0x00FFFFFF), const Color(0x22FFFFFF), focus),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          child: Center(child: rowContent),
+        ),
+      );
+    }
     if (d > 0.04) {
       final sigma = 1.6 * d;
       rowContent = ImageFiltered(

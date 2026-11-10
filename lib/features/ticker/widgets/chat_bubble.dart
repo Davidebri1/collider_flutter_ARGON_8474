@@ -1,6 +1,7 @@
 // E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import '../../../core/vision/vision_kit.dart';
+import '../../../core/theme/specular_border.dart';
 
 /// One message in the ambient chat card.
 ///
@@ -40,22 +41,21 @@ class ChatBubble extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(11, 9, 11, 10),
-                decoration: BoxDecoration(
-                  color: isUser ? const Color(0xE4E7ECF6) : const Color(0x5910141E),
-                  borderRadius: isUser
-                      ? const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: r, bottomRight: tail)
-                      : const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: tail, bottomRight: r),
-                  border: Border.all(
-                    color: isUser ? const Color(0x8CFFFFFF) : const Color(0x26FFFFFF),
-                    width: 0.6,
+              child: CustomPaint(
+                foregroundPainter: const SpecularRimPainter(borderRadius: 16, strokeWidth: 0.6),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(11, 9, 11, 10),
+                  decoration: BoxDecoration(
+                    color: isUser ? const Color(0xE4E7ECF6) : const Color(0x5910141E),
+                    borderRadius: isUser
+                        ? const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: r, bottomRight: tail)
+                        : const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: tail, bottomRight: r),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x1F000000), blurRadius: 16, offset: Offset(0, 7)),
+                    ],
                   ),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x1F000000), blurRadius: 16, offset: Offset(0, 7)),
-                  ],
+                  child: child,
                 ),
-                child: child,
               ),
             ),
             const SizedBox(height: 4),

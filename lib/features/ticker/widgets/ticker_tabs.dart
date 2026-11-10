@@ -61,7 +61,7 @@ class _TickerTabsState extends State<TickerTabs> {
       return SizedBox(
         height: 50,
         child: Center(
-          child: Text('Ask a question to see the responses', style: VType.caption(color: VColors.textTertiary)),
+          child: Text('Send a message to see the responses', style: VType.caption(color: VColors.textTertiary)),
         ),
       );
     }
@@ -146,10 +146,11 @@ class _SummaryTabState extends State<_SummaryTab> {
   String get _rawSummary {
     final item = widget.item;
     if (item.summary.trim().isNotEmpty) return item.summary.trim();
-    if (item.isStreaming) {
-      final live = _liveText;
-      return live.isNotEmpty ? live : 'Receiving…';
-    }
+    // Streaming or settled: the model's last own words are the honest summary.
+    // Never fall back to marketing copy while a real response exists.
+    final live = _liveText;
+    if (live.isNotEmpty) return live;
+    if (item.isStreaming) return 'Receiving…';
     return item.modelDef.desc;
   }
 

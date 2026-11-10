@@ -25,26 +25,28 @@ class ReplyDraft {
   const ReplyDraft(this.done, this.text, this.line, this.messages);
 }
 
-enum AskMode { chat, internet, research, deep }
+/// The kind of message being sent (R48): Standard, Internet, Research, Deep Research.
+/// The word is message, never ask: a message is a statement as often as a question.
+enum MessageMode { standard, internet, research, deep }
 
-extension AskModeX on AskMode {
+extension MessageModeX on MessageMode {
   String get wire => switch (this) {
-        AskMode.chat => 'chat',
-        AskMode.internet => 'internet',
-        AskMode.research => 'research',
-        AskMode.deep => 'deep',
+        MessageMode.standard => 'standard',
+        MessageMode.internet => 'internet',
+        MessageMode.research => 'research',
+        MessageMode.deep => 'deep',
       };
   String get label => switch (this) {
-        AskMode.chat => 'Chat',
-        AskMode.internet => 'Internet',
-        AskMode.research => 'Research',
-        AskMode.deep => 'Deep Research',
+        MessageMode.standard => 'Standard',
+        MessageMode.internet => 'Internet',
+        MessageMode.research => 'Research',
+        MessageMode.deep => 'Deep Research',
       };
   IconData get icon => switch (this) {
-        AskMode.chat => Icons.chat_bubble_outline_rounded,
-        AskMode.internet => Icons.public_rounded,
-        AskMode.research => Icons.article_outlined,
-        AskMode.deep => Icons.auto_stories_outlined,
+        MessageMode.standard => Icons.chat_bubble_outline_rounded,
+        MessageMode.internet => Icons.public_rounded,
+        MessageMode.research => Icons.article_outlined,
+        MessageMode.deep => Icons.auto_stories_outlined,
       };
 }
 
@@ -471,16 +473,16 @@ class ColliderApi {
     }
   }
 
-  Future<String> ask({
+  Future<String> sendMessage({
     required String prompt,
     required List<String> models,
-    required AskMode mode,
+    required MessageMode mode,
     required bool autosave,
     required bool incognito,
     List<String> attachments = const [],
     String? sessionId,
   }) async {
-    final r = await _dio.post('$_base/api/ask', data: {
+    final r = await _dio.post('$_base/api/message', data: {
       'prompt': prompt,
       'attachments': attachments,
       'models': models,
@@ -510,11 +512,11 @@ class ColliderApi {
     }
   }
 
-  /// A reply as the model writes it; the last one has done set. Throws when the model gives no answer.
+  /// A reply as the model writes it; the last one has done set. Throws when the model gives no response.
   Stream<ReplyDraft> replyStream({
     required String model,
     required List<Map<String, String>> messages,
-    required AskMode mode,
+    required MessageMode mode,
     List<String> attachments = const [],
     String? jobId,
   }) async* {
@@ -551,7 +553,7 @@ class ColliderApi {
   Future<({String text, String line, List<Map<String, String>> messages})> reply({
     required String model,
     required List<Map<String, String>> messages,
-    required AskMode mode,
+    required MessageMode mode,
     List<String> attachments = const [],
     String? jobId,
   }) async {

@@ -134,6 +134,10 @@ class _ConversationViewState extends State<ConversationView> {
         _toast('Copied');
       }),
       VMenuItem(Icons.bookmark_border_rounded, 'Save', () => _save(m)),
+      VMenuItem(Icons.edit_rounded, 'Edit', () => setState(() {
+            _reply.text = m.text;
+            _reply.selection = TextSelection.collapsed(offset: m.text.length);
+          })),
       if (canShareText) VMenuItem(Icons.ios_share_rounded, 'Share', () => shareText(m.text)),
     ]);
   }
@@ -217,6 +221,10 @@ class _ConversationViewState extends State<ConversationView> {
               padding: const EdgeInsets.symmetric(vertical: 6),
               itemCount: shown.length + (drafting ? 1 : 0),
               itemBuilder: (_, i) {
+                final isLast = i == shown.length - 1 &&
+                    widget.item.conversation.isNotEmpty &&
+                    widget.item.conversation.last.sender != 'user' &&
+                    !widget.item.isStreaming;
                 if (i == shown.length) {
                   return ChatBubble(
                     isUser: false,
@@ -237,15 +245,35 @@ class _ConversationViewState extends State<ConversationView> {
                   onSecondaryTapDown: (d) => _messageMenu(d.globalPosition, m),
                   child: VPress(
                     onTap: () => widget.onTapMessage?.call(m),
-                    child: ChatBubble(
-                      isUser: isUser,
-                      providerColor: item.modelDef.providerColor,
-                      time: time,
-                      modelLabel: isUser ? 'You' : item.modelDef.label,
-                      maxWidth: isUser ? 236 : 272,
-                      child: isUser
-                          ? Text(m.text, style: VType.body(color: const Color(0xFF0D1220), weight: FontWeight.w500))
-                          : MdText(m.text, style: VType.body(color: VColors.textPrimary)),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: ChatBubble(
+                            isUser: isUser,
+                            providerColor: item.modelDef.providerColor,
+                            time: time,
+                            modelLabel: isUser ? 'You' : item.modelDef.label,
+                            maxWidth: isUser ? 236 : 272,
+                            child: isUser
+                                ? Text(m.text, style: VType.body(color: const Color(0xFF0D1220), weight: FontWeight.w500))
+                                : MdText(m.text, style: VType.body(color: VColors.textPrimary)),
+                          ),
+                        ),
+                        if (isLast && !isUser)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 4, bottom: 2),
+                            child: VCircleButton(
+                              icon: Icons.edit_outlined,
+                              size: 20,
+                              tooltip: 'Edit',
+                              onTap: () => setState(() {
+                                _reply.text = m.text;
+                                _reply.selection = TextSelection.collapsed(offset: m.text.length);
+                              }),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 );

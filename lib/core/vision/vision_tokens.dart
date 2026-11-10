@@ -166,8 +166,16 @@ class VType {
     'sans-serif',
   ];
 
-  static TextStyle _t(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) => TextStyle(
-        fontFamily: '-apple-system',
+  // App-wide type law (user 2026-11-09): Fraunces carries every header,
+  // title and label; a screen-first serif carries running body text. The two
+  // families are loaded once at boot (main.dart, pendingFonts) and resolved
+  // here by role so the whole app stays on one scale.
+  static const String headerFamily = 'Fraunces';
+  static const String bodyFamily = 'Source Serif 4';
+
+  static TextStyle _displayT(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) =>
+      TextStyle(
+        fontFamily: headerFamily,
         fontFamilyFallback: _appleSystemFallback,
         fontSize: size,
         fontWeight: w,
@@ -176,43 +184,53 @@ class VType {
         letterSpacing: spacing,
       );
 
-  /// Hierarchy 1: Hero Display
-  static TextStyle display({Color color = VColors.textPrimary}) => _t(displaySm, FontWeight.w700, color, tight, spacing: -0.3);
+  static TextStyle _t(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) => TextStyle(
+        fontFamily: bodyFamily,
+        fontFamilyFallback: _appleSystemFallback,
+        fontSize: size,
+        fontWeight: w,
+        color: c,
+        height: h,
+        letterSpacing: spacing,
+      );
 
-  /// Hierarchy 2: Primary Window Title
-  static TextStyle title({Color color = VColors.textPrimary}) => _t(xxl, FontWeight.w700, color, tight, spacing: -0.2);
+  /// Hierarchy 1: Hero Display — Fraunces
+  static TextStyle display({Color color = VColors.textPrimary}) => _displayT(displaySm, FontWeight.w700, color, tight, spacing: -0.3);
 
-  /// Hierarchy 3: Section Header
+  /// Hierarchy 2: Primary Window Title — Fraunces
+  static TextStyle title({Color color = VColors.textPrimary}) => _displayT(xxl, FontWeight.w700, color, tight, spacing: -0.2);
+
+  /// Hierarchy 3: Section Header — Fraunces
   static TextStyle title2({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w600}) =>
-      _t(lg, weight, color, normal, spacing: -0.15);
+      _displayT(lg, weight, color, normal, spacing: -0.15);
 
-  /// Hierarchy 4: Row / Model / Card Header
+  /// Hierarchy 4: Row / Model / Card Header — Fraunces (labels read as titles)
   static TextStyle headline({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w600}) =>
-      _t(rowHdr, weight, color, normal, spacing: -0.1);
+      _displayT(rowHdr, weight, color, normal, spacing: -0.1);
 
-  /// Hierarchy 5: Standardized 10pt Message Body & 2-Line Summary
+  /// Hierarchy 5: Standardized 10pt Message Body & 2-Line Summary — body serif
   static TextStyle body({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w400}) =>
       _t(md, weight, color, relaxed, spacing: 0.0);
 
-  /// Hierarchy 5 (Alias): Standardized 10pt Summary (up to 2 lines)
+  /// Hierarchy 5 (Alias): Standardized 10pt Summary (up to 2 lines) — body serif
   static TextStyle summary({Color color = VColors.textSecondary, FontWeight weight = FontWeight.w400}) =>
       _t(md, weight, color, normal, spacing: 0.0);
 
-  /// Hierarchy 5: Interactive Control / Callout (10pt w500)
+  /// Hierarchy 5: Interactive Control / Callout (10pt w500) — Fraunces label
   static TextStyle callout({Color color = VColors.textPrimary, FontWeight weight = FontWeight.w500}) =>
-      _t(sm, weight, color, normal, spacing: -0.05);
+      _displayT(sm, weight, color, normal, spacing: -0.05);
 
-  /// Hierarchy 5: Secondary Body / Footnote (10pt w400)
+  /// Hierarchy 5: Secondary Body / Footnote (10pt w400) — body serif
   static TextStyle footnote({Color color = VColors.textSecondary, FontWeight weight = FontWeight.w400}) =>
       _t(sm, weight, color, normal, spacing: 0.0);
 
-  /// Hierarchy 6: Metadata / Timestamp / Badge (9.5pt w500)
+  /// Hierarchy 6: Metadata / Timestamp / Badge (9.5pt w500) — Fraunces label
   static TextStyle caption({Color color = VColors.textTertiary, FontWeight weight = FontWeight.w500}) =>
-      _t(xs, weight, color, normal, spacing: 0.08);
+      _displayT(xs, weight, color, normal, spacing: 0.08);
 
-  /// Hierarchy 7: Ultra-Compact Ornament / Tabular Micro-Caption (9.0pt w500)
+  /// Hierarchy 7: Ultra-Compact Ornament / Tabular Micro-Caption (9.0pt w500) — Fraunces label
   static TextStyle metaCaption({Color color = VColors.textTertiary, FontWeight weight = FontWeight.w500}) =>
-      _t(xxs, weight, color, tight, spacing: 0.12);
+      _displayT(xxs, weight, color, tight, spacing: 0.12);
 }
 
 /// Overlay sizing law for 9:16 mobile portrait and desktop viewports.

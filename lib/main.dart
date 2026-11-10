@@ -1,7 +1,6 @@
-// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
+﻿// E.D. â€” Collider â€” Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/vision/vision_kit.dart';
@@ -80,7 +79,7 @@ class ColliderApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFF07080B),
         textTheme: ThemeData.dark()
             .textTheme
-            .apply(fontFamily: GoogleFonts.instrumentSans().fontFamily),
+            .apply(fontFamily: VType.bodyFamily),
       ),
       builder: (context, child) => MaterialUiCompatibilityBridge(
           child: DefaultAssetBundle(
@@ -103,7 +102,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   /// Premium market: browsing a card switches [_currentTheme] to it so the live wallpaper
   /// plays that theme's video. While the theme is locked the backdrop renders ambient
-  /// (dimmed/blurred/artifacted) — the tease (R31/R63). The store's preview pane shows the
+  /// (dimmed/blurred/artifacted) â€” the tease (R31/R63). The store's preview pane shows the
   /// clean still. On close/cancel a locked peek is rolled back to [_savedThemeBeforePreview].
 
   final List<String> _selectedModelIds = [
@@ -152,7 +151,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   String _consensusSummary = '';
   bool _isConsensusGenerating = false;
 
-  AskMode _mode = AskMode.chat;
+  MessageMode _mode = MessageMode.standard;
   bool _incognito = false;
   bool _autosave = true;
   bool _busy = false;
@@ -330,11 +329,11 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     await _reloadHistory(restoreLatest: true);
     final qp = Uri.base.queryParameters;
     if (qp['mode'] != null) {
-      _mode = AskMode.values
-          .firstWhere((m) => m.wire == qp['mode'], orElse: () => AskMode.chat);
+      _mode = MessageMode.values
+          .firstWhere((m) => m.wire == qp['mode'], orElse: () => MessageMode.standard);
     }
-    if (qp['ask'] != null && qp['ask']!.trim().isNotEmpty)
-      _onSendPrompt(qp['ask']!);
+    if (qp['message'] != null && qp['message']!.trim().isNotEmpty)
+      _onSendPrompt(qp['message']!);
     if (qp['music'] == '1') {
       _ensureMusicQueue();
     }
@@ -1099,7 +1098,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       ];
     });
     try {
-      final id = await ColliderApi.instance.ask(
+      final id = await ColliderApi.instance.sendMessage(
         prompt: prompt,
         models: models,
         mode: _mode,
@@ -1405,6 +1404,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     final widthCap = (screenWidth * 0.60).clamp(280.0, media ? 520.0 : 460.0);
     final windowMaxWidth =
         isMobile ? widthCap.clamp(280.0, screenWidth - 40.0) : widthCap;
+    // Mobile half-width law (2026-11-09): the tape covers half the scene, the
+    // focus card a bit more — both centered, never edge to edge on a phone.
+    final double tapeWidth =
+        isMobile ? (screenWidth * 0.52).clamp(180.0, 300.0) : windowMaxWidth;
+    final double focusWidth =
+        isMobile ? (screenWidth * 0.62).clamp(240.0, 340.0) : windowMaxWidth;
     final cardMaxHeight = (screenHeight * 0.46).clamp(240.0, 420.0);
 
     final Widget conversation = openItem == null
@@ -1453,54 +1458,76 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             ),
           );
 
-    // Non-button swipe indicator header inside Ticker (swipe left/right to switch categories; no circular button bubbles).
-    // The swipe lives on the header alone, so the response tape below can be panned freely.
-    final cats =
-        ModelCategory.values.where((c) => c != ModelCategory.coding).toList();
+    // The category is two things: a display and a selection. A label. Tap cycles;
+    // swipe still works. No chevrons, no dots, no chrome around a name.
     final Widget categoryHeader = GestureDetector(
       behavior: HitTestBehavior.opaque,
+      onTap: () => _cycleCategory(1),
       onHorizontalDragEnd: (d) {
         final v = d.primaryVelocity ?? 0;
         if (v.abs() > 90) _cycleCategory(v < 0 ? 1 : -1);
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.chevron_left_rounded,
-                size: 15, color: VColors.textTertiary),
-            const SizedBox(width: 8),
-            Text(
-              _categoryLabel(_activeCategory),
-              style: VType.callout(weight: FontWeight.w600),
-            ),
-            const SizedBox(width: 8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final c in cats)
-                  AnimatedContainer(
-                    duration: VMotion.fast,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    width: c == _activeCategory ? 12 : 4,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: c == _activeCategory
-                          ? VColors.textPrimary
-                          : const Color(0x47FFFFFF),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(width: 8),
-            const Icon(Icons.chevron_right_rounded,
-                size: 15, color: VColors.textTertiary),
-          ],
+        padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
+        child: Center(
+          child: Text(
+            _categoryLabel(_activeCategory),
+            style: VType.metaCaption(
+                color: VColors.textTertiary, weight: FontWeight.w600)
+                .copyWith(fontSize: 9.5),
+          ),
         ),
       ),
     );
+
+    // The consensus sits where the prompt used to float: the models' agreement
+    // comes before anything else. A "Consensus" label names the block; when the
+    // server hasn't reported a ratio, the answered tabs count toward it locally.
+    final int consensusTotal = activePills.length;
+    final int consensusAnswered = [
+      for (final t in activePills)
+        if (t.summary.trim().isNotEmpty && t.summary.trim() != t.modelDef.desc) t,
+    ].length;
+    final bool serverRatio =
+        RegExp(r'^\d+\s*/\s*\d+$').hasMatch(_consensusRatio.replaceAll('Consensus', '').trim());
+    final String consensusRatioText = serverRatio
+        ? _consensusRatio
+        : 'Consensus $consensusAnswered/$consensusTotal';
+    final bool consensusVisible = _tickerItems.isNotEmpty &&
+        !media &&
+        (_isConsensusGenerating ||
+            consensusAnswered > 0 ||
+            _consensusSummary.trim().isNotEmpty ||
+            serverRatio);
+    final String consensusSummaryText = _consensusSummary.trim().isNotEmpty
+        ? _consensusSummary
+        : consensusTotal == 1 && consensusAnswered == 1
+            ? activePills.first.summary.trim()
+            : '';
+    final Widget consensusBlock = !consensusVisible
+        ? const SizedBox.shrink()
+        : ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: windowMaxWidth),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 14, bottom: 4),
+                  child: Text('Consensus',
+                      style: VType.headline(
+                          color: VColors.textPrimary, weight: FontWeight.w600)
+                          .copyWith(fontSize: 11.5)),
+                ),
+                ConsensusRow(
+                  agreementRatio: consensusRatioText,
+                  summary: consensusSummaryText,
+                  isGenerating: _isConsensusGenerating,
+                  onTap: () => setState(() => _activeDrawer = 'consensus'),
+                ),
+              ],
+            ),
+          );
 
     // Pinned user prompt floating above the ticker window as the reference point for all responses.
     final Widget pinnedPrompt = _currentPrompt.trim().isEmpty
@@ -1557,7 +1584,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           );
 
     // The ticker's strip: category swipe indicator, the pinned consensus, a hairline,
-    // and the response tape — one tab per chosen model, each carrying that model's
+    // and the response tape â€” one tab per chosen model, each carrying that model's
     // complete one-line summary. No model list, no duplicated rows.
     final Widget rows = Column(
       mainAxisSize: MainAxisSize.min,
@@ -1577,24 +1604,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           ),
           const SizedBox(height: 4),
         ],
-        if (_tickerItems.isNotEmpty &&
-            !media &&
-            (_isConsensusGenerating ||
-                _consensusSummary.trim().isNotEmpty ||
-                RegExp(r'^\d+\s*/\s*\d+$').hasMatch(
-                    _consensusRatio.replaceAll('Consensus', '').trim()))) ...[
-          ConsensusRow(
-            agreementRatio: _consensusRatio,
-            summary: _consensusSummary,
-            isGenerating: _isConsensusGenerating,
-            onTap: () => setState(() => _activeDrawer = 'consensus'),
-          ),
-          const TickerDivider(),
-        ],
         TickerTabs(
           items: activePills,
           focusedId: openId,
-          maxTabWidth: windowMaxWidth - 20,
+          maxTabWidth: tapeWidth - 20,
           onSelect: (item) => _focusModel(item.modelDef.id),
           onOpenModel: (id) => _openHistory(focus: 'm:$id'),
         ),
@@ -1688,27 +1701,37 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              // Consensus first: agreement before anything else.
+                              consensusBlock,
                               ConstrainedBox(
                                 constraints:
                                     BoxConstraints(maxWidth: windowMaxWidth),
                                 child: pinnedPrompt,
                               ),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                    maxWidth: isMobile && !media
+                                        ? tapeWidth
+                                        : windowMaxWidth),
+                                child: SizedBox(
+                                  width: isMobile && !media
+                                      ? tapeWidth
+                                      : windowMaxWidth,
+                                  child: VGlass(
+                                    radius: VRadius.card,
+                                    material: VMaterial.resting,
+                                    padding: const EdgeInsets.all(VSpace.sm),
+                                    child: rows,
+                                  ),
+                                ),
+                              ),
                               // The focused conversation rises out of the tape on a spring.
                               FocusCard(
                                 open: openItem != null,
-                                width: windowMaxWidth,
+                                width: focusWidth,
                                 maxHeight: cardMaxHeight,
                                 footer: cardFooter,
                                 child: conversation,
-                              ),
-                              SizedBox(
-                                width: windowMaxWidth,
-                                child: VGlass(
-                                  radius: VRadius.card,
-                                  material: VMaterial.resting,
-                                  padding: const EdgeInsets.all(VSpace.sm),
-                                  child: rows,
-                                ),
                               ),
                               // The focused card carries its own composer, so the global one steps aside.
                               SizedBox(
@@ -2098,23 +2121,24 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           ],
 
           // ================= MUSIC WIDGET: draggable, stays where it is placed =================
-          if (_activeDrawer != 'premium')
-            Builder(builder: (context) {
-              final size = MediaQuery.of(context).size;
-              final pos = _musicPos ?? Offset((size.width - 308) / 2, 16);
-              return Positioned(
-                left: pos.dx,
-                top: pos.dy,
-                child: GestureDetector(
-                  onPanUpdate: (d) => setState(() {
-                    final n = (_musicPos ?? pos) + d.delta;
-                    _musicPos = Offset(n.dx.clamp(0.0, size.width - 120),
-                        n.dy.clamp(0.0, size.height - 60));
-                  }),
-                  child: MusicWidget(onOpenLibrary: _openMusic),
-                ),
-              );
-            }),
+          // Lives above every drawer, premium market included â€” the market had
+          // no pause of its own and the bar vanished exactly there. 
+          Builder(builder: (context) {
+            final size = MediaQuery.of(context).size;
+            final pos = _musicPos ?? Offset((size.width - 308) / 2, 16);
+            return Positioned(
+              left: pos.dx,
+              top: pos.dy,
+              child: GestureDetector(
+                onPanUpdate: (d) => setState(() {
+                  final n = (_musicPos ?? pos) + d.delta;
+                  _musicPos = Offset(n.dx.clamp(0.0, size.width - 120),
+                      n.dy.clamp(0.0, size.height - 60));
+                }),
+                child: MusicWidget(onOpenLibrary: _openMusic),
+              ),
+            );
+          }),
 
           // ================= PLANE 4: PERMANENT BOTTOM DOCK =================
           Positioned(
@@ -2148,3 +2172,4 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     );
   }
 }
+

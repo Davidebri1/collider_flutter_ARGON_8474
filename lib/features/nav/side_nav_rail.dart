@@ -25,22 +25,16 @@ List<SideRailEntry> sideRailEntries(ActiveWorkSurface s) => switch (s) {
           SideRailEntry('genie', Icons.assistant_rounded, 'Genie'),
           SideRailEntry('new', Icons.add_rounded, 'New Card'),
         ],
+      // The rail carries only the surface's real destinations. Looks and theme
+      // categories live once, inside the canvas where they filter the feed —
+      // never in two navigation bars at the same time.
       ActiveWorkSurface.market => const [
-          SideRailEntry('all', Icons.grid_view_rounded, 'All Categories'),
-          SideRailEntry('cinematic', Icons.movie_filter_rounded, 'Cinematic'),
-          SideRailEntry('architecture', Icons.apartment_rounded, 'Architecture'),
-          SideRailEntry('glass', Icons.blur_on_rounded, '3D Glass'),
-          SideRailEntry('bioluminescent', Icons.flare_rounded, 'Bioluminescent'),
-          SideRailEntry('editorial', Icons.palette_rounded, 'Editorial'),
-          SideRailEntry('gallery', Icons.collections_bookmark_rounded, 'My Saved Gallery'),
+          SideRailEntry('discover', Icons.explore_rounded, 'Discover'),
+          SideRailEntry('gallery', Icons.collections_bookmark_rounded, 'My Gallery'),
         ],
       ActiveWorkSurface.themes => const [
-          SideRailEntry('all', Icons.auto_awesome_mosaic_rounded, 'All Themes'),
-          SideRailEntry('spatial', Icons.weekend_rounded, 'Spatial Rooms'),
-          SideRailEntry('nature', Icons.water_drop_rounded, 'Nature & Sea'),
-          SideRailEntry('scifi', Icons.rocket_launch_rounded, 'Sci-Fi & Cosmos'),
-          SideRailEntry('architecture', Icons.location_city_rounded, 'Architecture'),
-          SideRailEntry('installed', Icons.download_done_rounded, 'Installed Themes'),
+          SideRailEntry('gallery', Icons.collections_bookmark_rounded, 'Gallery'),
+          SideRailEntry('premium', Icons.rocket_launch_rounded, 'Premium'),
         ],
       ActiveWorkSurface.browser => const [
           SideRailEntry('tabs', Icons.tab_rounded, 'Tabs'),

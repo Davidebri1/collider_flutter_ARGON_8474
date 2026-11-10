@@ -687,6 +687,9 @@ class VOrnamentRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = size <= 38;
     final btnSize = compact ? 36.0 : 40.0;
+    // Touch screens have no hover, so the tooltip never shows: when the rail
+    // runs compact (mobile), every icon carries its label underneath.
+    final showLabels = compact;
     return VGlass(
       material: VMaterial.elevated,
       radius: VRadius.full,
@@ -702,37 +705,59 @@ class VOrnamentRail extends StatelessWidget {
               child: VPress(
                 tooltip: items[i].label,
                 onTap: dim.contains(i) ? null : () => onSelect(i),
-                child: AnimatedContainer(
-                  duration: VMotion.fast,
-                  width: btnSize,
-                  height: btnSize,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i == active
-                        ? (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.24)
-                        : Colors.transparent,
-                    border: i == active
-                        ? Border.all(
-                            color: (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.55),
-                            width: 0.8,
-                          )
-                        : null,
-                    boxShadow: i == active
-                        ? VShadow.emissive(
-                            vHueFor(items[i].icon) ?? VColors.accentBlue,
-                            intensity: 0.75,
-                          )
-                        : null,
-                  ),
-                  child: Icon(
-                    items[i].icon,
-                    size: compact ? 18 : 20,
-                    color: dim.contains(i)
-                        ? const Color(0x59FFFFFF)
-                        : (i == active
-                            ? Colors.white
-                            : (vHueFor(items[i].icon) ?? VColors.textPrimary)),
+                child: SizedBox(
+                  width: 46,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedContainer(
+                        duration: VMotion.fast,
+                        width: btnSize,
+                        height: btnSize,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i == active
+                              ? (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.24)
+                              : Colors.transparent,
+                          border: i == active
+                              ? Border.all(
+                                  color: (vHueFor(items[i].icon) ?? VColors.accentBlue).withValues(alpha: 0.55),
+                                  width: 0.8,
+                                )
+                              : null,
+                          boxShadow: i == active
+                              ? VShadow.emissive(
+                                  vHueFor(items[i].icon) ?? VColors.accentBlue,
+                                  intensity: 0.75,
+                                )
+                              : null,
+                        ),
+                        child: Icon(
+                          items[i].icon,
+                          size: compact ? 18 : 20,
+                          color: dim.contains(i)
+                              ? const Color(0x59FFFFFF)
+                              : (i == active
+                                  ? Colors.white
+                                  : (vHueFor(items[i].icon) ?? VColors.textPrimary)),
+                        ),
+                      ),
+                      if (showLabels) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          _shortLabel(items[i].label),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 8.5,
+                            height: 1.0,
+                            color: Color(0xCCFFFFFF),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),

@@ -472,11 +472,6 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                                           VToggle(value: w.autosave, onChanged: w.incognito ? null : w.onAutosave),
                                           sub: 'Persist threads & Smart Gen synthesis',
                                         ),
-                                        _row(
-                                          'Spatial Light Emittance',
-                                          const VToggle(value: true),
-                                          sub: 'Live radial glow on active ornaments',
-                                        ),
                                       ],
                                     )
                                   : _buildAccountTab(w),

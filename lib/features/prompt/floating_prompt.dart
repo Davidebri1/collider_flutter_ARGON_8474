@@ -11,9 +11,9 @@ class FloatingPrompt extends StatefulWidget {
 
   final bool summoned;
   final bool busy;
-  final AskMode mode;
+  final MessageMode mode;
   final bool incognito;
-  final ValueChanged<AskMode> onMode;
+  final ValueChanged<MessageMode> onMode;
   final ValueChanged<bool> onIncognito;
   final void Function(String prompt, List<String> attachments) onSubmitPrompt;
   final VoidCallback onSummon;
@@ -127,7 +127,7 @@ class _FloatingPromptState extends State<FloatingPrompt> {
 
   Widget _open() {
     final chosen = <Widget>[
-      if (widget.mode != AskMode.chat) VChip(label: widget.mode.label, selected: true, onTap: () => widget.onMode(AskMode.chat)),
+      if (widget.mode != MessageMode.standard) VChip(label: widget.mode.label, selected: true, onTap: () => widget.onMode(MessageMode.standard)),
       if (widget.voice != null) VChip(label: 'Voice Chat', selected: true, onTap: () => widget.onVoiceChat?.call(false)),
       if (widget.incognito) VChip(label: 'Private', selected: true, onTap: () => widget.onIncognito(false)),
       for (final f in _files)
@@ -241,8 +241,8 @@ class _FloatingPromptState extends State<FloatingPrompt> {
               },
             ),
           _Option(icon: Icons.attach_file_rounded, label: 'Attach', onTap: _attach),
-          for (final m in AskMode.values.where((m) => m != AskMode.chat))
-            _Option(icon: m.icon, label: m.label, on: widget.mode == m, onTap: () => widget.onMode(widget.mode == m ? AskMode.chat : m)),
+          for (final m in MessageMode.values.where((m) => m != MessageMode.standard))
+            _Option(icon: m.icon, label: m.label, on: widget.mode == m, onTap: () => widget.onMode(widget.mode == m ? MessageMode.standard : m)),
           if (widget.onVoiceChat != null && Voice.instance.supported)
             _Option(
               icon: Icons.mic_rounded,

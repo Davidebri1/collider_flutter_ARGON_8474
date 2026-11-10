@@ -316,7 +316,7 @@ class _MarketScreenState extends State<MarketScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(it.model, maxLines: 1, style: VType.caption(color: VColors.accentCyan, weight: FontWeight.w600).copyWith(fontSize: 9.5)),
-                          Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.body(color: Colors.white, weight: FontWeight.w600)),
+                          Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.headline(color: Colors.white, weight: FontWeight.w600).copyWith(fontSize: 12)),
                         ],
                       ),
                     ),
@@ -432,7 +432,7 @@ class _MarketScreenState extends State<MarketScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.body(color: Colors.white, weight: FontWeight.w500)),
+                                      Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.headline(color: Colors.white, weight: FontWeight.w500).copyWith(fontSize: 12.5)),
                                     ],
                                   ),
                                 ),

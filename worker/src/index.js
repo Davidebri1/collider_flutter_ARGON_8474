@@ -320,7 +320,7 @@ function newJob(body, priorSess) {
   const job = {
     id: priorSess ? priorSess.id : crypto.randomUUID().replace(/-/g, "").slice(0, 12),
     prompt,
-    mode: body.mode || "chat",
+    mode: body.mode === "standard" ? "chat" : body.mode || "chat",
     created: Date.now() / 1000,
     models: chosen,
     status: "running",
@@ -491,7 +491,7 @@ async function makeReply(env, body) {
   const mid = body.model;
   const raw = sanitizeMessages(body.messages || []);
   const msgs = [
-    { role: "system", content: (SYSTEM_OF[mid] ? SYSTEM_OF[mid] + "\n\n" : "") + (DEPTH[body.mode || "chat"] || DEPTH.chat) },
+    { role: "system", content: (SYSTEM_OF[mid] ? SYSTEM_OF[mid] + "\n\n" : "") + (DEPTH[body.mode === "standard" ? "chat" : body.mode || "chat"] || DEPTH.chat) },
     ...raw.map((m) => ({ ...m })),
   ];
   const text = (await callModel(env, mid, msgs, REPLY_TOKENS, 150000)).trim();
@@ -1146,7 +1146,7 @@ export default {
       return found ? json({ ...found, status: "done", stage: "done" }) : json({ error: "not found" }, 404);
     }
 
-    if (path === "/api/ask" && request.method === "POST") {
+    if ((path === "/api/message" || path === "/api/ask") && request.method === "POST") {
       const body = await request.json().catch(() => ({}));
       let prior = null;
       const sid = String(body.session_id || "").trim();
