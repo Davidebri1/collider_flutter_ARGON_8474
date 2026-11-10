@@ -1,4 +1,5 @@
 // E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
+import '../../../core/theme/edge_fade.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../models/ticker_item.dart';
 import '../../../core/vision/vision_kit.dart';
@@ -151,7 +152,7 @@ class _ModelPillState extends State<ModelPill> {
                   const SizedBox(height: VSpace.xs),
                   SizedBox(
                     height: 54,
-                    child: ListView.separated(
+                    child: EdgeFade(axis: Axis.horizontal, child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: item.mediaUrls!.length,
                       separatorBuilder: (_, __) => const SizedBox(width: VSpace.xs),
@@ -165,7 +166,7 @@ class _ModelPillState extends State<ModelPill> {
                           errorBuilder: (_, __, ___) => const SizedBox(width: 54, height: 54),
                         ),
                       ),
-                    ),
+                    )),
                   ),
                 ],
                 AnimatedSize(

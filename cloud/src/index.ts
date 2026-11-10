@@ -47,6 +47,53 @@ async function saveConfig(env: Env, cfg: Json) {
   cfgCache = { at: Date.now(), cfg };
 }
 
+// What each model is, in its maker's or the owner's words: the configurator's catalog for the ticker models,
+// fal's own published catalog for the models fal runs. Nothing here is invented by the app.
+let catalogCache: { at: number; map: Record<string, string> } | null = null;
+async function catalogDescs(env: Env): Promise<Record<string, string>> {
+  if (catalogCache && Date.now() - catalogCache.at < 300000) return catalogCache.map;
+  const map: Record<string, string> = {};
+  try {
+    const o = await env.FILES.get("config/form_initial.json");
+    const f: Json = o ? await o.json() : {};
+    for (const m of (f.model_catalog || []) as Json[]) if (m.model_id && m.consequence) map[String(m.model_id)] = String(m.consequence);
+  } catch {}
+  catalogCache = { at: Date.now(), map };
+  return map;
+}
+type FalMeta = { label: string; desc: string; creator: string; schema?: Json };
+const MAKERS: Record<string, string> = { "fal-ai": "fal", kling: "Kling", google: "Google", bytedance: "ByteDance", blackforestlabs: "Black Forest Labs",
+  "black-forest-labs": "Black Forest Labs", xai: "xAI", elevenlabs: "ElevenLabs", minimax: "MiniMax", alibaba: "Alibaba", lightricks: "Lightricks",
+  luma: "Luma", mureka: "Mureka", wan: "Wan", heygen: "HeyGen", creatify: "Creatify", stable: "Stability AI", kandinsky6: "Kandinsky", ltx: "Lightricks", pixverse: "PixVerse", vidu: "Vidu", lyria2: "Google", lyria3: "Google" };
+const makerOf = (endpoint: string) => {
+  const parts = endpoint.split("/");
+  const head = parts[0] === "fal-ai" && parts[1] ? parts[1].split("-")[0] : parts[0];
+  return MAKERS[head] || head.charAt(0).toUpperCase() + head.slice(1);
+};
+const falMetaCache = new Map<string, { at: number; meta: FalMeta | null }>();
+async function falMeta(endpoint: string, withSchema = false): Promise<FalMeta | null> {
+  const hit = falMetaCache.get(endpoint);
+  if (hit && Date.now() - hit.at < 3600000 && (!withSchema || hit.meta?.schema)) return hit.meta;
+  let meta: FalMeta | null = null;
+  try {
+    const r = await fetch("https://api.fal.ai/v1/models?endpoint_id=" + encodeURIComponent(endpoint) + (withSchema ? "&expand=openapi-3.0" : ""));
+    const m: Json = ((await r.json()) as Json).models?.[0];
+    if (m) {
+      const md = m.metadata || {};
+      const label = String(md.display_name || endpoint).replace(/\s*\b(Text[ -]to[ -](Video|Audio|Music))\b\s*/i, " ").replace(/\s+/g, " ").trim();
+      meta = { label, desc: String(md.description || ""), creator: makerOf(endpoint), schema: m.openapi };
+    }
+  } catch {}
+  if (withSchema && meta && !meta.schema) {
+    try {
+      const r = await fetch("https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=" + encodeURIComponent(endpoint));
+      if (r.ok) meta.schema = await r.json();
+    } catch {}
+  }
+  falMetaCache.set(endpoint, { at: Date.now(), meta });
+  return meta;
+}
+
 type Row = { provider_name: string; api_endpoint_url: string; api_key: string; extra_model_ids: string };
 const ep = (r: Row) => (r.api_endpoint_url || "").toLowerCase();
 const isSearch = (r: Row) => ep(r).includes("tavily") || r.provider_name.toLowerCase() === "tavily";
@@ -553,6 +600,18 @@ export class Account extends DurableObject<Env> {
     if (p === "/api/reply" && req.method === "POST") return json(await this.reply(await body()));
     if (p === "/api/history") return json({ sessions: await this.history() });
     if (p === "/api/smartgen") return json({ cards: (await this.ctx.storage.get("smartgen")) || [] });
+    // The account's own stars for each model, kept with the account.
+    if (p === "/api/ratings" && req.method === "GET") return json({ ratings: (await this.ctx.storage.get("ratings")) || {} });
+    if (p === "/api/ratings" && req.method === "POST") {
+      const b: Json = await req.json().catch(() => ({}));
+      const ratings: Json = (await this.ctx.storage.get("ratings")) || {};
+      const stars = Math.round(Number(b.stars));
+      if (!b.model) return json({ error: "no model" }, 400);
+      if (stars >= 1 && stars <= 5) ratings[String(b.model)] = stars;
+      else delete ratings[String(b.model)];
+      await this.ctx.storage.put("ratings", ratings);
+      return json({ ratings });
+    }
     return json({ error: "unknown" }, 404);
   }
 
@@ -759,6 +818,10 @@ const IM_DEFAULTS = {
   fal_image_resolution_tier: "2k",
   fal_image_quality_tier: "medium",
   max_image_generation_wait_timeout_seconds: 600,
+  // Video and Music run on fal; each id is one of fal's published endpoints (fal.ai/models).
+  fal_video_model_ids: ["kling/v4/text-to-video", "google/gemini-omni-flash/v1.2/text-to-video", "blackforestlabs/flux-3-max/text-to-video", "bytedance/seedance-2.5/us/text-to-video"],
+  fal_music_model_ids: ["elevenlabs/music/v2.5", "google/lyria-3.5", "fal-ai/minimax-music/v2.6", "fal-ai/stable-audio-3/medium/text-to-audio"],
+  max_video_generation_wait_timeout_seconds: 900,
 };
 const IM_LABELS: Record<string, string> = {
   "@cf/black-forest-labs/flux-2-klein-4b": "FLUX.2 Klein 4B",
@@ -781,7 +844,7 @@ const imRows = (cfg: Json, provider: string) =>
     : provider === "fal" ? rowsOf(cfg).filter(isFal)
       : provider === "NVIDIA" ? rowsOf(cfg).filter((r) => ep(r).includes("integrate.api.nvidia.com")) : [];
 
-function imModels(cfg: Json) {
+async function imModels(cfg: Json) {
   const s = imSettings(cfg);
   const out: Json[] = [];
   for (const p of s.image_provider_priority_order as string[]) {
@@ -789,7 +852,19 @@ function imModels(cfg: Json) {
     if (!rs.length) continue;
     const ids = p === "Cloudflare" ? (modelsOf(rs[0]).length ? modelsOf(rs[0]) : [s.cloudflare_flux_model_id])
       : p === "NVIDIA" ? [s.nvidia_flux_model_id] : [s.fal_image_model_id];
-    out.push(...ids.map((m: string) => ({ id: `${p}:${m}`, label: imLabel(m), provider: p })));
+    for (const m of ids as string[]) {
+      const meta = p === "fal" ? await falMeta(m) : null;
+      out.push({ id: `${p}:${m}`, label: meta?.label || imLabel(m), provider: p, kind: "image", desc: meta?.desc || "",
+        creator: meta?.creator || (m.includes("black-forest-labs") ? "Black Forest Labs" : p) });
+    }
+  }
+  if (imRows(cfg, "fal").length) {
+    for (const [kind, key] of [["video", "fal_video_model_ids"], ["music", "fal_music_model_ids"]] as const) {
+      const ids = ((s as Json)[key] || []) as string[];
+      const metas = await Promise.all(ids.map((m) => falMeta(m)));
+      ids.forEach((m, i) => out.push({ id: `fal:${m}`, label: metas[i]?.label || m.split("/").slice(-2).join(" "), provider: "fal", kind,
+        desc: metas[i]?.desc || "", creator: metas[i]?.creator || makerOf(m) }));
+    }
   }
   return out;
 }
@@ -800,7 +875,10 @@ export class Hub extends DurableObject<Env> {
     const acct = req.headers.get("X-Collider-Account-Resolved") || "guest";
     if (p === "/api/imagine" && req.method === "GET") {
       const cfg = await loadConfig(this.env);
-      return json({ items: (await this.ctx.storage.get("imagine")) || [], models: imModels(cfg) });
+      const all: Json[] = (await this.ctx.storage.get("imagine")) || [];
+      // ?mine=1: only what this account made (its own generations); otherwise the shared Discover feed.
+      const items = new URL(req.url).searchParams.get("mine") ? all.filter((it) => it.account === acct) : all;
+      return json({ items, models: await imModels(cfg) });
     }
     if (p === "/api/imagine" && req.method === "POST") {
       const b: Json = await req.json().catch(() => ({}));
@@ -821,7 +899,8 @@ export class Hub extends DurableObject<Env> {
     if (b.replace) items = items.filter((it) => it.id !== b.replace);
     const text = String(b.text || "").trim();
     if (!text) return json({ error: "no words" }, 500);
-    const item: Json = { id: hex(), kind: "image", text, status: "making", created: now(), from: b.from ?? null, media: [],
+    const kind = ["video", "music"].includes(b.kind) ? b.kind : "image";
+    const item: Json = { id: hex(), kind, text, status: "making", created: now(), from: b.from ?? null, media: [],
       model: b.model || "", references: b.references || [], aspect: b.aspect || "", count: Number(b.count || 0), account: acct };
     items.unshift(item);
     await this.ctx.storage.put("imagine", items.slice(0, 500));
@@ -832,6 +911,15 @@ export class Hub extends DurableObject<Env> {
   async imagineRun(acct: string, item: Json) {
     const cfg = await loadConfig(this.env);
     const s = imSettings(cfg);
+    if (item.kind === "video" || item.kind === "music") {
+      try {
+        const got = await this.falMedia(cfg, s, item);
+        await this.update(item.id, { status: "done", media: [got], model: item.model, label: got.label });
+      } catch (e: any) {
+        await this.update(item.id, { status: "failed", error: String(e?.message || e).slice(0, 200) });
+      }
+      return;
+    }
     const chosen: string = item.model || "";
     const order = [...(chosen ? [chosen] : []), ...(s.image_provider_priority_order as string[]).filter((p) => !chosen.startsWith(p + ":")).map((p) => p + ":")];
     let last = "";
@@ -942,6 +1030,60 @@ export class Hub extends DurableObject<Env> {
       return { found, model };
     }
     return null;
+  }
+
+  // One video or one piece of music from fal. The request carries only what that endpoint publishes in its own
+  // schema: the words, the shape when it takes one, its highest resolution up to 2K, and its own sound when offered.
+  async falMedia(cfg: Json, s: Json, item: Json) {
+    const rows = imRows(cfg, "fal");
+    if (!rows.length) throw new Error("no fal provider row");
+    const row = rows[Math.floor(Math.random() * rows.length)];
+    const list = (item.kind === "video" ? s.fal_video_model_ids : s.fal_music_model_ids) as string[];
+    const endpoint = String(item.model || "").replace(/^fal:/, "") || list[0];
+    if (!endpoint) throw new Error("no model");
+    const meta = await falMeta(endpoint, true);
+    const comps: Json = meta?.schema?.components?.schemas || {};
+    const inKey = Object.keys(comps).find((k) => /Input$/.test(k) && comps[k].properties?.prompt);
+    const props: Json = inKey ? comps[inKey].properties : { prompt: {} };
+    const enumOf = (k: string): string[] => (props[k]?.enum as string[]) || [];
+    const body: Json = { prompt: item.text };
+    const aspect = item.aspect || s.default_image_aspect_ratio;
+    if (props.aspect_ratio && (!enumOf("aspect_ratio").length || enumOf("aspect_ratio").includes(aspect))) body.aspect_ratio = aspect;
+    if (props.resolution) {
+      const r = ["2K", "2k", "1440p", "1080p", "720p"].find((w) => enumOf("resolution").includes(w));
+      if (r) body.resolution = r;
+    }
+    if (props.generate_audio) body.generate_audio = true;
+    if (props.output_format && enumOf("output_format").includes("mp3_48000_320")) body.output_format = "mp3_48000_320";
+    const call = async (method: string, u: string, b?: Json) => {
+      const r = await fetch(u, { method, headers: { Authorization: "Key " + row.api_key, "Content-Type": "application/json", Accept: "application/json" },
+        body: b === undefined ? undefined : JSON.stringify(b) });
+      if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+      return (await r.json()) as Json;
+    };
+    const q = "https://queue.fal.run/";
+    const job = await call("POST", q + endpoint, body);
+    const statusUrl = job.status_url || `${q}${endpoint}/requests/${job.request_id}/status`;
+    const resultUrl = job.response_url || `${q}${endpoint}/requests/${job.request_id}`;
+    const giveUp = Date.now() + Number(s.max_video_generation_wait_timeout_seconds) * 1000;
+    while (true) {
+      const st = await call("GET", statusUrl);
+      if (st.status === "COMPLETED") break;
+      if (["FAILED", "ERROR"].includes(st.status) || Date.now() > giveUp) throw new Error(st.status || "timeout");
+      await sleep(3000);
+    }
+    const out = await call("GET", resultUrl);
+    const file: Json = out.video || out.audio || out.audio_file || (out.videos || out.audios || [])[0];
+    if (!file?.url) throw new Error("no file in the result");
+    const r = await fetch(file.url);
+    const ct = r.headers.get("Content-Type") || file.content_type || "";
+    const ext = extOf(String(file.url).split("?")[0]) || (ct.includes("mp4") ? ".mp4" : ct.includes("wav") ? ".wav" : item.kind === "video" ? ".mp4" : ".mp3");
+    const label = meta?.label || endpoint;
+    const acct = String(item.account || "guest");
+    const stem = item.text.replace(/[^\w\- ]/g, "").slice(0, 48).trim() || (item.kind === "video" ? "Video" : "Music");
+    const name = await putFile(this.env, acct, "generated", `${stem}${ext}`, await r.arrayBuffer(), label);
+    return { name, url: fileUrl(acct, "generated", name), remote: file.url, kind: item.kind === "video" ? "video" : "audio",
+      width: file.width, height: file.height, label };
   }
 
   async enterprise(b: Json): Promise<Response> {
@@ -1176,15 +1318,17 @@ export default {
     };
     try {
       if (p === "/api/ask" || p.startsWith("/api/stream/") || p.startsWith("/api/job/") || p === "/api/jobs" ||
-        p.startsWith("/api/reply") || p === "/api/history" || p === "/api/smartgen") return fwd(env.ACCOUNT as unknown as DurableObjectNamespace, acct);
+        p.startsWith("/api/reply") || p === "/api/history" || p === "/api/smartgen" || p === "/api/ratings") return fwd(env.ACCOUNT as unknown as DurableObjectNamespace, acct);
       if (p === "/api/imagine" || p === "/api/enterprise") return fwd(env.HUB as unknown as DurableObjectNamespace, "hub");
 
       const cfg = await loadConfig(env);
       const body = async () => (req.method === "POST" ? ((await req.json().catch(() => ({}))) as Json) : {});
       switch (p) {
-        case "/api/models":
-          return json({ models: roster(cfg), agent: settings(cfg).primary, search: rowsOf(cfg).some(isSearch),
+        case "/api/models": {
+          const descs = await catalogDescs(env);
+          return json({ models: roster(cfg).map((m) => ({ ...m, desc: descs[m.id] || "" })), agent: settings(cfg).primary, search: rowsOf(cfg).some(isSearch),
             keys: rowsOf(cfg).filter((r) => !isSearch(r)).length });
+        }
         case "/api/themes":
           return json(await themes(cfg, ctx));
         case "/api/store":

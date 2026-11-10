@@ -1,4 +1,6 @@
 // E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
+import 'dart:async';
+import 'package:flutter/cupertino.dart' as cu;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -17,7 +19,7 @@ import 'features/ticker/widgets/focus_card.dart';
 import 'features/ticker/widgets/ticker_tabs.dart';
 import 'features/ticker/widgets/message_zoom_overlay.dart';
 import 'features/ticker/widgets/research_document.dart';
-import 'features/ticker/widgets/local_history_pane.dart';
+import 'features/ticker/widgets/model_profile_card.dart';
 import 'features/launch/launch_configurator_sheet.dart';
 import 'features/prompt/floating_prompt.dart';
 import 'features/nav/permanent_nav_bar.dart';
@@ -164,9 +166,16 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   String _voicePhase = '';
   bool _musicHeldForVoice = false;
   String? _docName;
-  /// Models that have been switched off in the tape. They keep their place in the tape,
-  /// dimmed, and sit behind the models that are still answering.
-  final Set<String> _mutedModelIds = {};
+  /// The category whose answers the ticker holds: the last text ask, or a restored session.
+  /// Its consensus shows only under that category, never under another one.
+  ModelCategory _tickerCategory = ModelCategory.general;
+
+  /// What this account made (pictures, videos, music), newest first. Polled while something is being made.
+  List<Creation> _made = const [];
+  Timer? _madePoll;
+
+  /// This account's own stars for each model (1 to 5).
+  Map<String, int> _ratings = const {};
 
   /// The rail ornament shows on the resting canvas and durable work surfaces.
   bool get _railVisible {
@@ -305,12 +314,18 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       for (final m in ModelRoster.allModels.where((m) => !m.isMedia)) m.id,
     ];
     setState(() {
-      // Up to 9 models in view at once (R05): the rest keep their place in the ticker, dimmed.
+      // Up to 9 General models answer at once (R05); every other category starts with its first model on.
+      // The rest keep their place in their category's tape, dimmed.
       _selectedModelIds
         ..clear()
-        ..addAll(live.take(_maxInView))
-        ..addAll(ModelRoster.forCategory(ModelCategory.image).take(1).map((m) => m.id));
-      _mutedModelIds.addAll(live.skip(_maxInView));
+        ..addAll(live.take(_maxFor(ModelCategory.general)));
+      for (final c in const [ModelCategory.image, ModelCategory.video, ModelCategory.audio]) {
+        _selectedModelIds.addAll(ModelRoster.forCategory(c).take(1).map((m) => m.id));
+      }
+    });
+    _refreshMade();
+    ColliderApi.instance.ratings().then((r) {
+      if (mounted) setState(() => _ratings = r);
     });
     await _reloadHistory(restoreLatest: true);
     final qp = Uri.base.queryParameters;
@@ -427,6 +442,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   void _applyJob(JobState j, {bool restored = false}) {
     _jobsById[j.id] = j;
+    if (restored) _tickerCategory = ModelCategory.general;
     _currentJobId = j.id;
     _currentPrompt = j.prompt;
     _promptTime = j.created;
@@ -813,7 +829,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     _openDocument(f.url, f.name);
   }
 
-  static const _maxInView = 9;
+  /// How many models answer at once: 9 in General and Coding (R05), 4 in each media category (Tiers).
+  static int _maxFor(ModelCategory c) => c == ModelCategory.general || c == ModelCategory.coding ? 9 : 4;
 
   void _notice(String text) {
     final w = MediaQuery.sizeOf(context).width;
@@ -928,16 +945,48 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     }
   }
 
-  Future<void> _onSendImage(String prompt, [List<String> files = const []]) async {
-    var models = _selectedModelIds.where((id) => ModelRoster.byId(id)?.categories.contains(ModelCategory.image) ?? false).toList();
-    if (models.isEmpty) models = ModelRoster.forCategory(ModelCategory.image).take(1).map((m) => m.id).toList();
-    if (models.isEmpty) return;
-    final refs = [for (final f in files) f.contains('/') ? f : 'uploaded/$f'];
-    setState(() => _isComposerSummoned = false);
-    for (final m in models) {
-      await ColliderApi.instance.make(prompt, 'image', model: m, references: refs, aspect: _aspect, count: _count);
+  /// The models switched on in [c], in the order they were switched on.
+  List<String> _onIn(ModelCategory c) {
+    final ids = {for (final m in ModelRoster.forCategory(c)) m.id};
+    return [for (final id in _selectedModelIds) if (ids.contains(id)) id];
+  }
+
+  static String _kindOf(ModelCategory c) => switch (c) {
+        ModelCategory.video => 'video',
+        ModelCategory.audio => 'music',
+        _ => 'image',
+      };
+
+  static bool _isMediaCategory(ModelCategory c) =>
+      c == ModelCategory.image || c == ModelCategory.video || c == ModelCategory.audio;
+
+  /// Pictures, a video or music: each model switched on in [cat] makes its own, from the same words.
+  Future<void> _onSendMedia(ModelCategory cat, String prompt, [List<String> files = const []]) async {
+    final models = _onIn(cat);
+    if (models.isEmpty) {
+      _notice(ModelRoster.forCategory(cat).isEmpty ? 'No ${_categoryLabel(cat)} Models Configured' : 'Switch On a Model');
+      return;
     }
+    final kind = _kindOf(cat);
+    final refs = [for (final f in files) f.contains('/') ? f : 'uploaded/$f'];
+    setState(() {
+      _isComposerSummoned = false;
+      _focusModelId = null;
+    });
+    await Future.wait([
+      for (final m in models)
+        ColliderApi.instance.make(prompt, kind, model: m, references: refs, aspect: _aspect, count: kind == 'image' ? _count : null),
+    ]);
     if (mounted) setState(() => _mediaRefresh++);
+    _refreshMade();
+  }
+
+  Future<void> _refreshMade() async {
+    final list = await ColliderApi.instance.creations(mine: true);
+    if (!mounted) return;
+    setState(() => _made = list);
+    _madePoll?.cancel();
+    if (list.any((c) => c.making)) _madePoll = Timer(const Duration(seconds: 3), _refreshMade);
   }
 
   void _toImageChat({String? text, String? reference}) {
@@ -947,16 +996,18 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       _isComposerSummoned = reference != null;
     });
     if (reference != null) FloatingPrompt.attach.value = reference;
-    if (text != null) _onSendImage(text);
+    if (text != null) _onSendMedia(ModelCategory.image, text);
   }
 
   Future<void> _onSendPrompt(String prompt, [List<String> files = const []]) async {
-    if (_activeCategory == ModelCategory.image) return _onSendImage(prompt, files);
-    final models = _selectedModelIds.where((id) {
-      final d = ModelRoster.byId(id);
-      return d != null && !d.isMedia;
-    }).toList();
-    if (models.isEmpty) return;
+    final cat = _activeCategory;
+    if (_isMediaCategory(cat)) return _onSendMedia(cat, prompt, files);
+    // Only the models switched on in the category on screen are asked.
+    final models = _onIn(cat);
+    if (models.isEmpty) {
+      _notice('Switch On a Model');
+      return;
+    }
     if (!await _takeSend()) return;
     final now = DateTime.now();
     final continuingSessionId = (_tickerItems.isNotEmpty && _currentJobId != null) ? _currentJobId : null;
@@ -965,6 +1016,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     };
     setState(() {
       _busy = true;
+      _tickerCategory = cat;
       _isComposerSummoned = _voiceChat;
       _closeAllPanes();
       _currentPrompt = prompt;
@@ -1197,21 +1249,45 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   /// Switches a model on or off, from the tape. One model stays on, or the ticker has
   /// nothing to answer with. A model that is off keeps its place in the tape, dimmed, and
   /// is no longer asked (D81).
+  /// What this account's own history says about a model: how often it was asked, answered, failed, and, for text
+  /// models, how often its answer stood with the consensus.
+  ModelRecord _recordOf(ModelDef d) {
+    if (d.isMedia) {
+      final mine = [for (final c in _made) if (c.model == d.id) c];
+      return ModelRecord(
+        asked: mine.length,
+        answered: mine.where((c) => c.status == 'done').length,
+        failed: mine.where((c) => c.failed).length,
+      );
+    }
+    var asked = 0, answered = 0, failed = 0, judged = 0, agreed = 0;
+    for (final j in _jobsById.values) {
+      final r = j.results[d.id];
+      if (r == null) continue;
+      asked++;
+      if (r.status == 'done') answered++;
+      if (r.status == 'error') failed++;
+      if (r.status == 'done' && j.consensus.groups.isNotEmpty) {
+        judged++;
+        if (j.consensus.groups.first.contains(d.id)) agreed++;
+      }
+    }
+    return ModelRecord(asked: asked, answered: answered, failed: failed, judged: judged, agreed: agreed);
+  }
+
   void _toggleModel(String id) {
+    final cat = _activeCategory;
+    final here = {for (final m in ModelRoster.forCategory(cat)) m.id};
+    final on = _selectedModelIds.where(here.contains).length;
     setState(() {
       if (_selectedModelIds.contains(id)) {
-        if (_selectedModelIds.length > 1) {
-          _selectedModelIds.remove(id);
-          _mutedModelIds.add(id);
-        }
+        if (on > 1) _selectedModelIds.remove(id);
       } else {
-        final general = _selectedModelIds.where((m) => !(ModelRoster.byId(m)?.isMedia ?? false)).length;
-        if (!(ModelRoster.byId(id)?.isMedia ?? false) && general >= _maxInView) {
-          _notice('Up to $_maxInView Models at Once');
+        if (on >= _maxFor(cat)) {
+          _notice('Up to ${_maxFor(cat)} Models at Once');
           return;
         }
         _selectedModelIds.add(id);
-        _mutedModelIds.remove(id);
       }
     });
     _persistState();
@@ -1238,26 +1314,40 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    TickerItem rowFor(ModelDef d) =>
-        _tickerItems.where((t) => t.modelDef.id == d.id).firstOrNull ??
-        TickerItem(modelDef: d, relativeTime: '', summary: d.desc, conversation: const []);
-    final roster = ModelRoster.forCategory(_activeCategory);
-    final enabledTabs = [
-      for (final id in _selectedModelIds)
-        if (roster.where((m) => m.id == id).firstOrNull case final d?) rowFor(d),
-    ];
-    // Models that were switched off keep their place in the tape, dimmed, behind the
-    // models that are still answering.
-    final mutedTabs = [
-      for (final id in _mutedModelIds)
-        if (roster.where((m) => m.id == id).firstOrNull case final d?) rowFor(d),
-    ];
-    var activePills = [...enabledTabs, ...mutedTabs];
-    if (activePills.isEmpty && roster.isNotEmpty) {
-      activePills = [rowFor(roster.first)];
+    final media = _isMediaCategory(_activeCategory);
+    final kind = _kindOf(_activeCategory);
+    // A media model's tab carries what it made last: the words it was asked, while it is made and once it is.
+    TickerItem mediaRow(ModelDef d) {
+      final c = _made.where((c) => c.model == d.id).firstOrNull;
+      return TickerItem(
+        modelDef: d,
+        relativeTime: c?.created == null ? '' : _ago(c!.created!),
+        summary: c == null ? '' : c.text,
+        isStreaming: c?.making ?? false,
+        failed: c?.failed ?? false,
+        conversation: const [],
+      );
     }
-
-    final media = _activeCategory == ModelCategory.image;
+    TickerItem rowFor(ModelDef d) => media
+        ? mediaRow(d)
+        : (_tickerCategory == _activeCategory ? _tickerItems.where((t) => t.modelDef.id == d.id).firstOrNull : null) ??
+            TickerItem(modelDef: d, relativeTime: '', summary: '', conversation: const []);
+    final roster = ModelRoster.forCategory(_activeCategory);
+    // Every model of the category has its tab: the ones switched on lead, the rest follow dimmed.
+    final onIds = _onIn(_activeCategory);
+    final offIds = {for (final m in roster) if (!onIds.contains(m.id)) m.id};
+    final activePills = [
+      for (final id in onIds) rowFor(ModelRoster.byId(id)!),
+      for (final m in roster) if (offIds.contains(m.id)) rowFor(m),
+    ];
+    // The latest request in a media category: how many of the models asked have made theirs, and the words.
+    final lastMade = _made.where((c) => c.kind == kind).firstOrNull;
+    final batch = lastMade == null
+        ? const <Creation>[]
+        : [
+            for (final c in _made)
+              if (c.kind == kind && c.text == lastMade.text && (c.created == null || lastMade.created == null || lastMade.created!.difference(c.created!).inSeconds.abs() < 120)) c
+          ];
     final isMobile = MediaQuery.of(context).size.width < 768;
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
@@ -1269,12 +1359,30 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     // The Law of Bounded Spatial Windows (CONVERSATION_TICKER_SPEC 2.1): nothing runs
     // edge to edge. The ticker window, the prompt and the composer share one centred
     // column, and the environment stays visible framing it on every side.
-    final windowMaxWidth = isMobile ? 244.0 : (media ? 460.0 : 420.0);
+    // One window for every category: switching categories never moves or resizes it.
+    final windowMaxWidth = isMobile ? 244.0 : 420.0;
     final cardWidth = isMobile ? 284.0 : windowMaxWidth;
     final cardMaxHeight = (screenHeight * 0.40).clamp(220.0, 360.0);
 
     final Widget conversation = openItem == null
         ? const SizedBox.shrink()
+        : openItem.modelDef.isMedia
+        ? Padding(
+            key: ValueKey('made-${openItem.modelDef.id}'),
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+            child: GenerationsPane(
+              kind: _kindOf(openItem.modelDef.categories.first),
+              model: openItem.modelDef.id,
+              aspect: _aspect,
+              count: _count,
+              onAspect: (a) => setState(() => _aspect = a),
+              onCount: (n) => setState(() => _count = n),
+              expanded: _mediaExpanded,
+              onToggleExpanded: () => setState(() => _mediaExpanded = !_mediaExpanded),
+              onRemix: (ref) => _toImageChat(reference: ref),
+              refresh: _mediaRefresh,
+            ),
+          )
         : ConversationView(
             key: ValueKey('conv-${openItem.modelDef.id}'),
             item: openItem,
@@ -1301,8 +1409,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             child: Row(
               children: [
                 _cardGlyph(
-                  Icons.history_rounded,
-                  'Conversation history',
+                  cu.CupertinoIcons.person_crop_circle,
+                  'Model Profile',
                   () => setState(() => _localHistoryModel = openItem.modelDef),
                 ),
                 const Spacer(),
@@ -1360,7 +1468,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     );
 
     // Pinned user prompt floating above the ticker window as the reference point for all responses.
-    final Widget pinnedPrompt = _currentPrompt.trim().isEmpty
+    final Widget pinnedPrompt = _currentPrompt.trim().isEmpty || media || _tickerCategory != _activeCategory
         ? const SizedBox.shrink()
         : Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -1416,41 +1524,69 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         categoryHeader,
-        if (_tickerItems.isNotEmpty && !media && (_isConsensusGenerating || _consensusSummary.trim().isNotEmpty || RegExp(r'^\d+\s*/\s*\d+$').hasMatch(_consensusRatio.replaceAll('Consensus', '').trim()))) ...[
-          ConsensusRow(
-            agreementRatio: _consensusRatio,
-            summary: _consensusSummary,
-            isGenerating: _isConsensusGenerating,
-            onTap: () => setState(() => _activeDrawer = 'consensus'),
+        // The line under the header: the consensus for a text category whose answers the ticker holds, or for a
+        // media category, how many of the models asked have made theirs. Its place is kept in every category, empty
+        // or not, so the window is the same height whichever category is on screen and never jumps on a switch.
+        AnimatedSize(
+          duration: VMotion.base,
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 46),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              layoutBuilder: (cur, prev) => Stack(alignment: Alignment.bottomCenter, children: [...prev, if (cur != null) cur]),
+              child: KeyedSubtree(
+                key: ValueKey('slot-${_activeCategory.name}'),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (!media &&
+                      _tickerCategory == _activeCategory &&
+                      _tickerItems.isNotEmpty &&
+                      (_isConsensusGenerating || _consensusSummary.trim().isNotEmpty || RegExp(r'^\d+\s*/\s*\d+$').hasMatch(_consensusRatio.replaceAll('Consensus', '').trim()))) ...[
+                    ConsensusRow(
+                      agreementRatio: _consensusRatio,
+                      summary: _consensusSummary,
+                      isGenerating: _isConsensusGenerating,
+                      onTap: () => setState(() => _activeDrawer = 'consensus'),
+                    ),
+                    const TickerDivider(),
+                  ] else if (media && batch.isNotEmpty) ...[
+                    ConsensusRow(
+                      agreementRatio: batch.any((c) => c.making) ? '' : '${batch.where((c) => c.status == 'done').length}/${batch.length}',
+                      summary: lastMade!.text,
+                      isGenerating: batch.any((c) => c.making),
+                      onTap: () => _focusModel((batch.firstWhere((c) => c.status == 'done', orElse: () => batch.first)).model),
+                    ),
+                    const TickerDivider(),
+                  ],
+                ]),
+              ),
+            ),
           ),
-          const TickerDivider(),
-        ],
-        TickerTabs(
+        ),
+        // Switching category crossfades the tape in place: same height, same spot, nothing moves.
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          layoutBuilder: (current, previous) => Stack(alignment: Alignment.centerLeft, children: [...previous, if (current != null) current]),
+          child: TickerTabs(
+          key: ValueKey('tape-${_activeCategory.name}'),
           items: activePills,
           focusedId: openId,
           // The tape scrolls: a tab may be wider than the window, so a summary is
           // never cut short to fit (R10).
           maxTabWidth: isMobile ? 460.0 : windowMaxWidth - 20,
-          mutedIds: _mutedModelIds,
-          onSelect: (item) => _focusModel(item.modelDef.id),
+          mutedIds: offIds,
+          // A tab with nothing to open shows the model's profile instead.
+          onSelect: (item) => (item.conversation.isEmpty && item.summary.isEmpty && !item.isStreaming)
+              ? setState(() => _localHistoryModel = item.modelDef)
+              : _focusModel(item.modelDef.id),
+          onProfile: (item) => setState(() => _localHistoryModel = item.modelDef),
           onToggle: (item) => _toggleModel(item.modelDef.id),
-        ),
-        if (media) ...[
-          const TickerDivider(),
-          SizedBox(
-            height: _mediaExpanded ? 240 : 120,
-            child: GenerationsPane(
-              aspect: _aspect,
-              count: _count,
-              onAspect: (a) => setState(() => _aspect = a),
-              onCount: (n) => setState(() => _count = n),
-              expanded: _mediaExpanded,
-              onToggleExpanded: () => setState(() => _mediaExpanded = !_mediaExpanded),
-              onRemix: (ref) => _toImageChat(reference: ref),
-              refresh: _mediaRefresh,
-            ),
+          emptyText: roster.isEmpty ? 'No ${_categoryLabel(_activeCategory)} Models Configured' : null,
           ),
-        ],
+        ),
       ],
     );
 
@@ -1696,7 +1832,6 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                     ignoring: _activeOverlay != null,
                     child: WindowlessThemeScroller(
                       currentTheme: _currentTheme,
-                      onLivePreview: (theme) => setState(() => _currentTheme = theme),
                       onConfirmTheme: (theme) {
                         setState(() {
                           _currentTheme = theme;
@@ -1825,10 +1960,42 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           // ================= PLANE 3: LOCAL MODEL HISTORY & MESSAGE ZOOM =================
           if (_localHistoryModel != null)
             Positioned.fill(
-              child: LocalHistoryPane(
-                modelDef: _localHistoryModel!,
-                sessions: _localHistorySessions[_localHistoryModel!.id] ?? const [],
-                onSelectSession: (sess) => _loadAndExpandSession(sess),
+              child: ModelProfileCard(
+                model: _localHistoryModel!,
+                record: _recordOf(_localHistoryModel!),
+                stars: _ratings[_localHistoryModel!.id] ?? 0,
+                onRate: (n) async {
+                  final id = _localHistoryModel!.id;
+                  setState(() => _ratings = {..._ratings, id: n});
+                  final saved = await ColliderApi.instance.rate(id, n);
+                  if (saved != null && mounted) setState(() => _ratings = saved);
+                },
+                sessions: _localHistoryModel!.isMedia
+                    ? [
+                        for (final c in _made)
+                          if (c.model == _localHistoryModel!.id)
+                            ConversationHistorySession(
+                              id: c.id,
+                              title: c.text,
+                              targetModelId: c.model,
+                              relativeTime: c.created == null ? '' : _ago(c.created!),
+                              timestamp: c.created ?? DateTime.now(),
+                              summary: c.status,
+                              messages: const [],
+                            ),
+                      ]
+                    : _localHistorySessions[_localHistoryModel!.id] ?? const [],
+                onSelectSession: (sess) {
+                  if (_localHistoryModel!.isMedia) {
+                    final id = _localHistoryModel!.id;
+                    setState(() {
+                      _localHistoryModel = null;
+                      _focusModelId = id;
+                    });
+                  } else {
+                    _loadAndExpandSession(sess);
+                  }
+                },
                 onClose: () => setState(() => _localHistoryModel = null),
               ),
             ),

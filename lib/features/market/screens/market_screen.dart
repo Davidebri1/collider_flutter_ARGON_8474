@@ -1,3 +1,4 @@
+import '../../../core/theme/edge_fade.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -301,7 +302,7 @@ class _MarketScreenState extends State<MarketScreen> {
     if (featured.isEmpty) return const SizedBox.shrink();
     return SizedBox(
       height: 112,
-      child: ListView.separated(
+      child: EdgeFade(axis: Axis.horizontal, child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: VSpace.sm),
@@ -351,7 +352,7 @@ class _MarketScreenState extends State<MarketScreen> {
             ),
           );
         },
-      ),
+      )),
     );
   }
 
@@ -360,7 +361,7 @@ class _MarketScreenState extends State<MarketScreen> {
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 6),
       child: SizedBox(
         height: 30,
-        child: ListView.separated(
+        child: EdgeFade(axis: Axis.horizontal, child: ListView.separated(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: VSpace.sm),
@@ -375,7 +376,7 @@ class _MarketScreenState extends State<MarketScreen> {
               onTap: () => setState(() => _selectedLook = look),
             );
           },
-        ),
+        )),
       ),
     );
   }

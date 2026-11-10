@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart' as cu;
 import 'package:material_ui/material_ui.dart';
 import '../../../models/ticker_item.dart';
 import '../../../core/vision/vision_kit.dart';
+import '../../../core/theme/edge_fade.dart';
 
 /// The ticker's response tape.
 ///
@@ -24,6 +25,12 @@ class TickerTabs extends StatefulWidget {
   /// The model's switch: on or off for the session.
   final ValueChanged<TickerItem> onToggle;
 
+  /// A long press on a tab opens that model's profile.
+  final ValueChanged<TickerItem>? onProfile;
+
+  /// What the tape says when the category has no models at all.
+  final String? emptyText;
+
   /// The models that are switched off. They keep their place in the tape, dimmed.
   final Set<String> mutedIds;
 
@@ -35,6 +42,8 @@ class TickerTabs extends StatefulWidget {
     required this.items,
     required this.onSelect,
     required this.onToggle,
+    this.onProfile,
+    this.emptyText,
     this.mutedIds = const {},
     this.focusedId,
     this.maxTabWidth = 361,
@@ -72,30 +81,38 @@ class _TickerTabsState extends State<TickerTabs> {
       return SizedBox(
         height: 50,
         child: Center(
-          child: Text('Ask a question to see the responses', style: VType.caption(color: VColors.textTertiary)),
+          child: Text(widget.emptyText ?? 'Ask a question to see the responses', style: VType.caption(color: VColors.textTertiary)),
         ),
       );
     }
+    // The tape runs past both edges of the window: it dissolves where more tabs lie beyond.
     return SizedBox(
       height: 50,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: widget.items.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final item = widget.items[i];
-          final key = _keys.putIfAbsent(item.modelDef.id, () => GlobalKey());
-          return _SummaryTab(
-            key: key,
-            item: item,
-            focused: item.modelDef.id == widget.focusedId,
-            muted: widget.mutedIds.contains(item.modelDef.id),
-            maxWidth: widget.maxTabWidth,
-            onTap: () => widget.onSelect(item),
-            onToggle: () => widget.onToggle(item),
-          );
-        },
+      child: EdgeFade(
+        axis: Axis.horizontal,
+        fadeHeight: 22,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          itemCount: widget.items.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (context, i) {
+            final item = widget.items[i];
+            final key = _keys.putIfAbsent(item.modelDef.id, () => GlobalKey());
+            return GestureDetector(
+              onLongPress: widget.onProfile == null ? null : () => widget.onProfile!(item),
+              child: _SummaryTab(
+                key: key,
+                item: item,
+                focused: item.modelDef.id == widget.focusedId,
+                muted: widget.mutedIds.contains(item.modelDef.id),
+                maxWidth: widget.maxTabWidth,
+                onTap: () => widget.onSelect(item),
+                onToggle: () => widget.onToggle(item),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -172,7 +189,8 @@ class _SummaryTabState extends State<_SummaryTab> {
     if (item.summary.trim().isNotEmpty) return item.summary.trim();
     if (item.isStreaming) return _liveText; // its own words as they arrive; nothing until the first word
     if (item.failed) return 'No Answer';
-    return _liveText.isNotEmpty ? _liveText : item.modelDef.desc;
+    // Nothing asked yet: the line stays empty. What the model is lives in its profile, not in the tape.
+    return _liveText;
   }
 
   /// Fits the summary onto one line without making it unreadable.
@@ -257,7 +275,9 @@ class _SummaryTabState extends State<_SummaryTab> {
     final content = _summaryWidth > _headWidth ? _summaryWidth : _headWidth;
     // A tab may run wider than the window it sits in: the tape scrolls, and a summary is
     // never cut to fit (R10).
-    final width = (content + _gutter + _gap + _pad).clamp(168.0, 520.0);
+    // While a model is answering its tab keeps one width, so the words arriving never push the tabs beside it
+    // along; it settles to the width of its finished summary once, when the answer is complete.
+    final width = item.isStreaming ? 168.0 : (content + _gutter + _gap + _pad).clamp(168.0, 520.0);
     final focused = widget.focused;
     final muted = widget.muted;
 

@@ -26,6 +26,10 @@ DEFAULTS = {
     "fal_image_resolution_tier": "2k",
     "fal_image_quality_tier": "medium",
     "max_image_generation_wait_timeout_seconds": 600,
+    # Video and Music run on fal (the hosted server); each id is one of fal's published endpoints.
+    "fal_video_model_ids": ["kling/v4/text-to-video", "google/gemini-omni-flash/v1.2/text-to-video", "blackforestlabs/flux-3-max/text-to-video", "bytedance/seedance-2.5/us/text-to-video"],
+    "fal_music_model_ids": ["elevenlabs/music/v2.5", "google/lyria-3.5", "fal-ai/minimax-music/v2.6", "fal-ai/stable-audio-3/medium/text-to-audio"],
+    "max_video_generation_wait_timeout_seconds": 900,
 }
 
 # Each model's display name for Files > Generated and Discover Market.
@@ -62,6 +66,9 @@ def normalize_imagine_settings(raw):
         "fal_image_resolution_tier": str(raw.get("fal_image_resolution_tier") or raw.get("image_resolution") or DEFAULTS["fal_image_resolution_tier"]),
         "fal_image_quality_tier": str(raw.get("fal_image_quality_tier") or raw.get("image_quality") or DEFAULTS["fal_image_quality_tier"]),
         "max_image_generation_wait_timeout_seconds": int(raw.get("max_image_generation_wait_timeout_seconds") or raw.get("deadline_seconds") or DEFAULTS["max_image_generation_wait_timeout_seconds"]),
+        "fal_video_model_ids": list(raw.get("fal_video_model_ids") or DEFAULTS["fal_video_model_ids"]),
+        "fal_music_model_ids": list(raw.get("fal_music_model_ids") or DEFAULTS["fal_music_model_ids"]),
+        "max_video_generation_wait_timeout_seconds": int(raw.get("max_video_generation_wait_timeout_seconds") or DEFAULTS["max_video_generation_wait_timeout_seconds"]),
     }
 
 

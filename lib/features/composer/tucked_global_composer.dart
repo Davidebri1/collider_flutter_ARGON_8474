@@ -1,3 +1,4 @@
+import '../../core/theme/edge_fade.dart';
 import '../../core/drafts.dart';
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
@@ -117,7 +118,7 @@ class _TuckedGlobalComposerState extends State<TuckedGlobalComposer> {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: SingleChildScrollView(
+                          child: EdgeFade(axis: Axis.horizontal, child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: widget.availableModels.map((m) {
@@ -146,7 +147,7 @@ class _TuckedGlobalComposerState extends State<TuckedGlobalComposer> {
                                 );
                               }).toList(),
                             ),
-                          ),
+                          )),
                         ),
                       ],
                     ),

@@ -42,7 +42,12 @@ class MusicTrack {
 
 class MusicPlayer extends ChangeNotifier {
   MusicPlayer._() {
-    _engine.onEnded = next;
+    // A song plays to its end and stops there: these are samples, and the next one is the listener's choice.
+    _engine.onEnded = () {
+      playing = false;
+      position = 0;
+      notifyListeners();
+    };
     _engine.onBlocked = () {
       playing = false;
       notifyListeners();

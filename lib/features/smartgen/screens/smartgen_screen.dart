@@ -1,3 +1,4 @@
+import '../../../core/theme/edge_fade.dart';
 import '../../../core/drafts.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/vision/vision_kit.dart';
@@ -170,7 +171,7 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
         child: Row(
           children: [
             Expanded(
-              child: SingleChildScrollView(
+              child: EdgeFade(axis: Axis.horizontal, child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 child: Row(
@@ -213,7 +214,7 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
                       ),
                   ],
                 ),
-              ),
+              )),
             ),
             const SizedBox(width: 4),
             VCircleButton(
@@ -228,7 +229,7 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
 
   Widget _tabsRow() => SizedBox(
         height: 40,
-        child: SingleChildScrollView(
+        child: EdgeFade(axis: Axis.horizontal, child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -268,7 +269,7 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
                 ),
             ],
           ),
-        ),
+        )),
       );
 
   Widget _searchBar(bool isMobile) => Padding(
@@ -509,7 +510,7 @@ class _KanbanSwimlaneBoardState extends State<_KanbanSwimlaneBoard> {
   @override
   Widget build(BuildContext context) {
     final q = widget.query.toLowerCase();
-    return SingleChildScrollView(
+    return EdgeFade(axis: Axis.horizontal, child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
@@ -522,7 +523,7 @@ class _KanbanSwimlaneBoardState extends State<_KanbanSwimlaneBoard> {
           ],
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildSwimlane(String laneKey, String q) {

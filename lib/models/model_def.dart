@@ -13,6 +13,10 @@ class ModelDef {
   final Color providerColor;
   final bool isMedia;
 
+  /// Who made the model, and the service that runs it for the app. Both come from the server.
+  final String creator;
+  final String via;
+
   const ModelDef({
     required this.id,
     required this.label,
@@ -22,6 +26,8 @@ class ModelDef {
     required this.categories,
     required this.providerColor,
     this.isMedia = false,
+    this.creator = '',
+    this.via = '',
   });
 }
 
@@ -340,21 +346,14 @@ class ModelRoster {
             categories: [...m.categories, ModelCategory.coding],
             providerColor: m.providerColor,
             isMedia: m.isMedia,
+            creator: m.creator,
+            via: m.via,
           )
         else
           m,
     ];
-    final hasImage = enrichedLive.any((m) => m.categories.contains(ModelCategory.image));
-    final hasVideo = enrichedLive.any((m) => m.categories.contains(ModelCategory.video));
-    final hasAudio = enrichedLive.any((m) => m.categories.contains(ModelCategory.audio));
-    final hasCoding = enrichedLive.any((m) => m.categories.contains(ModelCategory.coding));
-    final merged = <ModelDef>[
-      ...enrichedLive,
-      if (!hasImage) ..._seed.where((m) => m.categories.contains(ModelCategory.image)),
-      if (!hasVideo) ..._seed.where((m) => m.categories.contains(ModelCategory.video)),
-      if (!hasAudio) ..._seed.where((m) => m.categories.contains(ModelCategory.audio)),
-      if (!hasCoding) ..._seed.where((m) => m.categories.contains(ModelCategory.coding)),
-    ];
+    // Only what the server actually runs: a category with no live models is empty, never filled with stand-ins.
+    final merged = <ModelDef>[...enrichedLive];
     final seen = <String>{};
     allModels = [
       for (final m in merged)

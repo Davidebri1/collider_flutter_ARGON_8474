@@ -145,7 +145,7 @@ class JobState {
 /// One making: pictures from words, a video from words, or a video from a picture.
 class Creation {
   final String id;
-  final String kind; // image | video | motion
+  final String kind; // image | video | music | motion
   final String text;
   final String status; // making | done | failed
   final List<Map<String, dynamic>> media;
@@ -156,7 +156,8 @@ class Creation {
   final String aspect;
   final int count;
   const Creation(this.id, this.kind, this.text, this.status, this.media,
-      [this.from, this.model = '', this.label = '', this.references = const [], this.aspect = '', this.count = 0]);
+      [this.from, this.model = '', this.label = '', this.references = const [], this.aspect = '', this.count = 0, this.created]);
+  final DateTime? created;
   factory Creation.fromJson(Map<String, dynamic> j) => Creation(
         '${j['id']}',
         '${j['kind'] ?? 'image'}',
@@ -169,9 +170,11 @@ class Creation {
         [for (final r in (j['references'] as List? ?? const [])) '$r'],
         '${j['aspect'] ?? ''}',
         (j['count'] as num?)?.toInt() ?? 0,
+        j['created'] is num ? DateTime.fromMillisecondsSinceEpoch(((j['created'] as num) * 1000).toInt()) : null,
       );
   bool get making => status == 'making';
-  bool get isVideo => kind != 'image';
+  bool get isVideo => kind == 'video' || kind == 'motion';
+  bool get failed => status == 'failed';
 }
 
 /// One entry in Files. Sources: uploaded, generated, purchased, downloaded.
@@ -249,7 +252,9 @@ class ColliderApi {
             id: m['id'] as String,
             label: m['label'] as String,
             short: m['short'] as String,
-            desc: m['provider'] as String,
+            desc: '${m['desc'] ?? ''}',
+            creator: '${m['provider'] ?? ''}',
+            via: '${m['via'] ?? ''}',
             tier: ModelTier.free,
             categories: const [ModelCategory.general],
             providerColor: (m['color'] != null &&
@@ -263,10 +268,18 @@ class ColliderApi {
             id: '${m['id']}',
             label: '${m['label']}',
             short: '${m['label']}'.split(' ').map((w) => w.isEmpty ? '' : w[0]).join(),
-            desc: '${m['provider']}',
+            desc: '${m['desc'] ?? ''}',
+            creator: '${m['creator'] ?? ''}',
+            via: '${m['provider'] ?? ''}',
             tier: ModelTier.free,
-            categories: const [ModelCategory.image],
-            providerColor: ModelRoster.colorForProvider('${m['id']} ${m['label']} ${m['provider']}'),
+            categories: [
+              switch ('${m['kind'] ?? 'image'}') {
+                'video' => ModelCategory.video,
+                'music' => ModelCategory.audio,
+                _ => ModelCategory.image,
+              }
+            ],
+            providerColor: ModelRoster.colorForProvider('${m['id']} ${m['label']} ${m['creator']}'),
             isMedia: true,
           ),
       ]);
@@ -297,9 +310,10 @@ class ColliderApi {
       _a('$_base/api/files/thumb?source=${Uri.encodeQueryComponent(f.source)}&name=${Uri.encodeQueryComponent(f.name)}&v=${f.modified.millisecondsSinceEpoch}');
 
   /// Discover Market (Claude, 2026-10-20): what has been made through fal, newest first.
-  Future<List<Creation>> creations() async {
+  /// What was made: the shared Discover feed, or with [mine] only what this account made.
+  Future<List<Creation>> creations({bool mine = false}) async {
     try {
-      final r = await _dio.get('$_base/api/imagine');
+      final r = await _dio.get('$_base/api/imagine${mine ? '?mine=1' : ''}');
       return [for (final j in (r.data['items'] as List? ?? const [])) Creation.fromJson(Map<String, dynamic>.from(j as Map))];
     } catch (_) {
       return const [];
@@ -322,6 +336,25 @@ class ColliderApi {
       });
       cachedFiles = null;
     } catch (_) {}
+  }
+
+  /// This account's stars for each model (1 to 5), kept on the server with the account.
+  Future<Map<String, int>> ratings() async {
+    try {
+      final r = await _dio.get('$_base/api/ratings');
+      return {for (final e in ((r.data['ratings'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()};
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  Future<Map<String, int>?> rate(String model, int stars) async {
+    try {
+      final r = await _dio.post('$_base/api/ratings', data: {'model': model, 'stars': stars});
+      return {for (final e in ((r.data['ratings'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()};
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Windows' own app picker for [f], on the computer that serves the app (Claude, 2026-10-21).

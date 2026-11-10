@@ -824,7 +824,7 @@ class VSegmented extends StatelessWidget {
       );
     }
 
-    final row = SingleChildScrollView(
+    final row = EdgeFade(axis: Axis.horizontal, child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       child: Row(
@@ -853,7 +853,7 @@ class VSegmented extends StatelessWidget {
             ),
         ],
       ),
-    );
+    ));
     if (ornament) return VOrnament(padding: const EdgeInsets.all(VSpace.xxs), child: row);
     return Container(
       padding: const EdgeInsets.all(3),

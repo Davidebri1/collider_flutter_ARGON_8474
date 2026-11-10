@@ -169,7 +169,10 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     ThemeBlurCache.instance.setActiveTheme(t);
     ThemeBlurCache.instance.prewarmThemes([_at(i - 2), _at(i - 1), t, _at(i + 1), _at(i + 2)]);
     // PRD R29/R32: Changing theme changes the preview card only; background changes on explicit commit.
-    if (PremiumAmbient.playing.value) _playSong(t);
+    // Music never starts on its own. A sample still playing from the pack just left stops, so it never sounds
+    // over another pack.
+    final p = MusicPlayer.instance;
+    if (p.playing && p.queueId != t.id && WallpaperCatalog.allThemes.any((x) => x.id == p.queueId)) p.toggle();
   }
 
   void _dragStartAt(double x) {
@@ -311,12 +314,13 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                           builder: (context, box) {
                             final availH = box.maxHeight;
                             final compactH = availH < 780;
-                            final coverH = isMobile ? 214.0 : (availH * 0.42).clamp(240.0, 320.0);
+                            // Tall enough for the card in focus at its 1.18 scale, so it never rides up under the search bar.
+                            final coverH = (availH * 0.44).clamp(isMobile ? 290.0 : 330.0, 380.0);
                             final gapTitle = isMobile ? 26.0 : 30.0;
                             final gapTracks = isMobile ? 12.0 : 16.0;
                             return SingleChildScrollView(
                               physics: const BouncingScrollPhysics(),
-                              padding: EdgeInsets.fromLTRB(isMobile ? 16 : 32, 6, isMobile ? 16 : 32, 20),
+                              padding: EdgeInsets.fromLTRB(isMobile ? 16 : 32, 18, isMobile ? 16 : 32, 20),
                               child: Column(
                                 children: [
                                   _coverFlow(isMobile, size.width, coverH: coverH, compactH: compactH),
@@ -354,11 +358,11 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
 
   // ---------------------------------------------------------------- CoverFlow.tsx: drawing
 
-  Widget _coverFlow(bool isMobile, double width, {double coverH = 280, bool compactH = false}) {
-    // True 9:16 Vertical Portrait Cards — zoomed-out spatial CoverFlow proportions
-    final cardH = isMobile ? 168.0 : (compactH ? 210.0 : 240.0);
-    final cardW = cardH * (9.0 / 16.0);
-    final spacing = isMobile ? 74.0 : 108.0;
+  Widget _coverFlow(bool isMobile, double width, {double coverH = 340, bool compactH = false}) {
+    // R32 & Settled Decisions: Vertical portrait wallpaper cards showing the whole portrait subject (never square album art).
+    final cardW = isMobile ? 136.0 : (compactH ? 156.0 : 172.0);
+    final cardH = isMobile ? 214.0 : (compactH ? 242.0 : 268.0);
+    final spacing = isMobile ? 114.0 : 152.0;
     final drag = _dragging ? _dragOffset / 100 : 0.0;
     final pos = _pos - drag;
     final reach = math.min(math.min(4, (width / spacing / 2).ceil() + 1), (_shown.length - 1) ~/ 2);
@@ -390,12 +394,12 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     final m = Matrix4.identity()..setEntry(3, 2, 1 / 1500);
     if (center) {
       m
-        ..translate(0.0, 0.0, -180.0)
-        ..scale(1.12, 1.12, 1.12);
+        ..translate(0.0, 0.0, -240.0)
+        ..scale(1.18, 1.18, 1.18);
     } else {
-      final k = math.max(0.72, 0.96 - d * 0.05);
+      final k = math.max(0.78, 1.06 - d * 0.05);
       m
-        ..translate(offset * spacing, 0.0, 70.0 * d)
+        ..translate(offset * spacing, 0.0, 80.0 * d)
         ..rotateY((offset < 0 ? 52 : -52) * math.pi / 180)
         ..scale(k, k, 1.0);
     }
@@ -421,31 +425,31 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                // 100% Pristine 9:16 Artwork Container: ZERO OVERLAID ICONS OR PLAY BUTTONS
                 Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       boxShadow: const [
-                        BoxShadow(color: Color(0xE6000000), blurRadius: 40, spreadRadius: -8, offset: Offset(0, 20)),
-                        BoxShadow(color: Color(0x99000000), blurRadius: 24, offset: Offset(0, 6)),
+                        BoxShadow(color: Color(0xE6000000), blurRadius: 50, spreadRadius: -12, offset: Offset(0, 25)),
+                        BoxShadow(color: Color(0x99000000), blurRadius: 32, offset: Offset(0, 8)),
                       ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       child: Stack(fit: StackFit.expand, children: [
                         picture(),
-                        // Subtle specular sheen across the face
                         const DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0x1AFFFFFF), Color(0x08FFFFFF), Color(0x00FFFFFF), Color(0x05000000), Color(0x14000000)],
+                              colors: [Color(0x1FFFFFFF), Color(0x0AFFFFFF), Color(0x00FFFFFF), Color(0x05000000), Color(0x28000000)],
                               stops: [0, 0.25, 0.5, 0.75, 1],
                             ),
                           ),
                         ),
+                        // The covers turned away fall into shadow, deeper the further they sit from the one in focus.
+                        IgnorePointer(child: ColoredBox(color: Colors.black.withValues(alpha: (0.62 * d).clamp(0.0, 0.62)))),
                       ]),
                     ),
                   ),
@@ -454,21 +458,20 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withValues(alpha: isCurrent ? 0.35 : 0.12), width: isCurrent ? 1.5 : 1),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.white.withValues(alpha: isCurrent ? 0.45 : 0.16), width: isCurrent ? 1.1 : 0.7),
                       ),
                     ),
                   ),
                 ),
-                // Floor reflection under the 9:16 card (shortened so it never collides with the title below)
                 Positioned(
-                  top: cardH + 2,
+                  top: cardH,
                   left: 0,
                   width: cardW,
-                  height: cardH * 0.28,
+                  height: cardH * 0.45,
                   child: IgnorePointer(
                     child: Opacity(
-                      opacity: isCurrent ? 0.42 : 0.25,
+                      opacity: isCurrent ? 0.65 : 0.45,
                       child: Transform(
                         alignment: Alignment.center,
                         transform: Matrix4.diagonal3Values(1, -1, 1),
@@ -477,18 +480,17 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                           shaderCallback: (r) => const LinearGradient(
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
-                            colors: [Color(0x99FFFFFF), Color(0x33FFFFFF), Color(0x00FFFFFF)],
-                            stops: [0.0, 0.45, 1.0],
+                            colors: [Color(0xBFFFFFFF), Color(0x55FFFFFF), Color(0x00FFFFFF)],
+                            stops: [0, 0.35, 0.85],
                           ).createShader(r),
-                          child: ClipRRect(borderRadius: BorderRadius.circular(12), child: picture()),
+                          child: ClipRRect(borderRadius: BorderRadius.circular(16), child: picture()),
                         ),
                       ),
                     ),
                   ),
                 ),
-                // Floor highlight
                 Positioned(
-                  top: cardH + 6,
+                  top: cardH + 4,
                   left: 0,
                   width: cardW,
                   height: 12,
@@ -509,22 +511,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                     ),
                   ),
                 ),
-                if (isCurrent) ...[
-                  Positioned(
-                    top: 0,
-                    left: cardW / 4,
-                    right: cardW / 4,
-                    height: 4,
-                    child: IgnorePointer(
-                      child: ImageFiltered(
-                        imageFilter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
@@ -564,30 +550,17 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        VPress(
+        // Set: one 44pt glass circle with a check, as the gallery's.
+        VCircleButton(
+          icon: CupertinoIcons.checkmark,
+          size: 44,
+          floating: true,
+          selected: true,
+          tooltip: 'Set',
           onTap: () => widget.onApplyTheme(t),
-          child: Container(
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              color: VColors.accentBlue,
-              borderRadius: BorderRadius.circular(VRadius.full),
-              boxShadow: const [
-                BoxShadow(color: Color(0x4D0A84FF), blurRadius: 16, offset: Offset(0, 4)),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.check_rounded, size: 16, color: Colors.white),
-                const SizedBox(width: 6),
-                Text('Set Wallpaper', style: VType.callout(color: Colors.white, weight: FontWeight.w600)),
-              ],
-            ),
-          ),
         ),
         if (locked) ...[
-          const SizedBox(width: 10),
+          const SizedBox(width: 16),
           VPress(
             onTap: () async {
               if (_buying) return;
@@ -599,12 +572,12 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
               if (outcome == PurchaseOutcome.purchased && mounted) widget.onApplyTheme(t);
             },
             child: Container(
-              height: 38,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(
-                color: const Color(0x38FFFFFF),
+                color: VColors.glassElevated,
                 borderRadius: BorderRadius.circular(VRadius.full),
-                border: Border.all(color: const Color(0x4DFFFFFF), width: 0.8),
+                border: Border.all(color: const Color(0x28FFFFFF), width: 0.6),
               ),
               child: Center(
                 widthFactor: 1,
@@ -613,7 +586,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.lock_open_rounded, size: 14, color: Colors.white),
+                          const Icon(CupertinoIcons.lock_fill, size: 15, color: Colors.white),
                           const SizedBox(width: 6),
                           Text('Unlock $price', style: VType.callout(color: Colors.white, weight: FontWeight.w600)),
                         ],

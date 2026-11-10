@@ -53,19 +53,6 @@ class _MusicBarState extends State<MusicBar> {
     );
   }
 
-  void _cyclePlaybackMode() {
-    MusicPlayer.instance.cyclePlaybackMode();
-  }
-
-  IconData _modeIcon(PlaybackMode m) => switch (m) {
-        PlaybackMode.shuffle => Icons.shuffle_rounded,
-        PlaybackMode.shuffleOnce => Icons.shuffle_on_rounded,
-        PlaybackMode.loop => Icons.repeat_rounded,
-        PlaybackMode.loopOnce => Icons.repeat_one_rounded,
-      };
-
-  String _modeTooltip(PlaybackMode m) => m.label;
-
   @override
   Widget build(BuildContext context) {
     final p = MusicPlayer.instance;
@@ -74,7 +61,6 @@ class _MusicBarState extends State<MusicBar> {
       builder: (context, _) {
         final t = p.current;
         final prog = p.progress;
-        final isShuffleOrRepeat = p.playbackMode == PlaybackMode.shuffle || p.playbackMode == PlaybackMode.shuffleOnce;
 
         return KeyedSubtree(
           key: _barKey,
@@ -160,15 +146,6 @@ class _MusicBarState extends State<MusicBar> {
                   size: 14,
                   tooltip: 'Song List',
                   onTap: p.queue.isEmpty ? widget.onOpenLibrary : _openSongsDropdown,
-                ),
-
-                // Shuffle / Playback mode button
-                _MiniBarIcon(
-                  icon: _modeIcon(p.playbackMode),
-                  size: 12.5,
-                  color: isShuffleOrRepeat ? VColors.textPrimary : VColors.textTertiary,
-                  tooltip: _modeTooltip(p.playbackMode),
-                  onTap: _cyclePlaybackMode,
                 ),
 
                 // Mute button

@@ -12,6 +12,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/api/collider_api.dart';
+import '../../core/audio/music_player.dart';
+import '../../core/media/video_window.dart';
+import '../../core/theme/edge_fade.dart';
 import '../../core/vision/vision_kit.dart';
 import 'picture_viewer.dart';
 
@@ -32,8 +35,14 @@ class GenerationsPane extends StatefulWidget {
   final VoidCallback onToggleExpanded;
   final ValueChanged<String> onRemix; // the picture's place in Files ("generated/<name>")
   final int refresh; // changes when a request was just sent
+
+  /// What this pane holds: image, video or music; and, when given, only what that one model made.
+  final String kind;
+  final String? model;
   const GenerationsPane({
     super.key,
+    this.kind = 'image',
+    this.model,
     required this.aspect,
     required this.count,
     required this.onAspect,
@@ -66,7 +75,7 @@ class _GenerationsPaneState extends State<GenerationsPane> {
   @override
   void didUpdateWidget(GenerationsPane old) {
     super.didUpdateWidget(old);
-    if (old.refresh != widget.refresh) _refresh();
+    if (old.refresh != widget.refresh || old.model != widget.model || old.kind != widget.kind) _refresh();
   }
 
   @override
@@ -76,9 +85,13 @@ class _GenerationsPaneState extends State<GenerationsPane> {
   }
 
   Future<void> _refresh() async {
-    final list = await ColliderApi.instance.creations();
+    // Only what this account made: the shared feed belongs to Discover.
+    final list = await ColliderApi.instance.creations(mine: true);
     if (!mounted) return;
-    setState(() => _made = [for (final c in list) if (c.kind == 'image') c]);
+    setState(() => _made = [
+          for (final c in list)
+            if (c.kind == widget.kind && (widget.model == null || c.model == widget.model)) c
+        ]);
     _poll?.cancel();
     if (_made.any((c) => c.making)) _poll = Timer(const Duration(seconds: 2), _refresh);
   }
@@ -126,14 +139,20 @@ class _GenerationsPaneState extends State<GenerationsPane> {
       // the chips slide sideways when the pane is narrow (a phone); the expand button always keeps its place
       child: Row(children: [
         Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            child: Row(children: [
-              for (final a in kAspects) chip(a, widget.aspect == a, () => widget.onAspect(a)),
-              const SizedBox(width: 12),
-              for (final n in kCounts) chip('$n', widget.count == n, () => widget.onCount(n)),
-            ]),
+          child: EdgeFade(
+            axis: Axis.horizontal,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(children: [
+                if (widget.kind != 'music')
+                  for (final a in kAspects) chip(a, widget.aspect == a, () => widget.onAspect(a)),
+                if (widget.kind == 'image') ...[
+                  const SizedBox(width: 12),
+                  for (final n in kCounts) chip('$n', widget.count == n, () => widget.onCount(n)),
+                ],
+              ]),
+            ),
           ),
         ),
         const SizedBox(width: 4),
@@ -148,7 +167,74 @@ class _GenerationsPaneState extends State<GenerationsPane> {
 
   /// One request: its words, then its pictures. Kept small, they sit in one row across the pane; expanded, two to a row,
   /// as Grok's results (Claude, 2026-10-21).
+  /// A video or a piece of music: one tile that plays it.
+  Widget _played(Creation c, double width) {
+    final api = ColliderApi.instance;
+    final m = c.media.isNotEmpty ? c.media.first : null;
+    final video = c.kind == 'video';
+    final a = video ? aspectOf(c.aspect.isEmpty ? widget.aspect : c.aspect) : 4.0;
+    var w = width, h = width / a;
+    final most = widget.expanded ? 420.0 : 160.0;
+    if (h > most) {
+      h = most;
+      w = most * a;
+    }
+    final url = m == null ? '' : api.fileUrl(ColliderFile('${m['name']}', 'generated', 0, DateTime.now(), video ? 'video' : 'audio', '${m['url']}'));
+    final p = MusicPlayer.instance;
+    Widget body;
+    if (c.status == 'failed') {
+      body = const ColoredBox(color: Color(0x22FFFFFF), child: Center(child: Icon(Icons.refresh_rounded, color: Colors.white70)));
+    } else if (c.making || m == null) {
+      body = const BreathingTile();
+    } else {
+      body = AnimatedBuilder(
+        animation: p,
+        builder: (_, __) {
+          final on = !video && p.queueId == 'made:${c.id}' && p.playing;
+          return ColoredBox(
+            color: const Color(0xFF0E1015),
+            child: Center(
+              child: Icon(on ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34, color: Colors.white.withValues(alpha: 0.9)),
+            ),
+          );
+        },
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: VSpace.sm),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(c.label.isEmpty ? c.text : '${c.text}  ·  ${c.label}',
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption(color: VColors.textSecondary, weight: FontWeight.w500)),
+        const SizedBox(height: 6),
+        VPress(
+          onTap: () {
+            if (c.status == 'failed') {
+              ColliderApi.instance
+                  .make(c.text, c.kind, replace: c.id, model: c.model.isEmpty ? null : c.model, aspect: c.aspect.isEmpty ? null : c.aspect)
+                  .then((_) => _refresh());
+            } else if (m != null && video) {
+              showGeneralDialog(
+                context: context,
+                barrierColor: const Color(0xCC000000),
+                pageBuilder: (ctx, _, __) => VideoWindow(url: url, onClose: () => Navigator.of(ctx).pop()),
+              );
+            } else if (m != null) {
+              // Music plays only when asked, through the music widget, and stops at its end.
+              if (p.queueId == 'made:${c.id}') {
+                p.toggle();
+              } else {
+                p.play(0, list: [MusicTrack(c.text, '', url)], id: 'made:${c.id}');
+              }
+            }
+          },
+          child: ClipRRect(borderRadius: BorderRadius.circular(8), child: SizedBox(height: h, width: w, child: body)),
+        ),
+      ]),
+    );
+  }
+
   Widget _group(Creation c, double width) {
+    if (c.kind != 'image') return _played(c, width);
     final api = ColliderApi.instance;
     final n = c.media.isNotEmpty ? c.media.length : (c.count > 0 ? c.count : widget.count);
     final a = aspectOf(c.aspect.isEmpty ? widget.aspect : c.aspect);
@@ -211,11 +297,15 @@ class _GenerationsPaneState extends State<GenerationsPane> {
         const SizedBox(height: 6),
         Flexible(
           child: LayoutBuilder(
-            builder: (_, box) => ListView(
-              shrinkWrap: true,
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.zero,
-              children: [for (final c in groups) _group(c, box.maxWidth)],
+            builder: (_, box) => EdgeFade(
+              fadeHeight: 10,
+              focus: FadeFocus.top,
+              child: ListView(
+                shrinkWrap: true,
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.zero,
+                children: [for (final c in groups) _group(c, box.maxWidth)],
+              ),
             ),
           ),
         ),
