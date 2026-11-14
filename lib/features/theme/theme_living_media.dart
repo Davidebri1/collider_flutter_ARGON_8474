@@ -210,8 +210,8 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
     if (kIsWeb || widget.builderAmbient) {
       _frames = LiveFrames(
         themeMediaUrl(path),
-        width: widget.builderAmbient ? 960 : 1440,
-        fps: widget.builderAmbient ? 18 : 24,
+        width: widget.builderAmbient ? 960 : 1920,
+        fps: widget.builderAmbient ? 18 : 30,
         wantAmbient: widget.builderAmbient,
       );
       _follow();

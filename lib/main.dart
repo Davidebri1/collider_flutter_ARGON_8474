@@ -1745,8 +1745,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             child: ThemeLivingBackdrop(
               theme: _currentTheme,
               preferVideo: true,
-              builderAmbient:
-                  _activeDrawer == 'premium' && _locked(_currentTheme),
+              // The resting wallpaper is always the clean image/video. The
+              // ambient tease belongs to the market's locked-theme preview, not
+              // to the screen the user works on (it read as a 120p wash).
+              builderAmbient: false,
             ),
           ),
 
@@ -1805,8 +1807,18 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    // Consensus first: agreement before anything else.
-                                    consensusBlock,
+                                    // Consensus first: agreement before anything else. It steps
+                                    // aside (fades) when a model's card is open, so the card is
+                                    // the only thing in focus and nothing overlaps it.
+                                    AnimatedOpacity(
+                                      opacity: openItem != null ? 0 : 1,
+                                      duration: VMotion.base,
+                                      curve: Curves.easeOutCubic,
+                                      child: IgnorePointer(
+                                        ignoring: openItem != null,
+                                        child: consensusBlock,
+                                      ),
+                                    ),
                                     ConstrainedBox(
                                       constraints:
                                           BoxConstraints(maxWidth: windowMaxWidth),

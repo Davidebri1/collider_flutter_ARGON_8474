@@ -166,12 +166,12 @@ class VType {
     'sans-serif',
   ];
 
-  // App-wide type law (user 2026-11-09): Fraunces carries every header,
-  // title and label; a screen-first serif carries running body text. The two
-  // families are loaded once at boot (main.dart, pendingFonts) and resolved
-  // here by role so the whole app stays on one scale.
-  static const String headerFamily = 'Fraunces';
-  static const String bodyFamily = 'Source Serif 4';
+  // App-wide type law: clean system sans throughout (Apple HIG: SF Pro on Apple
+  // platforms, system sans elsewhere). The serif families shipped earlier read
+  // as ornamental and broke hierarchy; the fallback chain keeps the look native
+  // on every platform without bundling a custom face.
+  static const String headerFamily = 'SF Pro Display';
+  static const String bodyFamily = 'SF Pro Text';
 
   static TextStyle _displayT(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) =>
       TextStyle(
