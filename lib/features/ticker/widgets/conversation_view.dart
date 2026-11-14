@@ -1,12 +1,13 @@
 // E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:file_picker/file_picker.dart';
 import '../../../models/ticker_item.dart';
 import '../../../core/vision/vision_kit.dart';
 import '../../../core/api/collider_api.dart';
 import '../../../core/drafts.dart';
 import '../../../core/platform/open_url.dart';
+import '../../../core/theme/edge_fade.dart';
+import '../../../features/prompt/floating_prompt.dart';
 import 'chat_bubble.dart';
 
 /// One model's conversation, opened.
@@ -22,6 +23,16 @@ class ConversationView extends StatefulWidget {
   final bool attached;
   final bool fill;
 
+  /// The composer in the card is the same composer as the global one, with its
+  /// own draft: modes, attachments, voice and Private all work here too.
+  final MessageMode mode;
+  final bool incognito;
+  final ValueChanged<MessageMode>? onMode;
+  final ValueChanged<bool>? onIncognito;
+  final String? voice;
+  final ValueChanged<bool>? onVoiceChat;
+  final VoidCallback? onMic;
+
   const ConversationView({
     super.key,
     required this.item,
@@ -34,6 +45,13 @@ class ConversationView extends StatefulWidget {
     this.onOpen,
     this.attached = false,
     this.fill = false,
+    this.mode = MessageMode.standard,
+    this.incognito = false,
+    this.onMode,
+    this.onIncognito,
+    this.voice,
+    this.onVoiceChat,
+    this.onMic,
   });
 
   @override
@@ -41,17 +59,14 @@ class ConversationView extends StatefulWidget {
 }
 
 class _ConversationViewState extends State<ConversationView> {
-  late final TextEditingController _reply = Drafts.text('reply:${widget.item.modelDef.id}');
   late final TextEditingController _search = Drafts.text('conversation.search:${widget.item.modelDef.id}');
   bool _searching = false;
   String _filter = '';
-  late final List<String> _files = Drafts.files('reply:${widget.item.modelDef.id}');
   final ScrollController _scroll = ScrollController();
 
-  /// The newest exchange is brought to the top of the view and read downward —
-  /// the way a thread is read. Nothing jumps to the bottom of the conversation.
-  final GlobalKey _anchor = GlobalKey();
-  int _anchorIndex = 0;
+  /// The card's own draft. The Edit action writes here; the composer reads it.
+  String get _draftKey => 'reply:${widget.item.modelDef.id}';
+  TextEditingController get _reply => Drafts.text(_draftKey);
 
   @override
   void initState() {
@@ -59,17 +74,18 @@ class _ConversationViewState extends State<ConversationView> {
     if (widget.item.conversation.length > 1) _revealNewest();
   }
 
+  /// The newest exchange is brought to the top of the view and read downward —
+  /// the way a thread is read. Nothing jumps to the bottom of the conversation.
+  ///
+  /// The list is laid out newest-first, so the newest turn is on screen the
+  /// moment the card opens. (Seeking to an off-screen index does not work:
+  /// a lazily built item has no context yet, so the scroll silently did
+  /// nothing and the card opened on the oldest turn instead.)
   void _revealNewest() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final c = _anchor.currentContext;
-      if (c == null) return;
-      Scrollable.ensureVisible(
-        c,
-        alignment: 0.0,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-      );
+      if (!mounted || !_scroll.hasClients) return;
+      if (_scroll.offset == 0) return;
+      _scroll.animateTo(0, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
     });
   }
 
@@ -98,27 +114,6 @@ class _ConversationViewState extends State<ConversationView> {
       elevation: 0,
       content: Text(text, textAlign: TextAlign.center, style: VType.callout()),
     ));
-  }
-
-  void _submit() {
-    final text = _reply.text.trim();
-    if (text.isEmpty && _files.isEmpty) return;
-    widget.onSendReply?.call(text, List.of(_files));
-    Drafts.sent('reply:${widget.item.modelDef.id}');
-    setState(() {});
-  }
-
-  Future<void> _attach() async {
-    try {
-      final res = await FilePicker.platform.pickFiles(allowMultiple: true, withData: true);
-      if (res == null) return;
-      for (final f in res.files) {
-        if (f.bytes == null) continue;
-        final saved = await ColliderApi.instance.uploadFile(f.name, f.bytes!);
-        if (saved != null && mounted) setState(() => _files.add(saved));
-        Drafts.touch();
-      }
-    } catch (_) {}
   }
 
   Future<void> _save(TickerMessage m) async {
@@ -150,7 +145,6 @@ class _ConversationViewState extends State<ConversationView> {
             _searching = !_searching;
             if (!_searching) _filter = '';
           }), checked: _searching),
-      VMenuItem(Icons.attach_file_rounded, 'Attach', _attach),
       if (widget.onOpenLocalHistory != null) VMenuItem(Icons.history_rounded, 'History', widget.onOpenLocalHistory!),
       if (widget.onOpenBrowser != null) VMenuItem(Icons.language_rounded, 'Browser', widget.onOpenBrowser!),
       if (widget.onSend != null) VMenuItem(Icons.ios_share_rounded, 'Send', widget.onSend!, apart: true),
@@ -166,12 +160,8 @@ class _ConversationViewState extends State<ConversationView> {
         if (_filter.isEmpty || m.text.toLowerCase().contains(_filter)) m,
     ];
     final drafting = item.isStreaming && (item.conversation.isEmpty || item.conversation.last.sender == 'user');
-    for (var i = shown.length - 1; i >= 0; i--) {
-      if (shown[i].sender == 'user') {
-        _anchorIndex = i;
-        break;
-      }
-    }
+    // Newest first: the open card always starts on the latest exchange.
+    final ordered = shown.reversed.toList();
     return Column(
       mainAxisSize: widget.fill ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -214,18 +204,19 @@ class _ConversationViewState extends State<ConversationView> {
         ],
         Flexible(
           fit: widget.fill ? FlexFit.tight : FlexFit.loose,
-          child: ListView.builder(
+          // The newest sits at the top, so older turns recede downward past the
+          // card's edge instead of being sliced by it.
+          child: EdgeFade(
+            focus: FadeFocus.top,
+            fadeHeight: 16,
+            child: ListView.builder(
               controller: _scroll,
               shrinkWrap: true,
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: 6),
-              itemCount: shown.length + (drafting ? 1 : 0),
+              itemCount: ordered.length + (drafting ? 1 : 0),
               itemBuilder: (_, i) {
-                final isLast = i == shown.length - 1 &&
-                    widget.item.conversation.isNotEmpty &&
-                    widget.item.conversation.last.sender != 'user' &&
-                    !widget.item.isStreaming;
-                if (i == shown.length) {
+                if (drafting && i == 0) {
                   return ChatBubble(
                     isUser: false,
                     providerColor: item.modelDef.providerColor,
@@ -235,12 +226,16 @@ class _ConversationViewState extends State<ConversationView> {
                     child: const _Drafting(),
                   );
                 }
-                final m = shown[i];
+                final j = drafting ? i - 1 : i;
+                final m = ordered[j];
+                final isLast = j == 0 &&
+                    widget.item.conversation.isNotEmpty &&
+                    widget.item.conversation.last.sender != 'user' &&
+                    !widget.item.isStreaming;
                 final isUser = m.sender == 'user';
                 final t = m.timestamp;
                 final time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
                 return GestureDetector(
-                  key: i == _anchorIndex ? _anchor : null,
                   onLongPressStart: (d) => _messageMenu(d.globalPosition, m),
                   onSecondaryTapDown: (d) => _messageMenu(d.globalPosition, m),
                   child: VPress(
@@ -279,56 +274,44 @@ class _ConversationViewState extends State<ConversationView> {
                 );
               },
             ),
-        ),
-        if (_files.isNotEmpty) ...[
-          const SizedBox(height: VSpace.xs),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final f in _files)
-                VChip(
-                  label: f.length > 22 ? '${f.substring(0, 21)}…' : f,
-                  selected: true,
-                  onTap: () {
-                    setState(() => _files.remove(f));
-                    Drafts.touch();
-                  },
-                ),
-            ],
           ),
-        ],
-        const SizedBox(height: VSpace.xs),
-        VRecessed(
-          radius: 20,
-          padding: EdgeInsets.fromLTRB(widget.attached ? 4 : 14, 0, 4, 0),
-          child: SizedBox(
-            height: 40,
+        ),
+        if (item.failed && !item.isStreaming)
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 4),
             child: Row(
               children: [
-                if (widget.attached) ...[
-                  Builder(builder: (c) => VCircleButton(icon: Icons.more_horiz_rounded, size: 32, tooltip: 'More', onTap: () => _menu(c))),
-                  const SizedBox(width: 6),
-                ],
+                const Icon(Icons.error_outline_rounded, size: 13, color: VHue.orange),
+                const SizedBox(width: 6),
                 Expanded(
-                  child: TextField(
-                    controller: _reply,
-                    cursorColor: VColors.textPrimary,
-                    style: VType.body(weight: FontWeight.w400),
-                    decoration: InputDecoration(
-                      hintText: 'Reply to ${item.modelDef.label}',
-                      hintStyle: VType.body(color: VColors.textTertiary, weight: FontWeight.w400),
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                    onSubmitted: (_) => _submit(),
+                  child: Text(
+                    'No response from ${item.modelDef.label}. Try again.',
+                    maxLines: 2,
+                    style: VType.metaCaption(color: VColors.textTertiary),
                   ),
                 ),
-                VCircleButton(icon: Icons.arrow_upward_rounded, size: 32, selected: true, tooltip: 'Send', onTap: _submit),
               ],
             ),
           ),
+        const SizedBox(height: VSpace.xs),
+        FloatingPrompt(
+          key: ValueKey('reply-composer-${item.modelDef.id}'),
+          draftKey: _draftKey,
+          summoned: false,
+          busy: item.isStreaming,
+          mode: widget.mode,
+          incognito: widget.incognito,
+          onMode: (m) => widget.onMode?.call(m),
+          onIncognito: (v) => widget.onIncognito?.call(v),
+          onSubmitPrompt: (text, files) {
+            if (text.trim().isEmpty) return;
+            widget.onSendReply?.call(text, files);
+          },
+          onSummon: () {},
+          onTuck: () {},
+          voice: widget.voice,
+          onVoiceChat: widget.onVoiceChat,
+          onMic: widget.onMic,
         ),
       ],
     );

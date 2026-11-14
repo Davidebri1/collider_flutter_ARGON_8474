@@ -100,15 +100,34 @@ function plain(s) {
   return String(s || "").replace(/\*\*|__|`/g, "").replace(/^\s*(#+|[-*>])\s+/, "").trim();
 }
 
+/** A table's divider row — never something to read aloud as a summary. */
+const TABLE_RULE_RE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+
+/** One line of prose: no emphasis, no pipes, no citation markers. */
+function plainLine(s) {
+  let t = plain(s);
+  if (t.includes("|")) {
+    t = t
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((c) => c.trim())
+      .filter(Boolean)
+      .join(" · ");
+  }
+  return t.replace(/\[(\d+(?:\s*[,–-]\s*\d+)*)\]/g, "").replace(/\s{2,}/g, " ").trim();
+}
+
 function cleanLine(t) {
-  const first = plain(String(t || "").trim().split("\n")[0]).replace(/^["']|["']$/g, "").trim();
-  return first.replace(/\u2026/g, "").replace(/\.\.\./g, "").trim();
+  const lines = String(t || "").trim().split("\n").map((l) => l.trim()).filter(Boolean);
+  const pick = lines.find((l) => !TABLE_RULE_RE.test(l) && plainLine(l).length > 0) || "";
+  return plainLine(pick).replace(/^["']|["']$/g, "").replace(/\u2026/g, "").replace(/\.\.\./g, "").trim();
 }
 
 function selfEssence(answer) {
   const paras = String(answer || "").trim().split("\n").map((p) => p.trim()).filter(Boolean);
-  const target = paras[0] || "";
-  return plain(target).split(/(?<=[.!?])\s/)[0].trim();
+  const target = paras.find((p) => !TABLE_RULE_RE.test(p)) || "";
+  return plainLine(target).split(/(?<=[.!?])\s/)[0].trim();
 }
 
 function sanitizeMessages(messages) {

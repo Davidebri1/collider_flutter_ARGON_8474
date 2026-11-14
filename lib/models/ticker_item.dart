@@ -25,6 +25,9 @@ class TickerItem {
   final List<String>? mediaUrls;
   final bool isStreaming;
 
+  /// The model gave no response. The tab says so instead of looking idle.
+  final bool failed;
+
   const TickerItem({
     required this.modelDef,
     required this.relativeTime,
@@ -33,6 +36,7 @@ class TickerItem {
     this.isIsolated = false,
     this.mediaUrls,
     this.isStreaming = false,
+    this.failed = false,
   });
 
   TickerItem copyWith({
@@ -43,6 +47,7 @@ class TickerItem {
     bool? isIsolated,
     List<String>? mediaUrls,
     bool? isStreaming,
+    bool? failed,
   }) {
     return TickerItem(
       modelDef: modelDef ?? this.modelDef,
@@ -52,6 +57,7 @@ class TickerItem {
       isIsolated: isIsolated ?? this.isIsolated,
       mediaUrls: mediaUrls ?? this.mediaUrls,
       isStreaming: isStreaming ?? this.isStreaming,
+      failed: failed ?? this.failed,
     );
   }
 }

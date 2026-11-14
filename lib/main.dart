@@ -143,6 +143,17 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   /// The model whose conversation is open in the focused card (one at a time).
   String? _focusModelId;
+  /// The measured height of the tape glass. The focused card is anchored above
+  /// it from the outside, so opening the card never pushes the tape.
+  double _tapeTopInset = 128;
+  bool _restingQueued = false;
+  final GlobalKey _tapeKey = GlobalKey();
+  final GlobalKey _restingKey = GlobalKey();
+
+  /// A model's conversation, kept through the card's close so it folds shut with
+  /// its content still in it.
+  TickerItem? _lastOpenItem;
+
   bool _isComposerSummoned = true;
   bool _isMobileSideNavOpen = false;
   String _currentPrompt = '';
@@ -559,7 +570,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   }
 
   static String _firstSentence(String s) {
-    final cleaned = _plain(s);
+    // A table's divider row is never the sentence to show in a one-line preview.
+    final lines =
+        s.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+    final pick =
+        lines.firstWhere((l) => !_tableRule.hasMatch(l), orElse: () => '');
+    final cleaned = _plain(pick);
     if (cleaned.isEmpty) return '';
     return cleaned.split(RegExp(r'(?<=[.!?])\s+')).first.trim();
   }
@@ -579,10 +595,23 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     ];
   }
 
-  static String _plain(String s) => s
-      .replaceAll(RegExp(r'\*\*|__|`'), '')
-      .replaceFirst(RegExp(r'^\s*(#+|[-*>])\s+'), '')
-      .trim();
+  static final _tableRule = RegExp(r'^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$');
+
+  static String _plain(String s) {
+    var t = s
+        .replaceAll(RegExp(r'\*\*|__|`'), '')
+        .replaceFirst(RegExp(r'^\s*(#+|\||[-*>])\s+'), '')
+        .trim();
+    // Table scaffolding is structure, not words: render a row as its cells.
+    if (t.contains('|')) {
+      t = t.replaceFirst(RegExp(r'^\|'), '').replaceFirst(RegExp(r'\|$'), '');
+      t = t.split('|').map((c) => c.trim()).where((c) => c.isNotEmpty).join(' · ');
+    }
+    return t
+        .replaceAll(RegExp(r'\[(\d+(?:\s*[,–-]\s*\d+)*)\]'), '')
+        .replaceAll(RegExp(r'\s{2,}'), ' ')
+        .trim();
+  }
 
   static const _kLightweightOverlays = {
     'apps',
@@ -884,6 +913,22 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       await Clipboard.setData(ClipboardData(text: text));
   }
 
+  /// Says what happened when an action could not complete. Silence reads as a
+  /// broken button; a model without a response says so.
+  void _toast(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      duration: const Duration(seconds: 2),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: VColors.glassDark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VRadius.full)),
+      margin: EdgeInsets.fromLTRB(
+          MediaQuery.sizeOf(context).width * 0.26, 0, MediaQuery.sizeOf(context).width * 0.26, 96),
+      elevation: 0,
+      content: Text(text, textAlign: TextAlign.center, style: VType.callout()),
+    ));
+  }
+
   Future<void> _openTextAsDocument(
       String title, String text, String model) async {
     final words = text
@@ -910,7 +955,11 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   Future<void> _onSendInlineReply(String modelId, String text,
       [List<String> files = const []]) async {
     final idx = _tickerItems.indexWhere((it) => it.modelDef.id == modelId);
-    if (idx == -1 || text.trim().isEmpty) return;
+    if (text.trim().isEmpty && files.isEmpty) return;
+    if (idx == -1) {
+      _toast('${ModelRoster.byId(modelId)?.label ?? 'That model'} is no longer in the ticker.');
+      return;
+    }
     final now = DateTime.now();
     final activeJobId = _currentJobId;
     setState(() {
@@ -918,6 +967,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       _tickerItems[idx] = cur.copyWith(
         isIsolated: true,
         isStreaming: true,
+        failed: false,
         conversation: [
           ...cur.conversation,
           TickerMessage(
@@ -951,6 +1001,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           final cur = _tickerItems[i];
           _tickerItems[i] = cur.copyWith(
             isStreaming: !d.done,
+            failed: false,
             relativeTime: d.done ? 'just now' : cur.relativeTime,
             summary: d.done && d.line.isNotEmpty ? d.line : cur.summary,
             conversation: [
@@ -1011,10 +1062,18 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       if (!mounted) return;
       setState(() {
         final i = _tickerItems.indexWhere((it) => it.modelDef.id == modelId);
-        if (i != -1)
-          _tickerItems[i] =
-              _tickerItems[i].copyWith(isStreaming: false, summary: '');
+        if (i != -1) {
+          _tickerItems[i] = _tickerItems[i].copyWith(
+            isStreaming: false,
+            failed: true,
+            summary: '',
+          );
+        }
       });
+      // A refused turn keeps the words, so the reader can try again or switch model.
+      final draft = Drafts.text('reply:$modelId');
+      if (draft.text.trim().isEmpty) draft.text = text;
+      _toast('No response from ${ModelRoster.byId(modelId)?.label ?? 'that model'}. Try again.');
     }
   }
 
@@ -1046,7 +1105,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       _activeCategory = ModelCategory.image;
       _isComposerSummoned = reference != null;
     });
-    if (reference != null) FloatingPrompt.attach.value = reference;
+    if (reference != null) {
+      FloatingPrompt.attach.value = (file: reference, draft: 'composer');
+    }
     if (text != null) _onSendImage(text);
   }
 
@@ -1121,9 +1182,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         _consensusSummary = '';
         _tickerItems = [
           for (final t in _tickerItems)
-            t.copyWith(isStreaming: false, summary: '')
+            t.copyWith(isStreaming: false, failed: true, summary: '')
         ];
       });
+      _toast('No response from the selected models. Try again.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1368,6 +1430,26 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     _persistState();
   }
 
+  /// Measures where the tape's top edge sits, in the resting plane's own
+  /// coordinates, so the focused card can be drawn above it without ever
+  /// entering the tape's layout. Anything below the tape (a taller composer, the
+  /// media row) is accounted for on the next frame.
+  void _measureResting() {
+    if (_restingQueued) return;
+    _restingQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _restingQueued = false;
+      if (!mounted) return;
+      final tape = _tapeKey.currentContext?.findRenderObject() as RenderBox?;
+      final stack = _restingKey.currentContext?.findRenderObject() as RenderBox?;
+      if (tape == null || stack == null || !tape.hasSize || !stack.hasSize) return;
+      final tapeTop = tape.localToGlobal(Offset.zero, ancestor: stack).dy;
+      final inset = stack.size.height - tapeTop;
+      if ((inset - _tapeTopInset).abs() < 0.5) return;
+      setState(() => _tapeTopInset = inset);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     TickerItem rowFor(ModelDef d) =>
@@ -1395,6 +1477,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     final openId = _focusModelId;
     final TickerItem? openItem =
         activePills.where((p) => p.modelDef.id == openId).firstOrNull;
+    if (openItem != null) _lastOpenItem = openItem;
+    final TickerItem? shownItem = openItem ?? _lastOpenItem;
     final railVisible = _railVisible;
 
     // The ticker strip hugs its content and never sprawls: at most 60% of the
@@ -1412,32 +1496,42 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         isMobile ? (screenWidth * 0.62).clamp(240.0, 340.0) : windowMaxWidth;
     final cardMaxHeight = (screenHeight * 0.46).clamp(240.0, 420.0);
 
-    final Widget conversation = openItem == null
+    final Widget conversation = shownItem == null
         ? const SizedBox.shrink()
         : ConversationView(
-            key: ValueKey('conv-${openItem.modelDef.id}'),
-            item: openItem,
+            key: ValueKey('conv-${shownItem.modelDef.id}'),
+            item: shownItem,
             fill: true,
             attached: true,
+            mode: _mode,
+            incognito: _incognito,
+            onMode: (m) => setState(() => _mode = m),
+            onIncognito: (v) {
+              setState(() => _incognito = v);
+              _persistState();
+            },
+            voice: _voiceChat ? _voicePhase : null,
+            onVoiceChat: _setVoiceChat,
+            onMic: _onMic,
             onClose: () => setState(() => _focusModelId = null),
             onSendReply: (reply, files) =>
-                _onSendInlineReply(openItem.modelDef.id, reply, files),
+                _onSendInlineReply(shownItem.modelDef.id, reply, files),
             onOpenBrowser: () => _openBrowserForTab(
                 _browserTabs.length > 1 ? _browserTabs[1].id : 'user_default'),
             onTapMessage: (msg) => setState(() {
               _zoomedMessage = msg;
-              _zoomedModelDef = openItem.modelDef;
+              _zoomedModelDef = shownItem.modelDef;
             }),
             onOpenLocalHistory: () =>
-                setState(() => _localHistoryModel = openItem.modelDef),
-            onSend: () => _sendText(_conversationText(openItem)),
-            onOpen: () => _openTextAsDocument(openItem.modelDef.label,
-                _conversationText(openItem), openItem.modelDef.label),
+                setState(() => _localHistoryModel = shownItem.modelDef),
+            onSend: () => _sendText(_conversationText(shownItem)),
+            onOpen: () => _openTextAsDocument(shownItem.modelDef.label,
+                _conversationText(shownItem), shownItem.modelDef.label),
           );
 
     // The focused card has no header: the model's name rides in the metadata under
     // each bubble. History and closing live in a quiet footer instead.
-    final Widget cardFooter = openItem == null
+    final Widget cardFooter = shownItem == null
         ? const SizedBox.shrink()
         : Padding(
             padding: const EdgeInsets.fromLTRB(6, 0, 6, 2),
@@ -1446,7 +1540,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 _cardGlyph(
                   Icons.history_rounded,
                   'Conversation history',
-                  () => setState(() => _localHistoryModel = openItem.modelDef),
+                  () => setState(() => _localHistoryModel = shownItem.modelDef),
                 ),
                 const Spacer(),
                 _cardGlyph(
@@ -1636,6 +1730,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     }
     final desktopSurfaceLeft =
         isMobile ? 0.0 : (_isMobileSideNavOpen ? 240.0 : 0.0);
+    _measureResting();
 
     return Scaffold(
       body: Stack(
@@ -1694,85 +1789,121 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                     child: SafeArea(
                       bottom: false,
                       // Ticker and Composer stay centered on screen without being pushed right by SideNavRail.
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Consensus first: agreement before anything else.
-                              consensusBlock,
-                              ConstrainedBox(
-                                constraints:
-                                    BoxConstraints(maxWidth: windowMaxWidth),
-                                child: pinnedPrompt,
-                              ),
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                    maxWidth: isMobile && !media
-                                        ? tapeWidth
-                                        : windowMaxWidth),
-                                child: SizedBox(
-                                  width: isMobile && !media
-                                      ? tapeWidth
-                                      : windowMaxWidth,
-                                  child: VGlass(
-                                    radius: VRadius.card,
-                                    material: VMaterial.resting,
-                                    padding: const EdgeInsets.all(VSpace.sm),
-                                    child: rows,
-                                  ),
-                                ),
-                              ),
-                              // The focused conversation rises out of the tape on a spring.
-                              FocusCard(
-                                open: openItem != null,
-                                width: focusWidth,
-                                maxHeight: cardMaxHeight,
-                                footer: cardFooter,
-                                child: conversation,
-                              ),
-                              // The focused card carries its own composer, so the global one steps aside.
-                              SizedBox(
-                                height: openItem != null ? 0 : 56,
-                                child: openItem != null
-                                    ? const SizedBox.shrink()
-                                    : Padding(
-                                        padding: const EdgeInsets.only(top: 12),
-                                        child: ConstrainedBox(
-                                          constraints: BoxConstraints(
-                                              maxWidth:
-                                                  isMobile ? 284.0 : 460.0),
-                                          child: FloatingPrompt(
-                                            summoned: _isComposerSummoned,
-                                            busy: _busy,
-                                            mode: _mode,
-                                            incognito: _incognito,
-                                            onMode: (m) =>
-                                                setState(() => _mode = m),
-                                            onIncognito: (v) {
-                                              setState(() => _incognito = v);
-                                              _persistState();
-                                            },
-                                            onSubmitPrompt: (text, files) =>
-                                                _onSendPrompt(text, files),
-                                            voice:
-                                                _voiceChat ? _voicePhase : null,
-                                            onVoiceChat: _setVoiceChat,
-                                            onMic: _onMic,
-                                            onSummon: () => setState(() {
-                                              _closeAllPanes();
-                                              _isComposerSummoned = true;
-                                            }),
-                                            onTuck: () => setState(() =>
-                                                _isComposerSummoned = false),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                        child: Stack(
+                          key: _restingKey,
+                          children: [
+                            // The resting plane: the tape and the composer hold their
+                            // place at all times.
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // Consensus first: agreement before anything else.
+                                    consensusBlock,
+                                    ConstrainedBox(
+                                      constraints:
+                                          BoxConstraints(maxWidth: windowMaxWidth),
+                                      child: pinnedPrompt,
+                                    ),
+                                    ConstrainedBox(
+                                      key: _tapeKey,
+                                      constraints: BoxConstraints(
+                                          maxWidth: isMobile && !media
+                                              ? tapeWidth
+                                              : windowMaxWidth),
+                                      child: SizedBox(
+                                        width: isMobile && !media
+                                            ? tapeWidth
+                                            : windowMaxWidth,
+                                        child: VGlass(
+                                          radius: VRadius.card,
+                                          material: VMaterial.resting,
+                                          // The tape's tabs are 48 tall; the glass
+                                          // insets them by 4 so they cannot clip.
+                                          padding:
+                                              const EdgeInsets.all(4),
+                                          child: rows,
+                                        ),
+                                      ),
+                                    ),
+                                    // The focused card carries its own composer, so the
+                                    // global one fades where it stands. Its slot remains:
+                                    // collapsing it would push the tape up.
+                                    ExcludeFocus(
+                                      excluding: openItem != null,
+                                      child: IgnorePointer(
+                                        ignoring: openItem != null,
+                                        child: AnimatedOpacity(
+                                          opacity: openItem != null ? 0 : 1,
+                                          duration: VMotion.base,
+                                          curve: Curves.easeOutCubic,
+                                          child: Padding(
+                                            padding:
+                                                const EdgeInsets.only(top: 12),
+                                            child: ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                  maxWidth: isMobile
+                                                      ? 284.0
+                                                      : 460.0),
+                                              child: FloatingPrompt(
+                                                summoned: _isComposerSummoned,
+                                                busy: _busy,
+                                                mode: _mode,
+                                                incognito: _incognito,
+                                                onMode: (m) =>
+                                                    setState(() => _mode = m),
+                                                onIncognito: (v) {
+                                                  setState(() => _incognito = v);
+                                                  _persistState();
+                                                },
+                                                onSubmitPrompt: (text, files) =>
+                                                    _onSendPrompt(text, files),
+                                                voice: _voiceChat
+                                                    ? _voicePhase
+                                                    : null,
+                                                onVoiceChat: _setVoiceChat,
+                                                onMic: _onMic,
+                                                onSummon: () => setState(() {
+                                                  _closeAllPanes();
+                                                  _isComposerSummoned = true;
+                                                }),
+                                                onTuck: () => setState(() =>
+                                                    _isComposerSummoned = false),
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
-                          ),
+                            ),
+                            // The expanded view rises out of the tape's top edge and is
+                            // drawn over the plane. It never takes layout space, so the
+                            // tape below it cannot shift.
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: _tapeTopInset + 8,
+                              child: Center(
+                                child: FocusCard(
+                                  open: openItem != null,
+                                  width: focusWidth,
+                                  maxHeight: cardMaxHeight,
+                                  footer: cardFooter,
+                                  child: conversation,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),

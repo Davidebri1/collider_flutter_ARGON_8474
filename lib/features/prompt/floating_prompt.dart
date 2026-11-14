@@ -7,7 +7,11 @@ import '../../core/vision/vision_kit.dart';
 import '../../core/voice/voice.dart';
 
 class FloatingPrompt extends StatefulWidget {
-  static final ValueNotifier<String?> attach = ValueNotifier(null);
+  /// A file handed to one composer: the global one or a model's reply box.
+  static final ValueNotifier<({String file, String draft})?> attach = ValueNotifier(null);
+
+  /// The draft this composer owns. Two composers never share words or files.
+  final String draftKey;
 
   final bool summoned;
   final bool busy;
@@ -27,6 +31,7 @@ class FloatingPrompt extends StatefulWidget {
 
   const FloatingPrompt({
     super.key,
+    this.draftKey = 'composer',
     required this.summoned,
     required this.mode,
     required this.incognito,
@@ -48,9 +53,9 @@ class FloatingPrompt extends StatefulWidget {
 }
 
 class _FloatingPromptState extends State<FloatingPrompt> {
-  final TextEditingController _ctrl = Drafts.text('composer');
+  late final TextEditingController _ctrl = Drafts.text(widget.draftKey);
   final FocusNode _focus = FocusNode();
-  final List<String> _files = Drafts.files('composer');
+  late final List<String> _files = Drafts.files(widget.draftKey);
   bool _options = false;
 
   @override
@@ -60,10 +65,10 @@ class _FloatingPromptState extends State<FloatingPrompt> {
   }
 
   void _attached() {
-    final f = FloatingPrompt.attach.value;
-    if (f == null) return;
+    final a = FloatingPrompt.attach.value;
+    if (a == null || a.draft != widget.draftKey) return;
     FloatingPrompt.attach.value = null;
-    if (mounted && !_files.contains(f)) setState(() => _files.add(f));
+    if (mounted && !_files.contains(a.file)) setState(() => _files.add(a.file));
     Drafts.touch();
   }
 
@@ -85,9 +90,9 @@ class _FloatingPromptState extends State<FloatingPrompt> {
 
   void _submit() {
     final text = _ctrl.text.trim();
-    if (text.isEmpty || widget.busy) return;
+    if ((text.isEmpty && _files.isEmpty) || widget.busy) return;
     widget.onSubmitPrompt(text, List.of(_files));
-    Drafts.sent('composer');
+    Drafts.sent(widget.draftKey);
     setState(() => _options = false);
   }
 
