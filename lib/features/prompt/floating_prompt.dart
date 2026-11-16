@@ -9,6 +9,8 @@ import '../../core/voice/voice.dart';
 class FloatingPrompt extends StatefulWidget {
   /// A file handed to one composer: the global one or a model's reply box.
   static final ValueNotifier<({String file, String draft})?> attach = ValueNotifier(null);
+  /// Whether any composer field currently holds focus (drives subtle backdrop depth).
+  static final ValueNotifier<bool> focused = ValueNotifier(false);
 
   /// The draft this composer owns. Two composers never share words or files.
   final String draftKey;
@@ -62,6 +64,11 @@ class _FloatingPromptState extends State<FloatingPrompt> {
   void initState() {
     super.initState();
     FloatingPrompt.attach.addListener(_attached);
+    _focus.addListener(_onFocus);
+  }
+
+  void _onFocus() {
+    FloatingPrompt.focused.value = _focus.hasFocus;
   }
 
   void _attached() {
@@ -84,6 +91,8 @@ class _FloatingPromptState extends State<FloatingPrompt> {
   @override
   void dispose() {
     FloatingPrompt.attach.removeListener(_attached);
+    _focus.removeListener(_onFocus);
+    if (FloatingPrompt.focused.value) FloatingPrompt.focused.value = false;
     _focus.dispose();
     super.dispose();
   }

@@ -41,3 +41,5 @@ __pycache__/
 /dev/exe/
 /dev/space_stage/ 
 /dev/online_test/ 
+
+.figma-token

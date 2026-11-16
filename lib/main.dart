@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/vision/vision_kit.dart';
@@ -1703,14 +1704,35 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           // the video keeps playing but is rendered ambient: dimmed, blurred, artifacted.
           // That is the tease (R31/R63). The clean look lives in the store's preview pane,
           // so browsing never shows the wallpaper clear before it is unlocked.
+          // When the composer holds focus, the scene softens slightly (depth of field)
+          // so text entry stands forward without hiding the wallpaper.
           Positioned.fill(
-            child: ThemeLivingBackdrop(
-              theme: _currentTheme,
-              preferVideo: true,
-              // The resting wallpaper is always the clean image/video. The
-              // ambient tease belongs to the market's locked-theme preview, not
-              // to the screen the user works on (it read as a 120p wash).
-              builderAmbient: false,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: FloatingPrompt.focused,
+              builder: (context, focused, child) => AnimatedContainer(
+                duration: VMotion.base,
+                curve: Curves.easeOutCubic,
+                foregroundDecoration: BoxDecoration(
+                  color: focused
+                      ? Colors.black.withValues(alpha: 0.10)
+                      : Colors.transparent,
+                ),
+                child: ImageFiltered(
+                  imageFilter: ui.ImageFilter.blur(
+                    sigmaX: focused ? 3.0 : 0.0,
+                    sigmaY: focused ? 3.0 : 0.0,
+                  ),
+                  child: child,
+                ),
+              ),
+              child: ThemeLivingBackdrop(
+                theme: _currentTheme,
+                preferVideo: true,
+                // The resting wallpaper is always the clean image/video. The
+                // ambient tease belongs to the market's locked-theme preview, not
+                // to the screen the user works on (it read as a 120p wash).
+                builderAmbient: false,
+              ),
             ),
           ),
 
