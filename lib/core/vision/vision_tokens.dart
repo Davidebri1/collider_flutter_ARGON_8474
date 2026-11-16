@@ -42,6 +42,15 @@ class VColors {
   static const Color fillRecessed = Color(0x33000000); // 20% black recessed well
   static const Color fillRow = Color(0x18000000);
 
+  // One material language for every surface that holds a model's words.
+  // The ticker window, the consensus line and the message bubbles are the same
+  // glass at the same weight; only the user's own message inverts to light.
+  // (Bubbles sit inside the ticker window, so they carry fill + hairline, never
+  // a second blur: glass inside glass is the HIG violation.)
+  static const Color fillWords = Color(0x3810141E); // 22% deep spatial glass
+  static const Color fillWordsUser = Color(0xF0E9EDF5); // the writer's own voice
+  static const Color rimWords = Color(0x33FFFFFF); // shared 0.6px hairline
+
   // Emissive Accents (Light Emittance palette)
   static const Color accentBlue = Color(0xFF0A84FF);
   static const Color accentGreen = Color(0xFF30D158);
@@ -157,21 +166,19 @@ class VType {
   static const double relaxed = 1.42;
 
   static const List<String> _appleSystemFallback = [
-    'BlinkMacSystemFont',
-    'SF Pro Text',
-    'SF Pro Display',
     'Segoe UI',
     'Roboto',
     'Helvetica Neue',
+    'Arial',
     'sans-serif',
   ];
 
-  // App-wide type law: clean system sans throughout (Apple HIG: SF Pro on Apple
-  // platforms, system sans elsewhere). The serif families shipped earlier read
-  // as ornamental and broke hierarchy; the fallback chain keeps the look native
-  // on every platform without bundling a custom face.
-  static const String headerFamily = 'SF Pro Display';
-  static const String bodyFamily = 'SF Pro Text';
+  // Two families, both shipped in assets/fonts so Windows, macOS and the web
+  // render identically. Geist carries names, headers and numerals (its tight
+  // geometric forms give the interface its spine); Public Sans carries every
+  // sentence a model writes, where its open apertures stay readable at 11pt.
+  static const String headerFamily = 'Geist';
+  static const String bodyFamily = 'Public Sans';
 
   static TextStyle _displayT(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) =>
       TextStyle(

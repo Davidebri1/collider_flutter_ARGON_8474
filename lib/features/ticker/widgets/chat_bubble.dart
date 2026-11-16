@@ -1,7 +1,6 @@
 // E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import '../../../core/vision/vision_kit.dart';
-import '../../../core/theme/specular_border.dart';
 
 /// One message in the ambient chat card.
 ///
@@ -31,31 +30,37 @@ class ChatBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     const r = Radius.circular(16);
     const tail = Radius.circular(6);
+    final fill = isUser ? VColors.fillWordsUser : VColors.fillWords;
     return Padding(
-      padding: EdgeInsets.only(top: 5, bottom: 8, left: isUser ? 36 : 0, right: isUser ? 0 : 30),
+      padding: EdgeInsets.only(
+          top: 5, bottom: 8, left: isUser ? 36 : 0, right: isUser ? 0 : 30),
       child: SizedBox(
         width: double.infinity,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment:
+              isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth),
-              child: CustomPaint(
-                foregroundPainter: const SpecularRimPainter(borderRadius: 16, strokeWidth: 0.6),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(11, 9, 11, 10),
-                  decoration: BoxDecoration(
-                    color: isUser ? const Color(0xE4E7ECF6) : const Color(0x5910141E),
-                    borderRadius: isUser
-                        ? const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: r, bottomRight: tail)
-                        : const BorderRadius.only(topLeft: r, topRight: r, bottomLeft: tail, bottomRight: r),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0x1F000000), blurRadius: 16, offset: Offset(0, 7)),
-                    ],
-                  ),
-                  child: child,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(11, 9, 11, 10),
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: isUser
+                      ? const BorderRadius.only(
+                          topLeft: r,
+                          topRight: r,
+                          bottomLeft: r,
+                          bottomRight: tail)
+                      : const BorderRadius.only(
+                          topLeft: r,
+                          topRight: r,
+                          bottomLeft: tail,
+                          bottomRight: r),
+                  border: Border.all(color: VColors.rimWords, width: 0.6),
                 ),
+                child: child,
               ),
             ),
             const SizedBox(height: 4),
@@ -66,7 +71,8 @@ class ChatBubble extends StatelessWidget {
                   Container(
                     width: 5,
                     height: 5,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: providerColor),
+                    decoration:
+                        BoxDecoration(shape: BoxShape.circle, color: providerColor),
                   ),
                   const SizedBox(width: 6),
                 ],
@@ -75,10 +81,12 @@ class ChatBubble extends StatelessWidget {
                 Container(
                   width: 3,
                   height: 3,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x8CFFFFFF)),
+                  decoration: const BoxDecoration(
+                      shape: BoxShape.circle, color: Color(0x8CFFFFFF)),
                 ),
                 const SizedBox(width: 6),
-                Text(modelLabel, style: VType.caption(color: VColors.textSecondary)),
+                Text(modelLabel,
+                    style: VType.caption(color: VColors.textSecondary)),
               ],
             ),
           ],

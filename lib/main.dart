@@ -1,6 +1,7 @@
 ﻿// E.D. â€” Collider â€” Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/vision/vision_kit.dart';
@@ -12,9 +13,7 @@ import 'models/theme_def.dart';
 import 'models/ticker_item.dart';
 import 'features/ticker/widgets/consensus_row.dart';
 import 'features/ticker/widgets/conversation_view.dart';
-import 'features/ticker/widgets/focus_card.dart';
-import 'features/ticker/widgets/ticker_tabs.dart';
-import 'features/ticker/widgets/model_check_strip.dart';
+import 'features/ticker/widgets/ticker_panel.dart';
 import 'features/ticker/widgets/message_zoom_overlay.dart';
 import 'features/ticker/widgets/research_document.dart';
 import 'features/ticker/widgets/local_history_pane.dart';
@@ -141,18 +140,15 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   TickerMessage? _zoomedMessage;
   ModelDef? _zoomedModelDef;
 
-  /// The model whose conversation is open in the focused card (one at a time).
+  /// The model whose conversation is open in the panel (one at a time).
   String? _focusModelId;
-  /// The measured height of the tape glass. The focused card is anchored above
-  /// it from the outside, so opening the card never pushes the tape.
-  double _tapeTopInset = 128;
+  /// Where the tape's bottom edge sits above the workspace's floor, measured.
+  /// The panel is anchored there from the outside, so opening it neither pushes
+  /// the composer down nor moves the plane.
+  double _tapeBottomInset = 96;
   bool _restingQueued = false;
   final GlobalKey _tapeKey = GlobalKey();
   final GlobalKey _restingKey = GlobalKey();
-
-  /// A model's conversation, kept through the card's close so it folds shut with
-  /// its content still in it.
-  TickerItem? _lastOpenItem;
 
   bool _isComposerSummoned = true;
   bool _isMobileSideNavOpen = false;
@@ -890,19 +886,6 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     });
   }
 
-  /// A quiet glyph with a full-size touch target, for the focused card's footer.
-  Widget _cardGlyph(IconData icon, String tooltip, VoidCallback onTap) =>
-      VPress(
-        onTap: onTap,
-        tooltip: tooltip,
-        minHitSize: 44,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(icon, size: 19, color: VColors.textSecondary),
-        ),
-      );
-
   String _conversationText(TickerItem it) => [
         for (final m in it.conversation)
           '${m.sender == 'user' ? 'You' : it.modelDef.label}:\n${m.text}',
@@ -1430,10 +1413,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     _persistState();
   }
 
-  /// Measures where the tape's top edge sits, in the resting plane's own
-  /// coordinates, so the focused card can be drawn above it without ever
-  /// entering the tape's layout. Anything below the tape (a taller composer, the
-  /// media row) is accounted for on the next frame.
+  /// Measures where the tape's bottom edge sits, in the resting plane's own
+  /// coordinates, so the panel can be drawn above it without ever entering the
+  /// tape's layout. Anything below the tape (a taller composer, the media row) is
+  /// accounted for on the next frame.
   void _measureResting() {
     if (_restingQueued) return;
     _restingQueued = true;
@@ -1443,10 +1426,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       final tape = _tapeKey.currentContext?.findRenderObject() as RenderBox?;
       final stack = _restingKey.currentContext?.findRenderObject() as RenderBox?;
       if (tape == null || stack == null || !tape.hasSize || !stack.hasSize) return;
-      final tapeTop = tape.localToGlobal(Offset.zero, ancestor: stack).dy;
-      final inset = stack.size.height - tapeTop;
-      if ((inset - _tapeTopInset).abs() < 0.5) return;
-      setState(() => _tapeTopInset = inset);
+      final bottom = stack.size.height -
+          tape.localToGlobal(Offset(0, tape.size.height), ancestor: stack).dy;
+      if ((bottom - _tapeBottomInset).abs() < 0.5) return;
+      setState(() => _tapeBottomInset = bottom);
     });
   }
 
@@ -1477,80 +1460,81 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     final openId = _focusModelId;
     final TickerItem? openItem =
         activePills.where((p) => p.modelDef.id == openId).firstOrNull;
-    if (openItem != null) _lastOpenItem = openItem;
-    final TickerItem? shownItem = openItem ?? _lastOpenItem;
     final railVisible = _railVisible;
 
-    // The ticker strip hugs its content and never sprawls: at most 60% of the
-    // window, at most 460 (520 for media), and always clear of the edges. A
-    // fixed pixel cap alone lets the cluster go edge-to-edge on narrow windows,
-    // which is exactly what a floating surface must not do.
+    // The tape hugs its content and never sprawls: at most 60% of the window, at
+    // most 460 (520 for media), and always clear of the edges. A fixed pixel cap
+    // alone lets the cluster go edge-to-edge on narrow windows, which is exactly
+    // what a floating surface must not do.
     final widthCap = (screenWidth * 0.60).clamp(280.0, media ? 520.0 : 460.0);
     final windowMaxWidth =
         isMobile ? widthCap.clamp(280.0, screenWidth - 40.0) : widthCap;
-    // Mobile half-width law (2026-11-09): the tape covers half the scene, the
-    // focus card a bit more — both centered, never edge to edge on a phone.
+    // Mobile half-width law (2026-11-09): the tape covers half the scene, never
+    // edge to edge on a phone.
     final double tapeWidth =
         isMobile ? (screenWidth * 0.52).clamp(180.0, 300.0) : windowMaxWidth;
-    final double focusWidth =
-        isMobile ? (screenWidth * 0.62).clamp(240.0, 340.0) : windowMaxWidth;
-    final cardMaxHeight = (screenHeight * 0.46).clamp(240.0, 420.0);
 
-    final Widget conversation = shownItem == null
-        ? const SizedBox.shrink()
-        : ConversationView(
-            key: ValueKey('conv-${shownItem.modelDef.id}'),
-            item: shownItem,
-            fill: true,
-            attached: true,
-            mode: _mode,
-            incognito: _incognito,
-            onMode: (m) => setState(() => _mode = m),
-            onIncognito: (v) {
-              setState(() => _incognito = v);
-              _persistState();
-            },
-            voice: _voiceChat ? _voicePhase : null,
-            onVoiceChat: _setVoiceChat,
-            onMic: _onMic,
-            onClose: () => setState(() => _focusModelId = null),
-            onSendReply: (reply, files) =>
-                _onSendInlineReply(shownItem.modelDef.id, reply, files),
-            onOpenBrowser: () => _openBrowserForTab(
-                _browserTabs.length > 1 ? _browserTabs[1].id : 'user_default'),
-            onTapMessage: (msg) => setState(() {
-              _zoomedMessage = msg;
-              _zoomedModelDef = shownItem.modelDef;
-            }),
-            onOpenLocalHistory: () =>
-                setState(() => _localHistoryModel = shownItem.modelDef),
-            onSend: () => _sendText(_conversationText(shownItem)),
-            onOpen: () => _openTextAsDocument(shownItem.modelDef.label,
-                _conversationText(shownItem), shownItem.modelDef.label),
-          );
+    // ---- the panel's two shapes -------------------------------------------
+    // Closed, the panel is exactly the slot the tape reserves. Open, the
+    // conveyor gives up half its width and one model's conversation draws out
+    // beside it under the same glass. Both are measured from the tape's own left
+    // edge, so the summaries sit on the same vertical line at rest and while the
+    // pane is out.
+    final double planeWidth = screenWidth - 24;
+    final double restingWidth = isMobile && !media ? tapeWidth : windowMaxWidth;
+    final List<ModelDef> availableModels = [
+      for (final m in roster)
+        if (!activePills.any((p) => p.modelDef.id == m.id)) m,
+    ];
+    final double restingPanelHeight = TickerPanel.restingHeightOf(
+      selected: activePills.length,
+      available: availableModels.length,
+    );
+    final double openRail =
+        isMobile ? 96.0 : (restingWidth * 0.5).clamp(200.0, 260.0);
+    final double openConv = isMobile
+        ? math.max(160.0, planeWidth - openRail - 1)
+        : (restingWidth * 0.98).clamp(340.0, 460.0);
+    final double openWidth = math.min(openRail + 1 + openConv, planeWidth);
+    final double restingLeft = math.max(0.0, (planeWidth - restingWidth) / 2);
+    // A phone cannot halve a 200px tape and keep a readable column, so the open
+    // panel takes the whole width and slides its left edge out to the plane's.
+    final double openLeft =
+        planeWidth - openWidth < restingLeft - 1 ? 0.0 : restingLeft;
+    final double openHeight = (screenHeight * 0.68).clamp(340.0, 600.0);
 
-    // The focused card has no header: the model's name rides in the metadata under
-    // each bubble. History and closing live in a quiet footer instead.
-    final Widget cardFooter = shownItem == null
-        ? const SizedBox.shrink()
-        : Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 2),
-            child: Row(
-              children: [
-                _cardGlyph(
-                  Icons.history_rounded,
-                  'Conversation history',
-                  () => setState(() => _localHistoryModel = shownItem.modelDef),
-                ),
-                const Spacer(),
-                _cardGlyph(
-                  Icons.keyboard_arrow_down_rounded,
-                  'Close',
-                  () => setState(() => _focusModelId = null),
-                ),
-              ],
-            ),
-          );
+    // One conversation, built when the panel asks for it. It carries the same
+    // composer as the resting plane — every mode, attachments, Private, voice —
+    // with its own draft, so replying to one model never touches another's words.
+    Widget conversationFor(TickerItem item) => ConversationView(
+          key: ValueKey('conv-${item.modelDef.id}'),
+          item: item,
+          fill: true,
+          mode: _mode,
+          incognito: _incognito,
+          onMode: (m) => setState(() => _mode = m),
+          onIncognito: (v) {
+            setState(() => _incognito = v);
+            _persistState();
+          },
+          voice: _voiceChat ? _voicePhase : null,
+          onVoiceChat: _setVoiceChat,
+          onMic: _onMic,
+          onClose: () => setState(() => _focusModelId = null),
+          onSendReply: (reply, files) =>
+              _onSendInlineReply(item.modelDef.id, reply, files),
+          onOpenBrowser: () => _openBrowserForTab(
+              _browserTabs.length > 1 ? _browserTabs[1].id : 'user_default'),
+          onTapMessage: (msg) => setState(() {
+            _zoomedMessage = msg;
+            _zoomedModelDef = item.modelDef;
+          }),
+          onOpenLocalHistory: () =>
+              setState(() => _localHistoryModel = item.modelDef),
+          onSend: () => _sendText(_conversationText(item)),
+          onOpen: () => _openTextAsDocument(
+              item.modelDef.label, _conversationText(item), item.modelDef.label),
+        );
 
     // The category is two things: a display and a selection. A label. Tap cycles;
     // swipe still works. No chevrons, no dots, no chrome around a name.
@@ -1677,51 +1661,29 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             ),
           );
 
-    // The ticker's strip: category swipe indicator, the pinned consensus, a hairline,
-    // and the response tape â€” one tab per chosen model, each carrying that model's
-    // complete one-line summary. No model list, no duplicated rows.
+    // The media tape keeps its own column: the image grid and its controls are
+    // not a conversation, so the panel never opens for them and never drags
+    // them with it.
     final Widget rows = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         categoryHeader,
-        if (!media) ...[
-          ModelCheckStrip(
-            models: ModelRoster.forCategory(_activeCategory),
-            selectedIds: _selectedModelIds,
-            onToggle: _toggleModel,
-            onOpenList: () => setState(() {
-              _activeDrawer = null;
-              _chatSection = 'models';
-              _isMobileSideNavOpen = true;
-            }),
+        const TickerDivider(),
+        SizedBox(
+          height: _mediaExpanded ? 240 : 120,
+          child: GenerationsPane(
+            aspect: _aspect,
+            count: _count,
+            onAspect: (a) => setState(() => _aspect = a),
+            onCount: (n) => setState(() => _count = n),
+            expanded: _mediaExpanded,
+            onToggleExpanded: () =>
+                setState(() => _mediaExpanded = !_mediaExpanded),
+            onRemix: (ref) => _toImageChat(reference: ref),
+            refresh: _mediaRefresh,
           ),
-          const SizedBox(height: 4),
-        ],
-        TickerTabs(
-          items: activePills,
-          focusedId: openId,
-          maxTabWidth: tapeWidth - 20,
-          onSelect: (item) => _focusModel(item.modelDef.id),
-          onOpenModel: (id) => _openHistory(focus: 'm:$id'),
         ),
-        if (media) ...[
-          const TickerDivider(),
-          SizedBox(
-            height: _mediaExpanded ? 240 : 120,
-            child: GenerationsPane(
-              aspect: _aspect,
-              count: _count,
-              onAspect: (a) => setState(() => _aspect = a),
-              onCount: (n) => setState(() => _count = n),
-              expanded: _mediaExpanded,
-              onToggleExpanded: () =>
-                  setState(() => _mediaExpanded = !_mediaExpanded),
-              onRemix: (ref) => _toImageChat(reference: ref),
-              refresh: _mediaRefresh,
-            ),
-          ),
-        ],
       ],
     );
 
@@ -1822,28 +1784,32 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                     ConstrainedBox(
                                       constraints:
                                           BoxConstraints(maxWidth: windowMaxWidth),
-                                      child: pinnedPrompt,
-                                    ),
-                                    ConstrainedBox(
-                                      key: _tapeKey,
-                                      constraints: BoxConstraints(
-                                          maxWidth: isMobile && !media
-                                              ? tapeWidth
-                                              : windowMaxWidth),
-                                      child: SizedBox(
-                                        width: isMobile && !media
-                                            ? tapeWidth
-                                            : windowMaxWidth,
-                                        child: VGlass(
-                                          radius: VRadius.card,
-                                          material: VMaterial.resting,
-                                          // The tape's tabs are 48 tall; the glass
-                                          // insets them by 4 so they cannot clip.
-                                          padding:
-                                              const EdgeInsets.all(4),
-                                          child: rows,
+                                      child: AnimatedOpacity(
+                                        opacity: openItem == null ? 1 : 0,
+                                        duration: VMotion.base,
+                                        curve: Curves.easeOutCubic,
+                                        child: IgnorePointer(
+                                          ignoring: openItem != null,
+                                          child: pinnedPrompt,
                                         ),
                                       ),
+                                    ),
+                                    // The tape's slot: exact, transparent, in flow.
+                                    // The panel itself is drawn over the plane
+                                    // below, so it can grow upward past this slot
+                                    // and keep every pixel of itself hittable.
+                                    SizedBox(
+                                      key: _tapeKey,
+                                      width: restingWidth,
+                                      height: restingPanelHeight,
+                                      child: media
+                                          ? VGlass(
+                                              radius: VRadius.card,
+                                              material: VMaterial.resting,
+                                              padding: const EdgeInsets.all(4),
+                                              child: rows,
+                                            )
+                                          : null,
                                     ),
                                     // The focused card carries its own composer, so the
                                     // global one fades where it stands. Its slot remains:
@@ -1898,23 +1864,40 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                 ),
                               ),
                             ),
-                            // The expanded view rises out of the tape's top edge and is
-                            // drawn over the plane. It never takes layout space, so the
-                            // tape below it cannot shift.
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: _tapeTopInset + 8,
-                              child: Center(
-                                child: FocusCard(
-                                  open: openItem != null,
-                                  width: focusWidth,
-                                  maxHeight: cardMaxHeight,
-                                  footer: cardFooter,
-                                  child: conversation,
+                            // One panel, drawn over the plane and anchored to the
+                            // tape's own bottom edge. Closed it is the tape; open it
+                            // grows upward and to the right, so nothing below it and
+                            // nothing behind it moves.
+                            if (!media)
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: _tapeBottomInset,
+                                child: Align(
+                                  alignment: Alignment.bottomLeft,
+                                  child: TickerPanel(
+                                    header: categoryHeader,
+                                    items: activePills,
+                                    available: availableModels,
+                                    focusedId: openId,
+                                    openItem: openItem,
+                                    restingWidth: restingWidth,
+                                    restingPanelHeight: restingPanelHeight,
+                                    restingLeft: restingLeft,
+                                    openLeft: openLeft,
+                                    openRailWidth: openRail,
+                                    openWidth: openWidth,
+                                    openHeight: openHeight,
+                                    conversation: conversationFor,
+                                    onOpen: (item) =>
+                                        _focusModel(item.modelDef.id),
+                                    onAdd: (m) => _toggleModel(m.id),
+                                    onRemove: _toggleModel,
+                                    onHistory: (id) =>
+                                        _openHistory(focus: 'm:$id'),
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),

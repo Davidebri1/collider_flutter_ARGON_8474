@@ -166,38 +166,37 @@ class _ConversationViewState extends State<ConversationView> {
       mainAxisSize: widget.fill ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!widget.attached)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 0, 4),
-            child: SizedBox(
-              height: 28,
-              child: Row(
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: item.modelDef.providerColor,
-                    ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 6, 4),
+          child: SizedBox(
+            height: 28,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    item.modelDef.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: VType.headline(
+                            color: VColors.textPrimary, weight: FontWeight.w600)
+                        .copyWith(fontSize: 13),
                   ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Text(
-                      item.modelDef.label,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: VType.callout(weight: FontWeight.w600),
-                    ),
-                  ),
-                  Builder(builder: (c) => VCircleButton(icon: Icons.more_horiz_rounded, size: 26, tooltip: 'More', onTap: () => _menu(c))),
-                  const SizedBox(width: 2),
-                  VCircleButton(icon: Icons.keyboard_arrow_up_rounded, size: 26, tooltip: 'Fold', onTap: widget.onClose),
-                ],
-              ),
+                ),
+                Builder(
+                    builder: (c) => _HeaderGlyph(
+                        icon: Icons.more_horiz_rounded,
+                        tooltip: 'More',
+                        onTap: () => _menu(c))),
+                const SizedBox(width: 2),
+                _HeaderGlyph(
+                    icon: Icons.close_rounded,
+                    tooltip: 'Close',
+                    onTap: widget.onClose),
+              ],
             ),
           ),
+        ),
         if (_searching) ...[
           VSearchField(controller: _search, hint: 'Search', height: 32, onChanged: (v) => setState(() => _filter = v.toLowerCase())),
           const SizedBox(height: VSpace.xs),
@@ -209,71 +208,84 @@ class _ConversationViewState extends State<ConversationView> {
           child: EdgeFade(
             focus: FadeFocus.top,
             fadeHeight: 16,
-            child: ListView.builder(
-              controller: _scroll,
-              shrinkWrap: true,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              itemCount: ordered.length + (drafting ? 1 : 0),
-              itemBuilder: (_, i) {
-                if (drafting && i == 0) {
-                  return ChatBubble(
-                    isUser: false,
-                    providerColor: item.modelDef.providerColor,
-                    time: '',
-                    modelLabel: item.modelDef.label,
-                    maxWidth: 272,
-                    child: const _Drafting(),
-                  );
-                }
-                final j = drafting ? i - 1 : i;
-                final m = ordered[j];
-                final isLast = j == 0 &&
-                    widget.item.conversation.isNotEmpty &&
-                    widget.item.conversation.last.sender != 'user' &&
-                    !widget.item.isStreaming;
-                final isUser = m.sender == 'user';
-                final t = m.timestamp;
-                final time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-                return GestureDetector(
-                  onLongPressStart: (d) => _messageMenu(d.globalPosition, m),
-                  onSecondaryTapDown: (d) => _messageMenu(d.globalPosition, m),
-                  child: VPress(
-                    onTap: () => widget.onTapMessage?.call(m),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: ChatBubble(
-                            isUser: isUser,
-                            providerColor: item.modelDef.providerColor,
-                            time: time,
-                            modelLabel: isUser ? 'You' : item.modelDef.label,
-                            maxWidth: isUser ? 236 : 272,
-                            child: isUser
-                                ? Text(m.text, style: VType.body(color: const Color(0xFF0D1220), weight: FontWeight.w500))
-                                : MdText(m.text, style: VType.body(color: VColors.textPrimary)),
-                          ),
-                        ),
-                        if (isLast && !isUser)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 4, bottom: 2),
-                            child: VCircleButton(
-                              icon: Icons.edit_outlined,
-                              size: 20,
-                              tooltip: 'Edit',
-                              onTap: () => setState(() {
-                                _reply.text = m.text;
-                                _reply.selection = TextSelection.collapsed(offset: m.text.length);
-                              }),
+            child: LayoutBuilder(builder: (context, c) {
+              final maxUser = c.maxWidth * 0.78;
+              final maxModel = c.maxWidth * 0.86;
+              return ListView.builder(
+                controller: _scroll,
+                shrinkWrap: true,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                itemCount: ordered.length + (drafting ? 1 : 0),
+                itemBuilder: (_, i) {
+                  if (drafting && i == 0) {
+                    return ChatBubble(
+                      isUser: false,
+                      providerColor: item.modelDef.providerColor,
+                      time: '',
+                      modelLabel: item.modelDef.label,
+                      maxWidth: maxModel,
+                      child: const _Drafting(),
+                    );
+                  }
+                  final j = drafting ? i - 1 : i;
+                  final m = ordered[j];
+                  final isLast = j == 0 &&
+                      widget.item.conversation.isNotEmpty &&
+                      widget.item.conversation.last.sender != 'user' &&
+                      !widget.item.isStreaming;
+                  final isUser = m.sender == 'user';
+                  final t = m.timestamp;
+                  final time =
+                      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+                  return GestureDetector(
+                    onLongPressStart: (d) => _messageMenu(d.globalPosition, m),
+                    onSecondaryTapDown: (d) => _messageMenu(d.globalPosition, m),
+                    child: VPress(
+                      onTap: () => widget.onTapMessage?.call(m),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: ChatBubble(
+                              isUser: isUser,
+                              providerColor: item.modelDef.providerColor,
+                              time: time,
+                              modelLabel:
+                                  isUser ? 'You' : item.modelDef.label,
+                              maxWidth: isUser ? maxUser : maxModel,
+                              child: isUser
+                                  ? Text(m.text,
+                                      style: VType.body(
+                                          color: const Color(0xFF0D1220),
+                                          weight: FontWeight.w500))
+                                  : MdText(m.text,
+                                      style: VType.body(
+                                          color: VColors.textPrimary)),
                             ),
                           ),
-                      ],
+                          if (isLast && !isUser)
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(left: 4, bottom: 2),
+                              child: VHoverGlyph(
+                                icon: Icons.edit_outlined,
+                                size: 20,
+                                tooltip: 'Edit',
+                                onTap: () => setState(() {
+                                  _reply.text = m.text;
+                                  _reply.selection = TextSelection.collapsed(
+                                      offset: m.text.length);
+                                }),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              );
+            }),
           ),
         ),
         if (item.failed && !item.isStreaming)
@@ -314,6 +326,47 @@ class _ConversationViewState extends State<ConversationView> {
           onMic: widget.onMic,
         ),
       ],
+    );
+  }
+}
+
+/// A mark on the glass: no capsule, no circle, only the glyph itself.
+class _HeaderGlyph extends StatefulWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  const _HeaderGlyph(
+      {required this.icon, required this.tooltip, required this.onTap});
+
+  @override
+  State<_HeaderGlyph> createState() => _HeaderGlyphState();
+}
+
+class _HeaderGlyphState extends State<_HeaderGlyph> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _over = true),
+      onExit: (_) => setState(() => _over = false),
+      child: Semantics(
+        button: true,
+        label: widget.tooltip,
+        child: VPress(
+          onTap: widget.onTap,
+          tooltip: widget.tooltip,
+          child: SizedBox(
+            width: 26,
+            height: 26,
+            child: Center(
+              child: Icon(widget.icon,
+                  size: 16,
+                  color: _over ? VColors.textPrimary : VColors.textTertiary),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

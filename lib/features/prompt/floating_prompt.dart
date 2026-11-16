@@ -170,10 +170,9 @@ class _FloatingPromptState extends State<FloatingPrompt> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              VCircleButton(
+              VHoverGlyph(
                 icon: _options ? Icons.close_rounded : Icons.add_rounded,
                 size: 34,
-                selected: true,
                 tooltip: 'Options',
                 onTap: () => setState(() => _options = !_options),
               ),
@@ -321,18 +320,16 @@ class _MicButton extends StatelessWidget {
                 height: 26 + 14 * level,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: VHue.red.withValues(alpha: 0.28)),
               ),
-            AnimatedContainer(
-              duration: VMotion.base,
+            SizedBox(
               width: 26,
               height: 26,
-              decoration: BoxDecoration(color: listening ? VHue.red : VColors.fillActive, shape: BoxShape.circle),
               child: Center(
                 child: busy || phase == 'thinking'
-                    ? const CupertinoActivityIndicator(radius: 7, color: Colors.white)
+                    ? const CupertinoActivityIndicator(radius: 7, color: VColors.textSecondary)
                     : Icon(
                         phase == 'speaking' ? Icons.graphic_eq_rounded : Icons.mic_rounded,
-                        size: 15,
-                        color: phase == 'speaking' ? VHue.red : Colors.white,
+                        size: 18,
+                        color: listening ? VHue.red : (phase == 'speaking' ? VHue.red : VColors.textSecondary),
                       ),
               ),
             ),
@@ -371,17 +368,21 @@ class _SendButtonState extends State<_SendButton> {
             scale: _down ? 0.86 : 1.0,
             duration: const Duration(milliseconds: 120),
             curve: Curves.easeOutBack,
-            child: AnimatedContainer(
-              duration: VMotion.base,
+            child: SizedBox(
               width: 26,
               height: 26,
-              decoration: const BoxDecoration(color: VColors.fillActive, shape: BoxShape.circle),
               child: Center(
                 child: AnimatedSwitcher(
                   duration: VMotion.fast,
                   child: widget.busy
-                      ? const CupertinoActivityIndicator(key: ValueKey('b'), radius: 7, color: Colors.white)
-                      : const Icon(Icons.arrow_upward_rounded, key: ValueKey('s'), size: 15, color: Colors.white),
+                      ? const CupertinoActivityIndicator(
+                          key: ValueKey('b'),
+                          radius: 7,
+                          color: VColors.textSecondary)
+                      : const Icon(Icons.arrow_upward_rounded,
+                          key: ValueKey('s'),
+                          size: 18,
+                          color: VColors.textPrimary),
                 ),
               ),
             ),

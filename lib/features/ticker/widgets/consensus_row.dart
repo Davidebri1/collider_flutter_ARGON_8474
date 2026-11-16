@@ -1,11 +1,10 @@
 // E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'package:material_ui/material_ui.dart';
 import '../../../core/vision/vision_kit.dart';
-import 'model_pill.dart';
 
 /// The consensus, first line of the ticker.
-/// The score leads its words, coloured red to green with emissive light bloom by how many agree;
-/// standardized 11pt 2-line summary; tapping opens the 3D Consensus Map.
+/// The score is the only colour; the container is the same word-material glass
+/// the tape and the bubbles speak, so nothing is its own decorated island.
 class ConsensusRow extends StatelessWidget {
   final String agreementRatio;
   final String summary;
@@ -26,8 +25,12 @@ class ConsensusRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final score = agreementRatio.replaceAll('Consensus', '').trim();
     final m = RegExp(r'^(\d+)\s*/\s*(\d+)$').firstMatch(score);
-    final double? agree = m == null || int.parse(m.group(2)!) == 0 ? null : int.parse(m.group(1)!) / int.parse(m.group(2)!);
-    final Color ink = agree == null ? VColors.accentBlue : HSVColor.fromAHSV(1, 130 * agree.clamp(0.0, 1.0), 0.72, 1).toColor();
+    final double? agree = m == null || int.parse(m.group(2)!) == 0
+        ? null
+        : int.parse(m.group(1)!) / int.parse(m.group(2)!);
+    final Color ink = agree == null
+        ? VColors.accentBlue
+        : HSVColor.fromAHSV(1, 130 * agree.clamp(0.0, 1.0), 0.72, 1).toColor();
     return VPress(
       onTap: onTap ?? onGenerateConsensus,
       child: VAmbientPulse(
@@ -35,33 +38,31 @@ class ConsensusRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: ink.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(ModelPill.radius),
-            border: Border.all(color: ink.withValues(alpha: 0.35), width: 0.6),
+            color: VColors.fillWords,
+            borderRadius: BorderRadius.circular(VRadius.card),
+            border: Border.all(color: VColors.rimWords, width: 0.6),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                margin: const EdgeInsets.only(top: 3, right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: ink.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(VRadius.full),
-                  border: Border.all(color: ink.withValues(alpha: 0.65), width: 0.6),
-                  boxShadow: VShadow.emissive(ink, intensity: 0.75),
-                ),
+              Padding(
+                padding: const EdgeInsets.only(top: 1, right: 10),
                 child: Text(
                   agree == null ? '–/–' : score,
-                  style: VType.caption(color: Colors.white, weight: FontWeight.w700),
+                  style: VType.caption(color: ink, weight: FontWeight.w700),
                 ),
               ),
               Expanded(
                 child: Text(
-                  summary.isNotEmpty ? summary : (isGenerating ? 'Synthesizing multi-model consensus…' : 'Tap to inspect 3D Consensus Galaxy'),
+                  summary.isNotEmpty
+                      ? summary
+                      : (isGenerating
+                          ? 'Synthesizing multi-model consensus…'
+                          : 'Tap to inspect 3D Consensus Galaxy'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: VType.summary(color: VColors.textPrimary, weight: FontWeight.w500),
+                  style: VType.summary(
+                      color: VColors.textPrimary, weight: FontWeight.w500),
                 ),
               ),
             ],
@@ -78,9 +79,17 @@ class TickerDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         height: 1,
-        margin: const EdgeInsets.symmetric(horizontal: ModelPill.radius / 2, vertical: 4),
+        margin: const EdgeInsets.symmetric(
+            horizontal: VRadius.card / 2, vertical: 4),
         decoration: const BoxDecoration(
-          gradient: LinearGradient(colors: [Color(0x00FFFFFF), Color(0x24FFFFFF), Color(0x24FFFFFF), Color(0x00FFFFFF)], stops: [0, 0.2, 0.8, 1]),
+          gradient: LinearGradient(
+              colors: [
+                Color(0x00FFFFFF),
+                Color(0x24FFFFFF),
+                Color(0x24FFFFFF),
+                Color(0x00FFFFFF)
+              ],
+              stops: [0, 0.2, 0.8, 1]),
         ),
       );
 }
