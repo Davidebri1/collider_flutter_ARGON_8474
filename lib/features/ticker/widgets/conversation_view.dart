@@ -84,7 +84,10 @@ class _ConversationViewState extends State<ConversationView> {
   void _revealNewest() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
-      if (_scroll.offset == 0) return;
+      if (_scroll.offset <= 0) {
+        _scroll.jumpTo(0);
+        return;
+      }
       _scroll.animateTo(0, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
     });
   }

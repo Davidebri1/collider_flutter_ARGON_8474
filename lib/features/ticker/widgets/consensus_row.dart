@@ -9,6 +9,7 @@ class ConsensusRow extends StatelessWidget {
   final String agreementRatio;
   final String summary;
   final bool isGenerating;
+  final String? exclusionNote;
   final VoidCallback? onGenerateConsensus;
   final VoidCallback? onTap;
 
@@ -19,6 +20,7 @@ class ConsensusRow extends StatelessWidget {
     this.onGenerateConsensus,
     this.onTap,
     this.isGenerating = false,
+    this.exclusionNote,
   });
 
   @override
@@ -31,6 +33,8 @@ class ConsensusRow extends StatelessWidget {
     final Color ink = agree == null
         ? VColors.accentBlue
         : HSVColor.fromAHSV(1, 130 * agree.clamp(0.0, 1.0), 0.72, 1).toColor();
+    final note = exclusionNote?.trim() ?? '';
+    final showNote = note.isNotEmpty;
     return VPress(
       onTap: onTap ?? onGenerateConsensus,
       child: VAmbientPulse(
@@ -53,16 +57,32 @@ class ConsensusRow extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: Text(
-                  summary.isNotEmpty
-                      ? summary
-                      : (isGenerating
-                          ? 'Synthesizing multi-model consensus…'
-                          : 'Tap to inspect 3D Consensus Galaxy'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: VType.summary(
-                      color: VColors.textPrimary, weight: FontWeight.w500),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      summary.isNotEmpty
+                          ? summary
+                          : (isGenerating
+                              ? 'Synthesizing multi-model consensus…'
+                              : 'Tap to inspect 3D Consensus Galaxy'),
+                      maxLines: showNote ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: VType.summary(
+                          color: VColors.textPrimary, weight: FontWeight.w500),
+                    ),
+                    if (showNote) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        note,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: VType.metaCaption(
+                            color: VColors.textSecondary, weight: FontWeight.w500),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],

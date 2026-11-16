@@ -83,10 +83,43 @@ class ModelConveyor extends StatelessWidget {
 
   Widget _list(BuildContext context, double width) {
     if (items.isEmpty) {
-      return Center(
-        child: Text('Send a message to see the responses',
-            textAlign: TextAlign.center,
-            style: VType.footnote(color: VColors.textTertiary)),
+      return EdgeFade(
+        axis: Axis.vertical,
+        focus: FadeFocus.top,
+        fadeHeight: 12,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(pad, topPad, pad, bottomPad),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: VColors.fillWords,
+                  borderRadius: BorderRadius.circular(VRadius.card),
+                  border: Border.all(color: VColors.rimWords, width: 0.6),
+                ),
+                child: Text(
+                  'Select models to begin',
+                  textAlign: TextAlign.center,
+                  style: VType.callout(
+                      color: VColors.textPrimary, weight: FontWeight.w600),
+                ),
+              ),
+              if (available.isNotEmpty) ...[
+                const _AddHeader(),
+                for (final m in available)
+                  _AvailableRow(
+                    key: ValueKey('available-${m.id}'),
+                    model: m,
+                    onAdd: () => onAdd(m),
+                  ),
+              ],
+            ],
+          ),
+        ),
       );
     }
     final scale = MediaQuery.textScalerOf(context);

@@ -1380,11 +1380,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     );
   }
 
-  /// Selects a model, or removes it (one stays selected; nine at most), and persists selection.
+  /// Selects a model, or removes it (nine at most). Zero selected is allowed and
+  /// shows guidance instead of forcing a fallback pick.
   void _toggleModel(String id) {
     setState(() {
       if (_selectedModelIds.contains(id)) {
-        if (_selectedModelIds.length > 1) _selectedModelIds.remove(id);
+        _selectedModelIds.remove(id);
         if (_focusModelId == id) _focusModelId = null;
       } else if (_selectedModelIds.length < 9) {
         _selectedModelIds.add(id);
@@ -1449,9 +1450,6 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         if (roster.where((m) => m.id == id).firstOrNull case final d?)
           rowFor(d),
     ];
-    if (activePills.isEmpty && roster.isNotEmpty) {
-      activePills = [rowFor(roster.first)];
-    }
 
     final media = _activeCategory == ModelCategory.image;
     final isMobile = MediaQuery.of(context).size.width < 768;
@@ -1572,12 +1570,24 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     final String consensusRatioText = serverRatio
         ? _consensusRatio
         : 'Consensus $consensusAnswered/$consensusTotal';
+    final List<String> excludedModels = [
+      for (final t in activePills)
+        if (!t.isStreaming &&
+            (t.failed ||
+                t.summary.trim().isEmpty ||
+                t.summary.trim() == t.modelDef.desc))
+          t.modelDef.label,
+    ];
+    final String? consensusExclusionNote = excludedModels.isEmpty
+        ? null
+        : 'No response: ${excludedModels.join(', ')}';
     final bool consensusVisible = _tickerItems.isNotEmpty &&
         !media &&
         (_isConsensusGenerating ||
             consensusAnswered > 0 ||
             _consensusSummary.trim().isNotEmpty ||
-            serverRatio);
+            serverRatio ||
+            excludedModels.isNotEmpty);
     final String consensusSummaryText = _consensusSummary.trim().isNotEmpty
         ? _consensusSummary
         : consensusTotal == 1 && consensusAnswered == 1
@@ -1602,6 +1612,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                   agreementRatio: consensusRatioText,
                   summary: consensusSummaryText,
                   isGenerating: _isConsensusGenerating,
+                  exclusionNote: consensusExclusionNote,
                   onTap: () => setState(() => _activeDrawer = 'consensus'),
                 ),
               ],
