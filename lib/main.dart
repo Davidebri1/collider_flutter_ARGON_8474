@@ -1206,28 +1206,32 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       final targetId = session.targetModelId ??
           (session.modelIds.isNotEmpty
               ? session.modelIds.first
-              : _selectedModelIds.first);
-      if (!_selectedModelIds.contains(targetId)) {
-        _selectedModelIds.insert(0, targetId);
-      }
+              : (_selectedModelIds.isNotEmpty ? _selectedModelIds.first : null));
+      if (targetId != null) {
+        if (!_selectedModelIds.contains(targetId)) {
+          _selectedModelIds.insert(0, targetId);
+        }
 
-      final targetDef = ModelRoster.byId(targetId);
-      if (targetDef != null &&
-          !targetDef.categories.contains(_activeCategory) &&
-          targetDef.categories.isNotEmpty) {
-        _activeCategory = targetDef.categories.first;
-      }
+        final targetDef = ModelRoster.byId(targetId);
+        if (targetDef != null &&
+            !targetDef.categories.contains(_activeCategory) &&
+            targetDef.categories.isNotEmpty) {
+          _activeCategory = targetDef.categories.first;
+        }
 
-      final idx = _tickerItems.indexWhere((it) => it.modelDef.id == targetId);
-      if (idx != -1) {
-        _tickerItems[idx] = _tickerItems[idx].copyWith(
-          conversation: session.messages,
-          summary: session.summary,
-          relativeTime: session.relativeTime,
-        );
-      }
+        final idx = _tickerItems.indexWhere((it) => it.modelDef.id == targetId);
+        if (idx != -1) {
+          _tickerItems[idx] = _tickerItems[idx].copyWith(
+            conversation: session.messages,
+            summary: session.summary,
+            relativeTime: session.relativeTime,
+          );
+        }
 
-      _focusModelId = targetId;
+        _focusModelId = targetId;
+      } else {
+        _focusModelId = null;
+      }
     });
   }
 
