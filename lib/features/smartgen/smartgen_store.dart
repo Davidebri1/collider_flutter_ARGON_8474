@@ -590,6 +590,10 @@ class SmartGenStore extends ChangeNotifier {
     _secondTicker = null;
   }
 
+  /// Called when Smart Gen becomes the owning work surface again. The timer
+  /// carries no state of its own; [checkDeadlines] reads the persisted store.
+  void resumeTicker() => _startSecondTicker();
+
   @override
   void dispose() {
     _secondTicker?.cancel();

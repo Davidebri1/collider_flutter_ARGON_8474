@@ -114,25 +114,13 @@ class _AppsPopupPaneState extends State<AppsPopupPane> with SingleTickerProvider
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Spatial depth-of-field backdrop: soft optical blur + neutral dimming (zero blue 0x080C18 scrim per R4/R47)
+            // Click-away only. A temporary pane is seconds of attention: the wallpaper
+            // and the work beneath it stay visible and untouched. The only glass is
+            // the frosted container around the apps themselves, below.
             Positioned.fill(
-              child: FadeTransition(
-                opacity: _fade,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onClose,
-                  child: ClipRect(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                      child: const DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Color(0x24000000), // Neutral 14% dark dimming, zero blue hue
-                        ),
-                        child: SizedBox.expand(),
-                      ),
-                    ),
-                  ),
-                ),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onClose,
               ),
             ),
             Positioned(
@@ -268,7 +256,7 @@ class _AppIconState extends State<_AppIcon> {
                     'assets/icons/apps/claude_app_${widget.app.art}.png',
                     width: size,
                     height: size,
-                    fit: BoxFit.cover,
+                    fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
                   ),
                 ),

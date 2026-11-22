@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/api/collider_api.dart';
+import '../../../core/media/theme_blur_layer.dart';
 import '../../../core/vision/vision_kit.dart';
 
 /// Persistent account & session housekeeping store (R01–R04, R59).
@@ -466,6 +467,19 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                                           'Spatial Light Emittance',
                                           const VToggle(value: true),
                                           sub: 'Live radial glow on active pills',
+                                        ),
+                                        ValueListenableBuilder<bool>(
+                                          valueListenable: MediaBlur.enabled,
+                                          builder: (_, on, __) => _row(
+                                            'Wallpaper Blur',
+                                            VToggle(
+                                              value: on,
+                                              onChanged: (v) => MediaBlur.set(v),
+                                            ),
+                                            sub: on
+                                                ? 'Atmosphere behind sharp artwork'
+                                                : 'Sharp artwork, no atmosphere',
+                                          ),
                                         ),
                                       ],
                                     )

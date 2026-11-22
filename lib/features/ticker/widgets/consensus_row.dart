@@ -25,7 +25,7 @@ class ConsensusRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cleanSummary = summary.trim();
-    if (cleanSummary.isEmpty && !isGenerating) {
+    if (cleanSummary.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -86,7 +86,7 @@ class ConsensusRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'CONSENSUS SYNTHESIS',
+                  'CONSENSUS',
                   style: VType.caption(
                     color: Colors.white.withValues(alpha: 0.92),
                     weight: FontWeight.w700,
@@ -102,7 +102,7 @@ class ConsensusRow extends StatelessWidget {
                       border: Border.all(color: ink.withValues(alpha: 0.72), width: 0.6),
                     ),
                     child: Text(
-                      '$cleanScore Aligned',
+                      cleanScore,
                       style: VType.caption(color: Colors.white, weight: FontWeight.w700).copyWith(fontSize: 9.2),
                     ),
                   ),
@@ -116,7 +116,7 @@ class ConsensusRow extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             Text(
-              cleanSummary.isNotEmpty ? cleanSummary : 'Synthesizing multi-model consensus…',
+              cleanSummary,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: VType.summary(

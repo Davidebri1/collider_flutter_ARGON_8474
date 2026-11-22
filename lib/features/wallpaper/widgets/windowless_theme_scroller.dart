@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../../../models/theme_def.dart';
-import '../../../core/media/theme_blur_cache.dart';
+import '../../../core/media/theme_blur_layer.dart';
 import '../../../core/vision/vision_kit.dart';
 import '../../theme/theme_living_media.dart';
 import '../../theme/theme_pack_store.dart';
@@ -62,12 +62,8 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
   void initState() {
     super.initState();
     _previewed = widget.currentTheme;
-    ThemeBlurCache.instance.prewarmThemes(_themes);
     ThemePackStore.instance.init().then((_) {
-      if (mounted) {
-        ThemeBlurCache.instance.prewarmThemes(_themes);
-        setState(() {});
-      }
+      if (mounted) setState(() {});
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final i = _themes.indexWhere((t) => t.id == _previewed.id);
@@ -159,7 +155,9 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // the picture's own colour, blurred, behind it — pulled from ThemeBlurCache (galleryGlow preset)
+          // the picture's own colour, blurred, behind it as its glow.
+          // The glow only reads as a glow while it is blurred, so with the switch
+          // off this layer is simply not there.
           Positioned(
             left: -24 * k,
             right: -24 * k,
@@ -170,9 +168,11 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
                 opacity: 0.85,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(radius + 16),
-                  child: CachedThemeSurface(
-                    assetPath: _previewed.assetPath,
-                    preset: ThemeBlurPreset.galleryGlow,
+                  child: MediaBlur.apply(
+                    sigma: 36,
+                    mode: TileMode.decal,
+                    off: const SizedBox.shrink(),
+                    child: ThemePosterImage(theme: _previewed, filterQuality: FilterQuality.medium),
                   ),
                 ),
               ),
@@ -258,7 +258,7 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
               width: sel ? _thumbH : _thumbW,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(5),
-                child: Image.asset(t.assetPath, height: _thumbH, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                child: Image.asset(t.assetPath, height: _thumbH, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
               ),
             ),
           );

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/collider_api.dart';
 import '../../../core/drafts.dart';
+import '../../../core/lifecycle/surface_lifecycle.dart';
 import '../../../core/vision/vision_kit.dart';
 import '../../../core/vision/work_surface.dart';
 import '../../media/generations_pane.dart' show BreathingTile;
@@ -94,7 +95,7 @@ class _Item {
 }
 
 const List<String> _labeledLooks = [
-  'All Looks',
+  'All',
   'Cinematic',
   'Architectural',
   'Iridescent Glass',
@@ -245,11 +246,12 @@ class _MarketScreenState extends State<MarketScreen> {
   List<Creation> _made = const [];
   Timer? _poll;
   final _text = Drafts.text('discover');
-  String _selectedLook = 'All Looks';
+  String _selectedLook = 'All';
 
   @override
   void initState() {
     super.initState();
+    SurfaceLifecycle.active.addListener(_onSurfaceChanged);
     _refresh();
     if (!_prefsLoaded) {
       SharedPreferences.getInstance().then((p) {
@@ -292,8 +294,18 @@ class _MarketScreenState extends State<MarketScreen> {
     }
   }
 
+  void _onSurfaceChanged() {
+    if (SurfaceLifecycle.active.value == 'market') {
+      _refresh();
+      return;
+    }
+    _poll?.cancel();
+    _poll = null;
+  }
+
   @override
   void dispose() {
+    SurfaceLifecycle.active.removeListener(_onSurfaceChanged);
     _poll?.cancel();
     super.dispose();
   }
@@ -335,7 +347,7 @@ class _MarketScreenState extends State<MarketScreen> {
   List<_Item> get _items {
     final all = _allItems;
     final byView = widget.view == 'gallery' ? [for (final i in all) if (_saved.contains(i.id)) i] : all;
-    if (_selectedLook == 'All Looks') return byView;
+    if (_selectedLook == 'All') return byView;
     return [for (final i in byView) if (i.look == _selectedLook) i];
   }
 
@@ -501,7 +513,7 @@ class _MarketScreenState extends State<MarketScreen> {
                           children: [
                             Image.network(
                               it.url,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                               filterQuality: FilterQuality.high,
                               gaplessPlayback: true,
                               frameBuilder: (_, child, frame, sync) => frame == null && !sync ? const BreathingTile() : child,
@@ -587,7 +599,7 @@ class _MarketScreenState extends State<MarketScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Text(
-                'No images in this look yet.',
+                'No images in this category yet.',
                 textAlign: TextAlign.center,
                 style: VType.body(color: VColors.textTertiary),
               ),
@@ -618,7 +630,7 @@ class _MarketScreenState extends State<MarketScreen> {
                         children: [
                           Image.network(
                             it.url,
-                            fit: BoxFit.cover,
+                            fit: BoxFit.contain,
                             filterQuality: FilterQuality.high,
                             gaplessPlayback: true,
                             frameBuilder: (_, child, frame, sync) => frame == null && !sync ? const BreathingTile() : child,
@@ -886,7 +898,7 @@ class _DiscoverRecipeDialogState extends State<_DiscoverRecipeDialog> {
                               child: InteractiveViewer(
                                 minScale: 1.0,
                                 maxScale: 3.5,
-                                child: Image.network(widget.item.url, fit: BoxFit.cover, filterQuality: FilterQuality.high),
+                                child: Image.network(widget.item.url, fit: BoxFit.contain, filterQuality: FilterQuality.high),
                               ),
                             ),
                           ),
@@ -915,7 +927,7 @@ class _DiscoverRecipeDialogState extends State<_DiscoverRecipeDialog> {
                                   borderRadius: BorderRadius.circular(VRadius.md),
                                   child: SizedBox(
                                     width: 72,
-                                    child: Image.network(s.url, fit: BoxFit.cover, filterQuality: FilterQuality.high),
+                                    child: Image.network(s.url, fit: BoxFit.contain, filterQuality: FilterQuality.high),
                                   ),
                                 ),
                               );

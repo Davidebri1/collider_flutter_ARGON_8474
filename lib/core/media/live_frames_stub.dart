@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 class LiveFrames {
   static final ValueNotifier<bool> windowFocused = ValueNotifier<bool>(true);
+  static void ensureLifecycleHooks() {}
 
   factory LiveFrames(String url, {int width = 0, int fps = 0, bool wantAmbient = false}) {
     final existing = _pool.remove(url);

@@ -107,19 +107,15 @@ class _ModelPillState extends State<ModelPill> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: active && widget.onDeactivate != null ? widget.onDeactivate : widget.onToggleExpand,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 8, top: 2, bottom: 2),
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: active ? hue : hue.withValues(alpha: 0.38),
-                          boxShadow: active ? VShadow.emissive(hue, intensity: 0.90) : null,
-                        ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8, top: 2, bottom: 2),
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: active ? hue : hue.withValues(alpha: 0.38),
+                        boxShadow: active ? VShadow.emissive(hue, intensity: 0.90) : null,
                       ),
                     ),
                   ),
@@ -136,34 +132,65 @@ class _ModelPillState extends State<ModelPill> {
                     Text(item.relativeTime, style: time),
                     const SizedBox(width: 6),
                   ],
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: active && widget.onDeactivate != null ? widget.onDeactivate : widget.onToggleExpand,
-                    child: Container(
-                      width: 18,
-                      height: 18,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: active ? hue.withValues(alpha: 0.22) : const Color(0x14FFFFFF),
-                        border: Border.all(
-                          color: active ? hue.withValues(alpha: 0.62) : const Color(0x33FFFFFF),
-                          width: 0.6,
+                  // Distinct selection / deselection toggle (PRD R05/R10) — always visible & separate from expand chevron
+                  Semantics(
+                    button: true,
+                    selected: active,
+                    label: active ? 'Deselect ${item.modelDef.label}' : 'Select ${item.modelDef.label}',
+                    child: Tooltip(
+                      message: active ? 'Deselect model' : 'Select model',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: widget.onDeactivate ?? widget.onToggleExpand,
+                        child: Container(
+                          width: 24,
+                          height: 22,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(VRadius.full),
+                            color: active ? hue.withValues(alpha: 0.24) : const Color(0x18FFFFFF),
+                            border: Border.all(
+                              color: active ? hue.withValues(alpha: 0.72) : const Color(0x38FFFFFF),
+                              width: 0.7,
+                            ),
+                          ),
+                          child: Icon(
+                            active ? Icons.check_rounded : Icons.add_rounded,
+                            size: 13,
+                            color: active ? Colors.white : VColors.textSecondary,
+                          ),
                         ),
                       ),
-                      child: Icon(
-                        active
-                            ? (widget.isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.check_rounded)
-                            : Icons.add_rounded,
-                        size: 11.5,
-                        color: active ? Colors.white : VColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  // Separate thread open/collapse chevron
+                  Semantics(
+                    button: true,
+                    label: widget.isExpanded ? 'Collapse ${item.modelDef.label}' : 'Open ${item.modelDef.label}',
+                    child: Tooltip(
+                      message: widget.isExpanded ? 'Collapse thread' : 'Open thread',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: widget.onToggleExpand,
+                        child: SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: Center(
+                            child: Icon(
+                              widget.isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                              size: 16,
+                              color: Colors.white.withValues(alpha: 0.72),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ]),
                 if (hasSummary && !widget.isExpanded) ...[
                   const SizedBox(height: 3),
-                  // Standardized 2-line takeaway summary, or live streaming ticker while tokens arrive.
+                  // Complete single-line summary (PRD R10), or live streaming ticker while tokens arrive.
                   AnimatedSize(
                     duration: VMotion.base,
                     curve: Curves.easeOutCubic,
@@ -174,7 +201,8 @@ class _ModelPillState extends State<ModelPill> {
                           ? (live.isNotEmpty ? _LiveTicker(text: live) : const _SkeletonLines())
                           : Text(
                               summaryText,
-                              maxLines: 2,
+                              maxLines: 1,
+                              softWrap: false,
                               overflow: TextOverflow.ellipsis,
                               style: VType.summary(
                                 color: active ? VColors.textSecondary : VColors.textTertiary,
@@ -197,7 +225,7 @@ class _ModelPillState extends State<ModelPill> {
                           item.mediaUrls![i],
                           width: 54,
                           height: 54,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                           errorBuilder: (_, __, ___) => const SizedBox(width: 54, height: 54),
                         ),
                       ),

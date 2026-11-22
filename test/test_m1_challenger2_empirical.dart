@@ -273,8 +273,8 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('CONSENSUS SYNTHESIS'), findsOneWidget);
-      expect(find.text('4/7 Aligned'), findsOneWidget);
+      expect(find.text('CONSENSUS'), findsOneWidget);
+      expect(find.text('4/7'), findsOneWidget);
       expect(find.textContaining('Term life insurance'), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'Zero layout overflow at desktop width 440.0');
     });
@@ -324,7 +324,7 @@ void main() {
       expect(find.text('CONSENSUS SYNTHESIS'), findsNothing);
     });
 
-    testWidgets('ConsensusRow handles generating state with empty summary', (tester) async {
+    testWidgets('ConsensusRow hides empty summary without placeholder text', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -340,7 +340,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Synthesizing multi-model consensus…'), findsOneWidget);
+      expect(find.text('Synthesizing multi-model consensus…'), findsNothing);
+      expect(find.text('CONSENSUS'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

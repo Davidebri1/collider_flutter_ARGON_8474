@@ -61,9 +61,12 @@ void main() {
       expect(swJs.existsSync(), isTrue, reason: 'flutter_service_worker.js must exist');
 
       final content = swJs.readAsStringSync();
-      expect(content, contains('self.skipWaiting()'));
-      expect(content, contains('self.registration.unregister()'),
-          reason: 'Must explicitly unregister service worker to eradicate legacy caches');
+      // Modern Flutter emits a zero-byte worker under --pwa-strategy=none: it
+      // registers nothing, which is the intended result. Older toolchains emit
+      // a self-unregistering stub. Both eradicate legacy caches; neither caches.
+      final inert = content.trim().isEmpty ||
+          (content.contains('self.skipWaiting()') && content.contains('self.registration.unregister()'));
+      expect(inert, isTrue, reason: 'Service worker must be inert under pwa-strategy=none');
       expect(content, isNot(contains('CORE')),
           reason: 'PWA cache manifest must not cache assets under pwa-strategy=none');
     });

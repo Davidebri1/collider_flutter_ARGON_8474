@@ -5,12 +5,15 @@ import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/audio/music_player.dart';
+import '../../core/lifecycle/surface_lifecycle.dart';
 import '../../core/media/live_frames.dart';
-import '../../core/media/theme_blur_cache.dart';
+import '../../core/media/native_video_surface.dart';
+import '../../core/media/theme_blur_layer.dart';
 import '../../core/media/theme_cloud.dart';
 import '../../core/vision/vision_kit.dart';
 import '../../models/theme_def.dart';
@@ -218,6 +221,8 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   final Map<int, LiveFrames> _live = {};
   int _track = 0;
   bool _buying = false;
+  bool _active = true;
+  bool _wasPlaying = false;
 
   static const _ease = Cubic(0.23, 1, 0.32, 1);
 
@@ -225,22 +230,66 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   WallpaperTheme _at(int i) => _shown[((i % _shown.length) + _shown.length) % _shown.length];
   double get _pos => _from + (_to - _from) * _ease.transform(_move.value);
 
+  bool _computeShouldPlay() =>
+      SurfaceLifecycle.active.value == 'premium' &&
+      !SurfaceLifecycle.overlayCovering.value &&
+      SurfaceLifecycle.appFocused.value &&
+      LiveFrames.windowFocused.value;
+
   @override
   void initState() {
     super.initState();
+    _active = _computeShouldPlay();
+    SurfaceLifecycle.active.addListener(_onLifecycleChanged);
+    SurfaceLifecycle.overlayCovering.addListener(_onLifecycleChanged);
+    SurfaceLifecycle.appFocused.addListener(_onLifecycleChanged);
+    LiveFrames.windowFocused.addListener(_onLifecycleChanged);
     _loadCategories();
-    PremiumAmbient.playing.value = true;
+    PremiumAmbient.playing.value = _active;
     ThemeCloud.instance.addListener(_reload);
     ThemeCloud.instance.init();
     ThemePackStore.instance.addListener(_storeChanged);
     ThemePackStore.instance.init();
     _move.addListener(() => setState(() {}));
     _reload();
-    _keys.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onLifecycleChanged();
+      if (_active) _keys.requestFocus();
+    });
+  }
+
+  /// Synchronizes playback, blur-on-pause, and resume across surface switches,
+  /// modal/overlay cover (Apps/Settings), window blur, and tab visibility changes.
+  void _onLifecycleChanged() {
+    final active = _computeShouldPlay();
+    if (active == _active) return;
+    _active = active;
+    PremiumAmbient.playing.value = active;
+    if (active) {
+      for (final f in _live.values) {
+        f.play();
+      }
+      if (_wasPlaying && !MusicPlayer.instance.playing) MusicPlayer.instance.toggle();
+    } else {
+      _wasPlaying = MusicPlayer.instance.playing;
+      if (_wasPlaying) MusicPlayer.instance.toggle();
+      for (final f in _live.values) {
+        f.pause();
+      }
+      _search?.cancel();
+      _move.stop();
+      _keys.unfocus();
+    }
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    SurfaceLifecycle.active.removeListener(_onLifecycleChanged);
+    SurfaceLifecycle.overlayCovering.removeListener(_onLifecycleChanged);
+    SurfaceLifecycle.appFocused.removeListener(_onLifecycleChanged);
+    LiveFrames.windowFocused.removeListener(_onLifecycleChanged);
     ThemeCloud.instance.removeListener(_reload);
     ThemePackStore.instance.removeListener(_storeChanged);
     _search?.cancel();
@@ -268,11 +317,13 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
         const SizedBox(height: 14),
         VPress(
           onTap: () => ThemeCloud.instance.reload(),
-          child: Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
-            child: Center(child: Text('Try again', style: VType.callout(color: Colors.white, weight: FontWeight.w600))),
+          child: IntrinsicWidth(
+            child: Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
+              child: Center(child: Text('Try again', style: VType.callout(color: Colors.white, weight: FontWeight.w600))),
+            ),
           ),
         ),
       ]),
@@ -332,8 +383,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     _track = 0;
     _dropFrames();
     final t = _selected!;
-    ThemeBlurCache.instance.setActiveTheme(t);
-    ThemeBlurCache.instance.prewarmThemes([_at(i - 2), _at(i - 1), t, _at(i + 1), _at(i + 2)]);
     if (PremiumAmbient.playing.value) _playSong(t);
   }
 
@@ -412,8 +461,12 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   }
 
   ValueNotifier<ui.Image?>? _framesFor(int i, WallpaperTheme t) {
-    if (i != _index || t.videoPath == null) return null;
-    return (_live[i] ??= LiveFrames(themeMediaUrl(t.videoPath!), width: 0, fps: 0)).frame;
+    // On Web, the active card uses hardware GPU <video> (NativeVideoSurface) to avoid
+    // 30MB/frame canvas-to-WASM readback CPU spikes; LiveFrames runs only on native platforms.
+    if (kIsWeb || i != _index || t.videoPath == null) return null;
+    final frames = _live[i] ??= LiveFrames(themeMediaUrl(t.videoPath!), width: 0, fps: 0);
+    if (!_active) frames.pause();
+    return frames.frame;
   }
 
   void _dropFrames() {
@@ -511,7 +564,14 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: widget.onClose)),
+          // Cinematic dark shade is part of the market itself. It is always on,
+          // never a by-product of unlocking or applying a wallpaper.
+          Positioned.fill(
+            child: ColoredBox(
+              color: const Color(0x5A000000),
+              child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: widget.onClose),
+            ),
+          ),
           Positioned(
             left: 0,
             right: 0,
@@ -690,13 +750,35 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     }
     const opacity = 1.0;
     final isCurrent = i == _index;
+    final paused = !_active;
     final frames = _framesFor(i, t);
-    Widget picture() => frames == null
-        ? _Poster(theme: t)
-        : ValueListenableBuilder<ui.Image?>(
-            valueListenable: frames,
-            builder: (_, img, __) => img == null ? _Poster(theme: t) : RawImage(image: img, fit: BoxFit.cover, filterQuality: FilterQuality.high),
-          );
+    Widget baseMedia() {
+      if (kIsWeb && isCurrent && t.videoPath != null && SurfaceLifecycle.active.value == 'premium') {
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            _Poster(theme: t),
+            NativeVideoSurface(
+              url: themeMediaUrl(t.videoPath!),
+              playing: _active,
+              blurred: paused,
+              fit: BoxFit.cover,
+            ),
+          ],
+        );
+      }
+      if (frames == null) return _Poster(theme: t);
+      return ValueListenableBuilder<ui.Image?>(
+        valueListenable: frames,
+        builder: (_, img, __) => img == null
+            ? _Poster(theme: t)
+            : RawImage(image: img, fit: BoxFit.contain, filterQuality: FilterQuality.high),
+      );
+    }
+
+    Widget picture() => paused && (!kIsWeb || !isCurrent || t.videoPath == null)
+        ? MediaBlur.apply(sigma: 18, child: baseMedia())
+        : baseMedia();
     return Transform(
       alignment: Alignment.center,
       transform: m,
@@ -766,7 +848,10 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                             colors: [Color(0xBFFFFFFF), Color(0x55FFFFFF), Color(0x00FFFFFF)],
                             stops: [0, 0.35, 0.85],
                           ).createShader(r),
-                          child: ClipRRect(borderRadius: BorderRadius.circular(16), child: picture()),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: paused ? MediaBlur.apply(sigma: 18, child: _Poster(theme: t)) : _Poster(theme: t),
+                          ),
                         ),
                       ),
                     ),
@@ -1119,27 +1204,11 @@ class _Poster extends StatelessWidget {
       ),
     );
     if (theme.assetPath.isEmpty) return empty;
-    return ListenableBuilder(
-      listenable: ThemeBlurCache.instance,
-      builder: (context, _) {
-        final cached = ThemeBlurCache.instance.posterOf(theme.assetPath);
-        if (cached != null) {
-          return RawImage(
-            image: cached,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.medium,
-          );
-        }
-        ThemeBlurCache.instance.ensurePoster(theme.assetPath);
-        return Image.asset(
-          theme.assetPath,
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.medium,
-          gaplessPlayback: true,
-          frameBuilder: (_, child, frame, sync) => frame == null && !sync ? empty : child,
-          errorBuilder: (_, __, ___) => empty,
-        );
-      },
+    return ThemePosterImage(
+      theme: theme,
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
+      placeholder: empty,
     );
   }
 }

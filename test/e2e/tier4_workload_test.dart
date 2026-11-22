@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quorum_flutter/main.dart';
 import 'package:quorum_flutter/core/audio/music_player.dart';
 import 'package:quorum_flutter/core/api/collider_api.dart';
+import 'package:quorum_flutter/core/lifecycle/surface_lifecycle.dart';
 import 'package:quorum_flutter/models/model_def.dart';
 import 'package:quorum_flutter/models/theme_def.dart';
 import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
@@ -13,6 +14,7 @@ import 'package:quorum_flutter/features/apps/apps_popup_pane.dart';
 import 'package:quorum_flutter/features/nav/permanent_nav_bar.dart';
 import 'package:quorum_flutter/features/files/screens/files_screen.dart';
 import 'package:quorum_flutter/features/theme/premium_theme_market_view.dart';
+import 'package:quorum_flutter/features/theme/theme_living_media.dart';
 import 'package:quorum_flutter/features/ticker/widgets/consensus_row.dart';
 
 import 'test_helpers.dart';
@@ -242,11 +244,15 @@ void main() {
       // 4. Verify Smart Gen opened and Plane 1 paused
       expect(find.byType(SmartGenScreen), findsOneWidget);
       E2EHelpers.verifyPlane1RestingState(tester, isPaused: true);
+      expect(SurfaceLifecycle.active.value, equals('smartgen'));
+      expect(SurfaceLifecycle.mediaPaused.value, isTrue); // wallpaper frames frozen too
 
       // 5. Dismiss Smart Gen via Return Home
       await E2EHelpers.returnHome(tester);
       expect(find.byType(SmartGenScreen), findsNothing);
       E2EHelpers.verifyPlane1RestingState(tester, isPaused: false);
+      expect(SurfaceLifecycle.active.value, isNull);
+      expect(SurfaceLifecycle.mediaPaused.value, isFalse);
     });
 
     // =========================================================================
@@ -260,6 +266,16 @@ void main() {
       await E2EHelpers.openAppSurface(tester, 'Premium Market');
       expect(find.byType(PremiumThemeMarketView), findsOneWidget);
       expect(find.byType(AppsPopupPane), findsNothing);
+      expect(SurfaceLifecycle.active.value, equals('premium'));
+      expect(PremiumAmbient.playing.value, isTrue);
+      // The cinematic shade belongs to the market, not to a purchase or Apply tap.
+      expect(
+        find.descendant(
+          of: find.byType(PremiumThemeMarketView),
+          matching: find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0x5A000000)),
+        ),
+        findsOneWidget,
+      );
 
       // 2. Verify committed wallpaper is untouched
       expect(WallpaperCatalog.defaultTheme.id, equals(committedTheme.id));
@@ -276,6 +292,8 @@ void main() {
         await E2EHelpers.returnHome(tester);
       }
       expect(find.byType(PremiumThemeMarketView), findsNothing);
+      expect(SurfaceLifecycle.active.value, isNull);
+      expect(PremiumAmbient.playing.value, isFalse); // the one-way latch is gone
     });
 
     // =========================================================================

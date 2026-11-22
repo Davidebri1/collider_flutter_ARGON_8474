@@ -10,6 +10,7 @@ import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
+import '../../core/lifecycle/surface_lifecycle.dart';
 
 class ConsensusSceneFrame extends StatefulWidget {
   final String html;
@@ -42,6 +43,7 @@ class _ConsensusSceneFrameState extends State<ConsensusSceneFrame> {
   @override
   void initState() {
     super.initState();
+    SurfaceLifecycle.active.addListener(_onSurfaceChanged);
     _viewType = 'collider-consensus-scene-${_seq++}';
     _iframe = web.HTMLIFrameElement()
       ..title = 'Consensus Scene'
@@ -109,8 +111,15 @@ class _ConsensusSceneFrameState extends State<ConsensusSceneFrame> {
     if (oldWidget.payloadJson != widget.payloadJson) _burst();
   }
 
+  void _onSurfaceChanged() {
+    if (SurfaceLifecycle.active.value == 'consensus') return;
+    _tick?.cancel();
+    _stop?.cancel();
+  }
+
   @override
   void dispose() {
+    SurfaceLifecycle.active.removeListener(_onSurfaceChanged);
     _tick?.cancel();
     _stop?.cancel();
     if (_listener != null) web.window.removeEventListener('message', _listener);

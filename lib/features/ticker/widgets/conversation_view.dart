@@ -47,14 +47,30 @@ class _ConversationViewState extends State<ConversationView> {
   String _filter = '';
   late final List<String> _files = Drafts.files('reply:${widget.item.modelDef.id}');
   final ScrollController _scroll = ScrollController();
+  final GlobalKey _latestAnchorKey = GlobalKey();
+
+  /// R11: A new reply anchors to the top of that reply (not the bottom of the thread).
+  void _anchorToLatestReply({bool animate = false}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _latestAnchorKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.0,
+          duration: animate ? const Duration(milliseconds: 200) : Duration.zero,
+          curve: Curves.easeOutCubic,
+        );
+      } else if (_scroll.hasClients) {
+        _scroll.jumpTo(0.0);
+      }
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     if (widget.item.conversation.length > 2) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-      });
+      _anchorToLatestReply();
     }
   }
 
@@ -68,13 +84,9 @@ class _ConversationViewState extends State<ConversationView> {
   void didUpdateWidget(ConversationView old) {
     super.didUpdateWidget(old);
     final a = old.item.conversation, b = widget.item.conversation;
-    final grew = b.length != a.length || (b.isNotEmpty && a.isNotEmpty && b.last.text.length != a.last.text.length) || widget.item.isStreaming != old.item.isStreaming;
-    if (!grew || !_scroll.hasClients) return;
-    final p = _scroll.position;
-    if (p.maxScrollExtent - p.pixels > 120 && b.length == a.length) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-    });
+    if (b.length > a.length && _scroll.hasClients) {
+      _anchorToLatestReply(animate: true);
+    }
   }
 
   void _toast(String text) {
@@ -214,6 +226,7 @@ class _ConversationViewState extends State<ConversationView> {
               itemBuilder: (_, i) {
                 if (i == shown.length) {
                   return Align(
+                    key: _latestAnchorKey,
                     alignment: Alignment.centerLeft,
                     child: _Bubble(
                       isUser: false,
@@ -226,7 +239,11 @@ class _ConversationViewState extends State<ConversationView> {
                 final isUser = m.sender == 'user';
                 final t = m.timestamp;
                 final time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+                final isLatestReply = !drafting &&
+                    ((!isUser && i == shown.length - 1) ||
+                        (i == shown.length - 1 && shown.length > 1 && shown.last.sender != 'user'));
                 return Align(
+                  key: isLatestReply ? _latestAnchorKey : null,
                   alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
                   child: GestureDetector(
                     onLongPressStart: (d) => _messageMenu(d.globalPosition, m),

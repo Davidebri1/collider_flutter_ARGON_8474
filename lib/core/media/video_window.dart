@@ -169,9 +169,9 @@ class _VideoWindowState extends State<VideoWindow> with SingleTickerProviderStat
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(VRadius.lg),
                         child: ready
-                            ? FittedBox(fit: BoxFit.cover, child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c!)))
+                            ? FittedBox(fit: BoxFit.contain, child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c!)))
                             : (widget.poster != null && widget.poster!.isNotEmpty
-                                ? Image.asset(widget.poster!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black))
+                                ? Image.asset(widget.poster!, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black))
                                 : const ColoredBox(color: Colors.black)),
                       ),
                     ),

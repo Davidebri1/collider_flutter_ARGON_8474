@@ -204,7 +204,7 @@ class _WallpaperDrawerState extends State<WallpaperDrawer> {
                                               : null,
                                           image: DecorationImage(
                                             image: AssetImage(theme.assetPath),
-                                            fit: BoxFit.cover,
+                                            fit: BoxFit.contain,
                                             alignment: Alignment.center,
                                             filterQuality: FilterQuality.medium,
                                           ),

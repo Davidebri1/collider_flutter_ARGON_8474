@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:file_manager/file_manager.dart' hide SortBy;
 import 'package:open_filex/open_filex.dart';
 import '../../../core/drafts.dart';
+import '../../../core/lifecycle/surface_lifecycle.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -874,7 +875,15 @@ class _FilesScreenState extends State<FilesScreen> {
   Widget _preview(ColliderFile f) {
     if (f.kind == 'audio') return Center(child: _Thumb(file: f, api: _api, width: 180));
     if (f.kind == 'video' && !f.asset) {
-      return VideoWindow(key: ValueKey(f.url), url: _api.fileUrl(f), onClose: () => setState(() => _at--));
+      return ValueListenableBuilder<String?>(
+        valueListenable: SurfaceLifecycle.active,
+        builder: (_, active, __) => VideoWindow(
+          key: ValueKey(f.url),
+          url: _api.fileUrl(f),
+          onClose: () => setState(() => _at--),
+          active: active == null || active == 'files',
+        ),
+      );
     }
     if (f.kind == 'image') {
       return Padding(
@@ -1172,11 +1181,11 @@ class _Thumb extends StatelessWidget {
         width: width,
         height: h,
         child: file.asset
-            ? (file.kind == 'image' ? Image.asset(file.url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => tile()) : tile())
+            ? (file.kind == 'image' ? Image.asset(file.url, fit: BoxFit.contain, errorBuilder: (_, __, ___) => tile()) : tile())
             : (file.kind == 'image' || file.kind == 'video')
                 ? Image.network(
                     api.thumbUrl(file),
-                    fit: !file.name.toLowerCase().endsWith('.svg') ? BoxFit.cover : BoxFit.contain,
+                    fit: !file.name.toLowerCase().endsWith('.svg') ? BoxFit.contain : BoxFit.contain,
                     filterQuality: FilterQuality.high,
                     frameBuilder: (_, child, frame, sync) => frame == null && !sync ? tile() : child,
                     errorBuilder: (_, __, ___) => tile(),
@@ -1273,13 +1282,13 @@ class _SongRow extends StatelessWidget {
                     child: theme.assetPath.startsWith('http')
                         ? Image.network(
                             theme.assetPath,
-                            fit: BoxFit.cover,
+                            fit: BoxFit.contain,
                             filterQuality: FilterQuality.medium,
                             errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF282C34)),
                           )
                         : Image.asset(
                             theme.assetPath,
-                            fit: BoxFit.cover,
+                            fit: BoxFit.contain,
                             filterQuality: FilterQuality.medium,
                             errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF282C34)),
                           ),

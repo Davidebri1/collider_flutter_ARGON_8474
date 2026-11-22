@@ -28,22 +28,14 @@ class PermanentNavBar extends StatelessWidget {
       child: VPress(
         onTap: onTap,
         tooltip: tooltip,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              VOsAppIcon(
-                iconKey: iconKey,
-                fallbackIcon: icon,
-                size: 36,
-                selected: selected,
-              ),
-              Opacity(
-                opacity: 0.0,
-                child: Icon(icon, size: 36),
-              ),
-            ],
+        child: SizedBox(
+          width: 44,
+          height: 36,
+          child: VSpatialNavGlyph(
+            iconKey: iconKey,
+            fallbackIcon: icon,
+            size: 22,
+            selected: selected,
           ),
         ),
       ),

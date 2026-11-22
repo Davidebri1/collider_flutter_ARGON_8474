@@ -30,7 +30,7 @@ void main() {
   // GROUP 1: AppsPopupPane Optical Glass Constants & Hierarchy (R4, R14, R37, R47)
   // =========================================================================
   group('Group 1: AppsPopupPane Optical Glass Fidelity & Architecture', () {
-    testWidgets('1.1 Neutral depth-of-field blur backdrop and zero opaque dark blue container', (tester) async {
+    testWidgets('1.1 Local glass only: no full-screen blur or dim behind the Apps pane', (tester) async {
       bool closed = false;
       await tester.pumpWidget(
         MaterialApp(
@@ -51,22 +51,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify BackdropFilter with blur sigmaX: 18, sigmaY: 18 exists in backdrop
+      // Owner: a temporary popup must not interrupt the flow. Only the platter
+      // may carry frosted glass; the wallpaper and work beneath it stay sharp.
       final backdropFilters = tester.widgetList<BackdropFilter>(find.byType(BackdropFilter)).toList();
-      expect(backdropFilters.length, greaterThanOrEqualTo(2), reason: 'Must have backdrop dimming blur + platter glass blur');
+      expect(backdropFilters.length, equals(1),
+          reason: 'Only the apps platter may blur; the full-screen backdrop must stay untouched');
 
-      final bgBlur = backdropFilters.first;
-      expect(bgBlur.filter, isNotNull);
-
-      // Verify DecoratedBox behind backdrop blur has color Color(0x24000000) (Neutral 14% dark dimming, zero blue hue)
       final decoratedBoxes = tester.widgetList<DecoratedBox>(find.byType(DecoratedBox)).toList();
-      final neutralBackdrops = decoratedBoxes.where((db) {
+      final fullScreenDims = decoratedBoxes.where((db) {
         final boxDec = db.decoration;
         return boxDec is BoxDecoration && boxDec.color == const Color(0x24000000);
       }).toList();
-
-      expect(neutralBackdrops.length, equals(1),
-          reason: 'AppsPopupPane backdrop dimming must strictly use Color(0x24000000) per R4/R47');
+      expect(fullScreenDims, isEmpty, reason: 'No neutral full-screen dimming layer behind the pane');
 
       // Verify ZERO opaque dark blue container (e.g. 0xFF0F172A, 0xFF080C18, 0xFF1E293B)
       final containers = tester.widgetList<Container>(find.byType(Container)).toList();
@@ -524,20 +520,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final vGlasses = find.byType(VGlass);
-        expect(vGlasses, findsNWidgets(2), reason: 'MarketScreen has main window pane + floating input pill');
-        final glassRect = tester.getRect(vGlasses.first);
-        final inputRect = tester.getRect(vGlasses.last);
+        // Discover is one bounded glass window. There is no floating input pill.
+        final glassRect = tester.getRect(find.byType(VGlass).first);
 
         expect(glassRect.width, lessThanOrEqualTo(size.width),
             reason: 'MarketScreen window on $name must not exceed screen width');
         expect(glassRect.height, lessThan(size.height),
             reason: 'MarketScreen window on $name must not span full screen height');
-        expect(inputRect.width, lessThanOrEqualTo(size.width));
 
         if (size.width >= 768) {
           expect(glassRect.width, lessThanOrEqualTo(860.0));
-          expect(inputRect.width, lessThanOrEqualTo(480.0));
         }
       });
 

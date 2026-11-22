@@ -48,8 +48,8 @@ class ConsensusWebView extends StatefulWidget {
 }
 
 class _DemoModel {
-  final String id, label, short, color, view;
-  const _DemoModel(this.id, this.label, this.short, this.color, this.view);
+  final String id, label, short, color, view, reply;
+  const _DemoModel(this.id, this.label, this.short, this.color, this.view, this.reply);
 }
 
 // No made-up run (Claude, 2026-10-17, after Grok's build): with nothing asked yet the map is empty.
@@ -58,6 +58,25 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
   static String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
   static final Map<String, String> _payloadMemo = {};
 
+  static String _plainReadable(String raw) {
+    var s = raw
+        .replaceAll(RegExp(r'\r\n?'), '\n')
+        .replaceAll(RegExp(r'```[\s\S]*?```'), ' ')
+        .replaceAll(RegExp(r'\*\*|__|`'), '')
+        .replaceAll(RegExp(r'^\s*(?:#{1,6}|[-*>])\s+', multiLine: true), '')
+        .replaceAll(RegExp(r'\n{2,}'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return s;
+  }
+
+  static String _firstSentence(String s) {
+    if (s.isEmpty) return '';
+    final m = RegExp(r'^(.{12,160}?[.!?])(?:\s|$)').firstMatch(s);
+    if (m != null) return m.group(1)!.trim();
+    return s.length > 140 ? '${s.substring(0, 137).trimRight()}…' : s;
+  }
+
   /// Models of the live session; none before anything has been asked.
   List<_DemoModel> get _models {
     final j = widget.job;
@@ -65,8 +84,27 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
     return [
       for (final e in j.results.entries)
         if (e.value.status == 'done' && ModelRoster.byId(e.key) != null)
-          _DemoModel(e.key, ModelRoster.byId(e.key)!.label, ModelRoster.byId(e.key)!.label,
-              _hex(ModelRoster.byId(e.key)!.providerColor), e.value.essence),
+          () {
+            final def = ModelRoster.byId(e.key)!;
+            final readableReply = _plainReadable(e.value.text);
+            final judgeEssence = _plainReadable(j.consensus.essences[e.key] ?? '');
+            final modelEssence = _plainReadable(e.value.essence);
+            final modelLine = _plainReadable(e.value.line);
+            final shortView = [
+              judgeEssence,
+              modelEssence,
+              modelLine,
+              _firstSentence(readableReply),
+            ].firstWhere((s) => s.isNotEmpty, orElse: () => '');
+            return _DemoModel(
+              e.key,
+              def.label,
+              def.label,
+              _hex(def.providerColor),
+              shortView,
+              readableReply.isNotEmpty ? readableReply : shortView,
+            );
+          }(),
     ];
   }
 
@@ -171,31 +209,36 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
   /// Scene payload, built as ConsensusDrawer.tsx builds `scenePayload`.
   String _buildPayload(double fieldW, double fieldH) {
     final j = widget.job;
-    final doneSig = _models.map((m) => '${m.id}:${m.view.hashCode}').join(',');
+    final doneSig = _models.map((m) => '${m.id}:${m.view.hashCode}:${m.reply.hashCode}').join(',');
     final memoKey = '${j?.id ?? "none"}|${j?.consensus.summary.hashCode}|$doneSig|${fieldW.round()}x${fieldH.round()}|$_labels|$_tab';
     final cached = _payloadMemo[memoKey];
     if (cached != null) return cached;
 
+    // Solve sphere/label coordinates against the actual unobstructed .consensus-map stage
+    // inside the window (desktop: left column beside 268px dissent panel; mobile: top stage).
+    final stageW = fieldW >= 560 ? (fieldW - 268.0).clamp(240.0, fieldW) : fieldW;
+    final stageH = (fieldH - 210.0).clamp(200.0, fieldH);
     final derived = deriveConsensus(_result)!;
-    final mapScale = math.max(1.0, math.min(2.6, fieldH / 190));
+    final mapScale = math.max(0.85, math.min(2.2, stageH / 230));
     int scaled(num px) => (px * mapScale).round();
     var nucleusSize = scaled(derived.nucleusSize);
     final nucleusRadius = nucleusSize / 2;
-    final centerX = fieldW / 2;
-    final centerY = (fieldH * 0.44).roundToDouble();
-    final bottomReserve = _labels ? 120.0 : 56.0;
-    final innerR = math.max(nucleusRadius + 34, 58.0);
-    final outerR = math.max(innerR + 40, math.min(fieldW / 2 - 52, fieldH - bottomReserve - centerY));
+    final centerX = stageW / 2;
+    final centerY = stageH * 0.44;
+    final topPad = math.max(38.0, nucleusRadius + 18.0);
+    final bottomReserve = _labels ? 104.0 : 48.0;
+    final innerR = math.max(nucleusRadius + 30, 52.0);
+    final outerR = math.max(
+      innerR + 28,
+      math.min(stageW / 2 - 74, math.min(centerY - topPad, stageH - bottomReserve - centerY)),
+    );
     final placements = layoutByMatches(
       derived,
       _result,
-      Field(width: fieldW, height: fieldH, centerX: centerX, centerY: centerY, innerR: innerR, outerR: outerR),
+      Field(width: stageW, height: stageH, centerX: centerX, centerY: centerY, innerR: innerR, outerR: outerR),
     );
-    // Fit to the viewport: if any sphere + its label (label box max 120px)
-    // would cross the side edges, scale every offset from the nucleus, and the
-    // nucleus itself, by one factor. Proportions stay as the source draws them.
-    const edgePad = 64.0; // half of the 120px label box + 4px margin
-    final maxHalf = fieldW / 2 - edgePad;
+    const edgePad = 72.0; // accommodate sphere + centered label inside stage bounds
+    final maxHalf = stageW / 2 - edgePad;
     var extent = innerR;
     for (final p in placements) {
       extent = math.max(extent, (p.x - centerX).abs());
@@ -215,8 +258,6 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
     };
     final claimById = {for (final c in derived.claims) c.modelId: c};
 
-    // No overlaps: resolve sphere/label collisions in screen space. The scene
-    // bands y into 34%..92% of the height and puts the nucleus at 59.5%.
     final ms = <_DemoModel>[];
     final chains = <int>[];
     final agree = <bool>[];
@@ -230,13 +271,12 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
       chains.add(c.chains);
       agree.add(c.inConsensus);
       meta.add(p);
-      start.add(Offset(p.x, fieldH * (0.34 + 0.58 * (p.y / fieldH).clamp(0.0, 1.0))));
+      start.add(Offset(p.x, p.y.clamp(topPad, stageH - bottomReserve).toDouble()));
     }
-    final nuc = Offset(fieldW / 2, fieldH * 0.595);
-    const label = 18.0;
+    final nuc = Offset(stageW / 2, centerY);
+    const label = 14.0;
     const gap = 8.0;
-    // in a window the score, the statement and the tabs take the upper part; the spheres keep below them
-    final top = fieldH * 0.47, bottom = fieldH * 0.90;
+    final top = topPad, bottom = math.max(topPad + 60, stageH - bottomReserve);
     var sizeScale = 1.0;
     var pos = List<Offset>.of(start);
     for (var attempt = 0; attempt < 14; attempt++) {
@@ -269,7 +309,7 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
         for (var i = 0; i < pos.length; i++) {
           final ri = r[i];
           pos[i] = Offset(
-            pos[i].dx.clamp(ri + 6, math.max(ri + 6, fieldW - ri - 6)).toDouble(),
+            pos[i].dx.clamp(math.max(ri + 10, 56.0), math.max(ri + 10, stageW - math.max(ri + 10, 56.0))).toDouble(),
             pos[i].dy.clamp(top + ri, math.max(top + ri, bottom - ri)).toDouble(),
           );
         }
@@ -281,7 +321,7 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
     final models = <Map<String, dynamic>>[];
     for (var i = 0; i < ms.length; i++) {
       final m = ms[i];
-      final yPct = (((pos[i].dy / fieldH) - 0.34) / 0.58 * 100).clamp(0.0, 100.0);
+      final yPct = ((pos[i].dy / stageH) * 100).clamp(16.0, 82.0);
       models.add({
         'id': m.id,
         'label': m.label,
@@ -289,10 +329,11 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
         'color': m.color,
         'tier': 'free',
         'view': m.view,
+        'reply': m.reply,
         'agree': agree[i],
         'chainDepth': chains[i],
         'unanchored': meta[i].unanchored,
-        'x': (pos[i].dx / fieldW) * 100,
+        'x': ((pos[i].dx / stageW) * 100).clamp(16.0, 84.0),
         'y': yPct,
       });
     }
@@ -350,12 +391,12 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isMobile = size.width < 768;
-    final width = isMobile ? size.width - 32 : VOverlay.toolWidth(context);
-    final height = isMobile ? math.min(size.height - 140, 560.0) : VOverlay.toolMaxHeight(context);
+    final width = isMobile ? (size.width - 32).clamp(280.0, 460.0) : (size.width * 0.68).clamp(580.0, 860.0);
+    final height = isMobile ? math.min(size.height - 140, 580.0) : (size.height * 0.72).clamp(480.0, 680.0);
     return Stack(
       fit: StackFit.expand,
       children: [
-        VScrim(onTap: widget.onClose),
+        VScrim(blur: true, onTap: widget.onClose),
         SafeArea(
           child: Center(
             child: Padding(
@@ -377,10 +418,7 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
                     padding: EdgeInsets.zero,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(VRadius.card),
-                      child: ColoredBox(
-                        color: const Color(0xFF07080B),
-                        child: LayoutBuilder(builder: (context, c) => _scene(c)),
-                      ),
+                      child: LayoutBuilder(builder: (context, c) => _scene(c)),
                     ),
                   ),
                 ),

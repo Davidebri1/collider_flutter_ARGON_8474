@@ -15,7 +15,7 @@ class SideRailEntry {
 List<SideRailEntry> sideRailEntries(ActiveWorkSurface s) => switch (s) {
       ActiveWorkSurface.chat => const [
           SideRailEntry('new', Icons.add_rounded, 'New Chat'),
-          SideRailEntry('history', Icons.forum_outlined, 'Conversations'),
+          SideRailEntry('history', Icons.forum_outlined, 'History'),
           SideRailEntry('search', Icons.search_rounded, 'Search'),
         ],
       ActiveWorkSurface.smartgen => const [

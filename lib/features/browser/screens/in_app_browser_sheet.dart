@@ -508,17 +508,21 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet> {
     );
     final closeBtn = round(Icons.close_rounded, 'Close Browser', _closeSheet);
 
-    Widget capsule(Widget child) => GestureDetector(
-          onVerticalDragEnd: (d) {
-            if ((d.primaryVelocity ?? 0) > 250) _closeSheet();
-          },
-          child: VGlass(
-            material: VMaterial.elevated,
-            radius: VRadius.full,
-            padding: const EdgeInsets.all(6),
-            child: child,
-          ),
-        );
+    Widget capsule(Widget child, {bool compact = false}) {
+      final glass = VGlass(
+        material: VMaterial.elevated,
+        radius: VRadius.full,
+        padding: const EdgeInsets.all(6),
+        child: child,
+      );
+      return GestureDetector(
+        onVerticalDragEnd: (d) {
+          if ((d.primaryVelocity ?? 0) > 250) _closeSheet();
+        },
+        // A navigation strip hugs its glyphs. It is not a full-width bar.
+        child: compact ? Align(widthFactor: 1, heightFactor: 1, child: glass) : glass,
+      );
+    }
 
     final window = Stack(
       children: [
@@ -557,9 +561,10 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet> {
                       SizedBox(height: h, child: window),
                       const SizedBox(height: 10),
                       capsule(Row(
+                        mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [back, forward, home, share, newTab, tabs, desktop, sidebar],
-                      )),
+                      ), compact: true),
                     ]
                   : [
                       capsule(Row(children: [

@@ -11,6 +11,7 @@ import 'core/animation/spatial_motion.dart';
 import 'features/browser/models/browser_model.dart';
 
 import 'core/vision/vision_kit.dart';
+import 'core/lifecycle/surface_lifecycle.dart';
 import 'core/api/collider_api.dart';
 import 'features/music/music_widget.dart';
 import 'core/audio/music_player.dart';
@@ -44,7 +45,7 @@ import 'features/theme/premium_theme_market_view.dart';
 import 'features/theme/theme_living_media.dart';
 import 'features/theme/theme_pack_store.dart';
 import 'features/media/generations_pane.dart';
-import 'core/media/theme_blur_cache.dart';
+import 'core/media/theme_blur_layer.dart';
 import 'core/media/theme_cloud.dart';
 import 'features/drawers/history_pane.dart';
 import 'core/media/theme_media_bundle.dart';
@@ -62,7 +63,7 @@ Future<void> main() async {
     ),
   );
   ThemeCloud.instance.init();
-  ThemeBlurCache.instance.prewarmThemes(WallpaperCatalog.freeThemes);
+  await MediaBlur.load();
   ConsensusWebView.preload();
   SmartGenStore.instance.load();
   await AccountStore.load();
@@ -134,7 +135,7 @@ class QuorumHomeScreen extends StatefulWidget {
 typedef ColliderApp = QuorumApp;
 typedef ColliderHomeScreen = QuorumHomeScreen;
 
-class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
+class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBindingObserver {
   WallpaperTheme _currentTheme = WallpaperCatalog.defaultTheme;
   WallpaperTheme _savedThemeBeforePreview = WallpaperCatalog.defaultTheme;
 
@@ -234,7 +235,7 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
   @override
   void initState() {
     super.initState();
-    ThemeBlurCache.instance.setActiveTheme(_currentTheme);
+    WidgetsBinding.instance.addObserver(this);
     if (Uri.base.queryParameters['drawer'] == 'premium' ||
         (Uri.base.queryParameters['drawer'] == 'market' && Uri.base.queryParameters['sub'] == 'themes')) {
       _activeDrawer = 'premium';
@@ -274,6 +275,17 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openBrowserForTab('user_default'));
     }
     if (qp['split'] == '1') _isSplitView = true;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    SurfaceLifecycle.setAppFocused(state == AppLifecycleState.resumed);
   }
 
   void _initializeTickerItems() {
@@ -727,7 +739,6 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
   void _openHomeComposer() {
     setState(() {
       _closeAllPanes();
-      _expandedModelIds.clear();
       _isComposerSummoned = true;
     });
   }
@@ -762,8 +773,15 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
     });
     if (opening) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final c = _openKey.currentContext;
-        if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 360), curve: Curves.easeOutCubic, alignment: 0.0);
+        final ctx = _openKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            alignment: 0.0,
+          );
+        }
       });
     }
   }
@@ -931,9 +949,8 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
           ),
       ];
     });
-    if (_tickerScrollController.hasClients) {
-      _tickerScrollController.animateTo(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
-    }
+    // Do not commandeer the ticker scroll on send. The user's scroll position is
+    // theirs; new replies appear in place and the newest reply anchors itself.
     try {
       final id = await ColliderApi.instance.ask(
         prompt: prompt,
@@ -1184,8 +1201,16 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
             .length;
         if (activeInCurrentCat > 1 || _selectedModelIds.length > 1) {
           _selectedModelIds.remove(id);
+          _expandedModelIds.remove(id);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              duration: Duration(milliseconds: 1400),
+              behavior: SnackBarBehavior.floating,
+              content: Text('At least 1 model remains active'),
+            ),
+          );
         }
-        _expandedModelIds.remove(id);
       } else {
         if (_selectedModelIds.length >= 9) {
           // Drop oldest model from another category or oldest non-pinned so activation never silently fails
@@ -1222,6 +1247,20 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // One authority for surface ownership. Every route in and out of a work
+    // surface ends in a setState, so deriving it here cannot miss a path.
+    final nextSurface = _activeDrawer ?? (_browserOpen ? 'browser' : (_isSplitView ? 'split' : null));
+    final nextMediaPaused = nextSurface != null;
+    final nextOverlayCovering = _activeOverlay != null || _localHistoryModel != null || _zoomedMessage != null;
+    if (SurfaceLifecycle.active.value != nextSurface) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => SurfaceLifecycle.setActive(nextSurface));
+    }
+    if (SurfaceLifecycle.mediaPaused.value != nextMediaPaused) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => SurfaceLifecycle.setMediaPaused(nextMediaPaused));
+    }
+    if (SurfaceLifecycle.overlayCovering.value != nextOverlayCovering) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => SurfaceLifecycle.setOverlayCovering(nextOverlayCovering));
+    }
     TickerItem rowFor(ModelDef d) {
       final hit = _tickerItems.where((t) => t.modelDef.id == d.id).firstOrNull;
       final hist = _localHistorySessions[d.id]?.firstOrNull;
@@ -1251,7 +1290,7 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
     final isMobile = MediaQuery.of(context).size.width < 768;
 
     final openId = _expandedModelIds.isEmpty ? null : _expandedModelIds.first;
-    final TickerItem? openItem = activePills.where((p) => p.modelDef.id == openId).firstOrNull;
+    final TickerItem? openItem = [...activePills, ...idlePills].where((p) => p.modelDef.id == openId).firstOrNull;
     final railVisible = _railVisible;
     final autoConversationTitle = _currentPrompt.trim().isNotEmpty ? _autoTitle(_currentPrompt) : null;
 
@@ -1397,9 +1436,7 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
             ),
           );
 
-    final showConsensus = _tickerItems.isNotEmpty &&
-        !media &&
-        (_consensusSummary.trim().isNotEmpty || _isConsensusGenerating);
+    final showConsensus = _tickerItems.isNotEmpty && !media && _consensusSummary.trim().isNotEmpty;
     final Widget rows = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1446,12 +1483,14 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: ModelPill(
-                        key: ValueKey('off-${p.modelDef.id}'),
+                        key: p.modelDef.id == openId ? _openKey : ValueKey('off-${p.modelDef.id}'),
                         item: p,
                         isActive: false,
-                        isExpanded: false,
+                        isExpanded: p.modelDef.id == openId,
                         compact: false,
-                        onToggleExpand: () => _toggleModel(p.modelDef.id),
+                        expandedChild: p.modelDef.id == openId ? conversation : null,
+                        onToggleExpand: () => _onTogglePill(p.modelDef.id),
+                        onDeactivate: () => _toggleModel(p.modelDef.id),
                       ),
                     ),
                 ],
@@ -1479,9 +1518,6 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
       ],
     );
 
-    if (ThemeBlurCache.instance.activeAssetPath != _currentTheme.assetPath) {
-      ThemeBlurCache.instance.setActiveTheme(_currentTheme);
-    }
     final desktopSurfaceLeft = isMobile ? 0.0 : (_isMobileSideNavOpen ? 240.0 : 0.0);
 
     return CallbackShortcuts(
@@ -1535,8 +1571,7 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
               Positioned.fill(
                 child: ThemeLivingBackdrop(
                   theme: _currentTheme,
-                  preferVideo: true,
-                  builderAmbient: false,
+                  preferVideo: false,
                 ),
               ),
 
@@ -1558,6 +1593,9 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
                       }.contains(_activeDrawer);
               final restingEnabled = restingVisible && _activeOverlay == null && _localHistoryModel == null && _zoomedMessage == null;
               final windowMaxWidth = isMobile ? (media ? 316.0 : 314.0) : (media ? 520.0 : 440.0);
+              final screenH = MediaQuery.of(context).size.height;
+              final tickerFixedHeight = (screenH * (isMobile ? 0.34 : 0.38)).clamp(180.0, 380.0);
+              final hPadLeft = isMobile ? 56.0 : 12.0;
               return Visibility(
                 visible: restingVisible,
                 maintainState: true,
@@ -1569,75 +1607,78 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
                     ignoring: !restingEnabled,
                     child: SafeArea(
                       bottom: false,
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(isMobile && railVisible ? 56 : 12, 8, 12, 6),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ConstrainedBox(
-                                constraints: BoxConstraints(maxWidth: windowMaxWidth),
-                                child: pinnedPrompt,
-                              ),
-                              GestureDetector(
-                                behavior: HitTestBehavior.translucent,
-                                onHorizontalDragEnd: (d) {
-                                  final v = d.primaryVelocity ?? 0;
-                                  if (v.abs() > 90) _cycleCategory(v < 0 ? 1 : -1);
-                                },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 280),
-                                  curve: Curves.easeOutCubic,
-                                  constraints: BoxConstraints(
-                                    maxWidth: windowMaxWidth,
-                                    maxHeight: (MediaQuery.of(context).size.height *
-                                            (openItem != null || (media && _mediaExpanded) ? (isMobile ? 0.46 : 0.56) : (isMobile ? 0.28 : 0.42)))
-                                        .clamp(isMobile ? 196.0 : 240.0, isMobile ? 380.0 : 500.0),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Positioned(
+                            left: hPadLeft,
+                            right: 12,
+                            bottom: 68,
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ConstrainedBox(
+                                    constraints: BoxConstraints(maxWidth: windowMaxWidth),
+                                    child: pinnedPrompt,
                                   ),
-                                  child: VGlass(
-                                    radius: VRadius.card,
-                                    material: VMaterial.resting,
-                                    padding: const EdgeInsets.all(VSpace.sm),
-                                    child: rows,
-                                  ),
-                                ),
-                              ),
-                              AnimatedSize(
-                                duration: const Duration(milliseconds: 240),
-                                curve: Curves.easeOutCubic,
-                                child: openItem != null
-                                    ? const SizedBox.shrink()
-                                    : Padding(
-                                        padding: const EdgeInsets.only(top: 10),
-                                        child: ConstrainedBox(
-                                          constraints: BoxConstraints(maxWidth: isMobile ? 308.0 : 440.0),
-                                          child: FloatingPrompt(
-                                            summoned: _isComposerSummoned,
-                                            busy: _busy,
-                                            mode: _mode,
-                                            incognito: _incognito,
-                                            onMode: (m) => setState(() => _mode = m),
-                                            onIncognito: (v) {
-                                              setState(() => _incognito = v);
-                                              _persistState();
-                                            },
-                                            onSubmitPrompt: (text, files) => _onSendPrompt(text, files),
-                                            voice: _voiceChat ? _voicePhase : null,
-                                            onVoiceChat: _setVoiceChat,
-                                            onMic: _onMic,
-                                            onSummon: () => setState(() {
-                                              _closeAllPanes();
-                                              _isComposerSummoned = true;
-                                            }),
-                                            onTuck: () => setState(() => _isComposerSummoned = false),
-                                          ),
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.translucent,
+                                    onHorizontalDragEnd: (d) {
+                                      final v = d.primaryVelocity ?? 0;
+                                      if (v.abs() > 90) _cycleCategory(v < 0 ? 1 : -1);
+                                    },
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(maxWidth: windowMaxWidth),
+                                      child: SizedBox(
+                                        width: windowMaxWidth,
+                                        height: tickerFixedHeight,
+                                        child: VGlass(
+                                          radius: VRadius.card,
+                                          material: VMaterial.resting,
+                                          padding: const EdgeInsets.all(VSpace.sm),
+                                          child: rows,
                                         ),
                                       ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                          Positioned(
+                            left: hPadLeft,
+                            right: 12,
+                            bottom: 6,
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: isMobile ? 308.0 : 440.0),
+                                child: FloatingPrompt(
+                                  summoned: _isComposerSummoned,
+                                  busy: _busy,
+                                  mode: _mode,
+                                  incognito: _incognito,
+                                  onMode: (m) => setState(() => _mode = m),
+                                  onIncognito: (v) {
+                                    setState(() => _incognito = v);
+                                    _persistState();
+                                  },
+                                  onSubmitPrompt: (text, files) => _onSendPrompt(text, files),
+                                  voice: _voiceChat ? _voicePhase : null,
+                                  onVoiceChat: _setVoiceChat,
+                                  onMic: _onMic,
+                                  onSummon: () => setState(() {
+                                    _closeAllPanes();
+                                    _isComposerSummoned = true;
+                                  }),
+                                  onTuck: () => setState(() => _isComposerSummoned = false),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -1874,9 +1915,10 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => setState(() => _browserOpen = false),
-                        child: CachedThemeSurface(
-                          assetPath: _currentTheme.assetPath,
-                          preset: ThemeBlurPreset.scrim,
+                        child: MediaBlur.apply(
+                          sigma: 28,
+                          scrim: const Color(0x80000000),
+                          child: ThemePosterImage(theme: _currentTheme, adaptiveStageFit: true),
                         ),
                       ),
                       IgnorePointer(

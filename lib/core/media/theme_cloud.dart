@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/theme_def.dart';
-import 'theme_blur_cache.dart';
+import 'theme_stills_manifest.dart';
 
 class ThemeCloud extends ChangeNotifier {
   ThemeCloud._();
@@ -67,14 +67,6 @@ class ThemeCloud extends ChangeNotifier {
   void _set(List<WallpaperTheme> t) {
     if (t.isEmpty) return;
     _themes = t;
-    // Pre-warm the middle CoverFlow neighborhood and initial themes in ThemeBlurCache
-    final mid = t.length ~/ 2;
-    final warm = <WallpaperTheme>{
-      ...t.take(6),
-      for (int i = mid - 3; i <= mid + 3; i++)
-        if (i >= 0 && i < t.length) t[i],
-    };
-    ThemeBlurCache.instance.prewarmThemes(warm);
     notifyListeners();
   }
 
@@ -82,27 +74,66 @@ class ThemeCloud extends ChangeNotifier {
     final out = <WallpaperTheme>[];
     final list = jsonDecode(body);
     if (list is! List) return out;
+    final pairedImages = <String, String>{};
+    final pairedVideos = <String, Map<String, dynamic>>{};
     for (final j in list) {
-      if (j is! Map || j['video'] is! String) continue;
-      final poster = (j['poster'] as String?) ?? '';
-      final tracks = <AmbientTrack>[
-        for (final (i, t) in ((j['tracks'] as List?) ?? const []).indexed)
-          if (t is Map && t['url'] is String)
-            AmbientTrack(number: i + 1, title: (t['title'] as String?) ?? '', duration: '', mood: '', audioUrl: t['url'] as String),
-      ];
-      out.add(WallpaperTheme(
-        id: j['id'] as String,
-        name: (j['name'] as String?) ?? '',
-        assetPath: poster,
-        videoPath: j['video'] as String,
-        isPremium: true,
-        tier: '',
-        creator: '',
-        collection: '',
-        productId: j['productId'] as String?,
-        priceLabel: j['price'] as String?,
-        tracks: tracks,
-      ));
+      if (j is! Map) continue;
+      if (j['video'] is String) {
+        final poster = (j['poster'] as String?) ?? '';
+        final id = (j['id'] as String?) ?? '';
+        final still = id.isNotEmpty && bundledThemeStills.contains(id) ? 'assets/themes/stills/$id.jpg' : poster;
+        final tracks = <AmbientTrack>[
+          for (final (i, t) in ((j['tracks'] as List?) ?? const []).indexed)
+            if (t is Map && t['url'] is String)
+              AmbientTrack(number: i + 1, title: (t['title'] as String?) ?? '', duration: '', mood: '', audioUrl: t['url'] as String),
+        ];
+        out.add(WallpaperTheme(
+          id: id,
+          name: (j['name'] as String?) ?? '',
+          assetPath: still,
+          videoPath: j['video'] as String,
+          isPremium: true,
+          tier: '',
+          creator: '',
+          collection: '',
+          productId: j['productId'] as String?,
+          priceLabel: j['price'] as String?,
+          tracks: tracks,
+        ));
+      } else if (j['url'] is String && j['name'] is String) {
+        // Cloudflare Pages R2 bucket manifest schema: [{name, kind, url, size, tags}]
+        final rawName = (j['name'] as String).trim();
+        final base = rawName.replaceFirst(RegExp(r'\.[^.]+$'), '');
+        final kind = (j['kind'] as String?) ?? '';
+        if (kind == 'video' || rawName.toLowerCase().endsWith('.mp4')) {
+          pairedVideos[base] = Map<String, dynamic>.from(j);
+        } else {
+          pairedImages[base] = j['url'] as String;
+        }
+      }
+    }
+    if (out.isEmpty && pairedVideos.isNotEmpty) {
+      for (final entry in pairedVideos.entries) {
+        final base = entry.key;
+        final j = entry.value;
+        final displayName = base.replaceFirst(RegExp(r'^\d+\s+'), '').trim();
+        final id = base.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
+        final posterUrl = pairedImages[base] ?? '';
+        final still = bundledThemeStills.contains(id) ? 'assets/themes/stills/$id.jpg' : posterUrl;
+        out.add(WallpaperTheme(
+          id: id,
+          name: displayName.isNotEmpty ? displayName : base,
+          assetPath: still,
+          videoPath: j['url'] as String,
+          isPremium: true,
+          tier: 'Pro',
+          creator: '',
+          collection: '',
+          productId: 'theme_$id',
+          priceLabel: r'$4.99',
+          tracks: const [],
+        ));
+      }
     }
     return out;
   }

@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/api/collider_api.dart';
+import '../../core/lifecycle/surface_lifecycle.dart';
 import '../../core/vision/vision_kit.dart';
 import 'picture_viewer.dart';
 
@@ -60,6 +61,7 @@ class _GenerationsPaneState extends State<GenerationsPane> {
   @override
   void initState() {
     super.initState();
+    SurfaceLifecycle.active.addListener(_onSurfaceChanged);
     _refresh();
     SharedPreferences.getInstance().then((p) {
       if (mounted) setState(() => _saved.addAll(p.getStringList(_savedKey) ?? const []));
@@ -72,8 +74,18 @@ class _GenerationsPaneState extends State<GenerationsPane> {
     if (old.refresh != widget.refresh) _refresh();
   }
 
+  void _onSurfaceChanged() {
+    if (SurfaceLifecycle.active.value == null) {
+      _refresh();
+      return;
+    }
+    _poll?.cancel();
+    _poll = null;
+  }
+
   @override
   void dispose() {
+    SurfaceLifecycle.active.removeListener(_onSurfaceChanged);
     _poll?.cancel();
     super.dispose();
   }
@@ -172,7 +184,7 @@ class _GenerationsPaneState extends State<GenerationsPane> {
       } else {
         final m = c.media[i];
         final f = ColliderFile('${m['name']}', 'generated', 0, DateTime.now(), 'image', '${m['url']}');
-        body = Image.network(api.fileUrl(f), fit: BoxFit.cover, filterQuality: FilterQuality.high, gaplessPlayback: true,
+        body = Image.network(api.fileUrl(f), fit: BoxFit.contain, filterQuality: FilterQuality.high, gaplessPlayback: true,
             errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF111318)));
       }
       return VPress(

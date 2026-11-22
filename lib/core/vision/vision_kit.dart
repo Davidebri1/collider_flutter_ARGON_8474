@@ -733,7 +733,7 @@ class VOsAppIcon extends StatelessWidget {
           asset,
           width: size,
           height: size,
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           filterQuality: FilterQuality.high,
         ),
       );
@@ -956,8 +956,73 @@ class _OsAppIconPainter extends CustomPainter {
       old.kind != kind || old.colors != colors;
 }
 
+/// Bare sculpted spatial navigation glyph with zero circle, square, or tile
+/// backdrop. Floats directly on the translucent outer glass dock/rail capsule
+/// with crisp dual-tone optical lighting and active luminous specular rims.
+class VSpatialNavGlyph extends StatelessWidget {
+  final String? iconKey;
+  final IconData fallbackIcon;
+  final double size;
+  final bool selected;
+  final bool dimmed;
+
+  const VSpatialNavGlyph({
+    super.key,
+    required this.iconKey,
+    required this.fallbackIcon,
+    this.size = 22,
+    this.selected = false,
+    this.dimmed = false,
+  });
+
+  String get _resolvedKey {
+    if (iconKey != null && iconKey!.isNotEmpty) return iconKey!;
+    if (fallbackIcon == Icons.add_rounded) return 'new';
+    if (fallbackIcon == Icons.forum_outlined || fallbackIcon == Icons.history_rounded) return 'history';
+    if (fallbackIcon == Icons.search_rounded) return 'search';
+    if (fallbackIcon == Icons.tune_rounded) return 'settings';
+    if (fallbackIcon == Icons.apps_rounded) return 'apps';
+    return 'compose';
+  }
+
+  /// The platform's own glyph for this affordance. A gear is Settings and the app
+  /// grid is Apps everywhere a user has ever used a phone or a laptop, so these are
+  /// the real Material shapes rather than hand-drawn look-alikes.
+  static IconData _osGlyph(String key, IconData fallback) => switch (key) {
+        'settings' => Icons.settings_rounded,
+        'apps' => Icons.apps_rounded,
+        'compose' || 'home' => Icons.edit_note_rounded,
+        _ => fallback,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final glyph = _osGlyph(_resolvedKey, fallbackIcon);
+    final color = dimmed
+        ? Colors.white.withValues(alpha: 0.34)
+        : selected
+            ? Colors.white
+            : Colors.white.withValues(alpha: 0.80);
+    return AnimatedScale(
+      scale: selected ? 1.06 : 1.0,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      child: Semantics(
+        image: true,
+        child: Icon(
+          glyph,
+          size: size,
+          color: color,
+          weight: selected ? 700 : 550,
+          grade: selected ? 40 : 0,
+        ),
+      ),
+    );
+  }
+}
+
 /// Side navigation rail: visionOS glass capsule floating beside the main spatial window.
-/// Unified with PermanentNavBar on VMaterial.elevated + VShadow.emissive light emittance.
+/// Unified with PermanentNavBar on VMaterial.elevated + bare sculpted VSpatialNavGlyph icons.
 class VOrnamentRail extends StatelessWidget {
   final List<VRailItem> items;
   final int active;
@@ -1020,12 +1085,17 @@ class VOrnamentRail extends StatelessWidget {
                       return Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          VOsAppIcon(
-                            iconKey: items[i].iconKey,
-                            fallbackIcon: items[i].icon,
-                            size: btnSize,
-                            selected: isSel,
-                            dimmed: dim.contains(i),
+                          SizedBox.square(
+                            dimension: btnSize * 0.78,
+                            child: Center(
+                              child: VSpatialNavGlyph(
+                                iconKey: items[i].iconKey,
+                                fallbackIcon: items[i].icon,
+                                size: compact ? 20.0 : 22.0,
+                                selected: isSel,
+                                dimmed: dim.contains(i),
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 3),
                           FittedBox(

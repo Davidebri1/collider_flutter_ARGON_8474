@@ -440,7 +440,7 @@ class E2EHelpers {
   static Future<void> openSettings(WidgetTester tester) async {
     final settingsNav = find.descendant(
       of: find.byType(PermanentNavBar),
-      matching: find.byIcon(Icons.tune_rounded),
+      matching: find.byIcon(Icons.settings_rounded),
     );
     if (settingsNav.evaluate().isNotEmpty) {
       await tester.tap(settingsNav.first);

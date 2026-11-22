@@ -15,6 +15,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../../core/drafts.dart';
+import '../../../core/lifecycle/surface_lifecycle.dart';
 import '../../../core/theme/edge_fade.dart';
 import '../../../core/vision/vision_kit.dart' show VScrim;
 import '../widgets/smartgen_tokens.dart';
@@ -113,6 +114,7 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
   @override
   void initState() {
     super.initState();
+    SurfaceLifecycle.active.addListener(_onSurfaceChanged);
     _mode = widget.viewMode;
     _searchCtrl = Drafts.text('smartgen.search');
     _genieCtrl = Drafts.text('smartgen.genie');
@@ -148,8 +150,22 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
     }
   }
 
+  void _onSurfaceChanged() {
+    final active = SurfaceLifecycle.active.value == 'smartgen';
+    if (active) {
+      _store.resumeTicker();
+      _deadlineTimer ??= Timer.periodic(const Duration(seconds: 1), (_) => _checkAutonomousDeadlines());
+    } else {
+      _store.stopTicker();
+      _deadlineTimer?.cancel();
+      _deadlineTimer = null;
+    }
+  }
+
   @override
   void dispose() {
+    SurfaceLifecycle.active.removeListener(_onSurfaceChanged);
+    _store.stopTicker();
     _deadlineTimer?.cancel();
     widget.newCardTriggerNotifier?.removeListener(_onExternalNewCard);
     _store.removeListener(_onStoreChanged);

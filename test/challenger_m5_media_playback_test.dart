@@ -292,7 +292,8 @@ void main() {
     test('1.5 LiveFrames instance lifecycle, reference counting & dynamic uncapped upgrade', () {
       // Test the reference counting and dynamic uncapping logic in LiveFrames factory
       final f1 = LiveFrames('asset://test_video_1.mp4', width: 720, fps: 60);
-      expect(f1.width, equals(720));
+      // R66: the pipeline is always uncapped. A requested width never downscales.
+      expect(f1.width, equals(0), reason: 'Requested widths never cap native resolution');
 
       // Request same URL with width = 0 (uncapped): MUST dynamically upgrade width to 0
       final f2 = LiveFrames('asset://test_video_1.mp4', width: 0, fps: 120);

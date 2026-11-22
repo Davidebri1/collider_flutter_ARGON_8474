@@ -50,4 +50,6 @@ flutter:
   assets:
     - assets/icons/
     - assets/icons/apps/
+    - assets/boards/
     - assets/html/
+    - assets/themes/stills/

@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg-deep:#07080b;--bg-base:#0b0c10;--bg-elevated:#12141a;--bg-surface:rgba(255,255,255,0.04);--bg-surface-hover:rgba(255,255,255,0.08);--text-primary:#eef1f6;--text-secondary:rgba(238,241,246,0.65);--text-tertiary:rgba(238,241,246,0.4);--text-muted:rgba(238,241,246,0.25);--border-subtle:rgba(255,255,255,0.08);--border-medium:rgba(255,255,255,0.14);--border-strong:rgba(255,255,255,0.22);--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--font-sans:'Instrument Sans',system-ui,-apple-system,sans-serif;--font-mono:'IBM Plex Mono','SF Mono',monospace;--ease-out:cubic-bezier(0.2,0.8,0.2,1);--ease-spring:cubic-bezier(0.34,1.56,0.64,1)}
+:root{--bg-deep:rgba(10,12,18,0.68);--bg-base:rgba(16,19,28,0.72);--bg-elevated:rgba(24,28,40,0.78);--bg-surface:rgba(255,255,255,0.06);--bg-surface-hover:rgba(255,255,255,0.10);--text-primary:#eef1f6;--text-secondary:rgba(238,241,246,0.74);--text-tertiary:rgba(238,241,246,0.46);--text-muted:rgba(238,241,246,0.28);--border-subtle:rgba(255,255,255,0.10);--border-medium:rgba(255,255,255,0.16);--border-strong:rgba(255,255,255,0.26);--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--font-sans:'Instrument Sans',system-ui,-apple-system,sans-serif;--font-mono:'IBM Plex Mono','SF Mono',monospace;--ease-out:cubic-bezier(0.2,0.8,0.2,1);--ease-spring:cubic-bezier(0.34,1.56,0.64,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;width:100%;overflow:hidden}
-body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-primary);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:var(--font-sans);background:transparent;color:var(--text-primary);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 ::-webkit-scrollbar{width:3px;height:3px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:2px}
@@ -20,7 +20,7 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
 /* Collider Flutter: keep each sphere centred on its point. */
 .node{transform:none;translate:-50% -50%}
 .ambient-3{inset:0;background:radial-gradient(120% 90% at 50% 110%,rgba(0,0,0,0.55) 0%,transparent 55%)}
-.screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:1;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:1;overflow:hidden;background:radial-gradient(120% 90% at 50% 10%,rgba(22,27,42,0.88),rgba(8,10,16,0.92))}
 .screen.active{display:flex}
 .screen-enter{animation:fadeUp .4s var(--ease-out) both}
 .consensus-header{display:flex;align-items:center;padding:12px 16px;flex-shrink:0;position:relative;z-index:2}
@@ -40,19 +40,12 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
 .map-tab{padding:5px 10px;border-radius:9px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-family:var(--font-mono);font-size:8px;letter-spacing:1.5px;color:var(--text-tertiary);cursor:pointer;transition:all .2s;user-select:none;-webkit-appearance:none;appearance:none}
 .map-tab:hover{border-color:rgba(255,255,255,0.18)}
 .map-tab.on{background:rgba(255,255,255,0.12);color:var(--text-primary);border-color:rgba(255,255,255,0.22)}
-/* The map IS the screen. It was flex:1 in a column with the score, the
-   summary card, the tabs and a dissenter list that alone could claim 35vh —
-   so the map rendered in whatever was left, which is why it never looked like
-   the reference. Now it fills the surface and everything else floats over it.
-   Nothing was removed; the instrumentation became an overlay instead of a
-   sibling competing for height. */
-.consensus-map{position:absolute;inset:0;perspective:700px;margin:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,rgba(10,12,20,0.4),rgba(2,4,12,0.92) 70%);border-radius:0;border:none;box-shadow:inset 0 0 90px rgba(2,4,12,0.7);z-index:1}
-.consensus-map-inner{position:absolute;inset:0;transform:rotateX(14deg);transform-style:preserve-3d}
-.node-link{position:absolute;height:1px;background:linear-gradient(90deg,rgba(230,236,244,0.02),var(--link-color),rgba(230,236,244,0.02));transform-origin:0 0;opacity:.5}
-/* 59.5% = band(44) — the nucleus rides the same compression as the nodes that
-   orbit it, so the centre stays the centre. Leaving it at 44% while the field
-   moved down would float it above its own orbit. */
-.node-center{position:absolute;left:50%;top:59.5%;transform:translate(-50%,-50%)}
+/* Non-overlapping responsive stage: side-by-side map + dissenting column on desktop, stacked on mobile. */
+.consensus-stage{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;z-index:1}
+.consensus-map{flex:1;min-height:200px;position:relative;perspective:700px;margin:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 35%,rgba(16,22,38,0.34),rgba(6,8,14,0.62) 72%);border-radius:0;border:none;z-index:1}
+.consensus-map-inner{position:absolute;inset:0;transform:rotateX(12deg);transform-style:preserve-3d}
+.node-link{position:absolute;height:1px;background:linear-gradient(90deg,rgba(230,236,244,0.04),var(--link-color),rgba(230,236,244,0.04));transform-origin:0 0;opacity:.62}
+.node-center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%)}
 .node-center-bob{position:relative}
 /* ── The sphere is lit, not filled ──────────────────────────────────────────
    What was here was one radial ramp (white -> hue -> near-black) plus, on the
@@ -79,17 +72,25 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
 .orb-body{position:relative;z-index:1;border-radius:50%;background-blend-mode:screen,screen,normal}
 .node-center-inner{position:relative}
 .node-center-label{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);font-family:var(--font-mono);font-size:7px;letter-spacing:1.5px;color:var(--text-tertiary);white-space:nowrap}
-.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px}
-.node-orb{border-radius:50%}
-.node-label{font-family:var(--font-mono);font-size:8px;letter-spacing:1px;color:rgba(238,241,246,0.75);background:rgba(7,8,11,0.8);padding:1px 5px;border-radius:6px;white-space:nowrap}
-.node-view{max-width:120px;padding:5px 8px;border-radius:8px;background:rgba(10,12,17,0.85);border:1px solid rgba(255,255,255,0.1);font-size:8.5px;line-height:1.4;color:rgba(238,241,246,0.7);text-align:center;animation:fadeUp .3s var(--ease-out) both}
-.dissenters{padding:0 16px 18px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;max-height:30vh;overflow-y:auto;position:absolute;left:0;right:0;bottom:0;z-index:3;background:linear-gradient(to top,rgba(4,6,12,0.92),rgba(4,6,12,0.55) 70%,transparent);pointer-events:auto}
-.dissenter{padding:10px 12px;border-radius:12px;background:rgba(12,14,19,0.6);border:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:fadeUp .4s var(--ease-out) both}
-.dissenter-header{display:flex;align-items:center;gap:7px;margin-bottom:3px}
-.dissenter-dot{width:6px;height:6px;border-radius:3px;flex-shrink:0}
-.dissenter-name{font-size:10px;font-weight:700;letter-spacing:1px}
-.dissenter-badge{margin-left:auto;font-family:var(--font-mono);font-size:8px;color:#ff6a5c}
-.dissenter-text{font-size:11px;line-height:1.5;color:var(--text-secondary)}
+.node{position:absolute;transform:translate(-50%,-50%);display:block}
+.node-orb{border-radius:50%;position:relative}
+.node-meta{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;z-index:2}
+.node-label{font-family:var(--font-mono);font-size:7.5px;letter-spacing:.7px;color:rgba(238,241,246,0.88);background:rgba(12,15,24,0.80);padding:2px 6px;border-radius:6px;white-space:nowrap;max-width:116px;overflow:hidden;text-overflow:ellipsis;border:1px solid rgba(255,255,255,0.08)}
+.node-view{max-width:110px;padding:4px 6px;border-radius:7px;background:rgba(16,20,30,0.88);border:1px solid rgba(255,255,255,0.12);font-size:8px;line-height:1.35;color:rgba(238,241,246,0.82);text-align:center;animation:fadeUp .3s var(--ease-out) both}
+.dissenters{padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;max-height:36%;overflow-y:auto;border-top:1px solid rgba(255,255,255,0.09);background:rgba(10,12,19,0.52);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:2}
+.dissenters-title{font-family:var(--font-mono);font-size:8px;letter-spacing:1.8px;color:var(--text-tertiary);text-transform:uppercase}
+.dissenter{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);animation:fadeUp .35s var(--ease-out) both}
+.dissenter-header{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.dissenter-dot{width:7px;height:7px;border-radius:4px;flex-shrink:0}
+.dissenter-name{font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--text-primary)}
+.dissenter-badge{margin-left:auto;font-family:var(--font-mono);font-size:8px;letter-spacing:1px;color:#ff867a;background:rgba(255,106,92,0.14);border:1px solid rgba(255,106,92,0.28);padding:2px 6px;border-radius:999px}
+.dissenter-stance{font-size:11.5px;font-weight:600;line-height:1.4;color:rgba(244,247,252,0.95);margin-bottom:4px}
+.dissenter-text{font-size:10.5px;line-height:1.5;color:var(--text-secondary)}
+.dissenter-more{margin-top:4px;background:none;border:none;color:#7ec0ff;font-family:var(--font-mono);font-size:9px;cursor:pointer;padding:0;letter-spacing:.4px}
+@media (min-width:560px){
+  .consensus-stage{display:grid;grid-template-columns:minmax(0,1fr) 268px}
+  .dissenters{max-height:100%;height:100%;border-top:none;border-left:1px solid rgba(255,255,255,0.09);padding:12px 14px}
+}
 .consensus-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:20px;text-align:center;color:var(--text-tertiary);font-size:11.5px;line-height:1.55;z-index:2}
 .consensus-empty .title{font-family:var(--font-mono);font-size:9px;letter-spacing:2px}
 @media (max-width:380px){.consensus-summary{margin:12px 20px 0}}
@@ -108,13 +109,15 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
   </div>
   <div class="consensus-summary empty" id="consensusSummary">Ask a question to compare model readings.</div>
   <div class="map-tabs">
-    <button class="map-tab on" id="tabDissent" data-tab="dissent">DISSENT</button>
-    <button class="map-tab" id="tabTotal" data-tab="total">TOTAL</button>
+    <button class="map-tab" id="tabDissent" data-tab="dissent">DISSENT</button>
+    <button class="map-tab on" id="tabTotal" data-tab="total">TOTAL</button>
   </div>
-  <div class="consensus-map">
-    <div class="consensus-map-inner" id="consensusMap"></div>
+  <div class="consensus-stage">
+    <div class="consensus-map">
+      <div class="consensus-map-inner" id="consensusMap"></div>
+    </div>
+    <div class="dissenters" id="dissentersList"></div>
   </div>
-  <div class="dissenters" id="dissentersList"></div>
 </div>
 
 <div class="ambient ambient-3"></div>
@@ -128,7 +131,7 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
     ratioM: 0,
     hasRun: false,
     labels: true,
-    activeTab: 'dissent',
+    activeTab: 'total',
     summary: '',
     nucleusSize: 14,
     glowOpacity: 0.15,
@@ -308,15 +311,16 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
     // shared-link count, per §6), every sphere stays visible, and the map keeps
     // the whole surface. Clamped rather than scaled from the data's own range
     // so one outlier can't squash everything else into a line.
-    var TOP = 34, BOTTOM = 92;
+    var TOP = 16, BOTTOM = 82;
     var band = function(y){
       var v = typeof y === 'number' ? y : 44;
-      return TOP + (Math.max(0, Math.min(100, v)) / 100) * (BOTTOM - TOP);
+      return Math.max(TOP, Math.min(BOTTOM, v));
     };
     return nodes.map(function(n){
+      var rawX = typeof n.x === 'number' ? n.x : 50;
       return {
         model: n,
-        x: typeof n.x === 'number' ? n.x : 50,
+        x: Math.max(18, Math.min(82, rawX)),
         y: band(n.y),
         isDissent: !n.agree,
         unanchored: !!n.unanchored,
@@ -384,18 +388,15 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
         : (state.activeTab === 'dissent' ? 'One reading. Nothing sits outside it.' : 'Waiting for replies.');
       h = '<div class="consensus-empty"><div class="title">'+emptyTitle+'</div><div>'+emptyBody+'</div></div>';
     } else {
-      // Connection lines from each node to center
+      // Connection lines from each node to center using live measured stage bounds
+      var mw = map.clientWidth || 360, mh = map.clientHeight || 420;
       points.forEach(function(p){
-        // §6: 0 chains exerts no pull and is subject to none. Drawing a link
-        // would claim a relationship it never had.
         if (p.unanchored) return;
-        // Must track .node-center's top (59.5% = band(44)) or every connector
-        // line points at empty space instead of the nucleus.
-        var cx = 50, cy = 59.5;
-        var pxDx = (cx - p.x) * 3.6, pxDy = (cy - p.y) * 6.6;
+        var cx = 50, cy = 44;
+        var pxDx = ((cx - p.x) / 100) * mw, pxDy = ((cy - p.y) / 100) * mh;
         var len = Math.hypot(pxDx, pxDy).toFixed(0) + 'px';
         var rot = (Math.atan2(pxDy, pxDx) * 180 / Math.PI).toFixed(1) + 'deg';
-        var color = p.isDissent ? 'rgba(255,100,90,0.45)' : 'rgba(120,160,240,0.4)';
+        var color = p.isDissent ? 'rgba(255,100,90,0.48)' : 'rgba(120,160,240,0.44)';
         h += '<div class="node-link" style="left:'+p.x.toFixed(2)+'%;top:'+p.y.toFixed(2)+'%;width:'+len+';transform:rotate('+rot+');--link-color:'+color+'"></div>';
       });
 
@@ -412,17 +413,18 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
       h += '<div class="node-center-label">CONSENSUS</div>';
       h += '</div></div>';
 
-      // Model spheres — Framework v2 §5: each sized by own chain depth, anchored at solved coordinates
+      // Model spheres — (p.x%, p.y%) anchors the exact orb center; label/view hang below it.
       points.forEach(function(p){
         var size = Math.round(sphereSize(p.model.chainDepth || 0) * (state.sizeScale || 1));
         var gain = 0.85 + Math.min(1.2, (p.model.chainDepth || 0) * 0.16);
         h += '<div class="node" style="left:'+p.x.toFixed(2)+'%;top:'+p.y.toFixed(2)+'%">';
         h += '<div class="node-orb orb" style="width:'+size+'px;height:'+size+'px">'+orbHtml(size, p.model.color, { gain: gain })+'</div>';
+        h += '<div class="node-meta">';
         h += '<div class="node-label">'+escapeHtml(p.model.short || p.model.id)+'</div>';
         if (state.labels && p.model.view) {
           h += '<div class="node-view">'+escapeHtml(p.model.view)+'</div>';
         }
-        h += '</div>';
+        h += '</div></div>';
       });
     }
     map.innerHTML = h;
@@ -431,12 +433,39 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
       var dissModels = state.models.filter(function(m){ return !m.agree; });
       if (dissModels.length === 0) {
         diss.innerHTML = !hasRun
-          ? '<div style="color:var(--text-tertiary);font-size:11px;padding:6px 4px;font-style:italic">No active session.</div>'
-          : '<div style="color:var(--text-tertiary);font-size:11px;padding:6px 4px;font-style:italic">One reading. Nothing sits outside it.</div>';
+          ? '<div class="dissenters-title">Dissenting Views</div><div style="color:var(--text-tertiary);font-size:11px;padding:4px 0">No active session.</div>'
+          : '<div class="dissenters-title">Dissenting Views</div><div style="color:var(--text-tertiary);font-size:11px;padding:4px 0">Unanimous reading — no outside dissent.</div>';
       } else {
-        diss.innerHTML = dissModels.map(function(m){
-          return '<div class="dissenter"><div class="dissenter-header"><div class="dissenter-dot" style="background:'+m.color+';box-shadow:0 0 6px '+m.color+'"></div><div class="dissenter-name">'+escapeHtml(m.label || m.id)+'</div><div class="dissenter-badge">DISSENT</div></div><div class="dissenter-text">'+escapeHtml(m.reply || '')+'</div></div>';
+        diss.innerHTML = '<div class="dissenters-title">Dissenting Views ('+dissModels.length+')</div>' + dissModels.map(function(m, idx){
+          var stance = (m.view || '').trim();
+          var full = (m.reply || '').trim();
+          var hasDistinctFull = full && full.toLowerCase() !== stance.toLowerCase();
+          var preview = hasDistinctFull && full.length > 150 ? full.slice(0, 148).trim() + '\u2026' : full;
+          var bodyHtml = '';
+          if (stance) {
+            bodyHtml += '<div class="dissenter-stance">' + escapeHtml(stance) + '</div>';
+          }
+          if (hasDistinctFull) {
+            bodyHtml += '<div class="dissenter-text" id="diss-txt-' + idx + '" data-full="' + escapeHtml(full) + '" data-short="' + escapeHtml(preview) + '">' + escapeHtml(preview) + '</div>';
+            if (full.length > 150) {
+              bodyHtml += '<button class="dissenter-more" type="button" data-idx="' + idx + '" data-open="0">Read more</button>';
+            }
+          } else if (!stance && full) {
+            bodyHtml += '<div class="dissenter-stance">' + escapeHtml(full) + '</div>';
+          }
+          return '<div class="dissenter"><div class="dissenter-header"><div class="dissenter-dot" style="background:'+m.color+';box-shadow:0 0 6px '+m.color+'"></div><div class="dissenter-name">'+escapeHtml(m.label || m.id)+'</div><div class="dissenter-badge">DISSENT</div></div>' + bodyHtml + '</div>';
         }).join('');
+        diss.querySelectorAll('.dissenter-more').forEach(function(btn){
+          btn.addEventListener('click', function(){
+            var i = btn.getAttribute('data-idx');
+            var el = document.getElementById('diss-txt-' + i);
+            if (!el) return;
+            var open = btn.getAttribute('data-open') === '1';
+            el.textContent = open ? el.getAttribute('data-short') : el.getAttribute('data-full');
+            btn.textContent = open ? 'Read more' : 'Show less';
+            btn.setAttribute('data-open', open ? '0' : '1');
+          });
+        });
       }
     }
 

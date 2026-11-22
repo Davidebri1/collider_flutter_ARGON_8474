@@ -34,7 +34,7 @@ void main() {
       const broken = '{"title": "Unclosed JSON';
       final res = EmpiricalDocumentProcessor.ingestContent(filename: 'broken.json', rawContent: broken);
       expect(res['format'], equals('JSON (Raw)'));
-      expect(res['status'], equals('Fallback Text'));
+      expect(res['status'], equals('Raw Text'));
       expect(res['summary'], equals(broken));
     });
 

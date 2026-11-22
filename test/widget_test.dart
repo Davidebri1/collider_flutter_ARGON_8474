@@ -31,7 +31,7 @@ void main() {
     // 2. Verify permanent bottom nav 3-icon contract via Semantics / Icons.
     expect(find.byType(PermanentNavBar), findsOneWidget);
     expect(find.descendant(of: find.byType(PermanentNavBar), matching: find.byIcon(Icons.edit_note_rounded)), findsOneWidget);
-    expect(find.descendant(of: find.byType(PermanentNavBar), matching: find.byIcon(Icons.tune_rounded)), findsOneWidget);
+    expect(find.descendant(of: find.byType(PermanentNavBar), matching: find.byIcon(Icons.settings_rounded)), findsOneWidget);
     expect(find.descendant(of: find.byType(PermanentNavBar), matching: find.byIcon(Icons.apps_rounded)), findsOneWidget);
 
     // 3. Verify SideNavRail chat entries ('New', 'History', 'Search').
@@ -69,7 +69,7 @@ void main() {
     await tester.tap(historyRailBtn);
     await E2EHelpers.flush(tester);
     expect(find.byType(HistoryPane), findsOneWidget);
-    expect(find.text('Search conversations...'), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
     await E2EHelpers.dismissBoundedPane(tester);
     expect(find.byType(HistoryPane), findsNothing);
   });
@@ -86,7 +86,7 @@ void main() {
     await tester.tap(historyBtn);
     await E2EHelpers.flush(tester);
     expect(find.byType(HistoryPane), findsOneWidget);
-    expect(find.text('Search conversations...'), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
   });
 
   testWidgets('Quorum Premium Theme Market & Theme Gallery Views', (WidgetTester tester) async {
@@ -108,8 +108,7 @@ void main() {
     expect(find.text('Sanctuary Still'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await E2EHelpers.flush(tester);
+    await E2EHelpers.returnHome(tester);
     expect(find.byType(WindowlessThemeScroller), findsNothing);
   });
 

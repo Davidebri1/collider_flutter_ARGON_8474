@@ -96,7 +96,7 @@ class _CreationTile extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(4),
       child: Stack(fit: StackFit.expand, children: [
-        Image.network(m!['kind'] == 'video' ? api.thumbUrl(file) : api.fileUrl(file), fit: BoxFit.cover, filterQuality: FilterQuality.high,
+        Image.network(m!['kind'] == 'video' ? api.thumbUrl(file) : api.fileUrl(file), fit: BoxFit.contain, filterQuality: FilterQuality.high,
             errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF111318))),
         if (m!['kind'] == 'video')
           Positioned(

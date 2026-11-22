@@ -51,7 +51,8 @@ class _FloatingPromptState extends State<FloatingPrompt> {
   final TextEditingController _ctrl = Drafts.text('composer');
   final FocusNode _focus = FocusNode();
   final List<String> _files = Drafts.files('composer');
-  bool _options = false;
+  final GlobalKey _optionsButton = GlobalKey();
+  bool _menuOpen = false;
 
   @override
   void initState() {
@@ -73,7 +74,7 @@ class _FloatingPromptState extends State<FloatingPrompt> {
     if (widget.summoned && !old.summoned) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
     }
-    if (!widget.summoned && old.summoned) _options = false;
+    if (!widget.summoned && old.summoned) _closeMenu();
   }
 
   @override
@@ -83,16 +84,22 @@ class _FloatingPromptState extends State<FloatingPrompt> {
     super.dispose();
   }
 
+  void _closeMenu() {
+    if (!_menuOpen) return;
+    _menuOpen = false;
+    Navigator.of(context, rootNavigator: true).maybePop();
+  }
+
   void _submit() {
     final text = _ctrl.text.trim();
     if (text.isEmpty || widget.busy) return;
     widget.onSubmitPrompt(text, List.of(_files));
     Drafts.sent('composer');
-    setState(() => _options = false);
+    _closeMenu();
   }
 
   Future<void> _attach() async {
-    setState(() => _options = false);
+    _closeMenu();
     try {
       final r = await FilePicker.platform.pickFiles(allowMultiple: true, withData: true);
       if (r == null) return;
@@ -106,23 +113,38 @@ class _FloatingPromptState extends State<FloatingPrompt> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      child: AnimatedSize(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 240),
-          switchInCurve: Curves.easeOutCubic,
-          transitionBuilder: (child, a) => FadeTransition(
-            opacity: a,
-            child: SlideTransition(position: Tween(begin: const Offset(0, 0.06), end: Offset.zero).animate(a), child: child),
-          ),
-          child: _open(),
-        ),
-      ),
-    );
+  Widget build(BuildContext context) => _open();
+
+  /// The options list is a real overlay. It never joins the composer's layout,
+  /// so opening it cannot resize, push, or bounce anything on the work canvas.
+  Future<void> _openOptions() async {
+    if (_menuOpen) {
+      _closeMenu();
+      return;
+    }
+    final box = _optionsButton.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final at = box.localToGlobal(Offset.zero);
+    final cont = widget.continuingTitle?.trim() ?? '';
+    final items = <VMenuItem>[
+      if (cont.isNotEmpty && widget.onNewConversation != null)
+        VMenuItem(Icons.add_comment_outlined, 'New Conversation', () {
+          _closeMenu();
+          widget.onNewConversation!();
+        }),
+      VMenuItem(Icons.attach_file_rounded, 'Attach', _attach),
+      for (final m in AskMode.values.where((m) => m != AskMode.chat))
+        VMenuItem(m.icon, m.label, () => widget.onMode(widget.mode == m ? AskMode.chat : m), checked: widget.mode == m),
+      if (widget.onVoiceChat != null && Voice.instance.supported)
+        VMenuItem(Icons.mic_rounded, 'Voice Chat', () {
+          _closeMenu();
+          widget.onVoiceChat!(widget.voice == null);
+        }, checked: widget.voice != null),
+      VMenuItem(Icons.visibility_off_outlined, 'Private', () => widget.onIncognito(!widget.incognito), checked: widget.incognito),
+    ];
+    _menuOpen = true;
+    await showVMenu(context, at, items, align: VMenuAlign.start);
+    _menuOpen = false;
   }
 
   Widget _open() {
@@ -151,13 +173,7 @@ class _FloatingPromptState extends State<FloatingPrompt> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AnimatedSize(
-            duration: VMotion.base,
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.bottomCenter,
-            child: _options ? _optionRows() : const SizedBox(width: double.infinity),
-          ),
-          if (!_options && chosen.isNotEmpty)
+          if (chosen.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Wrap(spacing: 6, runSpacing: 6, children: chosen),
@@ -166,11 +182,12 @@ class _FloatingPromptState extends State<FloatingPrompt> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               VCircleButton(
-                icon: _options ? Icons.close_rounded : Icons.add_rounded,
+                key: _optionsButton,
+                icon: Icons.add_rounded,
                 size: 34,
                 selected: true,
                 tooltip: 'Options',
-                onTap: () => setState(() => _options = !_options),
+                onTap: _openOptions,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -224,72 +241,6 @@ class _FloatingPromptState extends State<FloatingPrompt> {
     );
   }
 
-  Widget _optionRows() {
-    final cont = widget.continuingTitle?.trim() ?? '';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (cont.isNotEmpty && widget.onNewConversation != null)
-            _Option(
-              icon: Icons.add_comment_outlined,
-              label: 'New Conversation',
-              onTap: () {
-                setState(() => _options = false);
-                widget.onNewConversation?.call();
-              },
-            ),
-          _Option(icon: Icons.attach_file_rounded, label: 'Attach', onTap: _attach),
-          for (final m in AskMode.values.where((m) => m != AskMode.chat))
-            _Option(icon: m.icon, label: m.label, on: widget.mode == m, onTap: () => widget.onMode(widget.mode == m ? AskMode.chat : m)),
-          if (widget.onVoiceChat != null && Voice.instance.supported)
-            _Option(
-              icon: Icons.mic_rounded,
-              label: 'Voice Chat',
-              on: widget.voice != null,
-              onTap: () {
-                setState(() => _options = false);
-                widget.onVoiceChat!(widget.voice == null);
-              },
-            ),
-          _Option(icon: Icons.visibility_off_outlined, label: 'Private', on: widget.incognito, onTap: () => widget.onIncognito(!widget.incognito)),
-        ],
-      ),
-    );
-  }
-}
-
-class _Option extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool on;
-  final VoidCallback onTap;
-  const _Option({required this.icon, required this.label, required this.onTap, this.on = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return VPress(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: VMotion.fast,
-        height: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: on ? const Color(0x24FFFFFF) : Colors.transparent,
-          borderRadius: BorderRadius.circular(11),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 16, color: vHueFor(icon) ?? (on ? VColors.textPrimary : VColors.textSecondary)),
-            const SizedBox(width: 10),
-            Expanded(child: Text(label, maxLines: 1, style: VType.callout(weight: FontWeight.w500))),
-            if (on) const Icon(Icons.check_rounded, size: 16, color: VColors.textPrimary),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _MicButton extends StatelessWidget {

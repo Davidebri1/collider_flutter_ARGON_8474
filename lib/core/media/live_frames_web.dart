@@ -31,11 +31,13 @@ class LiveFrames {
 
   static bool get _isWindowActive {
     try {
-      return !web.document.hidden && web.document.hasFocus();
-    } catch (_) {
       return !web.document.hidden;
+    } catch (_) {
+      return true;
     }
   }
+
+  static void ensureLifecycleHooks() => _ensureLifecycleHooks();
 
   static void _syncWindowLifecycle(bool active) {
     windowFocused.value = active;
@@ -68,7 +70,19 @@ class LiveFrames {
       }).toJS,
     );
     web.window.addEventListener(
+      'pagehide',
+      ((web.Event _) {
+        _syncWindowLifecycle(false);
+      }).toJS,
+    );
+    web.window.addEventListener(
       'focus',
+      ((web.Event _) {
+        _syncWindowLifecycle(!web.document.hidden);
+      }).toJS,
+    );
+    web.window.addEventListener(
+      'pageshow',
       ((web.Event _) {
         _syncWindowLifecycle(!web.document.hidden);
       }).toJS,
@@ -104,8 +118,7 @@ class LiveFrames {
   }
 
   LiveFrames._internal(this.url, {this.width = 0, int fps = 0, bool wantAmbient = false})
-      : _minFrameMs = 0,
-        _ambientRefs = wantAmbient ? 1 : 0 {
+      : _ambientRefs = wantAmbient ? 1 : 0 {
     _cleanCropRatio = _cropCache[url] ?? 1.0;
     _probedFrames = _cropCache.containsKey(url) ? 2 : 0;
 
@@ -139,8 +152,7 @@ class LiveFrames {
       final probe = web.document.createElement('canvas') as web.HTMLCanvasElement;
       probe.width = _probeSize;
       probe.height = _probeSize;
-      _probeCanvas = probe;
-      _probeCtx = probe.getContext('2d', {'willReadFrequently': true}.jsify() as JSAny?)
+      _probeCtx = probe.getContext('2d', {'willReadFrequently': true}.jsify())
           as web.CanvasRenderingContext2D?;
     }
 
@@ -166,7 +178,6 @@ class LiveFrames {
 
   final String url;
   int width;
-  final int _minFrameMs;
   int _refs = 1;
   int _ambientRefs;
 
@@ -175,7 +186,6 @@ class LiveFrames {
   web.HTMLVideoElement? _v;
   web.HTMLCanvasElement? _canvas;
   web.CanvasRenderingContext2D? _ctx;
-  web.HTMLCanvasElement? _probeCanvas;
   web.CanvasRenderingContext2D? _probeCtx;
   int? _watching;
   late final JSFunction _onFrameJs = _onFrame.toJS;
@@ -248,7 +258,6 @@ class LiveFrames {
     } catch (_) {}
 
     if (_probedFrames >= 2) {
-      _probeCanvas = null;
       _probeCtx = null;
     }
   }
@@ -339,7 +348,6 @@ class LiveFrames {
     _v = null;
     _canvas = null;
     _ctx = null;
-    _probeCanvas = null;
     _probeCtx = null;
     if (v != null) {
       v.pause();

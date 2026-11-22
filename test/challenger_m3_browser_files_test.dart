@@ -533,7 +533,7 @@ void main() {
       );
 
       expect(res['format'], equals('JSON (Raw)'));
-      expect(res['status'], equals('Fallback Text'));
+      expect(res['status'], equals('Raw Text'));
       expect(res['summary'], equals(brokenJson));
     });
 

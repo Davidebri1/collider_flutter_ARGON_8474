@@ -27,7 +27,7 @@ class EmpiricalDocumentProcessor {
         } catch (_) {
           return {
             'format': 'JSON (Raw)',
-            'status': 'Fallback Text',
+            'status': 'Raw Text',
             'summary': rawContent.substring(0, rawContent.length.clamp(0, 240)),
           };
         }
