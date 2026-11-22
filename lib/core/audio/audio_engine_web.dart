@@ -6,6 +6,7 @@ class AudioEngine {
   web.HTMLAudioElement? _el;
   String _src = '';
   bool _muted = false;
+  double _volume = 1.0;
   void Function()? onEnded;
 
   /// Called when the browser refuses to start sound.
@@ -28,6 +29,7 @@ class AudioEngine {
       _el!.addEventListener('timeupdate', _tick.toJS);
       _el!.addEventListener('loadedmetadata', _tick.toJS);
       _el!.muted = _muted;
+      _el!.volume = _volume;
     }
     if (_src != url) {
       _src = url;
@@ -44,6 +46,11 @@ class AudioEngine {
   void setMuted(bool m) {
     _muted = m;
     _el?.muted = m;
+  }
+
+  void setVolume(double v) {
+    _volume = v.clamp(0.0, 1.0);
+    if (_el != null) _el!.volume = _volume;
   }
 
   void seek(double seconds) {

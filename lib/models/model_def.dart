@@ -323,6 +323,7 @@ class ModelRoster {
 
   /// Live roster. Starts from the full seed (including General, Image, Video, Audio).
   static List<ModelDef> allModels = List<ModelDef>.from(_seed);
+  static List<ModelDef> get all => allModels;
 
   /// Returns a rich 2-line capability description for any model ID, preserving seed descriptions
   /// over 1-word provider strings ("NVIDIA", "Meta", "Google") returned by `/api/models`.
@@ -367,7 +368,7 @@ class ModelRoster {
     return '$label — high-precision multi-agent synthesis & spatial reasoning model.';
   }
 
-  /// Live text & picture models from the Collider server replace General/Image while preserving Video, Audio & Coding categories.
+  /// Live text & picture models from the Quorum server replace General/Image while preserving Video, Audio & Coding categories.
   static void setLive(List<ModelDef> live) {
     final enrichedLive = [
       for (final m in live)

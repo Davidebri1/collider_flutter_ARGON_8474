@@ -13,7 +13,7 @@ FORM = r"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Collider — Launch Configurator</title>
+<title>Quorum — Launch Configurator</title>
 <style>
 :root {
   color-scheme: light dark;
@@ -486,7 +486,7 @@ input.color-inp {
 <div class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <h1>Collider Launch Configurator</h1>
+      <h1>Quorum Launch Configurator</h1>
       <span>All decisions bound to data\collider_config.json</span>
     </div>
     <nav class="nav-pills">

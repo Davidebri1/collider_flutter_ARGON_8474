@@ -49,8 +49,7 @@ class ConsensusWebView extends StatefulWidget {
 
 class _DemoModel {
   final String id, label, short, color, view;
-  final String? reply;
-  const _DemoModel(this.id, this.label, this.short, this.color, this.view, [this.reply]);
+  const _DemoModel(this.id, this.label, this.short, this.color, this.view);
 }
 
 // No made-up run (Claude, 2026-10-17, after Grok's build): with nothing asked yet the map is empty.
@@ -289,7 +288,6 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
         'short': m.short,
         'color': m.color,
         'tier': 'free',
-        if (m.reply != null) 'reply': m.reply,
         'view': m.view,
         'agree': agree[i],
         'chainDepth': chains[i],

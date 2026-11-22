@@ -1,11 +1,11 @@
 {
-    "name": "collider_flutter",
-    "short_name": "collider_flutter",
+    "name": "Quorum",
+    "short_name": "Quorum",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Quorum - Multi-Model AI Spatial Client",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

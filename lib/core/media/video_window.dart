@@ -5,7 +5,7 @@ import 'package:video_player/video_player.dart';
 
 import '../vision/vision_kit.dart';
 
-/// Collider's own video player. Made by Claude (2026-10-18) from David's Figma reference row 19 (417:8630,
+/// Quorum's own video player. Made by Claude (2026-10-18) from David's Figma reference row 19 (417:8630,
 /// visionOS video player), revised the same day on his notes:
 ///  - proportions are the reference's: the window takes about 60% of the space it sits in (the reference: 590 of
 ///    960 across), the control bar about 57% of the window's width, and the bar rides over the window's lower edge

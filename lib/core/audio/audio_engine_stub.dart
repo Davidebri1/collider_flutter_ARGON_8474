@@ -6,6 +6,7 @@ class AudioEngine {
   void play(String url) {}
   void pause() {}
   void setMuted(bool m) {}
+  void setVolume(double v) {}
   void seek(double seconds) {}
   void stop() {}
 }

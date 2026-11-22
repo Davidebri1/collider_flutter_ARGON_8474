@@ -44,6 +44,9 @@ class MusicPlayer extends ChangeNotifier {
   int? index; // null = nothing loaded, widget hidden
   bool playing = false;
   bool muted = false;
+  double volume = 1.0;
+  bool isRepeat = false;
+  bool isShuffle = false;
   double position = 0; // seconds
   double duration = 0; // seconds, 0 until known
 
@@ -98,6 +101,23 @@ class MusicPlayer extends ChangeNotifier {
     }
   }
 
+  void setVolume(double v) {
+    volume = v.clamp(0.0, 1.0);
+    if (muted && volume > 0) muted = false;
+    _engine.setVolume(volume);
+    notifyListeners();
+  }
+
+  void toggleRepeat() {
+    isRepeat = !isRepeat;
+    notifyListeners();
+  }
+
+  void toggleShuffle() {
+    isShuffle = !isShuffle;
+    notifyListeners();
+  }
+
   void toggleMute() {
     muted = !muted;
     _engine.setMuted(muted);
@@ -106,6 +126,21 @@ class MusicPlayer extends ChangeNotifier {
 
   void next() {
     if (queue.isEmpty) return;
+    if (isRepeat && index != null) {
+      play(index!);
+      return;
+    }
+    if (isShuffle && queue.length > 1) {
+      final available = [
+        for (int i = 0; i < queue.length; i++)
+          if (i != index && !disabledFiles.contains(queue[i].file)) i,
+      ];
+      if (available.isNotEmpty) {
+        available.shuffle();
+        play(available.first);
+        return;
+      }
+    }
     final start = index ?? -1;
     for (int step = 1; step <= queue.length; step++) {
       final candidate = (start + step) % queue.length;

@@ -8,6 +8,7 @@
 //  - everything made is also in Files > Generated, under the model that made it.
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -51,6 +52,8 @@ class GenerationsPane extends StatefulWidget {
 class _GenerationsPaneState extends State<GenerationsPane> {
   static const _savedKey = 'market_saved_v1'; // the same keeping as Discover's My Gallery
   List<Creation> _made = const [];
+  Creation? _selectedCreation;
+  int _selectedMediaIndex = 0;
   Timer? _poll;
   final Set<String> _saved = {};
 
@@ -174,6 +177,10 @@ class _GenerationsPaneState extends State<GenerationsPane> {
       }
       return VPress(
         onTap: () {
+          setState(() {
+            _selectedCreation = c;
+            _selectedMediaIndex = i;
+          });
           if (c.status == 'failed') {
             ColliderApi.instance
                 .make(c.text, c.kind, replace: c.id, model: c.model.isEmpty ? null : c.model, references: c.references,
@@ -202,11 +209,123 @@ class _GenerationsPaneState extends State<GenerationsPane> {
     );
   }
 
+  Widget _actionBar() {
+    final active = _selectedCreation ?? _made.firstOrNull;
+    final hasMedia = active != null && active.media.isNotEmpty;
+    final int mediaIdx = hasMedia ? _selectedMediaIndex.clamp(0, active.media.length - 1) : 0;
+    final Map<String, dynamic>? activeMedia = hasMedia ? active.media[mediaIdx] : null;
+
+    return Container(
+      height: 36,
+      margin: const EdgeInsets.only(top: 2, bottom: 4),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        child: Row(
+          children: [
+            _actionButton('View', Icons.visibility_rounded, () {
+              if (active != null && hasMedia) {
+                _open(active, mediaIdx);
+              }
+            }),
+            _actionButton('Context', Icons.auto_awesome_motion_rounded, () {
+              if (active != null && activeMedia != null) {
+                widget.onRemix('context:${activeMedia['name'] ?? active.id}');
+              }
+            }),
+            _actionButton('Source', Icons.image_rounded, () {
+              if (active != null && activeMedia != null) {
+                widget.onRemix('source:${activeMedia['name'] ?? active.id}');
+              }
+            }),
+            _actionButton('Save', Icons.bookmark_border_rounded, () {
+              if (active != null && activeMedia != null) {
+                final pic = ViewedPicture(
+                  id: 'c:${activeMedia['name']}',
+                  url: ColliderApi.instance.fileUrl(ColliderFile(
+                    '${activeMedia['name']}',
+                    'generated',
+                    0,
+                    DateTime.now(),
+                    'image',
+                    '${activeMedia['url']}',
+                  )),
+                  aspect: aspectOf(widget.aspect),
+                  fileRef: 'generated/${activeMedia['name']}',
+                );
+                _save(pic);
+              }
+            }),
+            _actionButton('Share', Icons.share_rounded, () {
+              if (active != null && activeMedia != null) {
+                final url = ColliderApi.instance.fileUrl(ColliderFile(
+                  '${activeMedia['name']}',
+                  'generated',
+                  0,
+                  DateTime.now(),
+                  'image',
+                  '${activeMedia['url']}',
+                ));
+                Clipboard.setData(ClipboardData(text: url));
+              }
+            }),
+            _actionButton('Delete', Icons.delete_outline_rounded, () {
+              if (active != null) {
+                setState(() {
+                  _made = _made.where((item) => item.id != active.id).toList();
+                  if (_selectedCreation?.id == active.id) {
+                    _selectedCreation = null;
+                  }
+                });
+              }
+            }, isDestructive: true),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _actionButton(String label, IconData icon, VoidCallback onTap, {bool isDestructive = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: VPress(
+        onTap: onTap,
+        child: Container(
+          height: 28,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: isDestructive ? Colors.red.withValues(alpha: 0.12) : VColors.fillCell,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: isDestructive ? Colors.red.withValues(alpha: 0.28) : VColors.borderLight,
+              width: 0.5,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 13, color: isDestructive ? Colors.redAccent : VColors.textSecondary),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: VType.metaCaption(
+                  color: isDestructive ? Colors.redAccent : Colors.white,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final groups = widget.expanded ? _made : _made.take(1).toList();
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _toolbar(),
+      _actionBar(),
       if (groups.isNotEmpty) ...[
         const SizedBox(height: 6),
         Flexible(

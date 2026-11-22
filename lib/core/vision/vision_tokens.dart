@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Collider Vision design tokens (Unified VisionOS Optical Glass, Light Emittance & Crisp Body Hierarchy).
+/// Quorum Vision design tokens (Unified VisionOS Optical Glass, Light Emittance & Crisp Body Hierarchy).
 class VColors {
   VColors._();
 
@@ -37,7 +37,7 @@ class VColors {
 
   // Inner cell fills (no nested blur; balanced luminance contrast)
   static const Color fillCell = Color(0x22FFFFFF); // 13.5% luminous white cell
-  static const Color fillActive = Color(0x33FFFFFF); // 20% luminous active capsule
+  static const Color fillActive = Color(0x38FFFFFF); // 22% luminous active capsule
   static const Color fillRecessed = Color(0x2E1C2230); // 18% soft translucent recessed well
   static const Color fillRow = Color(0x1FFFFFFF);
 

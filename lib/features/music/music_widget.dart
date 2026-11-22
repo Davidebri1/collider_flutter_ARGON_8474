@@ -212,11 +212,28 @@ class _MusicBarState extends State<MusicBar> {
             _button(Icons.keyboard_arrow_down_rounded, 18, 'Music & Purchased Tracks', _openAttachedDropdown),
             AnimatedBuilder(
               animation: p,
-              builder: (_, __) => _button(
-                p.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                17,
-                p.muted ? 'Sound On' : 'Mute',
-                p.toggleMute,
+              builder: (_, __) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _button(
+                    p.isShuffle ? Icons.shuffle_on_rounded : Icons.shuffle_rounded,
+                    16,
+                    p.isShuffle ? 'Shuffle On' : 'Shuffle Off',
+                    p.toggleShuffle,
+                  ),
+                  _button(
+                    p.isRepeat ? Icons.repeat_one_rounded : Icons.repeat_rounded,
+                    16,
+                    p.isRepeat ? 'Repeat On' : 'Repeat Off',
+                    p.toggleRepeat,
+                  ),
+                  _button(
+                    p.muted ? Icons.volume_off_rounded : (p.volume < 0.5 ? Icons.volume_down_rounded : Icons.volume_up_rounded),
+                    17,
+                    p.muted ? 'Sound On' : 'Mute',
+                    p.toggleMute,
+                  ),
+                ],
               ),
             ),
           ],
@@ -304,6 +321,73 @@ class _AttachedMusicDropdownState extends State<_AttachedMusicDropdown> {
                               ),
                           ],
                   ),
+                ),
+              ),
+              // Volume & Controls Row
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                child: Row(
+                  children: [
+                    VPress(
+                      onTap: p.toggleShuffle,
+                      tooltip: p.isShuffle ? 'Shuffle On' : 'Shuffle Off',
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Icon(
+                          p.isShuffle ? Icons.shuffle_on_rounded : Icons.shuffle_rounded,
+                          size: 14,
+                          color: p.isShuffle ? VColors.accentBlue : VColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    VPress(
+                      onTap: p.toggleRepeat,
+                      tooltip: p.isRepeat ? 'Repeat On' : 'Repeat Off',
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Icon(
+                          p.isRepeat ? Icons.repeat_one_rounded : Icons.repeat_rounded,
+                          size: 14,
+                          color: p.isRepeat ? VColors.accentBlue : VColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    VPress(
+                      onTap: p.toggleMute,
+                      tooltip: p.muted ? 'Sound On' : 'Mute',
+                      child: Icon(
+                        p.muted ? Icons.volume_off_rounded : (p.volume < 0.5 ? Icons.volume_down_rounded : Icons.volume_up_rounded),
+                        size: 14,
+                        color: p.muted ? VColors.textTertiary : VColors.accentCyan,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: SizedBox(
+                        height: 18,
+                        child: SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            trackHeight: 2.5,
+                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 4.5),
+                            overlayShape: const RoundSliderOverlayShape(overlayRadius: 8),
+                            activeTrackColor: VColors.accentBlue,
+                            inactiveTrackColor: VColors.fillRecessed,
+                            thumbColor: Colors.white,
+                          ),
+                          child: Slider(
+                            value: p.muted ? 0.0 : p.volume.clamp(0.0, 1.0),
+                            onChanged: (v) => p.setVolume(v),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${((p.muted ? 0.0 : p.volume) * 100).round()}%',
+                      style: VType.metaCaption(color: VColors.textTertiary),
+                    ),
+                  ],
                 ),
               ),
               const Padding(

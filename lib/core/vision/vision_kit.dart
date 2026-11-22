@@ -35,7 +35,6 @@ export 'package:cupertino_ui/cupertino_ui.dart'
         ColorFilter,
         ColorProperty,
         ColorSwatch,
-        Colors,
         Decoration,
         DecorationImage,
         DecorationImagePainter,
@@ -104,7 +103,7 @@ export '../theme/edge_fade.dart';
 export 'md_text.dart';
 export 'detail_view.dart';
 
-/// Glass material levels, mapped to the Collider depth planes.
+/// Glass material levels, mapped to the Quorum depth planes.
 enum VMaterial { prompt, resting, elevated, modal, work }
 
 extension VMaterialX on VMaterial {
@@ -1015,7 +1014,7 @@ class VOrnamentRail extends StatelessWidget {
                   tooltip: items[i].label,
                   onTap: dim.contains(i) ? null : () => onSelect(i),
                   child: SizedBox(
-                    width: compact ? 40 : 50,
+                    width: compact ? 52 : 58,
                     child: Builder(builder: (context) {
                       final isSel = i == active;
                       return Column(
@@ -1029,17 +1028,19 @@ class VOrnamentRail extends StatelessWidget {
                             dimmed: dim.contains(i),
                           ),
                           const SizedBox(height: 3),
-                          Text(
-                            _shortLabel(items[i].label),
-                            maxLines: 1,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                            style: VType.caption(
-                              color: dim.contains(i)
-                                  ? const Color(0x59FFFFFF)
-                                  : (isSel ? VColors.textPrimary : VColors.textSecondary),
-                              weight: isSel ? FontWeight.w600 : FontWeight.w500,
-                            ).copyWith(fontSize: compact ? 8.5 : 9.5, letterSpacing: compact ? -0.1 : 0),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _shortLabel(items[i].label),
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: VType.caption(
+                                color: dim.contains(i)
+                                    ? const Color(0x59FFFFFF)
+                                    : (isSel ? VColors.textPrimary : VColors.textSecondary),
+                                weight: isSel ? FontWeight.w600 : FontWeight.w500,
+                              ).copyWith(fontSize: compact ? 8.5 : 9.5, letterSpacing: compact ? -0.1 : 0),
+                            ),
                           ),
                         ],
                       );

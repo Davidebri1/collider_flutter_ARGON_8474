@@ -1,7 +1,14 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:ui' show PointerDeviceKind;
+import 'package:material_ui/material_ui.dart' hide ThemeMode;
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:multi_split_view/multi_split_view.dart';
+import 'core/theme/spatial_theme.dart';
+import 'core/animation/spatial_motion.dart';
+import 'features/browser/models/browser_model.dart';
 
 import 'core/vision/vision_kit.dart';
 import 'core/api/collider_api.dart';
@@ -60,37 +67,74 @@ Future<void> main() async {
   SmartGenStore.instance.load();
   await AccountStore.load();
   await Drafts.load();
-  runApp(const ColliderApp());
+  runApp(const QuorumApp());
 }
 
-class ColliderApp extends StatelessWidget {
-  const ColliderApp({super.key});
+class NoScrollbarsScrollBehavior extends MaterialScrollBehavior {
+  const NoScrollbarsScrollBehavior();
+
+  @override
+  Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) => child;
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+      };
+}
+
+class QuorumApp extends StatelessWidget {
+  const QuorumApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Collider',
-      debugShowCheckedModeBanner: false,
-      scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
-      theme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: const Color(0xFF07080B),
-        textTheme: ThemeData.dark().textTheme.apply(fontFamily: GoogleFonts.instrumentSans().fontFamily),
+    return ShadApp.custom(
+      themeMode: ThemeMode.dark,
+      darkTheme: SpatialShadTheme.buildShadTheme(),
+      appBuilder: (context) => MaterialApp(
+        title: 'Quorum',
+        debugShowCheckedModeBanner: false,
+        scrollBehavior: const NoScrollbarsScrollBehavior(),
+        theme: ThemeData.dark(useMaterial3: true).copyWith(
+          scaffoldBackgroundColor: const Color(0xFF07080B),
+          textTheme: ThemeData.dark().textTheme.apply(fontFamily: GoogleFonts.instrumentSans().fontFamily),
+          scrollbarTheme: const ScrollbarThemeData(
+            thumbVisibility: WidgetStatePropertyAll(false),
+            trackVisibility: WidgetStatePropertyAll(false),
+            thickness: WidgetStatePropertyAll(0),
+            radius: Radius.zero,
+          ),
+        ),
+        builder: (context, child) => MaterialUiCompatibilityBridge(
+          child: DefaultAssetBundle(
+            bundle: ThemeMediaAssetBundle.instance,
+            child: ShadToaster(
+              child: ScrollConfiguration(
+                behavior: const NoScrollbarsScrollBehavior(),
+                child: child!,
+              ),
+            ),
+          ),
+        ),
+        home: const QuorumHomeScreen(),
       ),
-      builder: (context, child) =>
-          MaterialUiCompatibilityBridge(child: DefaultAssetBundle(bundle: ThemeMediaAssetBundle.instance, child: child!)),
-      home: const ColliderHomeScreen(),
     );
   }
 }
 
-class ColliderHomeScreen extends StatefulWidget {
-  const ColliderHomeScreen({super.key});
+class QuorumHomeScreen extends StatefulWidget {
+  const QuorumHomeScreen({super.key});
 
   @override
-  State<ColliderHomeScreen> createState() => _ColliderHomeScreenState();
+  State<QuorumHomeScreen> createState() => _QuorumHomeScreenState();
 }
 
-class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
+typedef ColliderApp = QuorumApp;
+typedef ColliderHomeScreen = QuorumHomeScreen;
+
+class _QuorumHomeScreenState extends State<QuorumHomeScreen> {
   WallpaperTheme _currentTheme = WallpaperCatalog.defaultTheme;
   WallpaperTheme _savedThemeBeforePreview = WallpaperCatalog.defaultTheme;
 
@@ -111,6 +155,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   String? _activeDrawer;
   String? _activeOverlay;
+  bool _isSplitView = false;
   bool _historyAutoFocusSearch = false;
   final Set<String> _mountedSurfaces = {};
   ModelDef? _localHistoryModel;
@@ -228,6 +273,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (qp['browser'] == '1') {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openBrowserForTab('user_default'));
     }
+    if (qp['split'] == '1') _isSplitView = true;
   }
 
   void _initializeTickerItems() {
@@ -519,6 +565,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   static const _kLightweightOverlays = {'apps', 'settings', 'history', 'upgrade', 'skills'};
 
   void _closeAllPanes() {
+    _isSplitView = false;
     _activeDrawer = null;
     _activeOverlay = null;
     _historyAutoFocusSearch = false;
@@ -527,6 +574,17 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     _zoomedMessage = null;
     _zoomedModelDef = null;
     _isMobileSideNavOpen = false;
+  }
+
+  void _toggleSplitView() {
+    setState(() {
+      _isSplitView = !_isSplitView;
+      if (_isSplitView) {
+        _browserOpen = false;
+        _activeOverlay = null;
+        _activeDrawer = null;
+      }
+    });
   }
 
   void _requestSwitchSurface(String? targetDrawer) {
@@ -1206,7 +1264,14 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             fill: true,
             onClose: () => setState(() => _expandedModelIds.clear()),
             onSendReply: (reply, files) => _onSendInlineReply(openItem.modelDef.id, reply, files),
-            onOpenBrowser: () => _openBrowserForTab(_browserTabs.length > 1 ? _browserTabs[1].id : 'user_default'),
+            onOpenBrowser: () {
+              BrowserModel.instance.openForModelContext(
+                openItem.modelDef.id,
+                initialUrl: _browserTabs.length > 1 ? _browserTabs[1].url : null,
+                modelName: openItem.modelDef.label,
+              );
+              _openBrowserForTab(BrowserModel.instance.currentTab.id);
+            },
             onTapMessage: (msg) => setState(() {
               _zoomedMessage = msg;
               _zoomedModelDef = openItem.modelDef;
@@ -1419,39 +1484,85 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     }
     final desktopSurfaceLeft = isMobile ? 0.0 : (_isMobileSideNavOpen ? 240.0 : 0.0);
 
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // ================= PLANE 0: BACKGROUND WALLPAPER =================
-          Positioned.fill(
-            child: ThemeLivingBackdrop(
-              theme: _currentTheme,
-              preferVideo: true,
-              builderAmbient: false,
-            ),
-          ),
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (_zoomedMessage != null) {
+            setState(() => _zoomedMessage = null);
+            return;
+          }
+          if (_localHistoryModel != null) {
+            setState(() => _localHistoryModel = null);
+            return;
+          }
+          if (_activeOverlay != null) {
+            setState(() {
+              _activeOverlay = null;
+              _historyAutoFocusSearch = false;
+            });
+            return;
+          }
+          if (_isSplitView) {
+            setState(() => _isSplitView = false);
+            return;
+          }
+          if (_browserOpen) {
+            setState(() => _browserOpen = false);
+            return;
+          }
+          if (_isMobileSideNavOpen) {
+            setState(() => _isMobileSideNavOpen = false);
+            return;
+          }
+          if (_activeDrawer != null) {
+            _requestSwitchSurface(null);
+            return;
+          }
+          if (_expandedModelIds.isNotEmpty) {
+            setState(() => _expandedModelIds.clear());
+            return;
+          }
+        },
+        const SingleActivator(LogicalKeyboardKey.keyS, alt: true): _toggleSplitView,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              // ================= PLANE 0: BACKGROUND WALLPAPER =================
+              Positioned.fill(
+                child: ThemeLivingBackdrop(
+                  theme: _currentTheme,
+                  preferVideo: true,
+                  builderAmbient: false,
+                ),
+              ),
 
-          // ================= PLANE 1: RESTING WORKSPACE =================
-          Positioned.fill(
-            bottom: 72,
-            child: Builder(builder: (context) {
-              final restingVisible = !_browserOpen &&
-                  !(isMobile && _isMobileSideNavOpen) &&
-                  !const {
-                    'premium',
-                    'themes',
-                    'smartgen',
-                    'market',
-                    'files',
-                    'consensus',
-                    'documents',
-                  }.contains(_activeDrawer);
+              // ================= PLANE 1: RESTING WORKSPACE =================
+              Positioned.fill(
+                bottom: 72,
+                child: Builder(builder: (context) {
+                  final restingVisible = !_browserOpen &&
+                      !_isSplitView &&
+                      !(isMobile && _isMobileSideNavOpen) &&
+                      !const {
+                        'premium',
+                        'themes',
+                        'smartgen',
+                        'market',
+                        'files',
+                        'consensus',
+                        'documents',
+                      }.contains(_activeDrawer);
               final restingEnabled = restingVisible && _activeOverlay == null && _localHistoryModel == null && _zoomedMessage == null;
               final windowMaxWidth = isMobile ? (media ? 316.0 : 314.0) : (media ? 520.0 : 440.0);
               return Visibility(
                 visible: restingVisible,
                 maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
                 child: TickerMode(
                   enabled: restingEnabled,
                   child: IgnorePointer(
@@ -1539,10 +1650,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           if (!_browserOpen &&
               (_activeDrawer == 'smartgen' || _activeDrawer == 'market' || _activeDrawer == 'files' || _activeDrawer == 'documents'))
             Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              child: VScrim(
+                blur: true,
                 onTap: () => _requestSwitchSurface(null),
-                child: const SizedBox.expand(),
               ),
             ),
 
@@ -1559,11 +1669,21 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                   enabled: !_browserOpen && _activeDrawer == 'smartgen' && _activeOverlay == null,
                   child: IgnorePointer(
                     ignoring: _activeOverlay != null,
-                    child: SmartGenScreen(
-                      onClose: () => _requestSwitchSurface(null),
-                      viewMode: _smartGenView,
-                      onViewModeChanged: (v) => setState(() => _smartGenView = v),
-                      newCardTrigger: _smartGenNewCardTrigger,
+                    child: CallbackShortcuts(
+                      bindings: <ShortcutActivator, VoidCallback>{
+                        const SingleActivator(LogicalKeyboardKey.escape): () {
+                          _requestSwitchSurface(null);
+                        },
+                      },
+                      child: Focus(
+                        autofocus: true,
+                        child: SmartGenScreen(
+                          onClose: () => _requestSwitchSurface(null),
+                          viewMode: _smartGenView,
+                          onViewModeChanged: (v) => setState(() => _smartGenView = v),
+                          newCardTrigger: _smartGenNewCardTrigger,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1785,6 +1905,81 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ),
             ),
 
+          // ================= MULTI-SPLIT VIEW PAIRED PANES (R67) =================
+          if (_isSplitView)
+            Positioned(
+              left: desktopSurfaceLeft > 0 ? desktopSurfaceLeft : 20,
+              right: 20,
+              top: 56,
+              bottom: 68,
+              child: VGlass(
+                material: VMaterial.work,
+                radius: VRadius.xl,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+                      child: Row(
+                        children: [
+                          VCircleButton(
+                            icon: Icons.close_rounded,
+                            tooltip: 'Exit Split View',
+                            onTap: () => setState(() => _isSplitView = false),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            'Paired Workspace (Browser + Smart Gen)',
+                            style: VType.headline(weight: FontWeight.w600),
+                          ),
+                          const Spacer(),
+                          const Icon(Icons.vertical_split_rounded, size: 18, color: VColors.textSecondary),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1, thickness: 0.5, color: VColors.borderLight),
+                    Expanded(
+                      child: MultiSplitViewTheme(
+                        data: MultiSplitViewThemeData(dividerThickness: 8),
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: MultiSplitView(
+                            initialAreas: [Area(flex: 1), Area(flex: 1)],
+                            builder: (context, area) {
+                              if (area.index == 0) {
+                                return InAppBrowserSheet(
+                                  initialTabId: _browserInitialTabId,
+                                  tabs: _browserTabs,
+                                  incognito: _incognito,
+                                  onClose: () => setState(() => _isSplitView = false),
+                                  onTabUpdated: (updated) {
+                                    setState(() {
+                                      final idx = _browserTabs.indexWhere((t) => t.id == updated.id);
+                                      if (idx != -1) _browserTabs[idx] = updated;
+                                    });
+                                  },
+                                  onNewUserTab: (newTab) {
+                                    setState(() {
+                                      _browserTabs.add(newTab);
+                                    });
+                                  },
+                                );
+                              }
+                              return SmartGenScreen(
+                                onClose: () => setState(() => _isSplitView = false),
+                                viewMode: _smartGenView,
+                                onViewModeChanged: (v) => setState(() => _smartGenView = v),
+                                newCardTrigger: _smartGenNewCardTrigger,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ).animateWindowEntrance(context),
+            ),
+
           // Pointer shield during MusicWidget drag so underlying WebViews/iframes never steal pointer capture
           if (_draggingMusic)
             const Positioned.fill(
@@ -1946,7 +2141,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                   isComposerSummoned: _isComposerSummoned,
                   onToggleComposer: _toggleComposer,
                   onHome: () {
-                    if (_browserOpen || _activeOverlay != null || _activeDrawer != null) {
+                    if (_isSplitView || _browserOpen || _activeOverlay != null || _activeDrawer != null) {
                       _requestSwitchSurface(null);
                     } else {
                       _openHomeComposer();
@@ -1961,6 +2156,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           ),
         ],
       ),
-    );
+    ),
+  ),
+);
   }
 }

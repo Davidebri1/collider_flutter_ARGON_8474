@@ -1,4 +1,6 @@
-// Files — Nimo Spatial OS file browser + ambient music library.
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:file_manager/file_manager.dart' hide SortBy;
+import 'package:open_filex/open_filex.dart';
 import '../../../core/drafts.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +17,8 @@ import '../../../core/platform/open_url.dart';
 import '../../../core/vision/vision_kit.dart';
 import '../../../models/theme_def.dart';
 import '../../theme/theme_pack_store.dart';
+import '../models/collider_file_item.dart';
+import '../services/empirical_document_processor.dart';
 
 class _N {
   static const titleBar = VColors.glassResting;
@@ -45,6 +49,10 @@ const _sources = [
   _Source('generated', 'Generated', Icons.article_rounded, [Color(0xFF2E5FC1), Color(0xFF6489DF)]),
   _Source('purchased', 'Purchased', Icons.shopping_bag_rounded, [Color(0xFF7C56C7), Color(0xFFAF83DF)]),
   _Source('downloaded', 'Downloaded', Icons.download_rounded, [Color(0xFF2C9472), Color(0xFF2EC68E)]),
+  _Source('artifacts', 'Artifacts', Icons.folder_special_rounded, [Color(0xFF5CA194), Color(0xFF5BC7B1)]),
+  _Source('attachments', 'Attachments', Icons.attach_file_rounded, [Color(0xFFD65983), Color(0xFFD8789F)]),
+  _Source('modelOutputs', 'Model Outputs', Icons.psychology_rounded, [Color(0xFF8B5CF6), Color(0xFFA78BFA)]),
+  _Source('deviceStorage', 'Device Storage', Icons.storage_rounded, [Color(0xFFF59E0B), Color(0xFFFBBF24)]),
 ];
 
 const _kinds = [
@@ -79,7 +87,19 @@ class FilesScreen extends StatefulWidget {
   final VoidCallback onClose;
   final String initialPlace;
   final void Function(String url, String name)? onOpenDocument;
-  const FilesScreen({super.key, required this.onClose, this.initialPlace = 'home', this.onOpenDocument});
+  final List<ColliderFileItem>? catalogFiles;
+  final void Function(ColliderFileItem file)? onAttachToPrompt;
+  final void Function(ColliderFileItem file)? onAddFileToCatalog;
+
+  const FilesScreen({
+    super.key,
+    required this.onClose,
+    this.initialPlace = 'home',
+    this.onOpenDocument,
+    this.catalogFiles,
+    this.onAttachToPrompt,
+    this.onAddFileToCatalog,
+  });
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -94,11 +114,10 @@ class _FilesScreenState extends State<FilesScreen> {
   final Map<ColliderFile, (WallpaperTheme, int)> _songs = {};
   int _at = 0;
   bool _grid = true;
-  bool _byName = false;
+  SortBy _sortBy = SortBy.date;
+  final FileManagerController? _fileManagerController = kIsWeb ? null : FileManagerController();
   String _q = '';
   bool _uploading = false;
-
-  double _u = 0.62;
 
   _View get _view => _history[_at];
 
@@ -156,28 +175,48 @@ class _FilesScreenState extends State<FilesScreen> {
     return purchased;
   }
 
-  void _populateSync() {
-    final cached = _api.cachedFiles;
+  Map<String, List<ColliderFile>> _buildAllFiles(Map<String, List<ColliderFile>>? serverOrCache) {
     final purchased = _buildPurchased();
-    _files = {
-      'uploaded': cached?['uploaded'] ?? const [],
-      'generated': cached?['generated'] ?? const [],
+    final seeded = EmpiricalDocumentProcessor.seedDefaultCatalog().map((i) => i.toColliderFile()).toList();
+    final customCatalog = (widget.catalogFiles ?? const []).map((i) => i.toColliderFile()).toList();
+    final allCatalog = [...seeded, ...customCatalog];
+
+    final artifacts = allCatalog.where((f) => f.source == 'artifacts').toList();
+    final attachments = allCatalog.where((f) => f.source == 'attachments').toList();
+    final modelOutputs = [
+      ...allCatalog.where((f) => f.source == 'modelOutputs' || f.source == 'generated'),
+      ...(serverOrCache?['generated'] ?? const <ColliderFile>[]),
+    ];
+    final uploaded = [
+      ...(serverOrCache?['uploaded'] ?? const <ColliderFile>[]),
+      ...allCatalog.where((f) => f.source == 'uploaded'),
+    ];
+    final downloaded = [
+      ...(serverOrCache?['downloaded'] ?? const <ColliderFile>[]),
+      ...allCatalog.where((f) => f.source == 'downloaded'),
+    ];
+
+    return {
+      'uploaded': uploaded,
+      'generated': modelOutputs,
       'purchased': purchased,
-      'downloaded': cached?['downloaded'] ?? const [],
+      'downloaded': downloaded,
+      'artifacts': artifacts,
+      'attachments': attachments,
+      'modelOutputs': modelOutputs,
+      'deviceStorage': const [],
     };
+  }
+
+  void _populateSync() {
+    _files = _buildAllFiles(_api.cachedFiles);
   }
 
   Future<void> _load({bool forceRefresh = false}) async {
     final server = await _api.files(forceRefresh: forceRefresh);
     await ThemePackStore.instance.init();
-    final purchased = _buildPurchased();
     if (!mounted) return;
-    setState(() => _files = {
-          'uploaded': server['uploaded'] ?? const [],
-          'generated': server['generated'] ?? const [],
-          'purchased': purchased,
-          'downloaded': server['downloaded'] ?? const [],
-        });
+    setState(() => _files = _buildAllFiles(server));
   }
 
   void _open(ColliderFile f) => _go(_View(_view.source, kind: _view.kind, model: _view.model, file: f));
@@ -266,24 +305,41 @@ class _FilesScreenState extends State<FilesScreen> {
     }
   }
 
-  List<String> get _models =>
-      {for (final f in _files['generated'] ?? const <ColliderFile>[]) if (f.model.isNotEmpty) f.model}.toList()..sort();
+  List<String> get _models => {
+        for (final f in [
+          ...?_files['generated'],
+          ...?_files['modelOutputs'],
+        ])
+          if (f.model.isNotEmpty) f.model
+      }.toList()
+        ..sort();
 
   List<ColliderFile> _shown() {
     final v = _view;
     final all = [for (final s in _sources) ...?_files[s.key]];
     var list = v.source == 'home' ? all : [...?_files[v.source]];
     if (v.kind != null) list = list.where((f) => _isKind(v.kind!, f)).toList();
-    if (v.source == 'generated' && v.model != null) list = list.where((f) => f.model == v.model).toList();
+    if ((v.source == 'generated' || v.source == 'modelOutputs') && v.model != null) {
+      list = list.where((f) => f.model == v.model).toList();
+    }
     if (_q.isNotEmpty) list = list.where((f) => f.name.toLowerCase().contains(_q)).toList();
-    if (_byName) {
-      list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    } else {
-      final order = {for (int i = 0; i < list.length; i++) list[i]: i};
-      list.sort((a, b) {
-        final c = b.modified.compareTo(a.modified);
-        return c != 0 ? c : order[a]!.compareTo(order[b]!);
-      });
+    switch (_sortBy) {
+      case SortBy.name:
+        list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        break;
+      case SortBy.date:
+        final order = {for (int i = 0; i < list.length; i++) list[i]: i};
+        list.sort((a, b) {
+          final c = b.modified.compareTo(a.modified);
+          return c != 0 ? c : order[a]!.compareTo(order[b]!);
+        });
+        break;
+      case SortBy.size:
+        list.sort((a, b) => b.size.compareTo(a.size));
+        break;
+      case SortBy.type:
+        list.sort((a, b) => a.kind.compareTo(b.kind));
+        break;
     }
     return list;
   }
@@ -298,7 +354,6 @@ class _FilesScreenState extends State<FilesScreen> {
       final winW = compact
           ? (box.maxWidth - 20 - railW - railGap).clamp(240.0, 326.0)
           : (box.maxWidth - 140).clamp(460.0, 880.0);
-      _u = compact ? (winW / 576).clamp(0.48, 0.65) : 0.64;
       final maxWinH = (box.maxHeight - 24).clamp(220.0, compact ? 440.0 : 600.0);
       final winH = compact ? math.min(size.height * 0.52, maxWinH) : math.min((box.maxHeight * 0.88).clamp(220.0, 600.0), maxWinH);
       return GestureDetector(
@@ -384,9 +439,12 @@ class _FilesScreenState extends State<FilesScreen> {
       ],
       _SquareButton(
         icon: Icons.swap_vert_rounded,
-        on: _byName,
-        tooltip: _byName ? 'By name' : 'Newest first',
-        onTap: () => setState(() => _byName = !_byName),
+        on: true,
+        tooltip: 'Sort: ${_sortBy.name.toUpperCase()}',
+        onTap: () => setState(() {
+          final next = (_sortBy.index + 1) % SortBy.values.length;
+          _sortBy = SortBy.values[next];
+        }),
       ),
       SizedBox(width: compact ? 4 : 6),
       _SquareButton(
@@ -421,6 +479,9 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   Widget _browse() {
+    if (_view.source == 'deviceStorage') {
+      return _buildDeviceStorageTab();
+    }
     final home = _view.source == 'home';
     final list = _shown();
     return EdgeFade(
@@ -433,29 +494,23 @@ class _FilesScreenState extends State<FilesScreen> {
         children: [
           if (home) ...[
             LayoutBuilder(builder: (context, c) {
-              Widget card(_Source s) => Expanded(
-                    child: _SourceCard(
-                      source: s,
-                      count: (_files[s.key] ?? const []).length,
-                      onTap: () => _go(_View(s.key, kind: _view.kind)),
+              final cols = c.maxWidth < 440 ? 2 : 4;
+              final itemW = (c.maxWidth - (cols - 1) * 10) / cols;
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final s in _sources)
+                    SizedBox(
+                      width: itemW,
+                      child: _SourceCard(
+                        source: s,
+                        count: (_files[s.key] ?? const []).length,
+                        onTap: () => _go(_View(s.key, kind: _view.kind)),
+                      ),
                     ),
-                  );
-              if (c.maxWidth < 520) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(children: [card(_sources[0]), const SizedBox(width: 10), card(_sources[1])]),
-                    const SizedBox(height: 10),
-                    Row(children: [card(_sources[2]), const SizedBox(width: 10), card(_sources[3])]),
-                  ],
-                );
-              }
-              return Row(children: [
-                for (int i = 0; i < _sources.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 10),
-                  card(_sources[i]),
                 ],
-              ]);
+              );
             }),
             const SizedBox(height: 16),
             if (list.isNotEmpty) ...[
@@ -587,8 +642,230 @@ class _FilesScreenState extends State<FilesScreen> {
                 close();
                 widget.onOpenDocument!(f.url, f.name);
               }),
+            DetailAction(Icons.analytics_rounded, 'Analyze', () {
+              close();
+              _inspectEmpiricalModal(f);
+            }),
           ],
           child: content,
+        );
+      },
+    );
+  }
+
+  void _inspectEmpiricalModal(ColliderFile f) {
+    final analysis = EmpiricalDocumentProcessor.ingestContent(
+      filename: f.name,
+      rawContent: f.url.isNotEmpty ? f.url : f.name,
+    );
+    showDialog(
+      context: context,
+      builder: (ctx) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: VGlass(
+            material: VMaterial.modal,
+            radius: VRadius.xl,
+            padding: const EdgeInsets.all(VSpace.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.analytics_rounded, size: 22, color: VColors.accentBlue),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Empirical Document Processor',
+                        style: VType.headline(weight: FontWeight.w600),
+                      ),
+                    ),
+                    VCircleButton(
+                      icon: Icons.close_rounded,
+                      size: 26,
+                      onTap: () => Navigator.of(ctx).pop(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: VColors.borderLight),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: VColors.accentBlue.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(VRadius.xs),
+                      ),
+                      child: Text(
+                        analysis['format'] as String? ?? 'DOC',
+                        style: VType.caption(color: VColors.accentBlue, weight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: VColors.accentGreen.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(VRadius.xs),
+                      ),
+                      child: Text(
+                        analysis['status'] as String? ?? 'Verified',
+                        style: VType.caption(color: VColors.accentGreen, weight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'File: ${f.name}',
+                  style: VType.callout(weight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Summary: ${analysis['summary'] ?? "Ingested document representation"}',
+                  style: VType.caption(color: VColors.textSecondary),
+                ),
+                if (analysis.containsKey('rowCount')) ...[
+                  const SizedBox(height: 8),
+                  Text('Rows: ${analysis['rowCount']} | Columns: ${(analysis['columns'] as List?)?.length ?? 0}',
+                      style: VType.caption(color: VColors.textTertiary)),
+                ],
+                if (analysis.containsKey('wordCount')) ...[
+                  const SizedBox(height: 8),
+                  Text('Word Count: ${analysis['wordCount']}',
+                      style: VType.caption(color: VColors.textTertiary)),
+                ],
+                if (analysis.containsKey('keys')) ...[
+                  const SizedBox(height: 8),
+                  Text('JSON Keys: ${(analysis['keys'] as List?)?.join(', ') ?? ""}',
+                      style: VType.caption(color: VColors.textTertiary)),
+                ],
+                const SizedBox(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (widget.onAttachToPrompt != null)
+                      VPress(
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          widget.onAttachToPrompt!(ColliderFileItem.fromColliderFile(f));
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: VColors.fillCell,
+                            borderRadius: BorderRadius.circular(VRadius.sm),
+                          ),
+                          child: Text('Attach to Message', style: VType.caption(weight: FontWeight.w600)),
+                        ),
+                      ),
+                    const SizedBox(width: 8),
+                    VPress(
+                      onTap: () => Navigator.of(ctx).pop(),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: VColors.fillActive,
+                          borderRadius: BorderRadius.circular(VRadius.sm),
+                        ),
+                        child: Text('Done', style: VType.caption(weight: FontWeight.w600)),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDeviceStorageTab() {
+    if (kIsWeb) {
+      return _buildWebDeviceStorageNotice();
+    }
+    return _buildNativeDeviceFileSystemBrowser();
+  }
+
+  Widget _buildWebDeviceStorageNotice() {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(VSpace.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_done_rounded, size: 40, color: VColors.accentBlue),
+              const SizedBox(height: 12),
+              Text('Web Browser Sandbox Active', style: VType.headline(weight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Text(
+                'Direct local device filesystem directory traversal is restricted by the browser sandbox per Deviation 2. Use the file picker to import local documents into your workspace.',
+                textAlign: TextAlign.center,
+                style: VType.caption(color: VColors.textSecondary),
+              ),
+              const SizedBox(height: 16),
+              VPress(
+                onTap: _upload,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: VColors.accentBlue,
+                    borderRadius: BorderRadius.circular(VRadius.sm),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.upload_file_rounded, size: 16, color: Colors.white),
+                      const SizedBox(width: 6),
+                      Text('Import Local File', style: VType.caption(weight: FontWeight.w600, color: Colors.white)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNativeDeviceFileSystemBrowser() {
+    if (_fileManagerController == null) {
+      return _buildWebDeviceStorageNotice();
+    }
+    return FileManager(
+      controller: _fileManagerController!,
+      builder: (context, snapshot) {
+        final List<dynamic> entities = snapshot;
+        return ListView.builder(
+          itemCount: entities.length,
+          itemBuilder: (context, index) {
+            final dynamic entity = entities[index];
+            final String rawPath = entity.path.toString();
+            final name = ColliderFileItem.extractFileName(rawPath);
+            final bool isDir = entity.toString().contains('Directory');
+            return ListTile(
+              leading: Icon(
+                isDir ? Icons.folder_rounded : Icons.insert_drive_file_rounded,
+                color: VColors.accentBlue,
+              ),
+              title: Text(name, style: VType.callout()),
+              subtitle: Text(rawPath, style: VType.caption()),
+              onTap: () {
+                if (isDir) {
+                  _fileManagerController?.openDirectory(entity);
+                } else {
+                  OpenFilex.open(rawPath);
+                }
+              },
+            );
+          },
         );
       },
     );

@@ -138,7 +138,7 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
 
     final history = widget.activeSurface == ActiveWorkSurface.chat && widget.chatSection != 'models';
     final title = switch (widget.activeSurface) {
-      ActiveWorkSurface.chat => history ? 'History' : 'Models',
+      ActiveWorkSurface.chat => history ? 'Conversations' : 'Models',
       ActiveWorkSurface.smartgen => 'Smart Gen',
       ActiveWorkSurface.market => 'Discover',
       ActiveWorkSurface.themes => 'Theme Studio',

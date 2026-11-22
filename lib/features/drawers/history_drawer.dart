@@ -45,7 +45,7 @@ class _HistoryDrawerState extends State<HistoryDrawer> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.md, VSpace.md, 76),
               child: VWindow(
-                title: 'History',
+                title: 'Conversations',
                 centerTitle: true,
                 maxWidth: VOverlay.menuWidth(context),
                 maxHeight: VOverlay.menuMaxHeight(context),
@@ -140,7 +140,19 @@ class VHistoryRowsGrouped extends StatelessWidget {
   final List<ConversationHistorySession> sessions;
   final String? selectedId;
   final ValueChanged<ConversationHistorySession> onSelect;
-  const VHistoryRowsGrouped({super.key, required this.sessions, required this.onSelect, this.selectedId});
+  final bool selectionMode;
+  final Set<String> selectedIds;
+  final ValueChanged<String>? onToggleSelect;
+
+  const VHistoryRowsGrouped({
+    super.key,
+    required this.sessions,
+    required this.onSelect,
+    this.selectedId,
+    this.selectionMode = false,
+    this.selectedIds = const {},
+    this.onToggleSelect,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -160,12 +172,29 @@ class VHistoryRowsGrouped extends StatelessWidget {
           child: Text(g, style: VType.caption(color: VColors.textTertiary, weight: FontWeight.w600).copyWith(fontSize: 10.0)),
         ));
       }
-      final on = s.id == selectedId;
+      final on = selectionMode ? selectedIds.contains(s.id) : s.id == selectedId;
       rows.add(AnimatedContainer(
         duration: VMotion.fast,
         margin: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(color: on ? VColors.fillActive : Colors.transparent, borderRadius: BorderRadius.circular(10)),
-        child: VHistoryRow(title: s.title, onTap: () => onSelect(s)),
+        child: selectionMode
+            ? VPress(
+                onTap: () => onToggleSelect?.call(s.id),
+                child: Row(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: Icon(
+                        selectedIds.contains(s.id) ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                        size: 15,
+                        color: selectedIds.contains(s.id) ? VColors.accentBlue : VColors.textTertiary,
+                      ),
+                    ),
+                    Expanded(child: VHistoryRow(title: s.title)),
+                  ],
+                ),
+              )
+            : VHistoryRow(title: s.title, onTap: () => onSelect(s)),
       ));
     }
     return VFadeScroll(padding: const EdgeInsets.fromLTRB(4, 0, 4, 6), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows));

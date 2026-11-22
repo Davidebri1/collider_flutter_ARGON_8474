@@ -1,9 +1,9 @@
 # Made by Claude (2026-10-20). Sends this folder's work to GitHub: refuses if any key would be committed, commits,
-# pushes main, and attaches Collider.exe to a release named for the day and time.
+# pushes main, and attaches Quorum.exe to a release named for the day and time.
 # python dev/publish.py "what changed"
 import os, re, subprocess, sys, time
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-msg = sys.argv[1] if len(sys.argv) > 1 else "Collider, Claude's build"
+msg = sys.argv[1] if len(sys.argv) > 1 else "Quorum, Claude's build"
 
 
 def run(*a, check=True):

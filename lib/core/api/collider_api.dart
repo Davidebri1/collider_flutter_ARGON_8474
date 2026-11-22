@@ -1,5 +1,5 @@
-// Collider API client. Made by Claude.
-// Talks only to the local Collider server (tools/collider_server.py), which holds the keys.
+// Quorum API client. Made by Claude.
+// Talks only to the local Quorum server (tools/collider_server.py), which holds the keys.
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';

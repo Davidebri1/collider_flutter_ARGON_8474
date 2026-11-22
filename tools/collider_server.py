@@ -1837,22 +1837,32 @@ class Handler(SimpleHTTPRequestHandler):
         self._json({"error": "unknown"}, 404)
 
 
+class ReusableThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
 def main():
-    import socket
     cfg = ccfg.load(DATA)
-    s = socket.socket()
+    raw_port = os.environ.get("PORT") or cfg.get("localhost_port") or cfg.get("host") or 8488
     try:
-        s.bind(("127.0.0.1", int(os.environ.get("PORT") or cfg.get("localhost_port") or cfg.get("host") or 0)))
-    except (OSError, ValueError):
-        s.close()
-        s = socket.socket()
-        s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
+        target_port = int(raw_port)
+    except (TypeError, ValueError):
+        target_port = 8488
+    if target_port <= 0 and "--allow-ephemeral" not in sys.argv:
+        target_port = 8488
+    try:
+        srv = ReusableThreadingHTTPServer(("127.0.0.1", target_port), Handler)
+    except OSError as e:
+        if "--allow-ephemeral" in sys.argv:
+            srv = ReusableThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        else:
+            print(f"ERROR: Failed to bind 127.0.0.1:{target_port}: {e}", file=sys.stderr)
+            sys.exit(1)
+    port = srv.server_address[1]
     setup(ROOT, WEB, DATA, port, cfg)
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = f"http://127.0.0.1:{PORT}/"
-    print(f"Collider running at {url}")
+    print(f"Collider running at {url}", flush=True)
     if "--no-open" not in sys.argv:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     srv.serve_forever()

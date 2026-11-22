@@ -117,7 +117,7 @@ class ThemePackStore extends ChangeNotifier {
         _waiting.remove(pid);
         return PurchaseOutcome.failed;
       }
-      return done.future;
+      return await done.future;
     } catch (_) {
       _waiting.remove(pid);
       return PurchaseOutcome.failed;

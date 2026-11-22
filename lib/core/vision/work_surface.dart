@@ -44,29 +44,32 @@ class VWorkSurface extends StatelessWidget {
                 child: VGlass(
                     material: VMaterial.work,
                     radius: VRadius.xl,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(VSpace.sm, VSpace.sm, VSpace.sm, VSpace.xs),
-                          child: Row(
-                            children: [
-                              VCircleButton(icon: Icons.close_rounded, tooltip: 'Close', onTap: onClose),
-                              const SizedBox(width: VSpace.sm),
-                              Expanded(
-                                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.headline()),
-                              ),
-                              for (final a in toolbarActions) ...[const SizedBox(width: 6), a],
-                            ],
-                          ),
-                        ),
-                        if (search != null)
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.xxs, VSpace.md, VSpace.xs),
-                            child: search!,
+                            padding: const EdgeInsets.fromLTRB(VSpace.sm, VSpace.sm, VSpace.sm, VSpace.xs),
+                            child: Row(
+                              children: [
+                                VCircleButton(icon: Icons.close_rounded, tooltip: 'Close', onTap: onClose),
+                                const SizedBox(width: VSpace.sm),
+                                Expanded(
+                                  child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.headline()),
+                                ),
+                                for (final a in toolbarActions) ...[const SizedBox(width: 6), a],
+                              ],
+                            ),
                           ),
-                        Expanded(child: child),
-                      ],
+                          if (search != null)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.xxs, VSpace.md, VSpace.xs),
+                              child: search!,
+                            ),
+                          Expanded(child: child),
+                        ],
+                      ),
                     ),
                   ),
                 ),

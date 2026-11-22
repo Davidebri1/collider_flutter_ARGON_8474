@@ -136,7 +136,7 @@ class _ConversationViewState extends State<ConversationView> {
             if (!_searching) _filter = '';
           }), checked: _searching),
       VMenuItem(Icons.attach_file_rounded, 'Attach', _attach),
-      if (widget.onOpenLocalHistory != null) VMenuItem(Icons.history_rounded, 'History', widget.onOpenLocalHistory!),
+      if (widget.onOpenLocalHistory != null) VMenuItem(Icons.forum_outlined, 'Conversations', widget.onOpenLocalHistory!),
       if (widget.onOpenBrowser != null) VMenuItem(Icons.language_rounded, 'Browser', widget.onOpenBrowser!),
       if (widget.onSend != null) VMenuItem(Icons.ios_share_rounded, 'Send', widget.onSend!, apart: true),
       if (widget.onOpen != null) VMenuItem(Icons.open_in_new_rounded, 'Open', widget.onOpen!),

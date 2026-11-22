@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+import '../vision/vision_tokens.dart';
 
 enum SpatialDepthPlane {
   /// Plane 0: Base Cosmos / Live Wallpaper
@@ -121,6 +123,39 @@ class SpatialTheme {
           ),
         ];
     }
+  }
+
+  /// Builds a dark ShadThemeData mapped to visionOS optical tokens (VColors, VRadius).
+  static ShadThemeData buildShadTheme() => SpatialShadTheme.buildShadTheme();
+}
+
+extension SpatialShadTheme on SpatialTheme {
+  static ShadThemeData buildShadTheme() {
+    return ShadThemeData(
+      brightness: Brightness.dark,
+      colorScheme: const ShadSlateColorScheme.dark(
+        background: Colors.transparent,
+        foreground: VColors.textPrimary,
+        card: VColors.fillCell,
+        cardForeground: VColors.textPrimary,
+        popover: Color(0xCC14161E),
+        popoverForeground: VColors.textPrimary,
+        primary: VColors.accentBlue,
+        primaryForeground: VColors.textPrimary,
+        secondary: VColors.overlayLight,
+        secondaryForeground: VColors.textPrimary,
+        muted: VColors.fillRecessed,
+        mutedForeground: VColors.textSecondary,
+        accent: VColors.fillActive,
+        accentForeground: VColors.textPrimary,
+        destructive: VColors.accentRed,
+        destructiveForeground: VColors.textPrimary,
+        border: VColors.borderLight,
+        input: VColors.borderLight,
+        ring: VColors.accentBlue,
+      ),
+      radius: BorderRadius.circular(VRadius.md),
+    );
   }
 }
 

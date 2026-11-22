@@ -16,7 +16,7 @@ Future<bool> shareText(String text) async {
   }
 }
 
-/// The app is running on the computer that serves it (Collider.exe's window, or a browser on that computer).
+/// The app is running on the computer that serves it (Quorum.exe's window, or a browser on that computer).
 bool get onThisComputer => const {'127.0.0.1', 'localhost'}.contains(Uri.base.host);
 
 /// The phone's share sheet with the file itself in it, so the apps that take that kind of file are offered

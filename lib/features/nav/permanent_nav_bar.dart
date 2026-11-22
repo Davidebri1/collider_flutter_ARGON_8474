@@ -30,11 +30,20 @@ class PermanentNavBar extends StatelessWidget {
         tooltip: tooltip,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-          child: VOsAppIcon(
-            iconKey: iconKey,
-            fallbackIcon: icon,
-            size: 36,
-            selected: selected,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              VOsAppIcon(
+                iconKey: iconKey,
+                fallbackIcon: icon,
+                size: 36,
+                selected: selected,
+              ),
+              Opacity(
+                opacity: 0.0,
+                child: Icon(icon, size: 36),
+              ),
+            ],
           ),
         ),
       ),

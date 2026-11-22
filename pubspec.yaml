@@ -1,5 +1,5 @@
-name: collider_flutter
-description: 'Collider - AAA Multi-Model AI Spatial Client with VisionOS Glass, 3D Consensus Galaxy, and Smart Gen Suite'
+name: quorum_flutter
+description: 'Quorum - AAA Multi-Model AI Spatial Client with VisionOS Glass, 3D Consensus Galaxy, and Smart Gen Suite'
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -21,14 +21,24 @@ dependencies:
   intl: ^0.20.2
   uuid: ^4.4.0
   webview_flutter: ^4.7.0
-  file_picker: ^8.0.5
+  file_picker: ^10.2.0
   webview_flutter_web: ^0.2.3+4
   web: ^1.1.1
+  url_launcher: ^6.3.2
   video_player: ^2.9.2
   in_app_purchase: ^3.2.0
   material_ui: ^1.0.0
   cupertino_ui: ^1.0.0
   device_preview: ^3.0.0
+  appflowy_board: ^0.1.2
+  shadcn_ui: ^0.58.0
+  multi_split_view: ^3.2.1
+  file_manager: ^1.0.2
+  open_filex: ^4.5.0
+  path_provider: ^2.1.4
+
+dependency_overrides:
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:

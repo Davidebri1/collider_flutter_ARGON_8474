@@ -407,14 +407,21 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
   Widget build(BuildContext context) {
     final w = widget;
     // Centered translucent floating overlay with generous margins and feathered edge blurs (R35, R36, R47).
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: w.onClose,
-          child: const SizedBox.expand(),
-        ),
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): w.onClose,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: VScrim(
+                blur: true,
+                onTap: w.onClose,
+              ),
+            ),
         Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -475,6 +482,8 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
           ),
         ),
       ],
-    );
+    ),
+  ),
+);
   }
 }
