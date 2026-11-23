@@ -568,7 +568,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
           // never a by-product of unlocking or applying a wallpaper.
           Positioned.fill(
             child: ColoredBox(
-              color: const Color(0x5A000000),
+              color: const Color(0x80000000),
               child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: widget.onClose),
             ),
           ),

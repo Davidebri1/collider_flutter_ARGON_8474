@@ -169,6 +169,8 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
 
   String _consensusRatio = 'Consensus';
   String _consensusSummary = '';
+  List<List<String>> _consensusGroups = const [];
+  Map<String, String> _consensusEssences = const {};
   bool _isConsensusGenerating = false;
 
   AskMode _mode = AskMode.chat;
@@ -553,6 +555,8 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
         ? c.score
         : ((j.done || restored) && answeredCount > 0 ? '$answeredCount/$answeredCount' : 'Consensus');
     _consensusSummary = c.line.isNotEmpty ? c.line : c.summary;
+    _consensusGroups = c.groups;
+    _consensusEssences = c.essences;
   }
 
   static String _firstSentence(String s) {
@@ -760,6 +764,8 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
       _tickerItems = [];
       _consensusRatio = 'Consensus';
       _consensusSummary = '';
+      _consensusGroups = const [];
+      _consensusEssences = const {};
       _isConsensusGenerating = false;
       _isComposerSummoned = true;
     });
@@ -935,6 +941,8 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
       _isConsensusGenerating = true;
       _consensusRatio = 'Consensus';
       _consensusSummary = '';
+      _consensusGroups = const [];
+      _consensusEssences = const {};
       _tickerItems = [
         for (final id in models)
           TickerItem(
@@ -973,6 +981,8 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
       setState(() {
         _isConsensusGenerating = false;
         _consensusSummary = '';
+      _consensusGroups = const [];
+      _consensusEssences = const {};
         _tickerItems = [for (final t in _tickerItems) t.copyWith(isStreaming: false, summary: '')];
       });
     } finally {
@@ -1250,7 +1260,11 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
     // One authority for surface ownership. Every route in and out of a work
     // surface ends in a setState, so deriving it here cannot miss a path.
     final nextSurface = _activeDrawer ?? (_browserOpen ? 'browser' : (_isSplitView ? 'split' : null));
-    final nextMediaPaused = nextSurface != null;
+    // Wallpaper keeps playing (dimmed/obscured) on Home, the Theme Gallery, the preview
+    // pane and the Premium Market � cinematic flair. It pauses + blurs only when a real
+    // work surface (smartgen, discover, files, documents, consensus, browser, split) takes over.
+    final wallpaperSurfaces = {'premium', 'themes'};
+    final nextMediaPaused = nextSurface != null && !wallpaperSurfaces.contains(nextSurface);
     final nextOverlayCovering = _activeOverlay != null || _localHistoryModel != null || _zoomedMessage != null;
     if (SurfaceLifecycle.active.value != nextSurface) {
       WidgetsBinding.instance.addPostFrameCallback((_) => SurfaceLifecycle.setActive(nextSurface));
@@ -1463,20 +1477,76 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final p in activePills)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: ModelPill(
-                      key: p.modelDef.id == openId ? _openKey : ValueKey('on-${p.modelDef.id}'),
-                      item: p,
-                      isActive: true,
-                      isExpanded: p.modelDef.id == openId,
-                      compact: false,
-                      expandedChild: p.modelDef.id == openId ? conversation : null,
-                      onToggleExpand: () => _onTogglePill(p.modelDef.id),
-                      onDeactivate: () => _toggleModel(p.modelDef.id),
+                if (_consensusGroups.isNotEmpty)
+                  ..._consensusGroups.map((group) {
+                    final activeInGroup = activePills.where((pp) => group.contains(pp.modelDef.id)).toList();
+                    if (activeInGroup.isEmpty) return const SizedBox.shrink();
+                    final headerText = (group.isNotEmpty && (_consensusEssences[group.first] ?? '').trim().isNotEmpty)
+                        ? _consensusEssences[group.first]!
+                        : (activeInGroup.first.summary.trim().isNotEmpty ? activeInGroup.first.summary : '');
+                    final groupHasOpen = group.contains(openId);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (headerText.trim().isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Text(
+                                headerText,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: VType.callout(color: VColors.textPrimary, weight: FontWeight.w600),
+                              ),
+                            ),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final mid in group)
+                                if (activePills.any((pp) => pp.modelDef.id == mid))
+                                  VPress(
+                                    onTap: () => _onTogglePill(mid),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0x22FFFFFF),
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(color: const Color(0x44FFFFFF), width: 0.6),
+                                      ),
+                                      child: Text(
+                                        ModelRoster.byId(mid)?.label ?? mid,
+                                        style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600),
+                                      ),
+                                    ),
+                                  ),
+                            ],
+                          ),
+                          if (groupHasOpen) ...[
+                            const SizedBox(height: 6),
+                            conversation,
+                          ],
+                        ],
+                      ),
+                    );
+                  })
+                else
+                  for (final p in activePills)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: ModelPill(
+                        key: p.modelDef.id == openId ? _openKey : ValueKey('on-${p.modelDef.id}'),
+                        item: p,
+                        isActive: true,
+                        isExpanded: p.modelDef.id == openId,
+                        compact: false,
+                        expandedChild: p.modelDef.id == openId ? conversation : null,
+                        onToggleExpand: () => _onTogglePill(p.modelDef.id),
+                        onDeactivate: () => _toggleModel(p.modelDef.id),
+                      ),
                     ),
-                  ),
                 if (idlePills.isNotEmpty) ...[
                   const TickerDivider(),
                   for (final p in idlePills)
@@ -1571,7 +1641,7 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
               Positioned.fill(
                 child: ThemeLivingBackdrop(
                   theme: _currentTheme,
-                  preferVideo: false,
+                  preferVideo: true,
                 ),
               ),
 

@@ -272,7 +272,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(PremiumThemeMarketView),
-          matching: find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0x5A000000)),
+          matching: find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0x80000000)),
         ),
         findsOneWidget,
       );
