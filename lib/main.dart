@@ -22,6 +22,7 @@ import 'features/prompt/floating_prompt.dart';
 import 'features/nav/permanent_nav_bar.dart';
 import 'features/nav/side_nav_rail.dart';
 import 'features/nav/contextual_side_nav.dart';
+import 'features/split_view/screens/synced_split_control_room.dart';
 import 'features/apps/apps_popup_pane.dart';
 import 'features/wallpaper/widgets/windowless_theme_scroller.dart';
 import 'features/drawers/settings_drawer.dart';
@@ -209,6 +210,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (_activeDrawer == 'themes' || _activeDrawer == 'premium')
       return ActiveWorkSurface.themes;
     if (_activeDrawer == 'files') return ActiveWorkSurface.files;
+    if (_activeDrawer == 'splitview') return ActiveWorkSurface.splitview;
     return ActiveWorkSurface.chat;
   }
 
@@ -724,6 +726,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               onOpenDocuments: () => _openDocument(),
               onOpenMusicPlayer: _openMusic,
               onOpenBrowser: () => _openBrowserForTab('user_default'),
+              onOpenSplitView: () => _requestSwitchSurface('splitview'),
             ),
           ),
         _ => const SizedBox.shrink(),
@@ -1268,6 +1271,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         _activeDrawer == 'premium' ? 'premium' : 'gallery',
       ActiveWorkSurface.browser => null,
       ActiveWorkSurface.files => _filesCategory,
+      ActiveWorkSurface.splitview => 'splits',
     };
 
     void togglePanel(void Function() apply, bool same) {
@@ -1322,6 +1326,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                   _isMobileSideNavOpen = false;
                   _filesCategory = key;
                 });
+              case ActiveWorkSurface.splitview:
+                setState(() {
+                  _isMobileSideNavOpen = false;
+                });
             }
           },
         ),
@@ -1374,6 +1382,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 ActiveWorkSurface.themes => 'themes',
                 ActiveWorkSurface.browser => null,
                 ActiveWorkSurface.files => 'files',
+                ActiveWorkSurface.splitview => 'splitview',
               };
               _requestSwitchSurface(target);
             },
@@ -1950,7 +1959,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               (_activeDrawer == 'smartgen' ||
                   _activeDrawer == 'market' ||
                   _activeDrawer == 'files' ||
-                  _activeDrawer == 'documents'))
+                  _activeDrawer == 'documents' ||
+                  _activeDrawer == 'splitview'))
             const Positioned.fill(child: VScrim()),
 
           if (_mountedSurfaces.contains('smartgen') ||
@@ -2053,6 +2063,26 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                       key: ValueKey('documents-$_docUrl'),
                       fileUrl: _docUrl,
                       fileName: _docName,
+                      onClose: () => _requestSwitchSurface(null),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+          if (_mountedSurfaces.contains('splitview') ||
+              _activeDrawer == 'splitview')
+            Positioned.fill(
+              child: Visibility(
+                visible: !_browserOpen && _activeDrawer == 'splitview',
+                maintainState: true,
+                child: TickerMode(
+                  enabled: !_browserOpen &&
+                      _activeDrawer == 'splitview' &&
+                      _activeOverlay == null,
+                  child: IgnorePointer(
+                    ignoring: _activeOverlay != null,
+                    child: SyncedSplitControlRoom(
                       onClose: () => _requestSwitchSurface(null),
                     ),
                   ),

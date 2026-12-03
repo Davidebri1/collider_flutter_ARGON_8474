@@ -1,4 +1,4 @@
-import '../../core/drafts.dart';
+﻿import '../../core/drafts.dart';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../../core/vision/vision_kit.dart';
@@ -14,6 +14,7 @@ enum ActiveWorkSurface {
   themes,
   browser,
   files,
+  splitview,
 }
 
 enum SideNavTab { local, global }
@@ -138,6 +139,7 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
       ActiveWorkSurface.themes => 'Theme Studio',
       ActiveWorkSurface.browser => 'Web Browser',
       ActiveWorkSurface.files => 'Files Library',
+      ActiveWorkSurface.splitview => 'Split View',
     };
 
     final hug = widget.activeSurface == ActiveWorkSurface.chat;
@@ -192,6 +194,7 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
         ActiveWorkSurface.themes => _themes(),
         ActiveWorkSurface.browser => _browser(),
         ActiveWorkSurface.files => _files(),
+      ActiveWorkSurface.splitview => _splitView(),
       };
 
   // ---------------- AI Chat ----------------
@@ -528,6 +531,30 @@ class _ContextualSideNavState extends State<ContextualSideNav> {
             label: c,
             selected: widget.activeFilesCategory.toLowerCase() == c.toLowerCase(),
             onTap: () => widget.onSelectFilesCategory?.call(c.toLowerCase()),
+          ),
+      ],
+    );
+  }
+
+  Widget _splitView() => _listNav(
+        const [
+          ('splits', Icons.view_week_rounded, 'Split Layouts'),
+          ('sync', Icons.sync_alt_rounded, 'Sync Behavior'),
+        ],
+        'splits',
+        (_) {},
+      );
+
+    Widget _listNav(List<(String, IconData, String)> items, String active, ValueChanged<String>? onTap) {
+    return ListView(
+      physics: const BouncingScrollPhysics(),
+      children: [
+        for (final i in items)
+          VSidebarItem(
+            icon: i.$2,
+            label: i.$3,
+            selected: active == i.$1,
+            onTap: () => onTap?.call(i.$1),
           ),
       ],
     );

@@ -325,7 +325,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView>
   ValueNotifier<ui.Image?>? _framesFor(int i, WallpaperTheme t) {
     if (i != _index || t.videoPath == null) return null;
     return (_live[i] ??=
-            LiveFrames(themeMediaUrl(t.videoPath!), width: 720, fps: 24))
+            LiveFrames(themeMediaUrl(t.videoPath!), width: 0, fps: 0))
         .frame;
   }
 
@@ -1236,7 +1236,7 @@ class _UnlockBurstState extends State<_UnlockBurst>
         final pop = Curves.easeOutBack.transform((t / 0.3).clamp(0.0, 1.0));
         final fade = 1 - Curves.easeIn.transform(((t - 0.55) / 0.45).clamp(0.0, 1.0));
         return SizedBox(
-          width: 260,
+        width: 0,
           height: 38,
           child: Stack(
             clipBehavior: Clip.none,
@@ -1248,13 +1248,13 @@ class _UnlockBurstState extends State<_UnlockBurst>
                 child: Transform.scale(
                   scale: 0.5 + ring * 3.2,
                   child: Container(
-                    width: 44,
+        width: 0,
                     height: 38,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
                         color: VColors.accentBlue.withValues(alpha: 0.9),
-                        width: 2,
+        width: 0,
                       ),
                     ),
                   ),

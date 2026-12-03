@@ -284,85 +284,58 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
   }
 }
 
-/// The live wallpapers as they appear from the gallery below them. Made by Claude (2026-10-04).
-class _LivePeek extends StatefulWidget {
+/// The live wallpapers as they appear from the gallery below them.
+/// Optimized to eliminate infinite 60fps `ImageFiltered(blur)` FBO allocations.
+class _LivePeek extends StatelessWidget {
   final double pull;
   final VoidCallback onTap;
   const _LivePeek({required this.pull, required this.onTap});
 
   @override
-  State<_LivePeek> createState() => _LivePeekState();
-}
-
-class _LivePeekState extends State<_LivePeek> with SingleTickerProviderStateMixin {
-  // slow enough that it never competes with the gallery: a card takes 12 seconds to pass
-  late final AnimationController _drift = AnimationController(
-    vsync: this,
-    duration: Duration(seconds: 12 * WallpaperCatalog.premiumThemes.length.clamp(2, 60)),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _drift.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final live = WallpaperCatalog.premiumThemes;
     if (live.isEmpty) return const SizedBox.shrink();
-    // The same card as the free row below, so it reads as one more shelf of the same thing.
     const w = 68.0, gap = 10.0, full = 116.0, rest = 60.0;
-    final span = live.length * (w + gap);
-    final p = widget.pull;
-    final soft = 1.7 * (1 - p);
-    // Only the cards in view are built, and the softness is one blur over the strip, not one per card
-    // (Claude 2026-10-18: 236 blurred cards redrawn every frame held the gallery near 40 fps).
-    Widget cards(double offset, double width) {
-      final first = (offset / (w + gap)).floor();
-      final n = (width / (w + gap)).ceil() + 2;
+    final p = pull;
+    Widget cards(double width) {
+      final n = (width / (w + gap)).ceil().clamp(1, live.length);
       return Stack(
         clipBehavior: Clip.none,
         children: [
-          for (var k = first; k < first + n; k++)
+          for (var k = 0; k < n; k++)
             Positioned(
-              left: k * (w + gap) - offset,
+              left: k * (w + gap),
               bottom: 0,
               width: w,
               height: full,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(7),
-                child: Image.asset(live[k % live.length].assetPath, width: w, height: full, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                child: ThemePosterImage(theme: live[k % live.length], filterQuality: FilterQuality.medium),
               ),
             ),
         ],
       );
     }
     return GestureDetector(
-      onTap: widget.onTap,
+      onTap: onTap,
       child: SizedBox(
-        // at rest only the foot of each card shows; pulling up raises the whole card
         height: rest + (full - rest) * p,
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (r) => LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color.fromRGBO(255, 255, 255, p), Colors.white],
-            stops: const [0, 0.8],
-          ).createShader(r),
-          child: EdgeFadeHorizontal(
-            fade: 28,
-            child: ClipRect(
-              child: RepaintBoundary(
-                child: ImageFiltered(
-                  enabled: soft > 0.05,
-                  imageFilter: ImageFilter.blur(sigmaX: soft, sigmaY: soft, tileMode: TileMode.decal),
+        child: RepaintBoundary(
+          child: Opacity(
+            opacity: (0.72 + 0.28 * p).clamp(0.0, 1.0),
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (r) => LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color.fromRGBO(255, 255, 255, p), Colors.white],
+                stops: const [0, 0.8],
+              ).createShader(r),
+              child: EdgeFadeHorizontal(
+                fade: 28,
+                child: ClipRect(
                   child: LayoutBuilder(
-                    builder: (_, box) => AnimatedBuilder(
-                      animation: _drift,
-                      builder: (_, __) => cards(_drift.value * span, box.maxWidth),
-                    ),
+                    builder: (_, box) => cards(box.maxWidth),
                   ),
                 ),
               ),

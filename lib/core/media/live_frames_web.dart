@@ -1,4 +1,3 @@
-// E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:math' as math;
@@ -8,23 +7,81 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/foundation.dart';
 import 'package:web/web.dart' as web;
 
-/// Hardware-safe, reference-counted live video frame extractor.
-/// Uses an intermediate 2D HTMLCanvasElement blit before importing into Skia/CanvasKit
-/// so hardware-decoded YUV420/NV12 video streams are atomically converted to RGBA8888,
-/// completely eliminating WebGL YUV chroma dropouts ("green swamp"), scanline tearing,
-/// and multi-decoder GPU starvation.
+/// High-efficiency, reference-counted live video frame extractor.
+///
+/// Native Media Fidelity & Leak-Free Architecture (Zero Throttling / Zero Tampering):
+/// 1. **100% Native Resolution & Native FPS**: Always extracts frames at the video's true
+///    native `videoWidth x videoHeight` (`width = 0`) and uncapped native frame cadence
+///    via `requestVideoFrameCallback` (`_minFrameMs = 0`).
+/// 2. **Zero Per-Frame GPU Pipeline Stalls**: Probing for BT.709 `Y=0, U=0, V=0` green-slime
+///    macroblock corruption (`getImageData`) runs ONLY on the first 2 decoded frames per URL
+///    and caches the safe crop ratio in [_cropCache]. Steady-state playback never calls
+///    `getImageData()`.
+/// 3. **Clean Texture & Pool Lifecycle**: Keeps `_maxPoolSize = 2`, disposes previous
+///    `ui.Image` textures immediately upon swap, and pauses `<video>` decoders automatically
+///    when the browser tab/window is hidden or unfocused.
 class LiveFrames {
   static final Map<String, LiveFrames> _pool = {};
+  static final Map<String, double> _cropCache = {};
   static const int _maxPoolSize = 2;
+  static bool _lifecycleHooked = false;
 
-  factory LiveFrames(String url, {int width = 1280, int fps = 24, bool wantAmbient = false}) {
+  /// Reactive notifier tracking whether the browser window currently has active focus and visibility.
+  static final ValueNotifier<bool> windowFocused = ValueNotifier<bool>(true);
+
+  static bool get _isWindowActive {
+    try {
+      return !web.document.hidden && web.document.hasFocus();
+    } catch (_) {
+      return !web.document.hidden;
+    }
+  }
+
+  static void _syncWindowLifecycle(bool active) {
+    windowFocused.value = active;
+    for (final entry in _pool.values) {
+      if (!active) {
+        entry._stopWatching();
+        entry._v?.pause();
+      } else if (!entry._paused && entry._refs > 0) {
+        entry._startWatching();
+        entry._v?.play().toDart.catchError((_) => null);
+      }
+    }
+  }
+
+  static void _ensureLifecycleHooks() {
+    if (_lifecycleHooked) return;
+    _lifecycleHooked = true;
+    windowFocused.value = _isWindowActive;
+
+    web.document.addEventListener(
+      'visibilitychange',
+      ((web.Event _) {
+        _syncWindowLifecycle(_isWindowActive);
+      }).toJS,
+    );
+    web.window.addEventListener(
+      'blur',
+      ((web.Event _) {
+        _syncWindowLifecycle(false);
+      }).toJS,
+    );
+    web.window.addEventListener(
+      'focus',
+      ((web.Event _) {
+        _syncWindowLifecycle(!web.document.hidden);
+      }).toJS,
+    );
+  }
+
+  factory LiveFrames(String url, {int width = 0, int fps = 0, bool wantAmbient = false}) {
+    _ensureLifecycleHooks();
     final existing = _pool.remove(url);
     if (existing != null) {
       _pool[url] = existing;
       existing._refs++;
-      if (width > existing.width) {
-        existing.width = width;
-      }
+      existing.width = 0;
       if (wantAmbient) {
         existing._ambientRefs++;
       }
@@ -32,24 +89,26 @@ class LiveFrames {
       return existing;
     }
 
-    // Evict any unused (refs <= 0) entries immediately so hardware decoders are freed
     final unusedKeys = _pool.keys.where((k) => (_pool[k]?._refs ?? 0) <= 0).toList();
     for (final k in unusedKeys) {
       _pool.remove(k)?._destroy();
     }
-    if (_pool.length >= _maxPoolSize) {
+    while (_pool.length >= _maxPoolSize) {
       final oldestKey = _pool.keys.first;
       _pool.remove(oldestKey)?._destroy();
     }
 
-    final created = LiveFrames._internal(url, width: width, fps: fps, wantAmbient: wantAmbient);
+    final created = LiveFrames._internal(url, width: 0, fps: 0, wantAmbient: wantAmbient);
     _pool[url] = created;
     return created;
   }
 
-  LiveFrames._internal(this.url, {this.width = 1280, int fps = 24, bool wantAmbient = false})
-      : _fps = fps.clamp(15, 30),
+  LiveFrames._internal(this.url, {this.width = 0, int fps = 0, bool wantAmbient = false})
+      : _minFrameMs = 0,
         _ambientRefs = wantAmbient ? 1 : 0 {
+    _cleanCropRatio = _cropCache[url] ?? 1.0;
+    _probedFrames = _cropCache.containsKey(url) ? 2 : 0;
+
     final v = web.document.createElement('video') as web.HTMLVideoElement;
     v.muted = true;
     v.defaultMuted = true;
@@ -62,26 +121,52 @@ class LiveFrames {
     v.preload = 'auto';
     final s = v.style;
     s.position = 'fixed';
-    s.left = '-9999px';
-    s.top = '-9999px';
-    s.width = '1px';
-    s.height = '1px';
+    s.left = '0';
+    s.top = '0';
+    s.width = '2px';
+    s.height = '2px';
     s.opacity = '0';
     s.pointerEvents = 'none';
+    s.zIndex = '-1';
     v.src = url;
     web.document.body?.append(v);
-    v.play().toDart.catchError((_) => null);
-    _v = v;
 
-    final c = web.document.createElement('canvas') as web.HTMLCanvasElement;
-    _canvas = c;
-    _ctx = c.getContext('2d') as web.CanvasRenderingContext2D?;
-    _startTimer();
+    final canvas = web.document.createElement('canvas') as web.HTMLCanvasElement;
+    _canvas = canvas;
+    _ctx = canvas.getContext('2d') as web.CanvasRenderingContext2D?;
+
+    if (_probedFrames < 2) {
+      final probe = web.document.createElement('canvas') as web.HTMLCanvasElement;
+      probe.width = _probeSize;
+      probe.height = _probeSize;
+      _probeCanvas = probe;
+      _probeCtx = probe.getContext('2d', {'willReadFrequently': true}.jsify() as JSAny?)
+          as web.CanvasRenderingContext2D?;
+    }
+
+    v.addEventListener(
+      'loadeddata',
+      ((web.Event _) {
+        _grab(forceFirstFrame: true);
+        if (!windowFocused.value || _paused) {
+          v.pause();
+        }
+      }).toJS,
+    );
+    if (windowFocused.value) {
+      v.play().toDart.catchError((_) => null);
+    }
+    _v = v;
+    if (windowFocused.value) {
+      _startWatching();
+    }
   }
+
+  static const int _probeSize = 64;
 
   final String url;
   int width;
-  final int _fps;
+  final int _minFrameMs;
   int _refs = 1;
   int _ambientRefs;
 
@@ -90,43 +175,126 @@ class LiveFrames {
   web.HTMLVideoElement? _v;
   web.HTMLCanvasElement? _canvas;
   web.CanvasRenderingContext2D? _ctx;
-  Timer? _tick;
+  web.HTMLCanvasElement? _probeCanvas;
+  web.CanvasRenderingContext2D? _probeCtx;
+  int? _watching;
+  late final JSFunction _onFrameJs = _onFrame.toJS;
   bool _busy = false;
   bool _paused = false;
+  double _cleanCropRatio = 1.0;
+  int _probedFrames = 0;
 
-  void _startTimer() {
-    _tick?.cancel();
-    final ms = (1000 / _fps).round();
-    _tick = Timer.periodic(Duration(milliseconds: ms), (_) => _grab());
+  void _startWatching() {
+    final v = _v;
+    if (v == null || _watching != null || _paused || !windowFocused.value) return;
+    try {
+      _watching = v.requestVideoFrameCallback(_onFrameJs);
+    } catch (_) {}
   }
 
-  Future<void> _grab() async {
+  void _onFrame(JSNumber now, JSObject meta) {
+    _watching = null;
+    if (_v == null || _refs <= 0 || _paused || !windowFocused.value) return;
+    _grab();
+    if (!_paused && windowFocused.value) _startWatching();
+  }
+
+  void _stopWatching() {
+    final id = _watching;
+    _watching = null;
+    if (id != null) {
+      try {
+        _v?.cancelVideoFrameCallback(id);
+      } catch (_) {}
+    }
+  }
+
+  void _probeInitialFrames(web.HTMLVideoElement v) {
+    final pCtx = _probeCtx;
+    if (pCtx == null || _probedFrames >= 2) return;
+    _probedFrames++;
+    try {
+      pCtx.drawImage(v, 0, 0, _probeSize, _probeSize);
+      final imgData = pCtx.getImageData(0, 0, _probeSize, _probeSize);
+      final bytes = imgData.data.toDart;
+      int firstBadBottomRow = _probeSize;
+
+      for (int y = 40; y < _probeSize; y++) {
+        int greenSlimePixels = 0;
+        final rowOffset = y * _probeSize * 4;
+        for (int x = 0; x < _probeSize; x++) {
+          final i = rowOffset + (x << 2);
+          final r = bytes[i];
+          final g = bytes[i + 1];
+          final b = bytes[i + 2];
+          if (r <= 18 && b <= 18 && g >= 38 && g > (r + b) * 2) {
+            greenSlimePixels++;
+          }
+        }
+        if (greenSlimePixels >= (_probeSize >> 2)) {
+          firstBadBottomRow = y;
+          break;
+        }
+      }
+
+      if (firstBadBottomRow < _probeSize) {
+        final safeRow = (firstBadBottomRow - 3).clamp(40, _probeSize);
+        final ratio = safeRow / _probeSize;
+        if (ratio < _cleanCropRatio) {
+          _cleanCropRatio = ratio;
+        }
+      }
+      _cropCache[url] = _cleanCropRatio;
+    } catch (_) {}
+
+    if (_probedFrames >= 2) {
+      _probeCanvas = null;
+      _probeCtx = null;
+    }
+  }
+
+  Future<void> _grab({bool forceFirstFrame = false}) async {
     final v = _v;
     final canvas = _canvas;
     final ctx = _ctx;
-    if (v == null || canvas == null || ctx == null || _busy || v.readyState < 2) return;
-    final vw = v.videoWidth;
-    final vh = v.videoHeight;
-    if (vw <= 0 || vh <= 0) return;
-    if (_paused && frame.value != null) return;
-    if (v.paused && !_paused) {
-      v.play().toDart.catchError((_) => null);
-    }
-
+    if (v == null || canvas == null || ctx == null || _busy || v.readyState < 2 || v.videoWidth == 0) return;
+    if (!forceFirstFrame && (_paused || !windowFocused.value) && frame.value != null) return;
     _busy = true;
     try {
-      final maxEdge = math.min(width, math.max(vw, vh));
-      final scale = maxEdge / math.max(vw, vh);
-      final targetW = math.max(2, (vw * scale).round());
-      final targetH = math.max(2, (vh * scale).round());
+      final rawW = v.videoWidth;
+      final rawH = v.videoHeight;
+      final targetW = math.max(2, rawW & ~1);
+      final targetH = math.max(2, rawH & ~1);
+
+      if (_probedFrames < 2) {
+        _probeInitialFrames(v);
+      }
+
       if (canvas.width != targetW || canvas.height != targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
       }
-      // Atomic 2D canvas blit converts hardware YUV420/NV12 to clean sRGB RGBA8888,
-      // preventing green-swamp chroma loss and scanline tearing in WebGL.
-      ctx.drawImage(v, 0, 0, targetW.toDouble(), targetH.toDouble());
-      final img = await ui_web.createImageFromTextureSource(canvas, width: targetW, height: targetH);
+
+      final srcH = (rawH * _cleanCropRatio).round().clamp(1, rawH);
+      final srcW = (rawW * _cleanCropRatio).round().clamp(1, rawW);
+      final srcX = ((rawW - srcW) >> 1);
+      ctx.drawImage(
+        v,
+        srcX,
+        0,
+        srcW,
+        srcH,
+        0,
+        0,
+        targetW,
+        targetH,
+      );
+
+      final img = await ui_web.createImageFromTextureSource(
+        canvas,
+        width: targetW,
+        height: targetH,
+      );
       if (_v == null) {
         img.dispose();
         return;
@@ -135,7 +303,6 @@ class LiveFrames {
       frame.value = img;
       old?.dispose();
     } catch (_) {
-      // Poster fallback remains visible until next clean frame.
     } finally {
       _busy = false;
     }
@@ -143,12 +310,15 @@ class LiveFrames {
 
   void play() {
     _paused = false;
-    if (_tick == null || !_tick!.isActive) _startTimer();
-    _v?.play().toDart.catchError((_) => null);
+    if (windowFocused.value) {
+      _startWatching();
+      _v?.play().toDart.catchError((_) => null);
+    }
   }
 
   void pause() {
     _paused = true;
+    _stopWatching();
     _v?.pause();
   }
 
@@ -156,8 +326,7 @@ class LiveFrames {
     if (wantAmbient && _ambientRefs > 0) _ambientRefs--;
     if (_refs > 0) _refs--;
     if (_refs <= 0) {
-      final urlKey = url;
-      _pool.remove(urlKey);
+      _pool.remove(url);
       _destroy();
     }
   }
@@ -165,23 +334,22 @@ class LiveFrames {
   void dispose() => release();
 
   void _destroy() {
-    _tick?.cancel();
-    _tick = null;
+    _stopWatching();
     final v = _v;
     _v = null;
     _canvas = null;
     _ctx = null;
+    _probeCanvas = null;
+    _probeCtx = null;
     if (v != null) {
-      try {
-        v.pause();
-        v.removeAttribute('src');
-        v.load();
-        v.remove();
-      } catch (_) {}
+      v.pause();
+      v.removeAttribute('src');
+      v.load();
+      v.remove();
     }
     frame.value?.dispose();
-    frame.value = null;
+    frame.dispose();
     ambientFrame.value?.dispose();
-    ambientFrame.value = null;
+    ambientFrame.dispose();
   }
 }

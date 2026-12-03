@@ -13,6 +13,7 @@ class AppsPopupPane extends StatelessWidget {
   final VoidCallback onOpenMusicPlayer;
   final VoidCallback onOpenBrowser;
   final VoidCallback onOpenDocuments;
+  final VoidCallback onOpenSplitView;
 
   final String? themeArt;
 
@@ -27,12 +28,13 @@ class AppsPopupPane extends StatelessWidget {
     required this.onOpenMusicPlayer,
     required this.onOpenBrowser,
     required this.onOpenDocuments,
+    required this.onOpenSplitView,
     this.themeArt,
   });
 
   @override
   Widget build(BuildContext context) {
-    // R13 & D4: Seven apps on the platter (Smart Gen, Discover Market, Theme Gallery, Premium Theme Marketplace, Files, Music Player, Browser).
+    // R13 & D4: App platter (Smart Gen, Discover Market, Theme Gallery, Premium Theme Market, Files, Music, Browser, Split View).
     final apps = [
       _App('Smart Gen', 'smart_gen', onOpenSmartGen),
       _App('Discover Market', 'discover', onOpenDiscoverMarket),
@@ -41,6 +43,7 @@ class AppsPopupPane extends StatelessWidget {
       _App('Files', 'files', onOpenFiles),
       _App('Music Player', 'music', onOpenMusicPlayer),
       _App('Browser', 'browser', onOpenBrowser),
+      _App('Split View', 'browser', onOpenSplitView),
     ];
 
     final width = MediaQuery.of(context).size.width;
@@ -214,3 +217,4 @@ class _AppIconState extends State<_AppIcon> {
     );
   }
 }
+

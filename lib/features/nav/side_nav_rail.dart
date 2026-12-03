@@ -47,6 +47,10 @@ List<SideRailEntry> sideRailEntries(ActiveWorkSurface s) => switch (s) {
           SideRailEntry('outputs', Icons.output_rounded, 'Model Outputs'),
           SideRailEntry('system', Icons.settings_suggest_outlined, 'System'),
         ],
+      ActiveWorkSurface.splitview => const [
+          SideRailEntry('splits', Icons.view_week_rounded, 'Splits'),
+          SideRailEntry('sync', Icons.sync_alt_rounded, 'Sync'),
+        ],
     };
 
 /// Vertical tab-bar ornament on the left edge, as in every visionOS app.
