@@ -78,6 +78,9 @@ export function buildListing(listing, config = {}) {
     if (item.price) entry.price = String(item.price);
     out.push(entry);
   }
+  // A market with nothing in it is a broken market: the app would open on a black screen.
+  // If the filters took everything out while the bucket still holds files, the bucket wins.
+  if (out.length === 0 && listing.length > 0) return listing;
   return out;
 }
 

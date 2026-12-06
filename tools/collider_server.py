@@ -1022,6 +1022,12 @@ def themes():
     listing = _get_json(THEMES_URL or ccfg.THEMES)
     if not isinstance(listing, list):
         raise ValueError("the store sent something that is not a list of files")
+    if not listing:
+        # The catalogue answered with nothing while its bucket still holds files. Its raw
+        # listing is the whole bucket, so the app has wallpapers instead of a black screen.
+        raw = _get_json((THEMES_URL or ccfg.THEMES).rstrip("/") + "/raw")
+        if isinstance(raw, list) and raw:
+            listing = raw
     out = []
     for o in listing:
         item = dict(o)
