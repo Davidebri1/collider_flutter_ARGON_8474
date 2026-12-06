@@ -62,6 +62,9 @@ flutter:
     - assets/icons/apps/
     - assets/boards/
     - assets/html/
+    - assets/themes/free/
+    - assets/themes/premium/
+    - assets/themes/premium/tracks/
   fonts:
     - family: Geist
       fonts:

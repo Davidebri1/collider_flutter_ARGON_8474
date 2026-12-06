@@ -776,7 +776,8 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
     if (p.queue.isNotEmpty) return;
     WallpaperTheme target = _currentTheme;
     if (target.tracks.isEmpty) {
-      final withTracks = PremiumThemeMarket.instance.themes.where((t) => t.tracks.isNotEmpty).firstOrNull;
+      // Every wallpaper carries its own five songs; the market's own files may carry none.
+      final withTracks = WallpaperCatalog.themes.where((t) => t.tracks.isNotEmpty).firstOrNull;
       if (withTracks != null) target = withTracks;
     }
     final songs = MusicPlayer.forTheme(target);

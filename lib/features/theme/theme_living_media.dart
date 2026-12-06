@@ -2,6 +2,7 @@ import 'dart:ui' as ui show Image;
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 import '../../models/theme_def.dart';
+import '../../core/media/asset_urls.dart';
 import '../../core/media/live_frames.dart';
 import '../../core/media/native_video_surface.dart';
 import '../../core/media/theme_blur_layer.dart';
@@ -228,7 +229,10 @@ class ThemeLivingBackdrop extends StatefulWidget {
   State<ThemeLivingBackdrop> createState() => _ThemeLivingBackdropState();
 }
 
-String themeMediaUrl(String path) => path.startsWith('http') ? path : 'assets/$path';
+/// The address a bundled or remote clip is played from. A bundled clip is played from the
+/// file that is in the build: on the web that is the build's own assets folder in front of
+/// the key, everywhere else the key itself.
+String themeMediaUrl(String path) => bundledMediaUrl(path, web: kIsWeb);
 
 class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
   static final Map<String, VideoPlayerController> _videoPool = {};
@@ -456,7 +460,11 @@ class _ThemeClipState extends State<ThemeClip> {
           _ready = false;
         });
       }
-      c.dispose();
+      // The clip could not be opened. The picture stands in for it; the player is let go
+      // of quietly, because a failed clip is not a reason to fail the screen.
+      try {
+        c.dispose().catchError((Object _) {});
+      } catch (_) {}
     });
   }
 
@@ -468,18 +476,48 @@ class _ThemeClipState extends State<ThemeClip> {
 
   @override
   Widget build(BuildContext context) {
-    final empty = widget.placeholder ?? const ColoredBox(color: Color(0xFF0B0D13));
     final path = widget.theme.videoPath;
-    if (path == null || path.isEmpty) return empty;
+    if (path == null || path.isEmpty) return _standingIn();
     if (kIsWeb) {
       return NativeVideoSurface(url: themeMediaUrl(path), playing: false, blurred: false, fit: widget.fit);
     }
     final c = _c;
-    if (!_ready || c == null || !c.value.isInitialized || c.value.hasError) return empty;
+    if (!_ready || c == null || !c.value.isInitialized || c.value.hasError) return _standingIn();
     return FittedBox(
       fit: widget.fit,
       clipBehavior: Clip.hardEdge,
       child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c)),
+    );
+  }
+
+  /// What a clip looks like before it is playing, and where it cannot be played at all: its own
+  /// picture when it has one, its own name on the field when it does not. Never a black tile.
+  Widget _standingIn() {
+    final p = widget.placeholder;
+    if (p != null) return p;
+    if (widget.theme.assetPath.isNotEmpty) {
+      return ThemePicture(theme: widget.theme, fit: widget.fit, filterQuality: FilterQuality.medium);
+    }
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1B2130), Color(0xFF0B0D13)],
+        ),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Text(
+            widget.theme.name,
+            textAlign: TextAlign.center,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 11, height: 1.25),
+          ),
+        ),
+      ),
     );
   }
 }

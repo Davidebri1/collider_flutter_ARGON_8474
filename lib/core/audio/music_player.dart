@@ -1,6 +1,7 @@
 // Music player state. Made by Claude.
 import 'package:flutter/foundation.dart';
 import '../../models/theme_def.dart';
+import '../media/asset_urls.dart';
 import 'audio_engine_stub.dart' if (dart.library.js_interop) 'audio_engine_web.dart';
 
 class MusicTrack {
@@ -84,7 +85,9 @@ class MusicPlayer extends ChangeNotifier {
     if (!same) position = 0;
     // Flutter web serves bundled assets under /assets/<asset path>; songs from the bucket play from their address.
     final f = queue[index!].file;
-    _engine.play(f.startsWith('http') ? f : 'assets/$f');
+    // A bundled song is played from the file in the build; a song from the bucket plays from
+    // its own address.
+    _engine.play(bundledMediaUrl(f, web: kIsWeb));
     playing = true;
     notifyListeners();
   }

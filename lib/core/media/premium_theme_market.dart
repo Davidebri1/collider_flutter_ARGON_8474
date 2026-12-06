@@ -96,9 +96,19 @@ class PremiumThemeMarket extends ChangeNotifier {
         videoPath: i.kind == 'video' ? i.url : null,
         // For sale only when the file itself says what it costs. Nothing is invented.
         isPremium: i.price.isNotEmpty,
+        creator: i.tags.isNotEmpty ? i.tags.first : '',
+        tier: _tierOf(i.id),
+        // Every wallpaper belongs somewhere: the tag it carries, or the market itself.
+        collection: i.tags.isNotEmpty ? i.tags.first : 'Market',
         productId: i.price.isEmpty ? null : i.productId,
         priceLabel: i.price.isEmpty ? null : i.price,
         tags: i.tags,
         tracks: const [],
       );
+
+  /// The folder a file sits in: that is where it was filed, which is not a price.
+  static String _tierOf(String id) {
+    final parts = id.split('/');
+    return parts.length > 1 ? parts.first : 'Market';
+  }
 }
