@@ -1304,7 +1304,7 @@ class SmartGenStore extends ChangeNotifier {
         t.contains('2+2');
   }
 
-  /// Syncs autonomous cards extracted from real Quorum conversation history (/api/smartgen).
+  /// Syncs autonomous cards extracted from real Convene conversation history (/api/smartgen).
   Future<void> syncAutonomousCards() async {
     try {
       final remote = await ColliderApi.instance.smartgenCards();

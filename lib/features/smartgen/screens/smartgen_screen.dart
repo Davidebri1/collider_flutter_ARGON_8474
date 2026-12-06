@@ -122,8 +122,13 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
     _bridge = AppFlowySmartGenBridge(store: _store);
     _store.addListener(_onStoreChanged);
     widget.newCardTriggerNotifier?.addListener(_onExternalNewCard);
-    _deadlineTimer = Timer.periodic(const Duration(seconds: 1), (_) => _checkAutonomousDeadlines());
-    WidgetsBinding.instance.addPostFrameCallback((_) => _checkAutonomousDeadlines());
+    // The clock only runs while Smart Gen owns the screen. The screen stays
+    // mounted while other surfaces are open, so a timer started here would
+    // keep the surface's work running behind the user's back.
+    if (SurfaceLifecycle.active.value == 'smartgen') {
+      _deadlineTimer = Timer.periodic(const Duration(seconds: 1), (_) => _checkAutonomousDeadlines());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _checkAutonomousDeadlines());
+    }
   }
 
   @override
