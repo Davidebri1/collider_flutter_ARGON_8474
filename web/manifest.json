@@ -1,11 +1,11 @@
 {
-    "name": "Quorum",
-    "short_name": "Quorum",
+    "name": "Convene",
+    "short_name": "Convene",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Quorum - Multi-Model AI Spatial Client",
+    "description": "Convene - Multi-Model AI Spatial Client",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
