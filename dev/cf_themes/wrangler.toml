@@ -1,0 +1,11 @@
+# The premium theme market's catalogue for the app: one entry per file in the bucket.
+name = "collider-themes"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+account_id = "2699adb1984283a8486bc169c8376a21"
+workers_dev = true
+preview_urls = false
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "collider-themes"
