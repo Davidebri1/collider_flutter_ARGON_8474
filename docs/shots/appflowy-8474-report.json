@@ -1,0 +1,238 @@
+{
+ "url": "http://127.0.0.1:8771/",
+ "tag": "appflowy5-8474",
+ "stages": [
+  {
+   "name": "open apps",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "open smartgen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "open notebook",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "page rect",
+   "ok": true,
+   "detail": "(453, 426, 1173, 797)"
+  },
+  {
+   "name": "semantics nodes over the page",
+   "ok": true,
+   "detail": "[{\"role\": \"\", \"label\": \"Close Smart GenNew Smart Gen ItemMulti-Select Card\", \"x\": 0, \"y\": 0, \"w\": 1600, \"h\": 1000, \"pe\": \"none\"}, {\"role\": \"\", \"label\": \"Close Smart GenNew Smart Gen ItemMulti-Select Card\", \"x\": 0, \"y\": 0, \"w\": 1600, \"h\": 1000, \"pe\": \"none\"}, {\"role\": \"\", \"label\": \"Close Smart GenNew Smart Gen ItemMulti-Select Card\", \"x\": 0, \"y\": 0, \"w\": 1600, \"h\": 1000, \"pe\": \"none\"}, {\"role\": \"\", \"label\": \"Close Smart GenNew Smart Gen ItemMulti-Select Card\", \"x\": 0, \"y\": 0, \"w\": 1600, \"h\": 1000, \"pe\": \"none\"}, {\"role\": \"\", \"label\": \"Close Smart GenNew Smart Gen ItemMulti-Select Card\", \"x\": 0, \"y\": 0, \"w\": 1600, \"h\": 1000, \"pe\": \"none\"}, {\"role\": \"\", \"label\": \"Close Smart GenNew Smart Gen It"
+  },
+  {
+   "name": "editor focused after overlay disable",
+   "ok": false,
+   "detail": "[]"
+  },
+  {
+   "name": "focused input inside the page",
+   "ok": false,
+   "detail": "[]"
+  },
+  {
+   "name": "pixels changed inside the page",
+   "ok": false,
+   "detail": "changed=12 box=[734, 426, 1091, 428]"
+  }
+ ],
+ "api_calls": [
+  {
+   "url": "api/themes",
+   "status": 200
+  },
+  {
+   "url": "api/models",
+   "status": 200
+  },
+  {
+   "url": "api/imagine",
+   "status": 200
+  },
+  {
+   "url": "api/files",
+   "status": 200
+  },
+  {
+   "url": "api/smartgen",
+   "status": 200
+  },
+  {
+   "url": "api/history",
+   "status": 200
+  }
+ ],
+ "typed": "AppFlowy editor runtime check 8474",
+ "page_rect": [
+  453,
+  426,
+  1173,
+  797
+ ],
+ "overlapping_semantics": [
+  {
+   "role": "",
+   "label": "Close Smart GenNew Smart Gen ItemMulti-Select Card",
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1000,
+   "pe": "none"
+  },
+  {
+   "role": "",
+   "label": "Close Smart GenNew Smart Gen ItemMulti-Select Card",
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1000,
+   "pe": "none"
+  },
+  {
+   "role": "",
+   "label": "Close Smart GenNew Smart Gen ItemMulti-Select Card",
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1000,
+   "pe": "none"
+  },
+  {
+   "role": "",
+   "label": "Close Smart GenNew Smart Gen ItemMulti-Select Card",
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1000,
+   "pe": "none"
+  },
+  {
+   "role": "",
+   "label": "Close Smart GenNew Smart Gen ItemMulti-Select Card",
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1000,
+   "pe": "none"
+  },
+  {
+   "role": "",
+   "label": "Close Smart GenNew Smart Gen ItemMulti-Select Card",
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1000,
+   "pe": "none"
+  },
+  {
+   "role": "button",
+   "label": "",
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1000,
+   "pe": "all"
+  },
+  {
+   "role": "",
+   "label": "Close Smart GenNew Smart Gen ItemMulti-Select Card",
+   "x": 0,
+   "y": 56,
+   "w": 1600,
+   "h": 876,
+   "pe": "none"
+  },
+  {
+   "role": "group",
+   "label": "Smart Gen / Urgent Deadline < 1 Hr: \"Marketing Kic",
+   "x": 0,
+   "y": 56,
+   "w": 1600,
+   "h": 876,
+   "pe": "none"
+  },
+  {
+   "role": "",
+   "label": "Integrate AppFlowyBoard, AppFlowyEditor, 10 counte",
+   "x": 473,
+   "y": 401,
+   "w": 680,
+   "h": 328,
+   "pe": "all"
+  },
+  {
+   "role": "",
+   "label": "Integrate AppFlowyBoard, AppFlowyEditor, 10 counte",
+   "x": 473,
+   "y": 401,
+   "w": 680,
+   "h": 328,
+   "pe": "none"
+  },
+  {
+   "role": "group",
+   "label": "Integrate AppFlowyBoard, AppFlowyEditor, 10 counte",
+   "x": 473,
+   "y": 401,
+   "w": 680,
+   "h": 328,
+   "pe": "none"
+  },
+  {
+   "role": "",
+   "label": "Integrate AppFlowyBoard, AppFlowyEditor, 10 counte",
+   "x": 473,
+   "y": 401,
+   "w": 680,
+   "h": 52,
+   "pe": "auto"
+  },
+  {
+   "role": "button",
+   "label": "Previous Notebook Page",
+   "x": 752,
+   "y": 741,
+   "w": 36,
+   "h": 36,
+   "pe": "all"
+  },
+  {
+   "role": "button",
+   "label": "Turn Notebook Page",
+   "x": 838,
+   "y": 741,
+   "w": 36,
+   "h": 36,
+   "pe": "all"
+  }
+ ],
+ "scan_hits": [],
+ "hit_point": null,
+ "inputs_after": [
+  {
+   "tag": "INPUT",
+   "value": "",
+   "focused": false,
+   "x": 399,
+   "y": 114,
+   "w": 770,
+   "h": 23
+  }
+ ],
+ "focused": [],
+ "focus_inside_page": false,
+ "page_changed_pixels": 12,
+ "page_changed_box": [
+  734,
+  426,
+  1091,
+  428
+ ]
+}

@@ -1,0 +1,678 @@
+{
+  "url": "http://127.0.0.1:8771/",
+  "tag": "8474",
+  "stages": [
+    {
+      "stage": "idle",
+      "sem_len": 7460,
+      "sem": "New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashLightUltraSuperGLMGm4OptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashLightUltraSuperGLMGm4OptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashLightUltraSuperGLMGm4OptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashLightUltraSuperGLMGm4OptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralC",
+      "buttons": [
+        {
+          "label": "New Chat\nNew",
+          "current": null,
+          "x": 24,
+          "y": 421,
+          "w": 58,
+          "h": 46
+        },
+        {
+          "label": "History\nHistory",
+          "current": null,
+          "x": 24,
+          "y": 477,
+          "w": 58,
+          "h": 46
+        },
+        {
+          "label": "Search\nSearch",
+          "current": null,
+          "x": 24,
+          "y": 533,
+          "w": 58,
+          "h": 46
+        },
+        {
+          "label": "General",
+          "current": null,
+          "x": 594,
+          "y": 420,
+          "w": 63,
+          "h": 23
+        },
+        {
+          "label": "Coding",
+          "current": null,
+          "x": 661,
+          "y": 420,
+          "w": 60,
+          "h": 23
+        },
+        {
+          "label": "Image",
+          "current": null,
+          "x": 725,
+          "y": 420,
+          "w": 55,
+          "h": 23
+        },
+        {
+          "label": "Video",
+          "current": null,
+          "x": 784,
+          "y": 420,
+          "w": 53,
+          "h": 23
+        },
+        {
+          "label": "Music",
+          "current": null,
+          "x": 841,
+          "y": 420,
+          "w": 53,
+          "h": 23
+        },
+        {
+          "label": "Select model\nSelect Nemotron 3.5 Lightning",
+          "current": "false",
+          "x": 948,
+          "y": 460,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen Nemotron 3.5 Lightning",
+          "current": null,
+          "x": 976,
+          "y": 460,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect Nemotron 3 Ultra",
+          "current": "false",
+          "x": 948,
+          "y": 519,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen Nemotron 3 Ultra",
+          "current": null,
+          "x": 976,
+          "y": 519,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect Nemotron 3 Super",
+          "current": "false",
+          "x": 948,
+          "y": 578,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen Nemotron 3 Super",
+          "current": null,
+          "x": 976,
+          "y": 578,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect GLM 5.3",
+          "current": "false",
+          "x": 948,
+          "y": 638,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen GLM 5.3",
+          "current": null,
+          "x": 976,
+          "y": 638,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect Gemma 4 31B",
+          "current": "false",
+          "x": 948,
+          "y": 697,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen Gemma 4 31B",
+          "current": null,
+          "x": 976,
+          "y": 697,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect Muse Glimmer 30B",
+          "current": "false",
+          "x": 948,
+          "y": 756,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen Muse Glimmer 30B",
+          "current": null,
+          "x": 976,
+          "y": 756,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect Nemotron 3.5 Bolt",
+          "current": "false",
+          "x": 948,
+          "y": 815,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen Nemotron 3.5 Bolt",
+          "current": null,
+          "x": 976,
+          "y": 815,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect GPT OSS 20B",
+          "current": "false",
+          "x": 948,
+          "y": 875,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen GPT OSS 20B",
+          "current": null,
+          "x": 976,
+          "y": 875,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect DeepSeek V4.1 Flash",
+          "current": "false",
+          "x": 948,
+          "y": 934,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen DeepSeek V4.1 Flash",
+          "current": null,
+          "x": 976,
+          "y": 934,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "",
+          "current": null,
+          "x": 590,
+          "y": 789,
+          "w": 20,
+          "h": 20
+        },
+        {
+          "label": "Light",
+          "current": null,
+          "x": 616,
+          "y": 791,
+          "w": 47,
+          "h": 16
+        },
+        {
+          "label": "Ultra",
+          "current": null,
+          "x": 663,
+          "y": 791,
+          "w": 47,
+          "h": 16
+        },
+        {
+          "label": "Super",
+          "current": null,
+          "x": 710,
+          "y": 791,
+          "w": 52,
+          "h": 16
+        },
+        {
+          "label": "GLM",
+          "current": null,
+          "x": 762,
+          "y": 791,
+          "w": 45,
+          "h": 16
+        },
+        {
+          "label": "Gm4",
+          "current": null,
+          "x": 807,
+          "y": 791,
+          "w": 46,
+          "h": 16
+        },
+        {
+          "label": "Options",
+          "current": null,
+          "x": 590,
+          "y": 816,
+          "w": 34,
+          "h": 34
+        },
+        {
+          "label": "",
+          "current": null,
+          "x": 977,
+          "y": 820,
+          "w": 28,
+          "h": 26
+        },
+        {
+          "label": "Home / Compose",
+          "current": null,
+          "x": 724,
+          "y": 946,
+          "w": 44,
+          "h": 36
+        },
+        {
+          "label": "Settings & Account",
+          "current": null,
+          "x": 778,
+          "y": 946,
+          "w": 44,
+          "h": 36
+        },
+        {
+          "label": "Apps",
+          "current": null,
+          "x": 832,
+          "y": 946,
+          "w": 44,
+          "h": 36
+        }
+      ]
+    },
+    {
+      "stage": "after_send",
+      "sem_len": 3481,
+      "sem": "New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Lyria 3 ProOpen thread\nOpen Lyria 3 ProSelect model\nSelect Suno v4.5 StudioOpen thread\nOpen Suno v4.5 StudioSelect model\nSelect Udio 1.5 ProOpen thread\nOpen Udio 1.5 ProSelect model\nSelect ElevenLabs Spatial AudioOpen thread\nOpen ElevenLabs Spatial AudioLyriaSunoUdio11LabsOptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Lyria 3 ProOpen thread\nOpen Lyria 3 ProSelect model\nSelect Suno v4.5 StudioOpen thread\nOpen Suno v4.5 StudioSelect model\nSelect Udio 1.5 ProOpen thread\nOpen Udio 1.5 ProSelect model\nSelect ElevenLabs Spatial AudioOpen thread\nOpen ElevenLabs Spatial AudioLyriaSunoUdio11LabsOptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Lyria 3 ProOpen thread\nOpen Lyria 3 ProSelect model\nSelect Suno v4.5 StudioOpen thread\nOpen Suno v4.5 StudioSelect model\nSelect Udio 1.5 ProOpen thread\nOpen Udio 1.5 ProSelect model\nSelect ElevenLabs Spatial AudioOpen thread\nOpen ElevenLabs Spatial AudioLyriaSunoUdio11LabsOptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Lyria 3 ProOpen thread\nOpen Lyria 3 ProSelect model\nSelect Suno v4.5 StudioOpen thread\nOpen Suno v4.5 StudioSelect model\nSelect Udio 1.5 ProOpen thread\nOpen Udio 1.5 ProSelect model\nSelect ElevenLabs Spatial AudioOpen thread\nOpen ElevenLabs Spatial AudioLyriaSunoUdio11LabsOptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Lyria 3 ProOpen thread\nOpen Lyria 3 ProSelect model\nSelect Suno v4.5 StudioOpen thread\nOpen Suno v4.5 StudioSelect model\nSelect Udio 1.5 ProOpen thread\nOpen Udio 1.5 ProSelect model\nSelect ElevenLabs Spatial AudioOpen thread\nOpen ElevenLabs Spatial AudioLyriaSunoUdio11LabsOptionsHome / ComposeSettings & AccountApps | No models selected | New Chat\nNew | History\nHistory | Search\nSearch | GeneralCodingImageVideoMusicSelect model\nSelect Lyria 3 ProOpen thread\nOpen Lyria 3 ProSelect model\nSelect Suno v4.5 StudioOpen thread\nOpen Suno v4.5 StudioSelect model\nSelect Udio 1.5 ProOpen thread\nOpen Udio 1.5 ProSelect model\nSelect ElevenLabs Spatial AudioOpen thread\nOpen ElevenLabs Spatial Audio | GeneralCodingImageVideoMusic | General | Coding | Image | Video | Music | Select model\nSelect Lyria 3 ProOpen thread\nOpen Lyria 3 ProSelect model\nSelect Suno v4.5 StudioOpen thread\nOpen Suno v4.5 StudioSelect model\nSelect Udio 1.5 ProOpen thread\nOpen Udio 1.5 ProSelect model\nSelect ElevenLabs Spatial AudioOpen thread\nOpen ElevenLabs Spatial Audio | Lyria 3 Pro\nGoogle DeepMind spatial soundtrack & instrumental composer. | Select model\nSelect Lyria 3 Pro | Open thread\nOpen Lyria 3 Pro | Suno v4.5 Studio\nFull-track studio song, lyrics, and vocal production. | Select model\nSelect Suno v4",
+      "buttons": [
+        {
+          "label": "New Chat\nNew",
+          "current": null,
+          "x": 24,
+          "y": 421,
+          "w": 58,
+          "h": 46
+        },
+        {
+          "label": "History\nHistory",
+          "current": null,
+          "x": 24,
+          "y": 477,
+          "w": 58,
+          "h": 46
+        },
+        {
+          "label": "Search\nSearch",
+          "current": null,
+          "x": 24,
+          "y": 533,
+          "w": 58,
+          "h": 46
+        },
+        {
+          "label": "General",
+          "current": null,
+          "x": 594,
+          "y": 420,
+          "w": 63,
+          "h": 23
+        },
+        {
+          "label": "Coding",
+          "current": null,
+          "x": 661,
+          "y": 420,
+          "w": 60,
+          "h": 23
+        },
+        {
+          "label": "Image",
+          "current": null,
+          "x": 725,
+          "y": 420,
+          "w": 55,
+          "h": 23
+        },
+        {
+          "label": "Video",
+          "current": null,
+          "x": 784,
+          "y": 420,
+          "w": 53,
+          "h": 23
+        },
+        {
+          "label": "Music",
+          "current": null,
+          "x": 840,
+          "y": 420,
+          "w": 54,
+          "h": 23
+        },
+        {
+          "label": "Select model\nSelect Lyria 3 Pro",
+          "current": "false",
+          "x": 948,
+          "y": 460,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen Lyria 3 Pro",
+          "current": null,
+          "x": 976,
+          "y": 460,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect Suno v4.5 Studio",
+          "current": "false",
+          "x": 948,
+          "y": 519,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen Suno v4.5 Studio",
+          "current": null,
+          "x": 976,
+          "y": 519,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect Udio 1.5 Pro",
+          "current": "false",
+          "x": 948,
+          "y": 578,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen Udio 1.5 Pro",
+          "current": null,
+          "x": 976,
+          "y": 578,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "Select model\nSelect ElevenLabs Spatial Audio",
+          "current": "false",
+          "x": 948,
+          "y": 638,
+          "w": 24,
+          "h": 22
+        },
+        {
+          "label": "Open thread\nOpen ElevenLabs Spatial Audio",
+          "current": null,
+          "x": 976,
+          "y": 638,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "label": "",
+          "current": null,
+          "x": 590,
+          "y": 696,
+          "w": 20,
+          "h": 20
+        },
+        {
+          "label": "Lyria",
+          "current": null,
+          "x": 701,
+          "y": 723,
+          "w": 44,
+          "h": 15
+        },
+        {
+          "label": "Suno",
+          "current": null,
+          "x": 749,
+          "y": 723,
+          "w": 46,
+          "h": 15
+        },
+        {
+          "label": "Udio",
+          "current": null,
+          "x": 800,
+          "y": 723,
+          "w": 44,
+          "h": 15
+        },
+        {
+          "label": "11Labs",
+          "current": null,
+          "x": 847,
+          "y": 723,
+          "w": 52,
+          "h": 15
+        },
+        {
+          "label": "Options",
+          "current": null,
+          "x": 590,
+          "y": 744,
+          "w": 34,
+          "h": 34
+        },
+        {
+          "label": "",
+          "current": null,
+          "x": 977,
+          "y": 748,
+          "w": 28,
+          "h": 26
+        },
+        {
+          "label": "Home / Compose",
+          "current": null,
+          "x": 724,
+          "y": 946,
+          "w": 44,
+          "h": 36
+        },
+        {
+          "label": "Settings & Account",
+          "current": null,
+          "x": 778,
+          "y": 946,
+          "w": 44,
+          "h": 36
+        },
+        {
+          "label": "Apps",
+          "current": null,
+          "x": 832,
+          "y": 946,
+          "w": 44,
+          "h": 36
+        }
+      ]
+    }
+  ],
+  "attempts": [
+    [
+      "enter",
+      false
+    ],
+    [
+      "click Home / Compose@724,946",
+      false
+    ],
+    [
+      "click Settings & Account@778,946",
+      false
+    ],
+    [
+      "click Apps@832,946",
+      false
+    ],
+    [
+      "click Select model\nSelect De@948,934",
+      false
+    ],
+    [
+      "click Open thread\nOpen DeepS@976,934",
+      false
+    ],
+    [
+      "click Select model\nSelect GP@948,875",
+      false
+    ],
+    [
+      "click Open thread\nOpen GPT O@976,875",
+      false
+    ],
+    [
+      "click <empty>@977,820",
+      false
+    ],
+    [
+      "click Options@590,816",
+      false
+    ],
+    [
+      "click Select model\nSelect Ne@948,815",
+      false
+    ],
+    [
+      "click Open thread\nOpen Nemot@976,815",
+      false
+    ],
+    [
+      "click Light@616,791",
+      false
+    ],
+    [
+      "click Ultra@663,791",
+      false
+    ],
+    [
+      "click Super@710,791",
+      false
+    ],
+    [
+      "click GLM@762,791",
+      false
+    ],
+    [
+      "click Gm4@807,791",
+      false
+    ],
+    [
+      "click <empty>@590,789",
+      false
+    ],
+    [
+      "click Select model\nSelect Mu@948,756",
+      false
+    ],
+    [
+      "click Open thread\nOpen Muse @976,756",
+      false
+    ],
+    [
+      "click Select model\nSelect Ge@948,697",
+      false
+    ],
+    [
+      "click Open thread\nOpen Gemma@976,697",
+      false
+    ],
+    [
+      "click Select model\nSelect GL@948,638",
+      false
+    ],
+    [
+      "click Open thread\nOpen GLM 5@976,638",
+      false
+    ],
+    [
+      "click Select model\nSelect Ne@948,578",
+      false
+    ],
+    [
+      "click Open thread\nOpen Nemot@976,578",
+      false
+    ],
+    [
+      "click Search\nSearch@24,533",
+      false
+    ],
+    [
+      "click Select model\nSelect Ne@948,519",
+      false
+    ],
+    [
+      "click Open thread\nOpen Nemot@976,519",
+      false
+    ],
+    [
+      "click History\nHistory@24,477",
+      false
+    ],
+    [
+      "click Select model\nSelect Ne@948,460",
+      false
+    ],
+    [
+      "click Open thread\nOpen Nemot@976,460",
+      false
+    ],
+    [
+      "click New Chat\nNew@24,421",
+      false
+    ],
+    [
+      "click General@594,420",
+      false
+    ],
+    [
+      "click Coding@661,420",
+      false
+    ],
+    [
+      "click Image@725,420",
+      false
+    ],
+    [
+      "click Video@784,420",
+      false
+    ],
+    [
+      "click Music@841,420",
+      false
+    ]
+  ]
+}

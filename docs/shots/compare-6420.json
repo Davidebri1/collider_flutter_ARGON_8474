@@ -1,0 +1,262 @@
+{
+  "url": "http://127.0.0.1:8773/",
+  "tag": "6420",
+  "steps": [
+    {
+      "name": "loaded",
+      "ok": true,
+      "detail": "Collider"
+    },
+    {
+      "name": "semantics",
+      "ok": true,
+      "detail": "chars 460 buttons 8"
+    },
+    {
+      "name": "typed",
+      "ok": true,
+      "detail": "What should the home look like when models disagree?"
+    },
+    {
+      "name": "answered",
+      "ok": false,
+      "detail": "[[\"enter\", false], [\"click_empty@939,714\", false], [\"click_last:Settings\", false], [\"click_last:Apps\", false], [\"click_last:Chat\", false], [\"click_last:\", false], [\"click_last:Options\", false], [\"click_last:Conversations\\nChats\", false], [\"click_last:Search\\nSearch\", false], [\"click_last:New Chat\\nNew\", false]]"
+    },
+    {
+      "name": "consensus text",
+      "ok": false,
+      "detail": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nS"
+    },
+    {
+      "name": "ratio 3/6",
+      "ok": false,
+      "detail": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOption"
+    }
+  ],
+  "shots": [
+    {
+      "path": "C:\\Users\\D\\Documents\\collider_flutter_ARGON_8474\\docs\\shots\\home-6420-idle.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "unique_colours": 39081,
+      "dominant_rgb": [
+        35,
+        35,
+        39
+      ],
+      "dominant_pct": 75.2,
+      "ink_pct": 19.1,
+      "top_colours": [
+        [
+          [
+            35,
+            35,
+            39
+          ],
+          75.21
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          1.77
+        ],
+        [
+          [
+            44,
+            44,
+            44
+          ],
+          0.76
+        ],
+        [
+          [
+            53,
+            53,
+            59
+          ],
+          0.53
+        ],
+        [
+          [
+            8,
+            11,
+            16
+          ],
+          0.16
+        ]
+      ]
+    },
+    {
+      "path": "C:\\Users\\D\\Documents\\collider_flutter_ARGON_8474\\docs\\shots\\home-6420-after.png",
+      "size": [
+        1600,
+        1000
+      ],
+      "unique_colours": 39081,
+      "dominant_rgb": [
+        35,
+        35,
+        39
+      ],
+      "dominant_pct": 75.2,
+      "ink_pct": 19.1,
+      "top_colours": [
+        [
+          [
+            35,
+            35,
+            39
+          ],
+          75.21
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          1.77
+        ],
+        [
+          [
+            44,
+            44,
+            44
+          ],
+          0.76
+        ],
+        [
+          [
+            53,
+            53,
+            59
+          ],
+          0.53
+        ],
+        [
+          [
+            8,
+            11,
+            16
+          ],
+          0.16
+        ]
+      ]
+    }
+  ],
+  "sem_idle": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNew | Search\nSearch | Conversations\nChats | Options |  |  | ChatAppsSettings | Chat | Apps | Settings",
+  "buttons": [
+    {
+      "label": "New Chat\nNew",
+      "current": null,
+      "x": 614,
+      "y": 209,
+      "w": 52,
+      "h": 51
+    },
+    {
+      "label": "Search\nSearch",
+      "current": null,
+      "x": 614,
+      "y": 268,
+      "w": 52,
+      "h": 51
+    },
+    {
+      "label": "Conversations\nChats",
+      "current": null,
+      "x": 614,
+      "y": 327,
+      "w": 52,
+      "h": 51
+    },
+    {
+      "label": "Options",
+      "current": null,
+      "x": 630,
+      "y": 713,
+      "w": 28,
+      "h": 28
+    },
+    {
+      "label": "",
+      "current": null,
+      "x": 939,
+      "y": 714,
+      "w": 28,
+      "h": 26
+    },
+    {
+      "label": "Chat",
+      "current": null,
+      "x": 733,
+      "y": 847,
+      "w": 38,
+      "h": 38
+    },
+    {
+      "label": "Apps",
+      "current": null,
+      "x": 781,
+      "y": 847,
+      "w": 38,
+      "h": 38
+    },
+    {
+      "label": "Settings",
+      "current": null,
+      "x": 829,
+      "y": 847,
+      "w": 38,
+      "h": 38
+    }
+  ],
+  "send_strategies": [
+    [
+      "enter",
+      false
+    ],
+    [
+      "click_empty@939,714",
+      false
+    ],
+    [
+      "click_last:Settings",
+      false
+    ],
+    [
+      "click_last:Apps",
+      false
+    ],
+    [
+      "click_last:Chat",
+      false
+    ],
+    [
+      "click_last:",
+      false
+    ],
+    [
+      "click_last:Options",
+      false
+    ],
+    [
+      "click_last:Conversations\nChats",
+      false
+    ],
+    [
+      "click_last:Search\nSearch",
+      false
+    ],
+    [
+      "click_last:New Chat\nNew",
+      false
+    ]
+  ],
+  "sem_after": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNew | Search\nSearch | Conversations\nChats | Options |  |  | ChatAppsSettings | Chat | Apps | Settings"
+}

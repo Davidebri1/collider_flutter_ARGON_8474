@@ -1,0 +1,45 @@
+{
+  "url": "http://127.0.0.1:8773/",
+  "tag": "6420",
+  "steps": [
+    {
+      "name": "models selected",
+      "ok": false,
+      "detail": "selected=[]"
+    },
+    {
+      "name": "typed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "send orb found",
+      "ok": true,
+      "detail": "[{\"label\": \"\", \"current\": null, \"x\": 939, \"y\": 714, \"w\": 28, \"h\": 26}]"
+    },
+    {
+      "name": "consensus",
+      "ok": false,
+      "detail": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nC"
+    },
+    {
+      "name": "ratio 3/6",
+      "ok": false,
+      "detail": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nS"
+    },
+    {
+      "name": "group names",
+      "ok": false,
+      "detail": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsS"
+    }
+  ],
+  "orb_clicked": {
+    "label": "",
+    "current": null,
+    "x": 939,
+    "y": 714,
+    "w": 28,
+    "h": 26
+  },
+  "sem_after": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNew | Search\nSearch | Conversations\nChats | Options |  |  | ChatAppsSettings | Chat | Apps | Settings"
+}

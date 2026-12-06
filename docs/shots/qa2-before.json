@@ -1,0 +1,89 @@
+{
+  "url": "http://127.0.0.1:8772/",
+  "tag": "before",
+  "api_calls": [
+    {
+      "url": "api/themes",
+      "status": 404
+    },
+    {
+      "url": "api/models",
+      "status": 200
+    },
+    {
+      "url": "api/imagine",
+      "status": 200
+    },
+    {
+      "url": "api/files",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 404
+    },
+    {
+      "url": "api/ask",
+      "status": 200
+    },
+    {
+      "url": "api/stream/job-qa",
+      "status": 404
+    },
+    {
+      "url": "api/job/job-qa",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 404
+    }
+  ],
+  "steps": [
+    {
+      "name": "default active models",
+      "ok": false,
+      "detail": "[]"
+    },
+    {
+      "name": "six models active",
+      "ok": false,
+      "detail": "[]"
+    },
+    {
+      "name": "typed",
+      "ok": true,
+      "detail": "'What should the home look like when models disagree?'"
+    },
+    {
+      "name": "orb clicked",
+      "ok": true,
+      "detail": "{\"x\": 979, \"y\": 886, \"w\": 28, \"h\": 26}"
+    },
+    {
+      "name": "consensus badge",
+      "ok": true,
+      "detail": "idx 3904"
+    },
+    {
+      "name": "ratio 3/6",
+      "ok": false,
+      "detail": "New Chat\nNewWhat should the home look likeHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicPut the answers side by side and let the disagreement stay on "
+    },
+    {
+      "name": "ratio labels",
+      "ok": false,
+      "detail": "[]"
+    }
+  ],
+  "default_badges": [],
+  "sem_after": "New Chat\nNewWhat should the home look likeHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicPut the answers side by side and let the disagreement stay on the boardNemotron 3.5 LightningNemotron 3 UltraNemotron 3 SuperOne answer is enough for most asks; keep the rest quiet until they are askedGLM 5.3Gemma 4 31BThe board should change itself before anyone reads itMuse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashOptionsHome / ComposeSettings & AccountApps | New Chat\nNewWhat should the home look likeHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicPut the answers side by side and let the disagreement stay on the boardNemotron 3.5 LightningNemotron 3 UltraNemotron 3 SuperOne answer is enough for most asks; keep the rest quiet until they are askedGLM 5.3Gemma 4 31BThe board should change itself before anyone reads itMuse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashOptionsHome / ComposeSettings & AccountApps | New Chat\nNewWhat should the home look likeHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicPut the answers side by side and let the disagreement stay on the boardNemotron 3.5 LightningNemotron 3 UltraNemotron 3 SuperOne answer is enough for most asks; keep the rest quiet until they are askedGLM 5.3Gemma 4 31BThe board should change itself before anyone reads itMuse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashOptionsHome / ComposeSettings & AccountApps | New Chat\nNewWhat should the home look likeHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicPut the answers side by side and let the disagreement stay on the boardNemotron 3.5 LightningNemotron 3 UltraNemotron 3 SuperOne answer is enough for most asks; keep the rest quiet until they are askedGLM 5.3Gemma 4 31BThe board should change itself before anyone reads itMuse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashOptionsHome / ComposeSettings & AccountApps | New Chat\nNewWhat should the home look likeHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicPut the answers side by side and let the disagreement stay on the boardNemotron 3.5 LightningNemotron 3 UltraNemotron 3 SuperOne answer is enough for most asks; keep the rest quiet until they are askedGLM 5.3Gemma 4 31BThe board should change itself before anyone reads itMuse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashOptionsHome / ComposeSettings & AccountApps | New Chat\nNewWhat should the home look likeHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicPut the answers side by side and let the disagreement stay on the boardNemotron 3.5 LightningNemotron 3 UltraNemotron 3 SuperOne answer is enough for most asks; keep the rest quiet until they are askedGLM 5.3Gemma 4 31BThe board should change itself before anyone reads itMuse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashOptionsHome / ComposeSettings & AccountApps | New Chat\nNew | What should the home look like | History\nHistory | Search\nSearch | CONSENSUS\nPut the answers side by side and let the disagreement stay on the board | GeneralCodingImageVideoMusic | General | Coding | Image | Video | Music | Put the answers side by side and let the disagreement stay on the boardNemotron 3.5 LightningNemotron 3 UltraNemotron 3 SuperOne answer is enough for most asks; keep the rest quiet until they are askedGLM 5.3Gemma 4 31BThe board should change itself before anyone reads itMuse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 Flash | Put the answers side by side and let the disagreement stay on the board | Nemotron 3.5 Lightning | Nemotron 3 Ultra | Nemotron 3 Super | One answer is enough for most asks; keep the rest quiet until they are asked | GLM 5.3 | Gemma 4 31B | The board should change itself before anyone reads it | Muse Glimmer 30B | Nemotron 3.5 Bolt\nNVIDIA ultra-low-latency high-precision synthesis & real-time instruction engine. | Select model\nSelect Nemotron 3.5 Bolt | Open thread\nOpen Nemotron 3.5 Bolt | GPT OSS 20B\nOpenAI open-weights compact general reasoning & structured problem-solving engine. | Select model\nSelect GPT OSS 20B | Open thread\nOpen GPT OSS 20B | DeepSeek V4.1 Flash\nDeepSeek sparse-attention high-throughput reasoning & algorithmic synthesis engine. | Select model\nSelect DeepSeek V4.1 Flash | Open thread\nOpen DeepSeek V4.1 Flash | Options |  |  | Home / Compose | Settings & Account | Apps"
+}

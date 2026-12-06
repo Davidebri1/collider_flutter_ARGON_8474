@@ -1,0 +1,93 @@
+{
+  "url": "http://127.0.0.1:8771/",
+  "tag": "8474",
+  "api_calls": [
+    {
+      "url": "api/themes",
+      "status": 200
+    },
+    {
+      "url": "api/models",
+      "status": 200
+    },
+    {
+      "url": "api/imagine",
+      "status": 200
+    },
+    {
+      "url": "api/files",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/ask",
+      "status": 200
+    },
+    {
+      "url": "api/stream/job-qa",
+      "status": 404
+    },
+    {
+      "url": "api/job/job-qa",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 200
+    }
+  ],
+  "steps": [
+    {
+      "name": "select labels",
+      "ok": true,
+      "detail": "[\"Select model / Select Nemotron 3.5 Lightning\", \"Select model / Select Nemotron 3 Ultra\", \"Select model / Select Nemotron 3 Super\", \"Select model / Select GLM 5.3\"]"
+    },
+    {
+      "name": "pills clicked",
+      "ok": true,
+      "detail": "[\"Select Nemotron 3.5 Lightning\", \"Select Nemotron 3 Ultra\", \"Select Nemotron 3 Super\", \"Select GLM 5.3\", \"Select Gemma 4 31B\", \"Select Muse Glimmer 30B\"]"
+    },
+    {
+      "name": "pill state changed",
+      "ok": false,
+      "detail": "[[\"Select model / Select Nemotron 3.5 Lightning\", \"false\"], [\"Select model / Select Nemotron 3 Ultra\", \"false\"], [\"Select model / Select Nemotron 3 Super\", \"false\"], [\"Select model / Select GLM 5.3\", \"false\"], [\"Select model / Select Gemma 4 31B\", \"false\"], [\"Select model / Select Muse Glimmer 30B\","
+    },
+    {
+      "name": "textarea focused",
+      "ok": true,
+      "detail": "{\"active\": true, \"value\": \"\", \"x\": 646, \"y\": 825, \"w\": 331, \"h\": 22}"
+    },
+    {
+      "name": "typed via keyboard",
+      "ok": true,
+      "detail": "'What should the home look like when models disagree?'"
+    },
+    {
+      "name": "orb clicked",
+      "ok": true,
+      "detail": "{\"x\": 977, \"y\": 820, \"w\": 28, \"h\": 26}"
+    },
+    {
+      "name": "consensus label",
+      "ok": false,
+      "detail": "idx -1"
+    },
+    {
+      "name": "ratio 3/6",
+      "ok": false,
+      "detail": "What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before a"
+    }
+  ],
+  "sem_after": "What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look like | New Chat\nNew | History\nHistory | Search\nSearch | GeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuse | GeneralCodingImageVideoMusic | General | Coding | Image | Video | Music | 1/1The board should change itself before anyone reads itMuse | 1/1 |  | The board should change itself before anyone reads it | The board should change itself before anyone reads it | Muse |  | Muse | Muse | Options |  |  | Home / Compose | Settings & Account | Apps"
+}

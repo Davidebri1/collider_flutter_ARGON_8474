@@ -1,0 +1,83 @@
+{
+  "url": "http://127.0.0.1:8771/",
+  "tag": "8474",
+  "api_calls": [
+    {
+      "url": "api/themes",
+      "status": 200
+    },
+    {
+      "url": "api/models",
+      "status": 200
+    },
+    {
+      "url": "api/imagine",
+      "status": 200
+    },
+    {
+      "url": "api/files",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/ask",
+      "status": 200
+    },
+    {
+      "url": "api/stream/job-qa",
+      "status": 404
+    },
+    {
+      "url": "api/job/job-qa",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 200
+    }
+  ],
+  "steps": [
+    {
+      "name": "ribbon badges",
+      "ok": true,
+      "detail": "[\"Muse\"]"
+    },
+    {
+      "name": "typed",
+      "ok": true,
+      "detail": "'What should the home look like when models disagree?'"
+    },
+    {
+      "name": "orb clicked",
+      "ok": true,
+      "detail": "{\"x\": 977, \"y\": 820, \"w\": 28, \"h\": 26}"
+    },
+    {
+      "name": "consensus badge",
+      "ok": false,
+      "detail": "idx -1"
+    },
+    {
+      "name": "ratio 3/6",
+      "ok": false,
+      "detail": "What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMu"
+    },
+    {
+      "name": "ratio labels",
+      "ok": true,
+      "detail": "[\"What should the home look likeNew Chat\\nNewHistory\\nHistorySearch\\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps \", \" What should the home look likeNew Chat\\nNewHistory\\nHistorySearch\\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps \", \" What should the home look likeNew Chat\\nNewHistory\\nHistorySearch\\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps \", \" What should the home look likeNew Chat\\nNewHistory\\nHistorySearch\\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps \", \" What should the home look likeNew Chat\\nNe"
+    }
+  ],
+  "sem_after": "What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuseMuseOptionsHome / ComposeSettings & AccountApps | What should the home look like | New Chat\nNew | History\nHistory | Search\nSearch | GeneralCodingImageVideoMusic1/1The board should change itself before anyone reads itMuse | GeneralCodingImageVideoMusic | General | Coding | Image | Video | Music | 1/1The board should change itself before anyone reads itMuse | 1/1 |  | The board should change itself before anyone reads it | The board should change itself before anyone reads it | Muse |  | Muse | Muse | Options |  |  | Home / Compose | Settings & Account | Apps"
+}

@@ -25,7 +25,7 @@ Owner requirements that govern every change:
 
 ## Step 3 — wallpaper media contract
 - [x] Full-bleed wallpaper uses `BoxFit.contain` with a blurred extension of the same frame; the `cover` crop branch is gone (`theme_living_media.dart:_NativeStageFrame`).
-- [x] Poster is a generated first-frame still produced by ingest (tools/ingest_theme_stills.py: 117 stills extracted, 0 failed, bundled as assets/themes/stills/<id>.jpg), selected in ThemeCloud._parse when bundledThemeStills contains the id; otherwise the bucket poster URL. App-side preset cache (ThemeBlurCache) deleted; blur is a runtime toggle (MediaBlur, SharedPreferences key media_blur_v1) applied live via ImageFiltered, with a Settings "Wallpaper Blur" row. No pre-rendered blur presets remain.
+- [x] Poster is a generated first-frame still produced by ingest (tools/ingest_theme_stills.py: 117 stills extracted, 0 failed, bundled as assets/themes/stills/<id>.jpg), selected in ThemeCloud._parse when bundledThemeStills contains the id; otherwise the bucket poster URL. App-side preset cache (ThemeBlurCache) deleted; blur is a runtime toggle (MediaBlur, SharedPreferences key media_blur_v1) applied live via ImageFiltered, with a Settings "Wallpaper Blur" row. No pre-rendered blur presets remain. **Superseded 2026-11-26:** the bundled stills and `tools/ingest_theme_stills.py` are deleted, and a clip is its own poster (docs/QA_mavis-wallpaper-store.md).
 
 ## Step 4 — drop-in replacements
 - [x] AppFlowy board, Files browser, shadcn theme/toaster are live. 14 board textures/maps copied from `collider superapp 8474/.../assets/boards` into `assets/boards/` and registered in `pubspec.yaml`.

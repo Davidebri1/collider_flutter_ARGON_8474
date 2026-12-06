@@ -1,0 +1,186 @@
+{
+  "url": "http://127.0.0.1:8773/",
+  "tag": "6420",
+  "stages": [
+    {
+      "stage": "idle",
+      "sem_len": 460,
+      "sem": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNew | Search\nSearch | Conversations\nChats | Options |  |  | ChatAppsSettings | Chat | Apps | Settings",
+      "buttons": [
+        {
+          "label": "New Chat\nNew",
+          "current": null,
+          "x": 614,
+          "y": 209,
+          "w": 52,
+          "h": 51
+        },
+        {
+          "label": "Search\nSearch",
+          "current": null,
+          "x": 614,
+          "y": 268,
+          "w": 52,
+          "h": 51
+        },
+        {
+          "label": "Conversations\nChats",
+          "current": null,
+          "x": 614,
+          "y": 327,
+          "w": 52,
+          "h": 51
+        },
+        {
+          "label": "Options",
+          "current": null,
+          "x": 630,
+          "y": 713,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "label": "",
+          "current": null,
+          "x": 939,
+          "y": 714,
+          "w": 28,
+          "h": 26
+        },
+        {
+          "label": "Chat",
+          "current": null,
+          "x": 733,
+          "y": 847,
+          "w": 38,
+          "h": 38
+        },
+        {
+          "label": "Apps",
+          "current": null,
+          "x": 781,
+          "y": 847,
+          "w": 38,
+          "h": 38
+        },
+        {
+          "label": "Settings",
+          "current": null,
+          "x": 829,
+          "y": 847,
+          "w": 38,
+          "h": 38
+        }
+      ]
+    },
+    {
+      "stage": "after_send",
+      "sem_len": 460,
+      "sem": "New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsOptionsChatAppsSettings | New Chat\nNew | Search\nSearch | Conversations\nChats | Options |  |  | ChatAppsSettings | Chat | Apps | Settings",
+      "buttons": [
+        {
+          "label": "New Chat\nNew",
+          "current": null,
+          "x": 614,
+          "y": 209,
+          "w": 52,
+          "h": 51
+        },
+        {
+          "label": "Search\nSearch",
+          "current": null,
+          "x": 614,
+          "y": 268,
+          "w": 52,
+          "h": 51
+        },
+        {
+          "label": "Conversations\nChats",
+          "current": null,
+          "x": 614,
+          "y": 327,
+          "w": 52,
+          "h": 51
+        },
+        {
+          "label": "Options",
+          "current": null,
+          "x": 630,
+          "y": 713,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "label": "",
+          "current": null,
+          "x": 939,
+          "y": 714,
+          "w": 28,
+          "h": 26
+        },
+        {
+          "label": "Chat",
+          "current": null,
+          "x": 733,
+          "y": 847,
+          "w": 38,
+          "h": 38
+        },
+        {
+          "label": "Apps",
+          "current": null,
+          "x": 781,
+          "y": 847,
+          "w": 38,
+          "h": 38
+        },
+        {
+          "label": "Settings",
+          "current": null,
+          "x": 829,
+          "y": 847,
+          "w": 38,
+          "h": 38
+        }
+      ]
+    }
+  ],
+  "attempts": [
+    [
+      "enter",
+      false
+    ],
+    [
+      "click Chat@733,847",
+      false
+    ],
+    [
+      "click Apps@781,847",
+      false
+    ],
+    [
+      "click Settings@829,847",
+      false
+    ],
+    [
+      "click <empty>@939,714",
+      false
+    ],
+    [
+      "click Options@630,713",
+      false
+    ],
+    [
+      "click Conversations\nChats@614,327",
+      false
+    ],
+    [
+      "click Search\nSearch@614,268",
+      false
+    ],
+    [
+      "click New Chat\nNew@614,209",
+      false
+    ]
+  ]
+}

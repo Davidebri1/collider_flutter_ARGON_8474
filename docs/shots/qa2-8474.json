@@ -1,0 +1,95 @@
+{
+  "url": "http://127.0.0.1:8771/",
+  "tag": "8474",
+  "api_calls": [
+    {
+      "url": "api/themes",
+      "status": 200
+    },
+    {
+      "url": "api/models",
+      "status": 200
+    },
+    {
+      "url": "api/imagine",
+      "status": 200
+    },
+    {
+      "url": "api/files",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/ask",
+      "status": 200
+    },
+    {
+      "url": "api/stream/job-qa",
+      "status": 404
+    },
+    {
+      "url": "api/job/job-qa",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 200
+    }
+  ],
+  "steps": [
+    {
+      "name": "default active models",
+      "ok": true,
+      "detail": "[\"GLM\", \"Gm4\", \"Light\", \"Super\", \"Ultra\"]"
+    },
+    {
+      "name": "six models active",
+      "ok": true,
+      "detail": "[\"GLM\", \"Gm4\", \"Light\", \"Muse\", \"Super\", \"Ultra\"]"
+    },
+    {
+      "name": "typed",
+      "ok": true,
+      "detail": "'What should the home look like when models disagree?'"
+    },
+    {
+      "name": "orb clicked",
+      "ok": true,
+      "detail": "{\"x\": 977, \"y\": 820, \"w\": 28, \"h\": 26}"
+    },
+    {
+      "name": "consensus badge",
+      "ok": true,
+      "detail": "idx 98"
+    },
+    {
+      "name": "ratio 3/6",
+      "ok": true,
+      "detail": "3/6"
+    },
+    {
+      "name": "ratio labels",
+      "ok": true,
+      "detail": "[\"62/61\", \"62/61\", \"62/61\", \"62/61\", \"62/61\", \"62/61\", \"62/61\", \"62/61\", \"3/6\", \"2/6\", \"1/6\"]"
+    }
+  ],
+  "default_badges": [
+    "GLM",
+    "Gm4",
+    "Light",
+    "Super",
+    "Ultra"
+  ],
+  "sem_after": "What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicConsensus3/62/61/6Put the answers side by side and let the disagreement stay on the boardLightSuperUltraOne answer is enough for most asks; keep the rest quiet until they are askedGLMGm4The board should change itself before anyone reads itMuseLightUltraSuperGLMGm4MuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicConsensus3/62/61/6Put the answers side by side and let the disagreement stay on the boardLightSuperUltraOne answer is enough for most asks; keep the rest quiet until they are askedGLMGm4The board should change itself before anyone reads itMuseLightUltraSuperGLMGm4MuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicConsensus3/62/61/6Put the answers side by side and let the disagreement stay on the boardLightSuperUltraOne answer is enough for most asks; keep the rest quiet until they are askedGLMGm4The board should change itself before anyone reads itMuseLightUltraSuperGLMGm4MuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicConsensus3/62/61/6Put the answers side by side and let the disagreement stay on the boardLightSuperUltraOne answer is enough for most asks; keep the rest quiet until they are askedGLMGm4The board should change itself before anyone reads itMuseLightUltraSuperGLMGm4MuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicConsensus3/62/61/6Put the answers side by side and let the disagreement stay on the boardLightSuperUltraOne answer is enough for most asks; keep the rest quiet until they are askedGLMGm4The board should change itself before anyone reads itMuseLightUltraSuperGLMGm4MuseOptionsHome / ComposeSettings & AccountApps | What should the home look likeNew Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicConsensus3/62/61/6Put the answers side by side and let the disagreement stay on the boardLightSuperUltraOne answer is enough for most asks; keep the rest quiet until they are askedGLMGm4The board should change itself before anyone reads itMuseLightUltraSuperGLMGm4MuseOptionsHome / ComposeSettings & AccountApps | What should the home look like | New Chat\nNew | History\nHistory | Search\nSearch | GeneralCodingImageVideoMusicConsensus3/62/61/6Put the answers side by side and let the disagreement stay on the boardLightSuperUltraOne answer is enough for most asks; keep the rest quiet until they are askedGLMGm4The board should change itself before anyone reads itMuse | GeneralCodingImageVideoMusic | General | Coding | Image | Video | Music | Consensus3/62/61/6Put the answers side by side and let the disagreement stay on the boardLightSuperUltraOne answer is enough for most asks; keep the rest quiet until they are askedGLMGm4The board should change itself before anyone reads itMuse | Consensus | 3/6 |  | 2/6 |  | 1/6 |  | Put the answers side by side and let the disagreement stay on the board | Put the answers side by side and let the disagreement stay on the board | Light | Super | Ultra | One answer is enough for most asks; keep the rest quiet until they are asked | One answer is enough for most asks; keep the rest quiet until they are asked | GLM | Gm4 | The board should change itself before anyone reads it | The board should change itself before anyone reads it | Muse |  | LightUltraSuperGLMGm4Muse | Light | Ultra | Super | GLM | Gm4 | Muse | Options |  |  | Home / Compose | Settings & Account | Apps"
+}

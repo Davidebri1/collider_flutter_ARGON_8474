@@ -1,0 +1,89 @@
+{
+  "url": "http://127.0.0.1:8773/",
+  "tag": "6420",
+  "api_calls": [
+    {
+      "url": "api/themes",
+      "status": 404
+    },
+    {
+      "url": "api/models",
+      "status": 200
+    },
+    {
+      "url": "api/imagine",
+      "status": 200
+    },
+    {
+      "url": "api/files",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 404
+    },
+    {
+      "url": "api/ask",
+      "status": 200
+    },
+    {
+      "url": "api/stream/job-qa",
+      "status": 404
+    },
+    {
+      "url": "api/job/job-qa",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 404
+    }
+  ],
+  "steps": [
+    {
+      "name": "default active models",
+      "ok": false,
+      "detail": "[]"
+    },
+    {
+      "name": "no model pills on this home",
+      "ok": true,
+      "detail": "skipped selection"
+    },
+    {
+      "name": "typed",
+      "ok": true,
+      "detail": "'What should the home look like when models disagree?'"
+    },
+    {
+      "name": "orb clicked",
+      "ok": true,
+      "detail": "{\"x\": 939, \"y\": 710, \"w\": 28, \"h\": 26}"
+    },
+    {
+      "name": "consensus badge",
+      "ok": true,
+      "detail": "idx 78"
+    },
+    {
+      "name": "ratio 3/6",
+      "ok": false,
+      "detail": "New Chat\nNewSearch\nSearchConversations\nChatsWhat Should the Home Look LikeMoreConsensus2/62/6Nemotron 3.5 LightningThe board should change itself before anyone "
+    },
+    {
+      "name": "ratio labels",
+      "ok": true,
+      "detail": "[\"2/6\", \"2/6\", \"1/6\", \"1/6\", \"6/6\"]"
+    }
+  ],
+  "default_badges": [],
+  "sem_after": "New Chat\nNewSearch\nSearchConversations\nChatsWhat Should the Home Look LikeMoreConsensus2/62/6Nemotron 3.5 LightningThe board should change itself before anyone reads itOne answer is enough for most asks; keep the rest quiet until they are askedGPTDS-V3GLMGm41/61/6Put the answers side by side and let the disagreement stay on the boardCloseThe board should change itself before anyone reads it6/6Continuing: What should the home \u2026  \u00d7LightWhat should the home look like when models disagree?\n10:05Put the answers side by side and let the disagreement stay on the board. Nemotron 3.5 Lightning says the same thing from a different angle, and the part it would add is worth keeping on the card.\n10:05MuseLightGLMGm4MuseGPTDS-V3OptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsWhat Should the Home Look LikeMoreConsensus2/62/6Nemotron 3.5 LightningThe board should change itself before anyone reads itOne answer is enough for most asks; keep the rest quiet until they are askedGPTDS-V3GLMGm41/61/6Put the answers side by side and let the disagreement stay on the boardCloseThe board should change itself before anyone reads it6/6Continuing: What should the home \u2026  \u00d7LightWhat should the home look like when models disagree?\n10:05Put the answers side by side and let the disagreement stay on the board. Nemotron 3.5 Lightning says the same thing from a different angle, and the part it would add is worth keeping on the card.\n10:05MuseLightGLMGm4MuseGPTDS-V3OptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsWhat Should the Home Look LikeMoreConsensus2/62/6Nemotron 3.5 LightningThe board should change itself before anyone reads itOne answer is enough for most asks; keep the rest quiet until they are askedGPTDS-V3GLMGm41/61/6Put the answers side by side and let the disagreement stay on the boardCloseThe board should change itself before anyone reads it6/6Continuing: What should the home \u2026  \u00d7LightWhat should the home look like when models disagree?\n10:05Put the answers side by side and let the disagreement stay on the board. Nemotron 3.5 Lightning says the same thing from a different angle, and the part it would add is worth keeping on the card.\n10:05MuseLightGLMGm4MuseGPTDS-V3OptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsWhat Should the Home Look LikeMoreConsensus2/62/6Nemotron 3.5 LightningThe board should change itself before anyone reads itOne answer is enough for most asks; keep the rest quiet until they are askedGPTDS-V3GLMGm41/61/6Put the answers side by side and let the disagreement stay on the boardCloseThe board should change itself before anyone reads it6/6Continuing: What should the home \u2026  \u00d7LightWhat should the home look like when models disagree?\n10:05Put the answers side by side and let the disagreement stay on the board. Nemotron 3.5 Lightning says the same thing from a different angle, and the part it would add is worth keeping on the card.\n10:05MuseLightGLMGm4MuseGPTDS-V3OptionsChatAppsSettings | New Chat\nNewSearch\nSearchConversations\nChatsWhat Should the Home Look LikeMoreConsensus2/62/6Nemotron 3.5 LightningThe board should change itself before anyone reads itOne answer is enough for most asks; keep the rest quiet until they are askedGPTDS-V3GLMGm41/61/6Put the answers side by side and let the disagreement stay on the boardCloseThe board should change itself before anyone reads it6/6Continuing: What should the home \u2026  \u00d7LightWhat should the home look like when models disagree?\n10:05Put the answers side by side and let the disagreement stay on the board. Nemotron 3.5 Lightning says the same thing from a different angle, and the part it would add is worth keeping on the card.\n10:05MuseLightGLMGm4MuseGPTDS-V3OptionsChatAppsSettings | New Chat\nNew | Search\nSearch | Conversations\nChats | What Should the Home Look Like | More | Consensus |  |  | 2/6 | 2/6 | Nemotron 3.5 Lightning | The board should change itself before anyone reads it | The board should change itself before anyone reads it | One answer is enough for most asks; keep the rest quiet until they are asked | One answer is enough for most asks; keep the rest quiet until they are asked | GPT | DS-V3 | GLM | Gm4 |  |  |  | 1/6 | 1/6 | Put the answers side by side and let the disagreement stay on the board | Put the answers side by side and let the disagreement stay on the board | Close | The board should change itself before anyone reads it | The board should change itself before anyone reads it | 6/6 | Continuing: What should the home \u2026  \u00d7 | Light | What should the home look like when models disagree?\n10:05Put the answers side by side and let the disagreement stay on the board. Nemotron 3.5 Lightning says the same thing from a different angle, and the part it would add is worth keeping on the card.\n10:05 | What should the home look like when models disagree?\n10:05Put the answers side by side and let the disagreement stay on the board. Nemotron 3.5 Lightning says the same thing from a different angle, and the part it would add is worth keeping on the card.\n10:05 | What should the home look like when models disagree?\n10:05 | What should the home look like when models disagree?\n10:05 | Put the answers side by side and let the disagreement stay on the board. Nemotron 3.5 Lightning says the same thing from a different angle, and the part it would add is worth keeping on the card.\n10:05 | Put the answers side by side and let the disagreement stay on the board. Nemotron 3.5 Lightning says the same thing from a different angle, and the part it would add is worth keeping on the card.\n10:05 | Muse | LightGLMGm4MuseGPTDS-V3 | LightGLMGm4MuseGPTDS-V3 | Light | GLM | Gm4 | Muse | GPT | DS-V3 | Options |  |  | ChatAppsSettings | Chat | Apps | Settings"
+}

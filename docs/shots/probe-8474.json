@@ -1,0 +1,71 @@
+{
+  "url": "http://127.0.0.1:8771/",
+  "tag": "8474",
+  "api_calls": [
+    {
+      "url": "api/themes",
+      "status": 200
+    },
+    {
+      "url": "api/models",
+      "status": 200
+    },
+    {
+      "url": "api/imagine",
+      "status": 200
+    },
+    {
+      "url": "api/files",
+      "status": 200
+    },
+    {
+      "url": "api/smartgen",
+      "status": 200
+    },
+    {
+      "url": "api/history",
+      "status": 200
+    }
+  ],
+  "steps": [
+    {
+      "name": "pills found",
+      "ok": true,
+      "detail": "9 pills"
+    },
+    {
+      "name": "pill state after click",
+      "ok": true,
+      "detail": "[[\"Select model Select Nemotron 3.5 Light\", \"false\"], [\"Select model Select Nemotron 3 Ultra\", \"false\"], [\"Select model Select Nemotron 3 Super\", \"false\"], [\"Select model Select GLM 5.3\", \"false\"], [\"Select model Select Gemma 4 31B\", \"false\"], [\"Select model Select Muse Glimmer 30B\", \"false\"], [\"Select model Select Nemotron 3.5 Bolt\", \"false\"], [\"Select model Select GPT OSS 20B\", \"false\"], [\"Select model Select DeepSeek V4.1 Flas\", \"false\"]]"
+    },
+    {
+      "name": "typed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "orb clicked",
+      "ok": true,
+      "detail": "{\"label\": \"\", \"current\": null, \"x\": 977, \"y\": 820, \"w\": 28, \"h\": 26}"
+    },
+    {
+      "name": "has consensus word",
+      "ok": true,
+      "detail": "idx 5945"
+    },
+    {
+      "name": "ratio 3/6",
+      "ok": false,
+      "detail": "New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect mode"
+    }
+  ],
+  "orb": {
+    "label": "",
+    "current": null,
+    "x": 977,
+    "y": 820,
+    "w": 28,
+    "h": 26
+  },
+  "sem_after": "New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashMuseOptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashMuseOptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashMuseOptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashMuseOptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashMuseOptionsHome / ComposeSettings & AccountApps | New Chat\nNewHistory\nHistorySearch\nSearchGeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 FlashMuseOptionsHome / ComposeSettings & AccountApps | New Chat\nNew | History\nHistory | Search\nSearch | GeneralCodingImageVideoMusicSelect model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 Flash | GeneralCodingImageVideoMusic | General | Coding | Image | Video | Music | Select model\nSelect Nemotron 3.5 LightningOpen thread\nOpen Nemotron 3.5 LightningSelect model\nSelect Nemotron 3 UltraOpen thread\nOpen Nemotron 3 UltraSelect model\nSelect Nemotron 3 SuperOpen thread\nOpen Nemotron 3 SuperSelect model\nSelect GLM 5.3Open thread\nOpen GLM 5.3Select model\nSelect Gemma 4 31BOpen thread\nOpen Gemma 4 31BSelect model\nSelect Muse Glimmer 30BOpen thread\nOpen Muse Glimmer 30BSelect model\nSelect Nemotron 3.5 BoltOpen thread\nOpen Nemotron 3.5 BoltSelect model\nSelect GPT OSS 20BOpen thread\nOpen GPT OSS 20BSelect model\nSelect DeepSeek V4.1 FlashOpen thread\nOpen DeepSeek V4.1 Flash | Nemotron 3.5 Lightning\nNVIDIA ultra-low-latency high-precision synthesis & real-time instruction engine. | Select model\nSelect Nemotron 3.5 Lightning | Open thread\nOpen Nemotron 3.5 Lightning | Nemotron 3 Ultra\nNVIDIA 550B frontier reasoning engine & high-consensus multi-agent verifier. | Select model\nSelect Nemotron 3 Ultra | Open thread\nOpen Nemotron 3 Ultra | Nemotron 3 Super\nNVIDIA 120B MoE hybrid reasoning model for rapid technical & analytical synthesis. | Select model\nSelect Nemotron 3 Super | Open thread\nOpen Nemotron 3 Super | GLM 5.3\nZ.ai flagship multi-step analytical, coding & general reasoning architecture. | Select model\nSelect GLM 5.3 | Open thread\nOpen GLM 5.3 | Gemma 4 31B\nGoogle open-weights instruction-tuned reasoning & cross-domain synthesis model. | Select model\nSelect Gemma 4 31B | Open thread\nOpen Gemma 4 31B | Muse Glimmer 30B\nMeta expressive 30B dense reasoning, creative writing & synthesis architecture. | Select model\nSelect Muse Glimmer 30B | Open thread\nOpen Muse Glimmer 30B | Nemotron 3.5 Bolt\nNVIDIA ultra-low-latency high-precision synthesis & real-time instruction engine. | Select model\nSelect Nemotron 3.5 Bolt | Open thread\nOpen Nemotron 3.5 Bolt | GPT OSS 20B\nOpenAI open-weights compact general reasoning & structured problem-solving engine. | Select model\nSelect GPT OSS 20B | Open thread\nOpen GPT OSS 20B | DeepSeek V4.1 Flash\nDeepSeek sparse-attention high-throughput reasoning & algorithmic synthesis engine. | Select model\nSelect DeepSeek V4.1 Flash | Open thread\nOpen DeepSeek V4.1 Flash |  | Muse | Muse | Options |  |  | Home / Compose | Settings & Account | Apps"
+}
