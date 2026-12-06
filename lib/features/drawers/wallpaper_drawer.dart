@@ -5,6 +5,10 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../models/theme_def.dart';
 import '../../core/theme/vision_pressable.dart';
 import '../../core/theme/spatial_theme.dart';
+import '../../core/media/premium_theme_market.dart';
+import '../theme/theme_pack_store.dart';
+import '../../core/vision/vision_kit.dart';
+import '../theme/theme_living_media.dart';
 
 class WallpaperDrawer extends StatefulWidget {
   final WallpaperTheme currentTheme;
@@ -27,13 +31,28 @@ class _WallpaperDrawerState extends State<WallpaperDrawer> {
   String _searchQuery = '';
 
   @override
+  void initState() {
+    super.initState();
+    PremiumThemeMarket.instance.addListener(_onMarket);
+    PremiumThemeMarket.instance.init();
+  }
+
+  @override
   void dispose() {
+    PremiumThemeMarket.instance.removeListener(_onMarket);
     super.dispose();
+  }
+
+  /// The market answered: the grid is whatever the bucket now holds.
+  void _onMarket() {
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final filteredThemes = WallpaperCatalog.freeThemes.where((t) {
+    final filteredThemes = WallpaperCatalog.themes.where((t) {
+      // A wallpaper with a price is only here once it has been bought.
+      if (t.priceLabel != null && !ThemePackStore.instance.isUnlocked(t.id)) return false;
       if (_searchQuery.isEmpty) return true;
       final q = _searchQuery.toLowerCase();
       return t.name.toLowerCase().contains(q) || t.id.toLowerCase().contains(q);
@@ -42,23 +61,22 @@ class _WallpaperDrawerState extends State<WallpaperDrawer> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Clickaway Dimmed/Blurred Scrim (Escape 1)
+        // Click-away only. A temporary panel never dims or blurs the canvas:
+        // the one proper backdrop blur belongs to the durable work surfaces.
         GestureDetector(
           onTap: widget.onClose,
           behavior: HitTestBehavior.opaque,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              color: Colors.black.withOpacity(0.40),
-            ),
-          ),
+          child: const SizedBox.expand(),
         ),
 
         // Centered Floating VisionOS Glass Window
         SafeArea(
           child: Center(
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 520, maxHeight: 500),
+              constraints: BoxConstraints(
+                maxWidth: VOverlay.toolWidth(context),
+                maxHeight: VOverlay.toolMaxHeight(context),
+              ),
               margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(28),
@@ -202,32 +220,41 @@ class _WallpaperDrawerState extends State<WallpaperDrawer> {
                                                   )
                                                 ]
                                               : null,
-                                          image: DecorationImage(
-                                            image: AssetImage(theme.assetPath),
-                                            fit: BoxFit.contain,
-                                            alignment: Alignment.center,
-                                            filterQuality: FilterQuality.medium,
-                                          ),
                                         ),
-                                        alignment: Alignment.bottomCenter,
-                                        child: Container(
+                                        clipBehavior: Clip.antiAlias,
+                                        child: Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            theme.assetPath.isNotEmpty
+                                                ? ThemePicture(
+                                                    theme: theme,
+                                                    fit: BoxFit.contain,
+                                                    filterQuality: FilterQuality.medium,
+                                                  )
+                                                : ThemeClip(theme: theme, fit: BoxFit.contain),
+                                            Align(
+                                              alignment: Alignment.bottomCenter,
+                                              child: Container(
                                           width: double.infinity,
                                           padding: const EdgeInsets.symmetric(vertical: 6),
                                           decoration: BoxDecoration(
                                             color: Colors.black.withOpacity(0.45),
                                             borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
                                           ),
-                                          child: Text(
-                                            theme.name,
-                                            textAlign: TextAlign.center,
-                                            style: GoogleFonts.instrumentSans(
-                                              fontSize: 11,
-                                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                                              color: Colors.white,
+                                              child: Text(
+                                                theme.name,
+                                                textAlign: TextAlign.center,
+                                                style: GoogleFonts.instrumentSans(
+                                                  fontSize: 11,
+                                                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                                                  color: Colors.white,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     );

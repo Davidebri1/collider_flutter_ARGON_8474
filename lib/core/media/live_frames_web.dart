@@ -199,7 +199,7 @@ class LiveFrames {
     if (v == null || _watching != null || _paused || !windowFocused.value) return;
     try {
       _watching = v.requestVideoFrameCallback(_onFrameJs);
-    } catch (_) {}
+    } catch (e) { debugPrint('<swallowed error> ' + e.toString()); }
   }
 
   void _onFrame(JSNumber now, JSObject meta) {
@@ -215,7 +215,7 @@ class LiveFrames {
     if (id != null) {
       try {
         _v?.cancelVideoFrameCallback(id);
-      } catch (_) {}
+      } catch (e) { debugPrint('<swallowed error> ' + e.toString()); }
     }
   }
 
@@ -255,7 +255,7 @@ class LiveFrames {
         }
       }
       _cropCache[url] = _cleanCropRatio;
-    } catch (_) {}
+    } catch (e) { debugPrint('<swallowed error> ' + e.toString()); }
 
     if (_probedFrames >= 2) {
       _probeCtx = null;

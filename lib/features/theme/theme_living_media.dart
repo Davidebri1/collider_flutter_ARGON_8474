@@ -1,11 +1,12 @@
 import 'dart:ui' as ui show Image;
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 import '../../models/theme_def.dart';
 import '../../core/media/live_frames.dart';
+import '../../core/media/native_video_surface.dart';
 import '../../core/media/theme_blur_layer.dart';
 import '../../core/lifecycle/surface_lifecycle.dart';
+import 'package:flutter/foundation.dart';
 
 /// Renders a decoded [ui.Image] at native sharpness: fits completely without cropping when
 /// aspect ratios diverge, seamlessly blending into an optical atmospheric extension fill so the
@@ -101,18 +102,18 @@ class _NativeStageFrame extends StatelessWidget {
 
 /// The theme's still, drawn straight from its own picture.
 ///
-/// A video theme is drawn from the still that ingest pulled out of the video's first
-/// frame (tools/ingest_theme_stills.py), so what paints here is the exact frame the
-/// video opens on. The provider resolves once through Flutter's own image cache:
-/// nothing is decoded ahead of time, kept in an app-side store, or blurred on the way in.
-class ThemePosterImage extends StatefulWidget {
+/// A wallpaper that is a picture paints here. A wallpaper that is a clip has no picture of its
+/// own; [ThemeClip] holds the clip itself, paused, in that case. The provider resolves once
+/// through Flutter's own image cache: nothing is decoded ahead of time, kept in an app-side store,
+/// or blurred on the way in.
+class ThemePicture extends StatefulWidget {
   final WallpaperTheme theme;
   final BoxFit fit;
   final FilterQuality filterQuality;
   final Widget? placeholder;
   final bool adaptiveStageFit;
 
-  const ThemePosterImage({
+  const ThemePicture({
     super.key,
     required this.theme,
     this.fit = BoxFit.contain,
@@ -122,10 +123,10 @@ class ThemePosterImage extends StatefulWidget {
   });
 
   @override
-  State<ThemePosterImage> createState() => _ThemePosterImageState();
+  State<ThemePicture> createState() => _ThemePictureState();
 }
 
-class _ThemePosterImageState extends State<ThemePosterImage> {
+class _ThemePictureState extends State<ThemePicture> {
   ImageStream? _stream;
   ImageStreamListener? _listener;
   ui.Image? _image;
@@ -146,7 +147,7 @@ class _ThemePosterImageState extends State<ThemePosterImage> {
   }
 
   @override
-  void didUpdateWidget(covariant ThemePosterImage old) {
+  void didUpdateWidget(covariant ThemePicture old) {
     super.didUpdateWidget(old);
     if (old.theme.assetPath != widget.theme.assetPath) _resolve();
   }
@@ -266,9 +267,11 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
     _ready = false;
   }
 
+  /// A temporary menu does not interrupt the environment: only a durable work
+  /// surface (which takes the screen) or a lost window focus stops the
+  /// wallpaper. A small overlay over the home leaves it playing underneath.
   bool get _isPausedOrUnfocused =>
       SurfaceLifecycle.mediaPaused.value ||
-      SurfaceLifecycle.overlayCovering.value ||
       !SurfaceLifecycle.appFocused.value ||
       !LiveFrames.windowFocused.value;
 
@@ -347,7 +350,7 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
       stage = Stack(
         fit: StackFit.expand,
         children: [
-          ThemePosterImage(
+          ThemePicture(
             theme: widget.theme,
             filterQuality: FilterQuality.high,
             adaptiveStageFit: true,
@@ -371,7 +374,7 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
       stage = Stack(
         fit: StackFit.expand,
         children: [
-          ThemePosterImage(
+          ThemePicture(
             theme: widget.theme,
             filterQuality: FilterQuality.high,
             adaptiveStageFit: true,
@@ -385,8 +388,98 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
         ],
       );
     }
-    // Pause and blur are one event: losing focus, opening an overlay, or switching
-    // surfaces freezes the video and applies depth blur; returning resumes cleanly.
-    return _isPausedOrUnfocused ? MediaBlur.apply(sigma: 24, child: stage) : stage;
+    // Pause and blur are separate events. The wallpaper is never pre-blurred:
+    // blurring the frame here and blurring the backdrop again above it is the
+    // glass-on-glass look, and the extra dim is the cinematic one. The frame
+    // stays sharp and a durable work surface puts a real backdrop blur over
+    // it. Returning home resumes the wallpaper and the backdrop goes with it.
+    return stage;
+  }
+}
+/// A wallpaper that is a clip, as it stands when it is not playing.
+///
+/// The clip is the clip: the video itself, held paused on its own first frame. Nothing is copied
+/// out of it, nothing is made beside it, and nothing has to be kept in step with it. On the web
+/// that is the browser's own <video>; everywhere else it is the player's own texture.
+class ThemeClip extends StatefulWidget {
+  final WallpaperTheme theme;
+  final BoxFit fit;
+  final Widget? placeholder;
+
+  const ThemeClip({super.key, required this.theme, this.fit = BoxFit.contain, this.placeholder});
+
+  @override
+  State<ThemeClip> createState() => _ThemeClipState();
+}
+
+class _ThemeClipState extends State<ThemeClip> {
+  VideoPlayerController? _c;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _boot();
+  }
+
+  @override
+  void didUpdateWidget(covariant ThemeClip old) {
+    super.didUpdateWidget(old);
+    if (old.theme.videoPath != widget.theme.videoPath) {
+      _c?.dispose();
+      _c = null;
+      _ready = false;
+      _boot();
+    }
+  }
+
+  void _boot() {
+    final path = widget.theme.videoPath;
+    if (kIsWeb || path == null || path.isEmpty) return;
+    final url = themeMediaUrl(path);
+    final c = url.startsWith('http')
+        ? VideoPlayerController.networkUrl(Uri.parse(url))
+        : VideoPlayerController.asset(url);
+    _c = c;
+    c.initialize().then((_) async {
+      await c.setVolume(0);
+      if (!mounted || _c != c) {
+        c.dispose();
+        return;
+      }
+      setState(() => _ready = true);
+    }).catchError((Object e) {
+      debugPrint('ThemeClip: $e');
+      if (mounted && _c == c) {
+        setState(() {
+          _c = null;
+          _ready = false;
+        });
+      }
+      c.dispose();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = widget.placeholder ?? const ColoredBox(color: Color(0xFF0B0D13));
+    final path = widget.theme.videoPath;
+    if (path == null || path.isEmpty) return empty;
+    if (kIsWeb) {
+      return NativeVideoSurface(url: themeMediaUrl(path), playing: false, blurred: false, fit: widget.fit);
+    }
+    final c = _c;
+    if (!_ready || c == null || !c.value.isInitialized || c.value.hasError) return empty;
+    return FittedBox(
+      fit: widget.fit,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c)),
+    );
   }
 }

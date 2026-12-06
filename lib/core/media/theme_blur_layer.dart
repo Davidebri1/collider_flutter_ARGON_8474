@@ -23,7 +23,7 @@ class MediaBlur {
     try {
       final prefs = await SharedPreferences.getInstance();
       enabled.value = prefs.getBool(_prefsKey) ?? true;
-    } catch (_) {}
+    } catch (e) { debugPrint('<swallowed error> ' + e.toString()); }
   }
 
   static Future<void> set(bool on) async {
@@ -31,7 +31,7 @@ class MediaBlur {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_prefsKey, on);
-    } catch (_) {}
+    } catch (e) { debugPrint('<swallowed error> ' + e.toString()); }
   }
 
   /// [child] under a blur of [sigma] while the switch is on, plain while it is off.

@@ -5,7 +5,7 @@ import 'package:video_player/video_player.dart';
 
 import '../vision/vision_kit.dart';
 
-/// Quorum's own video player. Made by Claude (2026-10-18) from David's Figma reference row 19 (417:8630,
+/// Convene's own video player. Made by Claude (2026-10-18) from David's Figma reference row 19 (417:8630,
 /// visionOS video player), revised the same day on his notes:
 ///  - proportions are the reference's: the window takes about 60% of the space it sits in (the reference: 590 of
 ///    960 across), the control bar about 57% of the window's width, and the bar rides over the window's lower edge
@@ -18,12 +18,11 @@ import '../vision/vision_kit.dart';
 /// or a move.
 class VideoWindow extends StatefulWidget {
   final String url;
-  final String? poster;
   final VoidCallback onClose;
   final List<Widget> actions;
   final bool active;
 
-  const VideoWindow({super.key, required this.url, this.poster, required this.onClose, this.actions = const [], this.active = true});
+  const VideoWindow({super.key, required this.url, required this.onClose, this.actions = const [], this.active = true});
 
   @override
   State<VideoWindow> createState() => _VideoWindowState();
@@ -170,9 +169,7 @@ class _VideoWindowState extends State<VideoWindow> with SingleTickerProviderStat
                         borderRadius: BorderRadius.circular(VRadius.lg),
                         child: ready
                             ? FittedBox(fit: BoxFit.contain, child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c!)))
-                            : (widget.poster != null && widget.poster!.isNotEmpty
-                                ? Image.asset(widget.poster!, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black))
-                                : const ColoredBox(color: Colors.black)),
+                            : const ColoredBox(color: Colors.black),
                       ),
                     ),
                     // the ornament rides over the window's lower edge
