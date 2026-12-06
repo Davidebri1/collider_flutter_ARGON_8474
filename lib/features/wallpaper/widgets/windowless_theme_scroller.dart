@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../../../models/theme_def.dart';
 import '../../../core/media/theme_blur_layer.dart';
+import '../../../core/media/premium_theme_market.dart';
 import '../../../core/vision/vision_kit.dart';
 import '../../theme/theme_living_media.dart';
 import '../../theme/theme_pack_store.dart';
@@ -50,18 +51,18 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
 
   static const _shadow = [Shadow(color: Color(0x99000000), blurRadius: 16)];
 
-  /// The free themes, then the live wallpapers that have been bought
+  /// Every wallpaper that can be used: the ones with no price, and the ones that have been bought
   /// (David, 4 Oct 2026: "the theme gallery can be the place for the 'purchased' section").
   List<WallpaperTheme> get _themes => [
-        ...WallpaperCatalog.freeThemes,
-        for (final t in WallpaperCatalog.premiumThemes)
-          if (ThemePackStore.instance.isUnlocked(t.id)) t,
+        for (final t in WallpaperCatalog.themes)
+          if (t.priceLabel == null || ThemePackStore.instance.isUnlocked(t.id)) t,
       ];
 
   @override
   void initState() {
     super.initState();
     _previewed = widget.currentTheme;
+    PremiumThemeMarket.instance.addListener(_onMarket);
     ThemePackStore.instance.init().then((_) {
       if (mounted) setState(() {});
     });
@@ -73,8 +74,27 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
 
   @override
   void dispose() {
+    PremiumThemeMarket.instance.removeListener(_onMarket);
     _strip.dispose();
     super.dispose();
+  }
+
+  /// The market answered: the strip is whatever it now holds, and a card that was built before the
+  /// market answered stops being blank.
+  void _onMarket() {
+    if (!mounted) return;
+    final themes = _themes;
+    if (themes.isNotEmpty && !themes.any((t) => t.id == _previewed.id)) {
+      _previewed = themes.firstWhere((t) => t.id == widget.currentTheme.id, orElse: () => themes.first);
+    }
+    setState(() {});
+  }
+
+  @override
+  void didUpdateWidget(covariant WindowlessThemeScroller old) {
+    super.didUpdateWidget(old);
+    // The app's wallpaper changed under us: the card follows it.
+    if (old.currentTheme.id != widget.currentTheme.id) _previewed = widget.currentTheme;
   }
 
   void _select(WallpaperTheme t) {
@@ -141,8 +161,10 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
       child: AnimatedSwitcher(
         duration: VMotion.base,
         child: SizedBox.expand(
-          key: ValueKey(_previewed.assetPath),
-          child: ThemePosterImage(theme: _previewed, filterQuality: FilterQuality.medium),
+          key: ValueKey('${_previewed.assetPath}|${_previewed.videoPath}'),
+          child: _previewed.assetPath.isNotEmpty
+              ? ThemePicture(theme: _previewed, filterQuality: FilterQuality.medium)
+              : ThemeClip(theme: _previewed),
         ),
       ),
     );
@@ -172,7 +194,9 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
                     sigma: 36,
                     mode: TileMode.decal,
                     off: const SizedBox.shrink(),
-                    child: ThemePosterImage(theme: _previewed, filterQuality: FilterQuality.medium),
+                    child: _previewed.assetPath.isNotEmpty
+                        ? ThemePicture(theme: _previewed, filterQuality: FilterQuality.medium)
+                        : const SizedBox.shrink(),
                   ),
                 ),
               ),
@@ -258,7 +282,9 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
               width: sel ? _thumbH : _thumbW,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(5),
-                child: Image.asset(t.assetPath, height: _thumbH, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+                child: t.assetPath.isNotEmpty
+                    ? ThemePicture(theme: t, fit: BoxFit.contain, filterQuality: FilterQuality.medium)
+                    : ThemeClip(theme: t, fit: BoxFit.contain),
               ),
             ),
           );
@@ -277,7 +303,7 @@ class _LivePeek extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final live = WallpaperCatalog.premiumThemes;
+    final live = WallpaperCatalog.themes.where((t) => t.videoPath != null).toList();
     if (live.isEmpty) return const SizedBox.shrink();
     const w = 68.0, gap = 10.0, full = 116.0, rest = 60.0;
     final p = pull;
@@ -294,7 +320,9 @@ class _LivePeek extends StatelessWidget {
               height: full,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(7),
-                child: ThemePosterImage(theme: live[k % live.length], filterQuality: FilterQuality.medium),
+                child: live[k % live.length].assetPath.isNotEmpty
+                    ? ThemePicture(theme: live[k % live.length], filterQuality: FilterQuality.medium)
+                    : ThemeClip(theme: live[k % live.length]),
               ),
             ),
         ],
