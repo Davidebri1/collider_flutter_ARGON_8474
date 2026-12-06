@@ -119,7 +119,7 @@ class _ConversationViewState extends State<ConversationView> {
         if (saved != null && mounted) setState(() => _files.add(saved));
         Drafts.touch();
       }
-    } catch (_) {}
+    } catch (e) { debugPrint('<swallowed error> ' + e.toString()); }
   }
 
   Future<void> _save(TickerMessage m) async {
