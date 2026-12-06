@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:quorum_flutter/core/audio/music_player.dart';
-import 'package:quorum_flutter/core/drafts.dart';
-import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
-import 'package:quorum_flutter/features/smartgen/screens/smartgen_screen.dart';
-import 'package:quorum_flutter/features/drawers/settings_drawer.dart';
-import 'package:quorum_flutter/main.dart';
+import 'package:convene_flutter/core/audio/music_player.dart';
+import 'package:convene_flutter/core/drafts.dart';
+import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
+import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/drawers/settings_drawer.dart';
+import 'package:convene_flutter/main.dart';
 
 import 'e2e/test_helpers.dart';
 import 'e2e/tier1_feature_test.dart' as tier1;
@@ -195,7 +195,7 @@ void main() {
 
       // Verify widget mounting does not collide or break under populated store
       await pumpColliderApp(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('Micro-Interleave 4: DraftStore cross-view persistence churn across Tier 3, 1, 4', (tester) async {

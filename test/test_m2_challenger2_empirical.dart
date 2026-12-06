@@ -5,10 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
-import 'package:quorum_flutter/features/smartgen/widgets/smartgen_tokens.dart';
-import 'package:quorum_flutter/features/smartgen/widgets/smart_table_widget.dart';
-import 'package:quorum_flutter/features/smartgen/widgets/counterpart_boards.dart';
+import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
+import 'package:convene_flutter/features/smartgen/widgets/smartgen_tokens.dart';
+import 'package:convene_flutter/features/smartgen/widgets/smart_table_widget.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

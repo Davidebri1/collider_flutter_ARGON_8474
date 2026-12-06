@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quorum_flutter/main.dart';
-import 'package:quorum_flutter/core/audio/music_player.dart';
-import 'package:quorum_flutter/core/drafts.dart';
-import 'package:quorum_flutter/models/theme_def.dart';
-import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
-import 'package:quorum_flutter/features/smartgen/screens/smartgen_screen.dart';
-import 'package:quorum_flutter/features/drawers/settings_drawer.dart';
-import 'package:quorum_flutter/features/apps/apps_popup_pane.dart';
+import 'package:convene_flutter/main.dart';
+import 'package:convene_flutter/core/audio/music_player.dart';
+import 'package:convene_flutter/core/drafts.dart';
+import 'package:convene_flutter/models/theme_def.dart';
+import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
+import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/drawers/settings_drawer.dart';
+import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
 
 import 'test_helpers.dart';
 
@@ -176,13 +176,13 @@ void main() {
 
       // Open Theme Gallery
       await E2EHelpers.openAppSurface(tester, 'Theme Gallery');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
 
       // Committed theme must remain unaltered during browsing
       expect(WallpaperCatalog.defaultTheme.id, equals(committedTheme.id));
 
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     // =========================================================================

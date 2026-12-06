@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:quorum_flutter/core/vision/vision_kit.dart';
-import 'package:quorum_flutter/core/audio/music_player.dart';
-import 'package:quorum_flutter/models/model_def.dart';
-import 'package:quorum_flutter/models/theme_def.dart';
-import 'package:quorum_flutter/features/ticker/widgets/consensus_row.dart';
+import 'package:convene_flutter/core/vision/vision_kit.dart';
+import 'package:convene_flutter/core/audio/music_player.dart';
+import 'package:convene_flutter/models/model_def.dart';
+import 'package:convene_flutter/models/theme_def.dart';
+import 'package:convene_flutter/features/ticker/widgets/consensus_row.dart';
 
 import 'test_helpers.dart';
 
@@ -415,7 +415,7 @@ void main() {
     });
 
     test('Boundary 6.2: Wallpaper track bundles exactly 5 ambient tracks per theme (R31)', () {
-      const freeThemes = WallpaperCatalog.freeThemes;
+      final freeThemes = WallpaperCatalog.themes;
       expect(freeThemes.length, greaterThanOrEqualTo(5));
 
       for (final theme in freeThemes) {

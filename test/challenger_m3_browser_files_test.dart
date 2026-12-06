@@ -3,13 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:quorum_flutter/features/browser/models/browser_model.dart';
-import 'package:quorum_flutter/features/browser/models/browser_tab.dart';
-import 'package:quorum_flutter/features/browser/screens/in_app_browser_sheet.dart';
-import 'package:quorum_flutter/features/files/models/collider_file_item.dart';
-import 'package:quorum_flutter/features/files/services/empirical_document_processor.dart';
-import 'package:quorum_flutter/features/files/screens/files_screen.dart';
-import 'package:quorum_flutter/core/api/collider_api.dart';
+import 'package:convene_flutter/features/browser/models/browser_model.dart';
+import 'package:convene_flutter/features/browser/models/browser_tab.dart';
+import 'package:convene_flutter/features/browser/screens/in_app_browser_sheet.dart';
+import 'package:convene_flutter/features/files/models/collider_file_item.dart';
+import 'package:convene_flutter/features/files/services/empirical_document_processor.dart';
+import 'package:convene_flutter/features/files/screens/files_screen.dart';
+import 'package:convene_flutter/core/api/collider_api.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

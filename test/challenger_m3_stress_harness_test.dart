@@ -3,20 +3,16 @@
 // Scope: SpatialPressable micro-compression, MultiSplitView paired panes Material ancestor,
 //        SmartGenStore column routing, and BrowserModel tab displacement immunity.
 
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:multi_split_view/multi_split_view.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:quorum_flutter/main.dart';
-import 'package:quorum_flutter/core/animation/spatial_motion.dart';
-import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
-import 'package:quorum_flutter/features/smartgen/screens/smartgen_screen.dart';
-import 'package:quorum_flutter/features/browser/screens/in_app_browser_sheet.dart';
-import 'package:quorum_flutter/features/browser/models/browser_model.dart';
-import 'package:quorum_flutter/features/browser/models/browser_tab.dart';
+
+import 'package:convene_flutter/core/animation/spatial_motion.dart';
+import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
+import 'package:convene_flutter/features/split_view/screens/synced_split_control_room.dart';
+import 'package:convene_flutter/features/browser/models/browser_model.dart';
+import 'package:convene_flutter/features/browser/models/browser_tab.dart';
 import 'e2e/test_helpers.dart';
 
 void main() {
@@ -273,21 +269,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.byType(MultiSplitView), findsOneWidget);
-      expect(find.byType(InAppBrowserSheet), findsOneWidget);
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SyncedSplitControlRoom), findsOneWidget);
 
-      // Find TextFields within the split view
-      final textFields = find.descendant(of: find.byType(MultiSplitView), matching: find.byType(TextField));
-      expect(textFields, findsAtLeastNWidgets(1));
-
-      // Enter text into the first available TextField in split view
-      await tester.enterText(textFields.first, 'https://collider.internal/test');
-      await tester.pump();
-
-      // Verify no assertion error occurred and text was accepted
-      final tfWidget = tester.widget<TextField>(textFields.first);
-      expect(tfWidget.controller?.text ?? '', contains('test'));
+      // The control room holds both panes with their tab strips.
+      expect(find.text('Research Feed'), findsWidgets);
+      expect(find.text('In-App Browser'), findsWidgets);
+      expect(find.text('Smart Gen Board'), findsWidgets);
 
       // Flush debounce timers
       await tester.pump(const Duration(milliseconds: 600));
@@ -306,18 +293,15 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
       await tester.pump();
-      expect(find.byType(MultiSplitView), findsOneWidget);
+      expect(find.byType(SyncedSplitControlRoom), findsOneWidget);
 
-      // InAppBrowserSheet has a close button: find Close icon or tooltip
-      final closeFinder = find.descendant(
-        of: find.byType(InAppBrowserSheet),
-        matching: find.byIcon(Icons.close_rounded),
-      );
+      // The control room closes itself through its own close control.
+      final closeFinder = find.byTooltip('Close split view');
       if (closeFinder.evaluate().isNotEmpty) {
         await tester.tap(closeFinder.first);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
-        expect(find.byType(MultiSplitView), findsNothing);
+        expect(find.byType(SyncedSplitControlRoom), findsNothing);
       }
 
       SmartGenStore.instance.stopTicker();

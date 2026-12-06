@@ -26,7 +26,7 @@ void main() {
       final content = indexHtml.readAsStringSync();
       expect(content, contains('<!DOCTYPE html>'));
       expect(content, contains('<base href="/">'), reason: 'Base href must be /');
-      expect(content, contains('<title>Quorum</title>'));
+      expect(content, contains('<title>Convene</title>'));
       expect(content, contains('<script src="flutter_bootstrap.js" async></script>'));
       expect(content, isNot(contains('<script src="main.dart.js"')),
           reason: 'Modern Flutter loads main.dart.js via flutter_bootstrap.js loader');
@@ -180,7 +180,7 @@ void main() {
       expect(resp.statusCode, equals(200));
       expect(resp.headers.contentType?.mimeType, equals('text/html'));
       final body = await utf8.decodeStream(resp);
-      expect(body, contains('<title>Quorum</title>'));
+      expect(body, contains('<title>Convene</title>'));
       expect(body, contains('flutter_bootstrap.js'));
     });
 

@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quorum_flutter/features/files/models/collider_file_item.dart';
-import 'package:quorum_flutter/features/files/services/empirical_document_processor.dart';
-import 'package:quorum_flutter/features/browser/models/browser_model.dart';
-import 'package:quorum_flutter/features/browser/models/browser_tab.dart';
-import 'package:quorum_flutter/core/animation/spatial_motion.dart';
-import 'package:quorum_flutter/core/theme/spatial_theme.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:convene_flutter/features/files/models/collider_file_item.dart';
+import 'package:convene_flutter/features/files/services/empirical_document_processor.dart';
+import 'package:convene_flutter/features/browser/models/browser_model.dart';
+import 'package:convene_flutter/features/browser/models/browser_tab.dart';
+import 'package:convene_flutter/core/animation/spatial_motion.dart';
+import 'package:convene_flutter/core/theme/spatial_theme.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 

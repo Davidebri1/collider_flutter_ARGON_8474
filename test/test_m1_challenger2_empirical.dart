@@ -3,11 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vector_math/vector_math_64.dart' hide Colors;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:quorum_flutter/models/ticker_item.dart';
-import 'package:quorum_flutter/models/model_def.dart';
-import 'package:quorum_flutter/features/ticker/widgets/consensus_row.dart';
-import 'package:quorum_flutter/features/ticker/widgets/model_pill.dart';
-import 'package:quorum_flutter/core/vision/vision_kit.dart';
+import 'package:convene_flutter/models/ticker_item.dart';
+import 'package:convene_flutter/models/model_def.dart';
+import 'package:convene_flutter/features/ticker/widgets/consensus_row.dart';
+import 'package:convene_flutter/features/ticker/widgets/model_pill.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -98,10 +97,9 @@ void main() {
     test('CoverFlow card and spacing dimensions clamp strictly within spec for mobile and desktop', () {
       // Desktop
       const desktopCoverH = 312.0;
-      const desktopIsMobile = false;
-      final desktopCardH = (desktopCoverH * 0.76).clamp(140.0, desktopIsMobile ? 202.0 : 246.0);
+      final desktopCardH = (desktopCoverH * 0.76).clamp(140.0, 246.0);
       final desktopCardW = (desktopCardH * 0.632).roundToDouble();
-      final desktopSpacing = desktopIsMobile ? 110.0 : (desktopCardW * 0.94).clamp(112.0, 148.0);
+      final desktopSpacing = (desktopCardW * 0.94).clamp(112.0, 148.0);
 
       expect(desktopCardH, equals(237.12));
       expect(desktopCardW, equals(150.0));
@@ -109,10 +107,9 @@ void main() {
 
       // Mobile
       const mobileCoverH = 260.0;
-      const mobileIsMobile = true;
-      final mobileCardH = (mobileCoverH * 0.76).clamp(140.0, mobileIsMobile ? 202.0 : 246.0);
+      final mobileCardH = (mobileCoverH * 0.76).clamp(140.0, 202.0);
       final mobileCardW = (mobileCardH * 0.632).roundToDouble();
-      final mobileSpacing = mobileIsMobile ? 110.0 : (mobileCardW * 0.94).clamp(112.0, 148.0);
+      const mobileSpacing = 110.0;
 
       expect(mobileCardH, equals(197.6));
       expect(mobileCardW, equals(125.0));
@@ -256,12 +253,12 @@ void main() {
   group('4. Single-Column Ticker Layout & Widget Constraints Tests', () {
     testWidgets('ConsensusRow renders cleanly at desktop width (440px) without overflow', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: Center(
               child: SizedBox(
                 width: 440.0,
-                child: const ConsensusRow(
+                child: ConsensusRow(
                   agreementRatio: 'Consensus 4/7',
                   summary: 'Term life insurance provides maximum protection per dollar; invest surplus independently.',
                   isGenerating: false,
@@ -284,12 +281,12 @@ void main() {
       // Under test Ahem square font (each char = 9.2px wide), the unconstrained title + tag intrinsic width is 349px,
       // which causes a 59px overflow unless Flexible/Ellipsis wrapping or proportional fonts are active.
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: Center(
               child: SizedBox(
                 width: 314.0,
-                child: const ConsensusRow(
+                child: ConsensusRow(
                   agreementRatio: 'Consensus 4/7',
                   summary: 'Term life insurance provides maximum protection per dollar.',
                   isGenerating: false,

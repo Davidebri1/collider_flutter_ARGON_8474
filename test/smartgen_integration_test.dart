@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
-import 'package:quorum_flutter/features/smartgen/widgets/smartgen_tokens.dart';
-import 'package:quorum_flutter/features/smartgen/controllers/appflowy_smartgen_bridge.dart';
-import 'package:quorum_flutter/features/smartgen/widgets/counterpart_boards.dart';
+import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
+import 'package:convene_flutter/features/smartgen/widgets/smartgen_tokens.dart';
+import 'package:convene_flutter/features/smartgen/controllers/appflowy_smartgen_bridge.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -127,9 +126,9 @@ void main() {
     });
 
     test('CanvasGridPainter has 24.0 dot step invariant', () {
-      final painter = CanvasGridPainter();
+      const painter = CanvasGridPainter();
       expect(painter.step, equals(24.0));
-      expect(painter.shouldRepaint(CanvasGridPainter()), isFalse);
+      expect(painter.shouldRepaint(const CanvasGridPainter()), isFalse);
     });
   });
 }

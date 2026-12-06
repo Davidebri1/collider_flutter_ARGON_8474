@@ -2,16 +2,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:quorum_flutter/features/apps/apps_popup_pane.dart';
-import 'package:quorum_flutter/features/drawers/history_pane.dart';
-import 'package:quorum_flutter/features/drawers/settings_drawer.dart';
-import 'package:quorum_flutter/features/nav/permanent_nav_bar.dart';
-import 'package:quorum_flutter/features/nav/side_nav_rail.dart';
-import 'package:quorum_flutter/features/prompt/floating_prompt.dart';
-import 'package:quorum_flutter/features/smartgen/screens/smartgen_screen.dart';
-import 'package:quorum_flutter/features/theme/premium_theme_market_view.dart';
-import 'package:quorum_flutter/features/wallpaper/widgets/windowless_theme_scroller.dart';
-import 'package:quorum_flutter/main.dart';
+import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
+import 'package:convene_flutter/features/drawers/history_pane.dart';
+import 'package:convene_flutter/features/drawers/settings_drawer.dart';
+import 'package:convene_flutter/features/nav/permanent_nav_bar.dart';
+import 'package:convene_flutter/features/nav/side_nav_rail.dart';
+import 'package:convene_flutter/features/prompt/floating_prompt.dart';
+import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/theme/premium_theme_market_view.dart';
+import 'package:convene_flutter/features/wallpaper/widgets/windowless_theme_scroller.dart';
+import 'package:convene_flutter/main.dart';
 
 import 'e2e/test_helpers.dart';
 
@@ -20,9 +20,9 @@ void main() {
     setupE2ETestEnvironment();
   });
 
-  testWidgets('Quorum VisionOS Architecture, Permanent Nav Bar, SideNavRail & History Tests', (WidgetTester tester) async {
+  testWidgets('Convene VisionOS Architecture, Permanent Nav Bar, SideNavRail & History Tests', (WidgetTester tester) async {
     await pumpColliderApp(tester, size: const Size(2400, 2400), pixelRatio: 2.0);
-    expect(find.byType(QuorumHomeScreen), findsOneWidget);
+    expect(find.byType(ConveneHomeScreen), findsOneWidget);
 
     // 1. Floating prompt composer is present on home stage.
     expect(find.byType(FloatingPrompt), findsOneWidget);
@@ -74,9 +74,9 @@ void main() {
     expect(find.byType(HistoryPane), findsNothing);
   });
 
-  testWidgets('Quorum Mobile Responsive Viewport: Compact SideNavRail and History Pane', (WidgetTester tester) async {
+  testWidgets('Convene Mobile Responsive Viewport: Compact SideNavRail and History Pane', (WidgetTester tester) async {
     await pumpColliderApp(tester, size: const Size(393 * 3, 852 * 3), pixelRatio: 3.0);
-    expect(find.byType(QuorumHomeScreen), findsOneWidget);
+    expect(find.byType(ConveneHomeScreen), findsOneWidget);
 
     // On mobile, SideNavRail renders compact ornament triggers ('New', 'History', 'Search').
     expect(find.byType(SideNavRail), findsOneWidget);
@@ -89,7 +89,7 @@ void main() {
     expect(find.text('Search'), findsOneWidget);
   });
 
-  testWidgets('Quorum Premium Theme Market & Theme Gallery Views', (WidgetTester tester) async {
+  testWidgets('Convene Premium Theme Market & Theme Gallery Views', (WidgetTester tester) async {
     await pumpColliderApp(tester, size: const Size(2400, 2400), pixelRatio: 2.0);
 
     // 1. Open Premium Market via Apps platter
@@ -112,7 +112,7 @@ void main() {
     expect(find.byType(WindowlessThemeScroller), findsNothing);
   });
 
-  testWidgets('Quorum Contextual Side Nav Adaptation Across Work Surfaces & Draft Preservation', (WidgetTester tester) async {
+  testWidgets('Convene Contextual Side Nav Adaptation Across Work Surfaces & Draft Preservation', (WidgetTester tester) async {
     await pumpColliderApp(tester, size: const Size(2400, 2400), pixelRatio: 2.0);
 
     // 1. Resting state: Chat SideNavRail entries are active

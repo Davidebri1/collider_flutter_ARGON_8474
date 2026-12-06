@@ -16,12 +16,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:quorum_flutter/core/audio/music_player.dart';
-import 'package:quorum_flutter/core/media/live_frames.dart';
-import 'package:quorum_flutter/models/theme_def.dart';
-import 'package:quorum_flutter/features/media/generations_pane.dart';
-import 'package:quorum_flutter/features/media/picture_viewer.dart';
-import 'package:quorum_flutter/features/music/music_widget.dart';
+import 'package:convene_flutter/core/audio/music_player.dart';
+import 'package:convene_flutter/core/media/live_frames.dart';
+import 'package:convene_flutter/models/theme_def.dart';
+import 'package:convene_flutter/features/media/generations_pane.dart';
+import 'package:convene_flutter/features/media/picture_viewer.dart';
+import 'package:convene_flutter/features/music/music_widget.dart';
 
 import 'e2e/test_helpers.dart';
 
@@ -425,7 +425,7 @@ void main() {
       expect(p.playing, isFalse);
 
       // Simulate theme switching across all free themes
-      for (final theme in WallpaperCatalog.freeThemes) {
+      for (final theme in WallpaperCatalog.themes) {
         final songs = MusicPlayer.forTheme(theme);
         if (songs.isNotEmpty) {
           p.queue = songs;
@@ -479,7 +479,7 @@ void main() {
       expect(p.playing, isFalse, reason: 'Opening Music surface must never autoplay');
 
       // Transition B: Switch to Purchased Music surface (_openPurchasedMusic)
-      for (final t in WallpaperCatalog.freeThemes) {
+      for (final t in WallpaperCatalog.themes) {
         final purchasedSongs = MusicPlayer.forTheme(t);
         if (purchasedSongs.isNotEmpty) {
           p

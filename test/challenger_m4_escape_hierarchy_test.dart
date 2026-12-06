@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:quorum_flutter/main.dart';
-import 'package:quorum_flutter/core/vision/vision_kit.dart';
-import 'package:quorum_flutter/core/drafts.dart';
-import 'package:quorum_flutter/features/apps/apps_popup_pane.dart';
-import 'package:quorum_flutter/features/drawers/settings_drawer.dart';
-import 'package:quorum_flutter/features/upgrade/screens/upgrade_screen.dart';
-import 'package:quorum_flutter/features/smartgen/screens/smartgen_screen.dart';
-import 'package:quorum_flutter/features/market/screens/market_screen.dart';
-import 'package:quorum_flutter/features/files/screens/files_screen.dart';
-import 'package:quorum_flutter/features/browser/screens/in_app_browser_sheet.dart';
-import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
+import 'package:convene_flutter/main.dart';
+import 'package:convene_flutter/core/vision/vision_kit.dart';
+import 'package:convene_flutter/core/drafts.dart';
+import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
+import 'package:convene_flutter/features/drawers/settings_drawer.dart';
+import 'package:convene_flutter/features/upgrade/screens/upgrade_screen.dart';
+import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/market/screens/market_screen.dart';
+import 'package:convene_flutter/features/files/screens/files_screen.dart';
+import 'package:convene_flutter/features/browser/screens/in_app_browser_sheet.dart';
+import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
 import 'e2e/test_helpers.dart';
 
 Future<void> pumpTestApp(WidgetTester tester) async {
@@ -60,7 +60,7 @@ void main() {
       await E2EHelpers.flush(tester);
 
       expect(find.byType(SmartGenScreen), findsNothing, reason: 'Second Escape must dismiss SmartGenScreen back to resting canvas');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget, reason: 'App must return to resting home view');
+      expect(find.byType(ConveneHomeScreen), findsOneWidget, reason: 'App must return to resting home view');
     });
 
     testWidgets('1.2 Nested Overlay: Settings -> Upgrade over SmartGen pops Upgrade only, then Esc pops SmartGen', (tester) async {
@@ -119,7 +119,7 @@ void main() {
       await E2EHelpers.flush(tester);
 
       expect(find.text('Paired Workspace (Browser + Smart Gen)'), findsNothing, reason: 'Escape must exit split view');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('1.4 In-App Browser (Tier 5): Esc closes browser singleton', (tester) async {
@@ -139,7 +139,7 @@ void main() {
       await E2EHelpers.flush(tester);
 
       expect(find.byType(InAppBrowserSheet), findsNothing, reason: 'Escape must close in-app browser');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('1.5 Durable Plane 2 surfaces: Esc closes MarketScreen, FilesScreen', (tester) async {
@@ -175,7 +175,7 @@ void main() {
       await E2EHelpers.flush(tester);
 
       expect(find.byType(AppsPopupPane), findsNothing, reason: 'Outside tap must dismiss AppsPopupPane');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('2.2 Settings drawer dismisses on outside-tap', (tester) async {
@@ -206,7 +206,7 @@ void main() {
       await E2EHelpers.flush(tester);
 
       expect(find.byType(SmartGenScreen), findsNothing, reason: 'Tapping VScrim backdrop must dismiss SmartGen back to resting plane');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('2.4 Inside-tap on SmartGen window pane does NOT trigger dismissal', (tester) async {
@@ -256,7 +256,7 @@ void main() {
       // Return home via bottom dock
       await E2EHelpers.returnHome(tester);
       expect(find.byType(FilesScreen), findsNothing);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
 
       // Plane 1 resumed
       E2EHelpers.verifyPlane1RestingState(tester, isPaused: false);

@@ -11,10 +11,10 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:quorum_flutter/main.dart';
-import 'package:quorum_flutter/core/audio/music_player.dart';
-import 'package:quorum_flutter/features/drawers/settings_drawer.dart';
-import 'package:quorum_flutter/features/nav/permanent_nav_bar.dart';
+import 'package:convene_flutter/main.dart';
+import 'package:convene_flutter/core/audio/music_player.dart';
+import 'package:convene_flutter/features/drawers/settings_drawer.dart';
+import 'package:convene_flutter/features/nav/permanent_nav_bar.dart';
 
 import 'e2e/test_helpers.dart';
 
@@ -269,7 +269,7 @@ void main() {
 
       expect(AccountStore.signedIn, isFalse);
       expect(AccountStore.tier, equals('Free'));
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
 
       // Open settings and sign in via Google
       await E2EHelpers.openSettings(tester);

@@ -95,7 +95,7 @@ void main() {
       // Now access video_1.mp4 -> it is MRU
       getLiveFrames('video_1.mp4');
       // Add video_4.mp4 -> f3 (refs == 0) must be evicted, not video_1.mp4
-      final f4 = getLiveFrames('video_4.mp4');
+      getLiveFrames('video_4.mp4');
       expect(pool.length, 2);
       expect(f3.destroyed, isTrue);
       expect(pool.containsKey('video_1.mp4'), isTrue);

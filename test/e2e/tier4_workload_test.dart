@@ -1,21 +1,21 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:quorum_flutter/main.dart';
-import 'package:quorum_flutter/core/audio/music_player.dart';
-import 'package:quorum_flutter/core/api/collider_api.dart';
-import 'package:quorum_flutter/core/lifecycle/surface_lifecycle.dart';
-import 'package:quorum_flutter/models/model_def.dart';
-import 'package:quorum_flutter/models/theme_def.dart';
-import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
-import 'package:quorum_flutter/features/smartgen/screens/smartgen_screen.dart';
-import 'package:quorum_flutter/features/drawers/settings_drawer.dart';
-import 'package:quorum_flutter/features/apps/apps_popup_pane.dart';
-import 'package:quorum_flutter/features/nav/permanent_nav_bar.dart';
-import 'package:quorum_flutter/features/files/screens/files_screen.dart';
-import 'package:quorum_flutter/features/theme/premium_theme_market_view.dart';
-import 'package:quorum_flutter/features/theme/theme_living_media.dart';
-import 'package:quorum_flutter/features/ticker/widgets/consensus_row.dart';
+import 'package:convene_flutter/main.dart';
+import 'package:convene_flutter/core/audio/music_player.dart';
+import 'package:convene_flutter/core/api/collider_api.dart';
+import 'package:convene_flutter/core/lifecycle/surface_lifecycle.dart';
+import 'package:convene_flutter/models/model_def.dart';
+import 'package:convene_flutter/models/theme_def.dart';
+import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
+import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/drawers/settings_drawer.dart';
+import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
+import 'package:convene_flutter/features/nav/permanent_nav_bar.dart';
+import 'package:convene_flutter/features/files/screens/files_screen.dart';
+import 'package:convene_flutter/features/theme/premium_theme_market_view.dart';
+import 'package:convene_flutter/features/theme/theme_living_media.dart';
+import 'package:convene_flutter/features/ticker/widgets/consensus_row.dart';
 
 import 'test_helpers.dart';
 
@@ -64,7 +64,7 @@ void main() {
       expect(card.tag, isNotEmpty);
 
       // 4. Mount Smart Gen surface and verify task displays on board
-      await tester.pumpWidget(const QuorumApp());
+      await tester.pumpWidget(const ConveneApp());
       await E2EHelpers.flush(tester);
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
       expect(find.byType(SmartGenScreen), findsOneWidget);
@@ -304,7 +304,7 @@ void main() {
 
       // 1. Open Browser window
       await E2EHelpers.openAppSurface(tester, 'Browser');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
 
       // 2. Verify browser tab data model
@@ -321,7 +321,7 @@ void main() {
 
       // 4. Return Home
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     // =========================================================================

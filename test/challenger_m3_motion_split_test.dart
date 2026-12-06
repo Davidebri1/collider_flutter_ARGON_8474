@@ -2,22 +2,18 @@
 // Author: Challenger M3-2 (critic, specialist)
 // Target: Spatial Motion Spring Physics (R77), ShadToaster Deadlines (R61, R76), MultiSplitView (R67)
 
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:multi_split_view/multi_split_view.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:material_ui/material_ui.dart' as modern;
 
-import 'package:quorum_flutter/main.dart';
-import 'package:quorum_flutter/core/animation/spatial_motion.dart';
-import 'package:quorum_flutter/core/theme/spatial_theme.dart';
-import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
-import 'package:quorum_flutter/features/smartgen/screens/smartgen_screen.dart';
-import 'package:quorum_flutter/features/browser/screens/in_app_browser_sheet.dart';
+import 'package:convene_flutter/core/animation/spatial_motion.dart';
+import 'package:convene_flutter/core/theme/spatial_theme.dart';
+import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
+import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/split_view/screens/synced_split_control_room.dart';
 import 'e2e/test_helpers.dart';
 
 void main() {
@@ -282,12 +278,12 @@ void main() {
 
     testWidgets('1.7 SpatialPressable tooltip wrapper integration', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: Center(
               child: SpatialPressable(
                 tooltip: 'Spatial Action',
-                child: const SizedBox(width: 40, height: 40),
+                child: SizedBox(width: 40, height: 40),
               ),
             ),
           ),
@@ -333,7 +329,7 @@ void main() {
           darkTheme: SpatialShadTheme.buildShadTheme(),
           appBuilder: (context) => MaterialApp(
             builder: (context, child) => ShadToaster(child: child!),
-            home: Scaffold(
+            home: const Scaffold(
               body: SizedBox(
                 width: 1600,
                 height: 900,
@@ -370,7 +366,7 @@ void main() {
           darkTheme: SpatialShadTheme.buildShadTheme(),
           appBuilder: (context) => MaterialApp(
             builder: (context, child) => ShadToaster(child: child!),
-            home: Scaffold(
+            home: const Scaffold(
               body: SizedBox(
                 width: 1600,
                 height: 900,
@@ -406,7 +402,7 @@ void main() {
           darkTheme: SpatialShadTheme.buildShadTheme(),
           appBuilder: (context) => MaterialApp(
             builder: (context, child) => ShadToaster(child: child!),
-            home: Scaffold(
+            home: const Scaffold(
               body: SizedBox(
                 width: 1600,
                 height: 900,
@@ -442,7 +438,7 @@ void main() {
           darkTheme: SpatialShadTheme.buildShadTheme(),
           appBuilder: (context) => MaterialApp(
             builder: (context, child) => ShadToaster(child: child!),
-            home: Scaffold(
+            home: const Scaffold(
               body: SizedBox(
                 width: 1600,
                 height: 900,
@@ -499,7 +495,7 @@ void main() {
           darkTheme: SpatialShadTheme.buildShadTheme(),
           appBuilder: (context) => MaterialApp(
             builder: (context, child) => ShadToaster(child: child!),
-            home: Scaffold(
+            home: const Scaffold(
               body: SizedBox(
                 width: 1600,
                 height: 900,
@@ -529,7 +525,7 @@ void main() {
       SmartGenStore.instance.stopTicker();
     });
 
-    testWidgets('3.1 Isolated Paired Panes MultiSplitView layout with 8px divider and Material compatibility', (tester) async {
+    testWidgets('3.1 Split control room renders both panes and their tab strips', (tester) async {
       tester.view.physicalSize = const Size(2560, 1440);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -544,25 +540,8 @@ void main() {
             body: SizedBox(
               width: 2400,
               height: 1200,
-              child: MultiSplitViewTheme(
-                data: MultiSplitViewThemeData(dividerThickness: 8),
-                child: MultiSplitView(
-                  initialAreas: [Area(flex: 1), Area(flex: 1)],
-                  builder: (context, area) {
-                    if (area.index == 0) {
-                      return InAppBrowserSheet(
-                        onClose: () {},
-                      );
-                    }
-                    return Material(
-                      type: MaterialType.transparency,
-                      child: SmartGenScreen(
-                        onClose: () {},
-                        viewMode: 'cards',
-                      ),
-                    );
-                  },
-                ),
+              child: SyncedSplitControlRoom(
+                onClose: () {},
               ),
             ),
           ),
@@ -571,18 +550,16 @@ void main() {
       await tester.pump();
       await E2EHelpers.flush(tester);
 
-      // Verify MultiSplitView exists
-      expect(find.byType(MultiSplitView), findsOneWidget);
+      // The split view is the control room now: one widget holding both panes.
+      expect(find.byType(SyncedSplitControlRoom), findsOneWidget);
 
-      // Verify 8px divider thickness
-      final themeFinder = find.byType(MultiSplitViewTheme);
-      expect(themeFinder, findsOneWidget);
-      final theme = tester.widget<MultiSplitViewTheme>(themeFinder);
-      expect(theme.data.dividerThickness, equals(8.0));
+      // The room is titled and its sync state is visible.
+      expect(find.text('Split View'), findsOneWidget);
 
-      // Verify left pane (InAppBrowserSheet) and right pane (SmartGenScreen)
-      expect(find.byType(InAppBrowserSheet), findsOneWidget);
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      // Both panes carry their tab strips.
+      expect(find.text('Research Feed'), findsWidgets);
+      expect(find.text('In-App Browser'), findsWidgets);
+      expect(find.text('Smart Gen Board'), findsWidgets);
     });
 
     testWidgets('3.2 VERIFIED FIX: Root app Alt+S enters split view cleanly without missing Material in lib/main.dart', (tester) async {
@@ -606,8 +583,8 @@ void main() {
       }
 
       // Assert verified fix:
-      // MultiSplitView in lib/main.dart is wrapped in Material(type: MaterialType.transparency),
-      // allowing TextField in SmartGenScreen and InAppBrowserSheet to render without "No Material widget found" exceptions.
+      // The split view in lib/main.dart renders SyncedSplitControlRoom inside the app's
+      // Material tree, so its panes render without "No Material widget found" exceptions.
       final hasMissingMaterialBug = caughtErrors.any(
         (e) => e.exceptionAsString().contains('No Material widget found') &&
                e.exceptionAsString().contains('TextField'),
@@ -617,9 +594,9 @@ void main() {
         isFalse,
         reason: 'FIX VERIFICATION: Alt+S enters split view cleanly without missing Material widget exceptions.',
       );
-      expect(find.byType(MultiSplitView), findsOneWidget);
-      expect(find.byType(InAppBrowserSheet), findsOneWidget);
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SyncedSplitControlRoom), findsOneWidget);
+      expect(find.text('Split View'), findsOneWidget);
+      expect(find.text('Research Feed'), findsWidgets);
 
       // Clean up any remaining timers and flush
       SmartGenStore.instance.stopTicker();

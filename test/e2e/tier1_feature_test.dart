@@ -1,23 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:quorum_flutter/main.dart';
-import 'package:quorum_flutter/core/vision/vision_kit.dart';
-import 'package:quorum_flutter/core/audio/music_player.dart';
-import 'package:quorum_flutter/core/api/collider_api.dart';
-import 'package:quorum_flutter/models/model_def.dart';
-import 'package:quorum_flutter/models/theme_def.dart';
-import 'package:quorum_flutter/models/ticker_item.dart';
-import 'package:quorum_flutter/features/smartgen/smartgen_store.dart';
-import 'package:quorum_flutter/features/smartgen/screens/smartgen_screen.dart';
-import 'package:quorum_flutter/features/market/screens/market_screen.dart';
-import 'package:quorum_flutter/features/files/screens/files_screen.dart';
-import 'package:quorum_flutter/features/theme/premium_theme_market_view.dart';
-import 'package:quorum_flutter/features/drawers/settings_drawer.dart';
-import 'package:quorum_flutter/features/apps/apps_popup_pane.dart';
-import 'package:quorum_flutter/features/nav/permanent_nav_bar.dart';
-import 'package:quorum_flutter/features/ticker/widgets/consensus_row.dart';
-import 'package:quorum_flutter/features/media/generations_pane.dart';
-import 'package:quorum_flutter/core/media/live_frames.dart';
+import 'package:convene_flutter/main.dart';
+import 'package:convene_flutter/core/vision/vision_kit.dart';
+import 'package:convene_flutter/core/audio/music_player.dart';
+import 'package:convene_flutter/core/api/collider_api.dart';
+import 'package:convene_flutter/models/model_def.dart';
+import 'package:convene_flutter/models/theme_def.dart';
+import 'package:convene_flutter/models/ticker_item.dart';
+import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
+import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/market/screens/market_screen.dart';
+import 'package:convene_flutter/features/files/screens/files_screen.dart';
+import 'package:convene_flutter/features/theme/premium_theme_market_view.dart';
+import 'package:convene_flutter/features/drawers/settings_drawer.dart';
+import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
+import 'package:convene_flutter/features/nav/permanent_nav_bar.dart';
+import 'package:convene_flutter/features/ticker/widgets/consensus_row.dart';
+import 'package:convene_flutter/features/media/generations_pane.dart';
+import 'package:convene_flutter/core/media/live_frames.dart';
 
 import 'test_helpers.dart';
 
@@ -32,7 +32,7 @@ void main() {
     // -------------------------------------------------------------
     testWidgets('R01: Opens on guest account with zero login wall', (tester) async {
       await pumpColliderApp(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.text('Sign in to continue'), findsNothing);
       expect(find.text('Login Wall'), findsNothing);
       expect(find.byType(PermanentNavBar), findsOneWidget);
@@ -86,7 +86,7 @@ void main() {
       expect(generalModels.length, greaterThanOrEqualTo(5));
       expect(ModelRoster.allModels.length, greaterThanOrEqualTo(9));
       expect(ModelRoster.allModels.take(9).length, equals(9));
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
     });
 
@@ -168,7 +168,7 @@ void main() {
       final screenHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
       expect(screenHeight, equals(1200.0));
       expect(find.byType(PermanentNavBar), findsOneWidget);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       final dock = tester.getRect(find.byType(PermanentNavBar));
       expect(dock.bottom, lessThanOrEqualTo(screenHeight));
       expect(dock.width, greaterThan(100.0));
@@ -187,7 +187,7 @@ void main() {
     testWidgets('R12: Contextual UI visibility: show controls only when relevant', (tester) async {
       await pumpColliderApp(tester);
       expect(find.byType(PermanentNavBar), findsOneWidget);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(AppsPopupPane), findsNothing);
       expect(find.byType(SettingsDrawer), findsNothing);
       expect(find.byType(SmartGenScreen), findsNothing);
@@ -217,7 +217,7 @@ void main() {
 
     testWidgets('R15: Contextual side nav follows active surface with scoped search', (tester) async {
       await pumpColliderApp(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
       expect(find.byType(SmartGenScreen), findsOneWidget);
       expect(find.byType(AppsPopupPane), findsNothing);
@@ -239,7 +239,7 @@ void main() {
     // -------------------------------------------------------------
     testWidgets('R17: Consensus row pinned in Ticker with count format', (tester) async {
       await pumpColliderApp(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
       expect(find.byType(VGlass), findsAtLeast(1));
       await tester.pumpWidget(
@@ -280,7 +280,7 @@ void main() {
     testWidgets('R20: New conversation archives current thread safely', (tester) async {
       await pumpColliderApp(tester);
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
       expect(find.byType(Scaffold), findsOneWidget);
       expect(find.byType(SafeArea), findsAtLeast(1));
@@ -412,8 +412,8 @@ void main() {
       expect(initialTheme.id, equals('sanctuary_free'));
       await E2EHelpers.openAppSurface(tester, 'Theme Gallery');
       expect(find.byType(AppsPopupPane), findsNothing);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
-      expect(WallpaperCatalog.freeThemes.length, greaterThanOrEqualTo(5));
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
+      expect(WallpaperCatalog.themes.length, greaterThanOrEqualTo(5));
       expect(WallpaperCatalog.defaultTheme.id, equals(initialTheme.id));
       await E2EHelpers.flush(tester);
     });
@@ -424,7 +424,7 @@ void main() {
       expect(find.byType(PremiumThemeMarketView), findsOneWidget);
       expect(find.byType(AppsPopupPane), findsNothing);
       expect(find.byIcon(Icons.close_rounded), findsAtLeast(1));
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
     });
 
@@ -452,7 +452,7 @@ void main() {
     testWidgets('R33: Theme browsing leaves wallpaper sharp & unblurred', (tester) async {
       await pumpColliderApp(tester);
       await E2EHelpers.openAppSurface(tester, 'Theme Gallery');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
       expect(find.byType(VGlass), findsAtLeast(1));
       expect(find.byType(Scaffold), findsOneWidget);
@@ -471,7 +471,7 @@ void main() {
     testWidgets('R35: Persistent browser instance with Google home & tabs', (tester) async {
       await pumpColliderApp(tester);
       await E2EHelpers.openAppSurface(tester, 'Browser');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
       expect(find.byType(VGlass), findsAtLeast(1));
       expect(find.byType(Scaffold), findsOneWidget);
@@ -486,7 +486,7 @@ void main() {
       await E2EHelpers.openSettings(tester);
       expect(find.byType(SettingsDrawer), findsOneWidget);
       expect(find.byType(VGlass), findsAtLeast(1));
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.text('Settings'), findsAtLeast(1));
       await tester.tap(find.text('Account'));
       await E2EHelpers.flush(tester);
@@ -521,7 +521,7 @@ void main() {
       expect(find.byType(SmartGenScreen), findsOneWidget);
       await E2EHelpers.returnHome(tester);
       expect(find.byType(SmartGenScreen), findsNothing);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
     });
 
@@ -552,13 +552,13 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.byType(PermanentNavBar), findsOneWidget);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('R43: Theme Gallery vertical swipe carousel selector', (tester) async {
       await pumpColliderApp(tester);
       await E2EHelpers.openAppSurface(tester, 'Theme Gallery');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
       expect(find.byType(VGlass), findsAtLeast(1));
       expect(find.byType(Scaffold), findsOneWidget);
@@ -566,14 +566,13 @@ void main() {
     });
 
     testWidgets('R44: Dynamic metadata tag filtering in Theme Gallery & Market', (tester) async {
-      final collections = WallpaperCatalog.freeThemes.map((t) => t.collection).toSet();
+      final collections = WallpaperCatalog.themes.map((t) => t.collection).toSet();
       expect(collections.isNotEmpty, isTrue);
       expect(collections.length, greaterThanOrEqualTo(1));
       for (final c in collections) {
         expect(c.isNotEmpty, isTrue);
       }
-      expect(WallpaperCatalog.freeThemes.length, greaterThanOrEqualTo(5));
-      expect(WallpaperCatalog.freeThemes.first.tier, equals('Free Spatial Canvas'));
+      expect(WallpaperCatalog.themes.length, greaterThanOrEqualTo(5));
     });
 
     testWidgets('R45: Proper Title Case across all UI category headers & labels', (tester) async {
@@ -589,7 +588,7 @@ void main() {
     // -------------------------------------------------------------
     testWidgets('R46: Dedicated search bar at top of History pane', (tester) async {
       await pumpColliderApp(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
       expect(find.byType(VGlass), findsAtLeast(1));
       expect(find.byType(Scaffold), findsOneWidget);
@@ -603,7 +602,7 @@ void main() {
       expect(find.byType(VGlass), findsAtLeast(1));
       expect(find.text('Settings'), findsAtLeast(1));
       expect(find.byType(PermanentNavBar), findsOneWidget);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('R48: Composer modes (Standard, Internet, Research, Deep Research)', (tester) async {
@@ -628,7 +627,7 @@ void main() {
 
     testWidgets('R50: Voice input and attachment picker indicators', (tester) async {
       await pumpColliderApp(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
       expect(find.byType(VGlass), findsAtLeast(1));
       expect(find.byType(Scaffold), findsOneWidget);
@@ -705,13 +704,13 @@ void main() {
       expect(navBar.height, lessThan(120.0));
       expect(navBar.width, greaterThan(150.0));
       expect(navBar.height, greaterThan(30.0));
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('R58: Latest-message display and contextual composer visibility', (tester) async {
       await pumpColliderApp(tester);
       expect(find.byType(PermanentNavBar), findsOneWidget);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(VGlass), findsAtLeast(1));
       expect(find.byType(Scaffold), findsOneWidget);
       expect(find.byType(SafeArea), findsAtLeast(1));
@@ -724,7 +723,7 @@ void main() {
       await E2EHelpers.openAppSurface(tester, 'Files');
       expect(find.byType(FilesScreen), findsOneWidget);
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
     });
 
@@ -761,7 +760,7 @@ void main() {
     });
 
     testWidgets('R63: Fully lit thumbnail previews with active live loops', (tester) async {
-      const freeThemes = WallpaperCatalog.freeThemes;
+      final freeThemes = WallpaperCatalog.themes;
       expect(freeThemes.isNotEmpty, isTrue);
       expect(freeThemes.first.assetPath.isNotEmpty, isTrue);
       expect(freeThemes.first.name.isNotEmpty, isTrue);
@@ -786,7 +785,7 @@ void main() {
       await tester.tapAt(const Offset(20, 20));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(AppsPopupPane), findsNothing);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('R66: Uncapped native video resolution (width = 0) at 60/120fps', (tester) async {
@@ -819,7 +818,7 @@ void main() {
       expect(navBarRect.width, lessThan(screenSize.width));
       expect(navBarRect.left, greaterThan(0.0));
       expect(navBarRect.right, lessThan(screenSize.width));
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
     });
 
@@ -925,7 +924,7 @@ void main() {
     testWidgets('R78: BrowserModel Safari ornament, tabs, SSL viewer', (tester) async {
       await pumpColliderApp(tester);
       await E2EHelpers.openAppSurface(tester, 'Browser');
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
       expect(find.byType(VGlass), findsAtLeast(1));
       expect(find.byType(Scaffold), findsOneWidget);

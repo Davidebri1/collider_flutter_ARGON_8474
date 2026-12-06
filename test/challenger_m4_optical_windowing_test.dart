@@ -6,16 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:quorum_flutter/main.dart';
-import 'package:quorum_flutter/core/vision/vision_kit.dart';
-import 'package:quorum_flutter/core/theme/specular_border.dart';
-import 'package:quorum_flutter/features/apps/apps_popup_pane.dart';
-import 'package:quorum_flutter/features/smartgen/screens/smartgen_screen.dart';
-import 'package:quorum_flutter/features/market/screens/market_screen.dart';
-import 'package:quorum_flutter/features/files/screens/files_screen.dart';
-import 'package:quorum_flutter/features/documents/documents_screen.dart';
-import 'package:quorum_flutter/features/nav/permanent_nav_bar.dart';
-import 'package:quorum_flutter/core/vision/work_surface.dart';
+import 'package:convene_flutter/main.dart';
+import 'package:convene_flutter/core/vision/vision_kit.dart';
+import 'package:convene_flutter/core/theme/specular_border.dart';
+import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
+import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/market/screens/market_screen.dart';
+import 'package:convene_flutter/features/files/screens/files_screen.dart';
+import 'package:convene_flutter/features/documents/documents_screen.dart';
+import 'package:convene_flutter/features/nav/permanent_nav_bar.dart';
+import 'package:convene_flutter/core/vision/work_surface.dart';
 
 import 'e2e/test_helpers.dart';
 
@@ -643,7 +643,7 @@ void main() {
 
       expect(find.byType(SmartGenScreen), findsNothing);
       expect(find.byType(VScrim), findsNothing);
-      expect(find.byType(QuorumHomeScreen), findsOneWidget);
+      expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('4.2 Stress: Rapid cycling across durable surfaces maintains single VScrim instance', (tester) async {
