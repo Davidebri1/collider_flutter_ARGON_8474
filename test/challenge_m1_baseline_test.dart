@@ -6,7 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Milestone 1 Empirical Challenge: Baseline Verification', () {
-    const projectRoot = r'C:\Users\D\Documents\collider_flutter_ARGON_8474';
+    // The checkout this test is running in. A test that reads a hardcoded path on one
+    // machine checks that machine, not the code it is running against: it can pass while the
+    // code under test is missing the very thing it is checking.
+    final projectRoot = Directory.current.path;
 
     // The baseline SHA/branch are chosen by the owner per session. This test
     // verifies a real checkout rather than pinning one historical commit.
