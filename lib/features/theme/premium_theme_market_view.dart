@@ -7,6 +7,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/audio/music_player.dart';
 import '../../core/lifecycle/surface_lifecycle.dart';
@@ -43,6 +44,19 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   final Set<int> _disabledTracks = {};
   List<WallpaperTheme> _shown = const [];
   int _index = 0;
+
+  /// The categories the market is filed under. They are the reader's own: they can be added,
+  /// taken away, and they are remembered between sessions.
+  static const _kCategoriesKey = 'collider_premium_categories_v1';
+  static const _defaultCategoryTags = <String>[
+    'All Themes',
+    'Spatial Rooms',
+    'Nature & Sea',
+    'Sci-Fi & Cosmos',
+    'Architecture',
+  ];
+  List<String> _categoryTags = List<String>.from(_defaultCategoryTags);
+  String _activeTag = 'All Themes';
 
 
 
@@ -88,6 +102,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     ThemePackStore.instance.init();
     _move.addListener(() => setState(() {}));
     _reload();
+    _loadCategories();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _onLifecycleChanged();
@@ -141,6 +156,176 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     if (mounted) setState(() {});
   }
 
+  /// The categories are the reader's own: they can be added, taken away, and they are
+  /// remembered between sessions.
+  Future<void> _loadCategories() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final saved = p.getStringList(_kCategoriesKey);
+      if (!mounted || saved == null || saved.isEmpty) return;
+      setState(() {
+        _categoryTags = saved.contains('All Themes')
+            ? List<String>.from(saved)
+            : <String>['All Themes', ...saved];
+        if (!_categoryTags.contains(_activeTag)) _activeTag = 'All Themes';
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _saveCategories() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setStringList(_kCategoriesKey, _categoryTags);
+    } catch (_) {}
+  }
+
+  void _addCategory(String raw, TextEditingController controller, StateSetter setModalState) {
+    final clean = raw.trim();
+    if (clean.isEmpty || _categoryTags.contains(clean)) return;
+    setState(() => _categoryTags.add(clean));
+    setModalState(() {});
+    controller.clear();
+    _saveCategories();
+  }
+
+  /// The categories, as a row of pills, with the editor behind the last one.
+  Widget _buildCategoryPills() {
+    return SizedBox(
+      height: 34,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        shrinkWrap: true,
+        physics: const BouncingScrollPhysics(),
+        children: [
+          for (final tag in _categoryTags)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: VPress(
+                onTap: () {
+                  setState(() => _activeTag = tag);
+                  _reload();
+                },
+                child: Container(
+                  height: 30,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tag == _activeTag ? VColors.accentBlue : VColors.glassElevated,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: const Color(0x52FFFFFF), width: 0.7),
+                  ),
+                  child: Text(tag, style: VType.caption(color: Colors.white, weight: FontWeight.w600)),
+                ),
+              ),
+            ),
+          VPress(
+            onTap: _openEditCategoriesModal,
+            tooltip: 'Edit Categories',
+            child: Container(
+              height: 30,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: VColors.glassElevated,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: const Color(0x52FFFFFF), width: 0.7),
+              ),
+              child: const Icon(Icons.tune_rounded, size: 14, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The editor for the categories: add one, take one away, done.
+  Future<void> _openEditCategoriesModal() async {
+    final controller = TextEditingController();
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.transparent,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (dialogContext, setModalState) {
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Material(
+                  color: const Color(0xF2121620),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Edit Theme Categories', style: VType.callout(color: Colors.white, weight: FontWeight.w700)),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final tag in _categoryTags)
+                              InputChip(
+                                label: Text(tag),
+                                onDeleted: tag == 'All Themes'
+                                    ? null
+                                    : () {
+                                        setState(() {
+                                          _categoryTags.remove(tag);
+                                          if (_activeTag == tag) _activeTag = 'All Themes';
+                                        });
+                                        setModalState(() {});
+                                        _saveCategories();
+                                      },
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: controller,
+                                style: VType.caption(color: Colors.white),
+                                decoration: InputDecoration(
+                                  hintText: 'Add a category',
+                                  hintStyle: VType.caption(color: VColors.textTertiary),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                ),
+                                onSubmitted: (v) => _addCategory(v, controller, setModalState),
+                              ),
+                            ),
+                            VPress(
+                              onTap: () => _addCategory(controller.text, controller, setModalState),
+                              child: const Icon(Icons.add_circle_rounded, size: 20, color: VColors.accentBlue),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        VPress(
+                          onTap: () => Navigator.of(dialogContext).pop(),
+                          child: Container(
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(color: VColors.accentBlue, borderRadius: BorderRadius.circular(10)),
+                            child: Text('Done', style: VType.callout(color: Colors.white, weight: FontWeight.w600)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    controller.dispose();
+  }
+
   Widget _empty() {
     final cloud = PremiumThemeMarket.instance;
     if (cloud.failed) {
@@ -175,8 +360,9 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   }
 
   void _reload() {
-    // One file is one wallpaper, so the carousel is keyed by the file itself.
-    final rawAll = WallpaperCatalog.themes;
+    // The market sells what is for sale. The wallpapers that ship with the app live in the
+    // gallery, not on the shop floor.
+    final rawAll = WallpaperCatalog.premiumThemes;
     final seenIds = <String>{};
     final all = <WallpaperTheme>[
       for (final t in rawAll)
@@ -188,6 +374,10 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
       final matchesQ = q.isEmpty || t.name.toLowerCase().contains(q) || t.id.contains(q);
       return matchesQ;
     }).toList();
+    if (_activeTag != 'All Themes') {
+      final tagged = found.where((t) => t.tags.contains(_activeTag)).toList();
+      if (tagged.isNotEmpty) found = tagged;
+    }
     if (found.isEmpty) found = all;
     final keep = _selected?.id;
     setState(() {
@@ -409,6 +599,22 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                       ],
                     ),
                   ),
+                if (PremiumThemeMarket.instance.failed)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(isMobile ? 24 : 32, 0, isMobile ? 16 : 32, 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(10)),
+                      child: Text(
+                        'The market could not be read. These are the wallpapers that ship with the app.',
+                        style: VType.caption(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(isMobile ? 24 : 32, 0, isMobile ? 16 : 32, 8),
+                  child: _buildCategoryPills(),
+                ),
                 Expanded(
                   child: _shown.isEmpty
                       ? _empty()
@@ -519,11 +725,19 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
       // A clip is the clip. The focused card plays it; every other card holds it paused.
       if (t.videoPath != null && t.videoPath!.isNotEmpty) {
         if (kIsWeb && isCurrent && SurfaceLifecycle.active.value == 'premium') {
-          return NativeVideoSurface(
-            url: themeMediaUrl(t.videoPath!),
-            playing: _active,
-            blurred: paused,
-            fit: BoxFit.cover,
+          // The clip is played over its own picture, so the card is never a hole while the
+          // clip is still loading.
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              ThemePicture(theme: t, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+              NativeVideoSurface(
+                url: themeMediaUrl(t.videoPath!),
+                playing: _active,
+                blurred: paused,
+                fit: BoxFit.cover,
+              ),
+            ],
           );
         }
         if (frames == null) return ThemeClip(theme: t, fit: BoxFit.cover);
