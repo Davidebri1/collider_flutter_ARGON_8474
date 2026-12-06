@@ -1,4 +1,4 @@
-// Made by Claude (2026-10-20). Colour for Quorum's icons.
+// Made by Claude (2026-10-20). Colour for Convene's icons.
 // Apple's system colours, at the values visionOS uses (its dark values, HIG "Color"), and the one colour each thing
 // carries wherever its icon appears: the same thing is always the same colour, a colour always means the same thing.
 import 'package:material_ui/material_ui.dart';

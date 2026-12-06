@@ -374,12 +374,14 @@ class _HistoryPaneState extends State<HistoryPane> {
             onTap: widget.onClose,
             child: const SizedBox.expand(),
           ),
-          Positioned(
-            left: wide ? 96 : 74,
-            top: ((size.height - h) / 2).clamp(64.0, size.height - h - 84.0),
-            child: GestureDetector(
-              onTap: () {},
-              child: VGlass(material: VMaterial.modal, radius: VRadius.lg, child: pane),
+          // The pane sits centred on the canvas, so the environment frames it
+          // on every side instead of it hanging off the left edge.
+          Positioned.fill(
+            child: Center(
+              child: GestureDetector(
+                onTap: () {},
+                child: VGlass(material: VMaterial.modal, radius: VRadius.lg, child: pane),
+              ),
             ),
           ),
         ],

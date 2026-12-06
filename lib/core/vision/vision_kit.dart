@@ -103,7 +103,7 @@ export '../theme/edge_fade.dart';
 export 'md_text.dart';
 export 'detail_view.dart';
 
-/// Glass material levels, mapped to the Quorum depth planes.
+/// Glass material levels, mapped to the Convene depth planes.
 enum VMaterial { prompt, resting, elevated, modal, work }
 
 extension VMaterialX on VMaterial {
@@ -1045,6 +1045,7 @@ class VOrnamentRail extends StatelessWidget {
     if (low.contains('free')) return 'Free';
     if (low.contains('music') || low.contains('sound')) return 'Music';
     if (low.contains('all ')) return 'All';
+    if (low.contains('market')) return 'Market';
     final parts = s.trim().split(RegExp(r'\s+'));
     if (parts.length == 1) return s;
     if (low.startsWith('my ')) return parts.last;

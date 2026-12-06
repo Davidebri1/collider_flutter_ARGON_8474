@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Quorum Vision design tokens (Unified VisionOS Optical Glass, Light Emittance & Crisp Body Hierarchy).
+/// Convene Vision design tokens (Unified VisionOS Optical Glass, Light Emittance & Crisp Body Hierarchy).
 class VColors {
   VColors._();
 
@@ -165,6 +165,25 @@ class VType {
         height: h,
         letterSpacing: spacing,
         shadows: _opticalTextShadow,
+      );
+
+  /// Thumbnail & artwork badge/display face (Geist).
+  static TextStyle geist(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = VColors.textPrimary,
+    double height = 1.2,
+    double letterSpacing = -0.2,
+    List<Shadow>? shadows,
+  }) =>
+      TextStyle(
+        fontFamily: 'Geist',
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        height: height,
+        letterSpacing: letterSpacing,
+        shadows: shadows,
       );
 
   /// Hierarchy 1: Hero Display

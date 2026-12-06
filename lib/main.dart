@@ -5,9 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:multi_split_view/multi_split_view.dart';
+import 'core/ui/overlay_reveal.dart';
+import 'features/split_view/models/synced_split_controller.dart';
+import 'features/split_view/screens/synced_split_control_room.dart';
 import 'core/theme/spatial_theme.dart';
-import 'core/animation/spatial_motion.dart';
 import 'features/browser/models/browser_model.dart';
 
 import 'core/vision/vision_kit.dart';
@@ -46,7 +47,7 @@ import 'features/theme/theme_living_media.dart';
 import 'features/theme/theme_pack_store.dart';
 import 'features/media/generations_pane.dart';
 import 'core/media/theme_blur_layer.dart';
-import 'core/media/theme_cloud.dart';
+import 'core/media/premium_theme_market.dart';
 import 'features/drawers/history_pane.dart';
 import 'core/media/theme_media_bundle.dart';
 import 'core/drafts.dart';
@@ -62,13 +63,13 @@ Future<void> main() async {
       statusBarIconBrightness: Brightness.light,
     ),
   );
-  ThemeCloud.instance.init();
+  PremiumThemeMarket.instance.init();
   await MediaBlur.load();
   ConsensusWebView.preload();
   SmartGenStore.instance.load();
   await AccountStore.load();
   await Drafts.load();
-  runApp(const QuorumApp());
+  runApp(const ConveneApp());
 }
 
 class NoScrollbarsScrollBehavior extends MaterialScrollBehavior {
@@ -86,8 +87,8 @@ class NoScrollbarsScrollBehavior extends MaterialScrollBehavior {
       };
 }
 
-class QuorumApp extends StatelessWidget {
-  const QuorumApp({super.key});
+class ConveneApp extends StatelessWidget {
+  const ConveneApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +96,7 @@ class QuorumApp extends StatelessWidget {
       themeMode: ThemeMode.dark,
       darkTheme: SpatialShadTheme.buildShadTheme(),
       appBuilder: (context) => MaterialApp(
-        title: 'Quorum',
+        title: 'Convene',
         debugShowCheckedModeBanner: false,
         scrollBehavior: const NoScrollbarsScrollBehavior(),
         theme: ThemeData.dark(useMaterial3: true).copyWith(
@@ -119,23 +120,23 @@ class QuorumApp extends StatelessWidget {
             ),
           ),
         ),
-        home: const QuorumHomeScreen(),
+        home: const ConveneHomeScreen(),
       ),
     );
   }
 }
 
-class QuorumHomeScreen extends StatefulWidget {
-  const QuorumHomeScreen({super.key});
+class ConveneHomeScreen extends StatefulWidget {
+  const ConveneHomeScreen({super.key});
 
   @override
-  State<QuorumHomeScreen> createState() => _QuorumHomeScreenState();
+  State<ConveneHomeScreen> createState() => _ConveneHomeScreenState();
 }
 
-typedef ColliderApp = QuorumApp;
-typedef ColliderHomeScreen = QuorumHomeScreen;
+typedef ColliderApp = ConveneApp;
+typedef ColliderHomeScreen = ConveneHomeScreen;
 
-class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBindingObserver {
+class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindingObserver {
   WallpaperTheme _currentTheme = WallpaperCatalog.defaultTheme;
   WallpaperTheme _savedThemeBeforePreview = WallpaperCatalog.defaultTheme;
 
@@ -157,6 +158,9 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
   String? _activeDrawer;
   String? _activeOverlay;
   bool _isSplitView = false;
+
+  /// The control room stays mounted through its exit, so it never teleports away.
+  bool _exitingSplit = false;
   bool _historyAutoFocusSearch = false;
   final Set<String> _mountedSurfaces = {};
   ModelDef? _localHistoryModel;
@@ -324,17 +328,29 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
 
   Future<void> _boot() async {
     final prefs = await SharedPreferences.getInstance();
-    final rawThemeId = prefs.getString(_kThemeId);
-    final savedThemeId = rawThemeId == '042' ? '060' : rawThemeId;
-    if (savedThemeId != null) {
-      final found = WallpaperCatalog.allThemes.where((t) => t.id == savedThemeId).firstOrNull;
-      if (found != null && mounted) {
+    // The market is not part of the boot. The roster and everything else start at once; the saved
+    // wallpaper is applied from whatever the market already has, and again when it answers.
+    void applySavedTheme() {
+      final savedThemeId = prefs.getString(_kThemeId);
+      final saved = savedThemeId == null
+          ? null
+          : WallpaperCatalog.allThemes.where((t) => t.id == savedThemeId).firstOrNull;
+      // The saved wallpaper is gone (the bucket was emptied) or there never was one. Once the
+      // market has answered, the app opens on the first wallpaper it holds rather than on nothing.
+      final theme = saved ?? (PremiumThemeMarket.instance.loaded ? WallpaperCatalog.defaultTheme : null);
+      if (theme != null && theme.id != _currentTheme.id && mounted) {
         setState(() {
-          _currentTheme = found;
-          _savedThemeBeforePreview = found;
+          _currentTheme = theme;
+          _savedThemeBeforePreview = theme;
         });
       }
+      if (PremiumThemeMarket.instance.loaded || PremiumThemeMarket.instance.failed) {
+        PremiumThemeMarket.instance.removeListener(applySavedTheme);
+      }
     }
+
+    PremiumThemeMarket.instance.addListener(applySavedTheme);
+    applySavedTheme();
     final savedCat = prefs.getString(_kActiveCat);
     if (savedCat != null) {
       final cat = ModelCategory.values.where((c) => c.name == savedCat).firstOrNull;
@@ -581,6 +597,7 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
   static const _kLightweightOverlays = {'apps', 'settings', 'history', 'upgrade', 'skills'};
 
   void _closeAllPanes() {
+    if (_isSplitView) _exitingSplit = true;
     _isSplitView = false;
     _activeDrawer = null;
     _activeOverlay = null;
@@ -593,14 +610,60 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
   }
 
   void _toggleSplitView() {
+    if (_isSplitView) {
+      _closeSplitView();
+      return;
+    }
     setState(() {
-      _isSplitView = !_isSplitView;
-      if (_isSplitView) {
-        _browserOpen = false;
-        _activeOverlay = null;
-        _activeDrawer = null;
-      }
+      _exitingSplit = false;
+      _isSplitView = true;
+      _browserOpen = false;
+      _activeOverlay = null;
+      _activeDrawer = null;
     });
+  }
+
+  /// Closes the split control room with motion. The window stays mounted
+  /// through its exit, so nothing teleports out of view.
+  void _closeSplitView() {
+    if (!_isSplitView) return;
+    setState(() {
+      _exitingSplit = true;
+      _isSplitView = false;
+    });
+  }
+
+  /// A split tab hands its content to the real surface. The control room never
+  /// mounts another surface itself.
+  void _openSplitFullSurface(SplitContentKind kind) {
+    switch (kind) {
+      case SplitContentKind.webBrowser:
+        _closeSplitView();
+        _openBrowserForTab('user_default');
+        break;
+      case SplitContentKind.fileManager:
+        _closeSplitView();
+        _openDrawer('files');
+        break;
+      case SplitContentKind.docProcessor:
+        _closeSplitView();
+        _openDocument();
+        break;
+      case SplitContentKind.smartGenBoard:
+        _closeSplitView();
+        _requestSwitchSurface('smartgen');
+        break;
+      case SplitContentKind.mediaPlayer:
+        _closeSplitView();
+        _openMusic();
+        break;
+      case SplitContentKind.newsApp:
+        _closeSplitView();
+        _requestSwitchSurface(null);
+        break;
+      case SplitContentKind.blankChooser:
+        break;
+    }
   }
 
   void _requestSwitchSurface(String? targetDrawer) {
@@ -713,7 +776,7 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
     if (p.queue.isNotEmpty) return;
     WallpaperTheme target = _currentTheme;
     if (target.tracks.isEmpty) {
-      final withTracks = ThemeCloud.instance.themes.where((t) => t.tracks.isNotEmpty).firstOrNull;
+      final withTracks = PremiumThemeMarket.instance.themes.where((t) => t.tracks.isNotEmpty).firstOrNull;
       if (withTracks != null) target = withTracks;
     }
     final songs = MusicPlayer.forTheme(target);
@@ -1609,7 +1672,7 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
             return;
           }
           if (_isSplitView) {
-            setState(() => _isSplitView = false);
+            _closeSplitView();
             return;
           }
           if (_browserOpen) {
@@ -1988,7 +2051,7 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
                         child: MediaBlur.apply(
                           sigma: 28,
                           scrim: const Color(0x80000000),
-                          child: ThemePosterImage(theme: _currentTheme, adaptiveStageFit: true),
+                          child: ThemePicture(theme: _currentTheme, adaptiveStageFit: true),
                         ),
                       ),
                       IgnorePointer(
@@ -2017,79 +2080,21 @@ class _QuorumHomeScreenState extends State<QuorumHomeScreen> with WidgetsBinding
               ),
             ),
 
-          // ================= MULTI-SPLIT VIEW PAIRED PANES (R67) =================
-          if (_isSplitView)
-            Positioned(
-              left: desktopSurfaceLeft > 0 ? desktopSurfaceLeft : 20,
-              right: 20,
-              top: 56,
-              bottom: 68,
-              child: VGlass(
-                material: VMaterial.work,
-                radius: VRadius.xl,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-                      child: Row(
-                        children: [
-                          VCircleButton(
-                            icon: Icons.close_rounded,
-                            tooltip: 'Exit Split View',
-                            onTap: () => setState(() => _isSplitView = false),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Paired Workspace (Browser + Smart Gen)',
-                            style: VType.headline(weight: FontWeight.w600),
-                          ),
-                          const Spacer(),
-                          const Icon(Icons.vertical_split_rounded, size: 18, color: VColors.textSecondary),
-                        ],
-                      ),
-                    ),
-                    const Divider(height: 1, thickness: 0.5, color: VColors.borderLight),
-                    Expanded(
-                      child: MultiSplitViewTheme(
-                        data: MultiSplitViewThemeData(dividerThickness: 8),
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: MultiSplitView(
-                            initialAreas: [Area(flex: 1), Area(flex: 1)],
-                            builder: (context, area) {
-                              if (area.index == 0) {
-                                return InAppBrowserSheet(
-                                  initialTabId: _browserInitialTabId,
-                                  tabs: _browserTabs,
-                                  incognito: _incognito,
-                                  onClose: () => setState(() => _isSplitView = false),
-                                  onTabUpdated: (updated) {
-                                    setState(() {
-                                      final idx = _browserTabs.indexWhere((t) => t.id == updated.id);
-                                      if (idx != -1) _browserTabs[idx] = updated;
-                                    });
-                                  },
-                                  onNewUserTab: (newTab) {
-                                    setState(() {
-                                      _browserTabs.add(newTab);
-                                    });
-                                  },
-                                );
-                              }
-                              return SmartGenScreen(
-                                onClose: () => setState(() => _isSplitView = false),
-                                viewMode: _smartGenView,
-                                onViewModeChanged: (v) => setState(() => _smartGenView = v),
-                                newCardTrigger: _smartGenNewCardTrigger,
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+          // ================= SYNCED SPLIT-VIEW CONTROL ROOM =================
+          if (_isSplitView || _exitingSplit)
+            Positioned.fill(
+              child: OverlayReveal(
+                visible: _isSplitView,
+                onExited: () {
+                  if (!mounted) return;
+                  setState(() => _exitingSplit = false);
+                },
+                child: SyncedSplitControlRoom(
+                  animateEntrance: false,
+                  onClose: _closeSplitView,
+                  onOpenFullSurface: _openSplitFullSurface,
                 ),
-              ).animateWindowEntrance(context),
+              ),
             ),
 
           // Pointer shield during MusicWidget drag so underlying WebViews/iframes never steal pointer capture

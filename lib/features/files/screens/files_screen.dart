@@ -12,7 +12,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/collider_api.dart';
 import '../../../core/audio/generated_songs.dart';
 import '../../../core/audio/music_player.dart';
-import '../../../core/media/theme_cloud.dart';
+import '../../../core/media/premium_theme_market.dart';
 import '../../../core/media/video_window.dart';
 import '../../../core/platform/open_url.dart';
 import '../../../core/vision/vision_kit.dart';
@@ -127,15 +127,15 @@ class _FilesScreenState extends State<FilesScreen> {
   @override
   void initState() {
     super.initState();
-    ThemeCloud.instance.addListener(_onThemesChanged);
-    ThemeCloud.instance.init();
+    PremiumThemeMarket.instance.addListener(_onThemesChanged);
+    PremiumThemeMarket.instance.init();
     _populateSync();
     _load();
   }
 
   @override
   void dispose() {
-    ThemeCloud.instance.removeListener(_onThemesChanged);
+    PremiumThemeMarket.instance.removeListener(_onThemesChanged);
     super.dispose();
   }
 
@@ -157,11 +157,8 @@ class _FilesScreenState extends State<FilesScreen> {
     final seenTrackUrls = <String>{};
     _songs.clear();
 
-    // Include free built-in themes + unlocked/bypassed cloud themes so Music & Purchased always have playable tracks
-    final allThemes = <WallpaperTheme>[
-      ...WallpaperCatalog.freeThemes,
-      ...ThemeCloud.instance.themes,
-    ];
+    // Every wallpaper the market holds; the loop below keeps the ones that can be played.
+    final allThemes = WallpaperCatalog.themes;
     for (final t in allThemes) {
       if (!bypass && !owned.contains(t.id) && t.priceLabel != null) continue;
       final songs = MusicPlayer.forTheme(t);

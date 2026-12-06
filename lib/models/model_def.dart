@@ -368,7 +368,7 @@ class ModelRoster {
     return '$label — high-precision multi-agent synthesis & spatial reasoning model.';
   }
 
-  /// Live text & picture models from the Quorum server replace General/Image while preserving Video, Audio & Coding categories.
+  /// Live text & picture models from the Convene server replace General/Image while preserving Video, Audio & Coding categories.
   static void setLive(List<ModelDef> live) {
     final enrichedLive = [
       for (final m in live)

@@ -112,9 +112,14 @@ class _ConsensusSceneFrameState extends State<ConsensusSceneFrame> {
   }
 
   void _onSurfaceChanged() {
-    if (SurfaceLifecycle.active.value == 'consensus') return;
-    _tick?.cancel();
-    _stop?.cancel();
+    if (SurfaceLifecycle.active.value != 'consensus') {
+      // Away from the consensus surface: its heartbeat stops completely.
+      _tick?.cancel();
+      _stop?.cancel();
+      return;
+    }
+    // Back on the surface: the process comes back up with the panel.
+    _burst();
   }
 
   @override
