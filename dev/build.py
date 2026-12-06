@@ -14,7 +14,7 @@
 #   python dev/build.py                  the shipping web release (analyze gate, then build)
 #   python dev/build.py --wasm           the wasm target
 #   python dev/build.py --analyze-only   the analyzer gate on its own
-import os, re, subprocess, sys
+import os, re, shutil, subprocess, sys
 
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLUTTER = os.environ.get("FLUTTER_ROOT", r"C:\Users\D\flutter")
@@ -24,9 +24,9 @@ tool = [dart, "--packages=" + os.path.join(FLUTTER, "packages", "flutter_tools",
 env = {**os.environ, "FLUTTER_ROOT": FLUTTER}
 
 # The shipping web target.
-WEB_FLAGS = ["build", "web", "--release", "--no-tree-shake-icons", "--no-wasm-dry-run"]
+WEB_FLAGS = ["build", "web", "--release", "--no-tree-shake-icons", "--no-wasm-dry-run", "--pwa-strategy=none"]
 # The wasm target, on request.
-WASM_FLAGS = ["build", "web", "--release", "--no-tree-shake-icons", "--wasm"]
+WASM_FLAGS = ["build", "web", "--release", "--no-tree-shake-icons", "--wasm", "--pwa-strategy=none"]
 
 log = os.path.join(W, "dev", "build_log.txt")
 
@@ -44,6 +44,29 @@ def build(flags):
     with open(log, "w", encoding="utf-8") as f:
         return subprocess.run(tool + flags, cwd=W, env=env,
                               stdout=f, stderr=f, stdin=subprocess.DEVNULL).returncode
+
+
+def copy_edge_runtime():
+    """The edge runtime and the headers travel with every build.
+
+    `flutter build web` empties build/web and refills it from web/. The Cloudflare Pages edge
+    runtime is not part of the Flutter template, so a build without this step produces a site
+    with no /api at all: the app opens and every call fails.
+    """
+    out = os.path.join(W, "build", "web")
+    copied = []
+    if not os.path.isdir(out):
+        return copied
+    for src, name in ((os.path.join(W, "tools", "cloudflare_worker.js"), "_worker.js"),
+                      (os.path.join(W, "web", "_headers"), "_headers")):
+        if not os.path.isfile(src):
+            continue
+        try:
+            shutil.copyfile(src, os.path.join(out, name))
+            copied.append(name)
+        except OSError as e:
+            print("edge runtime copy failed for", name, e)
+    return copied
 
 
 def log_text():
@@ -97,6 +120,10 @@ def main(argv):
         else:
             print(text[-4000:])
         return code
+
+    copied = copy_edge_runtime()
+    if copied:
+        print("edge runtime copied into build/web: " + ", ".join(copied))
 
     line = built_line(text)
     print(("BUILD OK (wasm) " if want_wasm else "BUILD OK ") + (line or "log: " + log))
