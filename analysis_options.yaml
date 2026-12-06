@@ -27,6 +27,10 @@ analyzer:
     - _ds_work/**
     - audits/**
     - dev/**
+    # Vendored code is not the app's code. mavis (2026-12-06): the analyzer gate is
+    # `dart analyze lib` (dev/analyze.py); third_party/ is excluded here so a vendored
+    # test file can never fail the app's gate.
+    - third_party/**
 
 linter:
   # The lint rules applied to this project can be customized in the
