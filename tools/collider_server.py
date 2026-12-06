@@ -57,41 +57,10 @@ def setup(root, web, data, port, config):
         atexit.register(TUNNEL.stop)
 
 
-def _dedupe_theme_list(items):
-    """Ensures every theme has a distinct display name and replaces corrupted 062 Blue Cove.jpg poster."""
-    counts = {}
-    numerals = ("", " II", " III", " IV", " V")
-    out = []
-    for item in items or []:
-        t = dict(item)
-        base_name = re.sub(r"\s+(II|III|IV|V)$", "", (t.get("name") or "").strip())
-        idx = counts.get(base_name, 0)
-        counts[base_name] = idx + 1
-        suffix = numerals[idx] if idx < len(numerals) else f" {idx + 1}"
-        t["name"] = base_name + suffix
-        poster = t.get("poster") or ""
-        if "062%20Blue%20Cove.jpg" in poster or "062 Blue Cove.jpg" in poster:
-            t["poster"] = poster.replace("062%20Blue%20Cove.jpg", "063%20Blue%20Cove.jpg").replace("062 Blue Cove.jpg", "063 Blue Cove.jpg")
-        out.append(t)
-    return out
-
-
 def _init_caches():
-    """Preload themes_cache.json, history.json (sanitizing any legacy reasoning leaks), and smartgen_cards.json into RAM."""
+    """Preload history.json (sanitizing any legacy reasoning leaks) and smartgen_cards.json into RAM."""
     global _history_mem, _smartgen_mem
-    cache_path = os.path.join(DATA, "themes_cache.json")
-    if os.path.isfile(cache_path):
-        try:
-            raw_themes = json.load(open(cache_path, encoding="utf-8"))
-            deduped = _dedupe_theme_list(raw_themes)
-            with _themes_lock:
-                _themes_cache["data"] = deduped
-                _themes_cache["at"] = time.time()
-            if deduped != raw_themes:
-                json.dump(deduped, open(cache_path, "w", encoding="utf-8"), ensure_ascii=False)
-        except Exception:
-            pass
-    threading.Thread(target=_refresh_themes_bg, daemon=True).start()
+
 
     try:
         raw_hist = json.load(open(HIST, encoding="utf-8")) if os.path.isfile(HIST) else []
@@ -1025,67 +994,18 @@ def reply(body, on_draft=None):
 
 
 # ---------------- Themes ----------------
-_themes_cache = {"at": 0, "data": []}
-_themes_lock = threading.Lock()
-_NUMBERED = re.compile(r"^(\d{3}) (.+)\.([A-Za-z0-9]+)$")
+# ---------------- Themes ----------------
+# The store is a container: the files in the store's folders, exactly as the catalogue worker
+# lists them. Nothing is paired, numbered, or required to arrive with anything else.
+# Made by mavis (2026-12-03).
+THEMES_URL = ccfg.THEMES
+STORE_BYPASS = False
 
 
 def _get_json(url, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Collider"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
-
-
-PACK_PRICE = "$4.99"
-TRACKS_PER_PACK = 5
-THEMES_URL = ccfg.THEMES
-STORE_BYPASS = False
-
-
-def _refresh_themes_bg():
-    cache = os.path.join(DATA, "themes_cache.json")
-    try:
-        listing = _get_json(THEMES_URL or ccfg.THEMES)
-    except Exception:
-        return
-    parts = {}
-    for o in listing:
-        m = _NUMBERED.match(o["name"])
-        if not m:
-            continue
-        t = parts.setdefault(m.group(1), {"title": m.group(2)})
-        t.setdefault(o.get("kind"), o)
-
-    def kind(tags):
-        return next((x for x in tags or [] if x not in ("live wallpaper", "mp4") and not re.match(r"^\d+p$", x)), "")
-
-    songs = [(int(n), parts[n]["title"], parts[n]["audio"]["url"], kind((parts[n].get("video") or {}).get("tags")))
-             for n in sorted(parts) if parts[n].get("audio")]
-    out = []
-    for num in sorted(parts):
-        t = parts[num]
-        v = t.get("video")
-        if not v:
-            continue
-        k, n = kind(v.get("tags")), int(num)
-        picks = sorted(songs, key=lambda s: (s[0] != n, s[3] != k, abs(s[0] - n)))[:TRACKS_PER_PACK]
-        out.append({
-            "id": num,
-            "name": t["title"],
-            "video": v["url"],
-            "poster": t["image"]["url"] if t.get("image") else None,
-            "tags": v.get("tags") or [],
-            "price": PACK_PRICE,
-            "productId": "collider.theme." + num,
-            "tracks": [{"title": s[1], "url": s[2]} for s in picks],
-        })
-    out = _dedupe_theme_list(out)
-    with _themes_lock:
-        _themes_cache.update(at=time.time(), data=out)
-    try:
-        json.dump(out, open(cache, "w", encoding="utf-8"), ensure_ascii=False)
-    except Exception:
-        pass
 
 
 R2_PUBLIC = "https://pub-6263d41408f145baa5b058378744d787.r2.dev/"
@@ -1097,30 +1017,19 @@ def _edge(u):
 
 
 def themes():
-    return [{**t, "video": _edge(t.get("video")), "poster": _edge(t.get("poster")),
-             "tracks": [{**s, "url": _edge(s.get("url"))} for s in t.get("tracks") or []]} for t in (_themes() or [])]
-
-
-def _themes():
-    with _themes_lock:
-        if _themes_cache["data"]:
-            if time.time() - _themes_cache["at"] >= TUNING["themes_refresh"]:
-                _themes_cache["at"] = time.time()
-                threading.Thread(target=_refresh_themes_bg, daemon=True).start()
-            return _themes_cache["data"]
-    cache = os.path.join(DATA, "themes_cache.json")
-    if os.path.isfile(cache):
-        try:
-            data = _dedupe_theme_list(json.load(open(cache, encoding="utf-8")))
-            with _themes_lock:
-                _themes_cache.update(at=time.time(), data=data)
-            threading.Thread(target=_refresh_themes_bg, daemon=True).start()
-            return data
-        except Exception:
-            pass
-    _refresh_themes_bg()
-    with _themes_lock:
-        return _themes_cache["data"]
+    """The store's files, as the app reads them. Raises when the store cannot be read: the app
+    shows that, instead of a list built from something else."""
+    listing = _get_json(THEMES_URL or ccfg.THEMES)
+    if not isinstance(listing, list):
+        raise ValueError("the store sent something that is not a list of files")
+    out = []
+    for o in listing:
+        item = dict(o)
+        item["url"] = _edge(item.get("url"))
+        if item.get("poster"):
+            item["poster"] = _edge(item["poster"])
+        out.append(item)
+    return out
 
 
 # ---------------- Descriptive Settings Structure (Zero Ambiguity) ----------------
@@ -1251,7 +1160,7 @@ def apply_settings(cfg):
     """Migrates any legacy cryptic keys into the self-explanatory schema, removes all dead/ambiguous keys,
     and binds the active server globals to data\\collider_config.json."""
     global CONSENSUS_AGENT, AGENT_CHAIN, DEPTH, SEARCH, MAX_TOKENS, DEADLINE, SILENCE
-    global AGENT_PROMPT, CHAIN_PROMPT, PACK_PRICE, TRACKS_PER_PACK, _BUILT_IN, SOURCE_CHARS
+    global AGENT_PROMPT, CHAIN_PROMPT, _BUILT_IN, SOURCE_CHARS
     global TUNING, SMARTGEN_PROMPT, THEMES_URL, STORE_BYPASS
 
     defaults = settings_defaults()
@@ -1480,8 +1389,6 @@ def apply_settings(cfg):
     })
 
     THEMES_URL = str(lts["theme_catalog_worker_url"]).strip() or ccfg.THEMES
-    PACK_PRICE = str(lts["premium_theme_pack_display_price"])
-    TRACKS_PER_PACK = int(lts["music_tracks_per_theme_pack_count"])
     STORE_BYPASS = bool(lts["bypass_purchase_paywall_for_testing"])
 
     return changed
@@ -1599,7 +1506,11 @@ class Handler(SimpleHTTPRequestHandler):
         if p == "/api/models":
             return self._json({"models": ROSTER, "agent": CONSENSUS_AGENT, "search": bool(rows(search=True)), "keys": len(rows(search=False))})
         if p == "/api/themes":
-            return self._json(themes())
+            try:
+                return self._json(themes())
+            except Exception as e:
+                # The store could not be read. Say so; do not answer with something else.
+                return self._json({"error": str(e)}, 502)
         if p == "/api/store":
             return self._json({"bypass": bool(STORE_BYPASS)})
         if p.startswith("/api/stream/r/"):

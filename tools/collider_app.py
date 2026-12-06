@@ -138,7 +138,7 @@ def _open(url):
         w.move(int((left + (area_w - width * scale) / 2) / scale), int((top + (area_h - height * scale) / 2) / scale))
     except Exception as e:
         _log("resize:", repr(e))
-    w.set_title("Quorum")
+    w.set_title("Convene")
     w.load_url(url)
 
 
@@ -170,7 +170,7 @@ def _launch_window():
         width, height = min(880, int(area_w / scale)), min(900, int(area_h / scale))
         x = int((left + (area_w - width * scale) / 2) / scale)
         y = int((top + (area_h - height * scale) / 2) / scale)
-        _WIN = webview.create_window("Quorum — Launch Configurator", html=html, js_api=Api(), width=width, height=height, x=x, y=y,
+        _WIN = webview.create_window("Convene — Launch Configurator", html=html, js_api=Api(), width=width, height=height, x=x, y=y,
                                      min_size=(400, 520), background_color="#0B0D12")
         debug = False
         try:
