@@ -2,7 +2,6 @@
 // Vision OS Design System 417:1777, "Media Controls and Play Bar" — compact ornament with attached Music / Purchased dropdown.
 import 'package:material_ui/material_ui.dart';
 import '../../core/audio/music_player.dart';
-import '../../core/media/theme_cloud.dart';
 import '../../core/vision/vision_kit.dart';
 import '../../models/theme_def.dart';
 import '../theme/theme_pack_store.dart';
@@ -61,10 +60,7 @@ class _MusicBarState extends State<MusicBar> {
   List<(WallpaperTheme, MusicTrack, int)> _purchasedTracks() {
     final owned = ThemePackStore.instance.unlocked;
     final bypass = ThemePackStore.instance.bypass;
-    final allThemes = <WallpaperTheme>[
-      ...WallpaperCatalog.freeThemes,
-      ...ThemeCloud.instance.themes,
-    ];
+    final allThemes = WallpaperCatalog.themes;
     final seen = <String>{};
     final out = <(WallpaperTheme, MusicTrack, int)>[];
     for (final t in allThemes) {
