@@ -1,5 +1,5 @@
-name: quorum_flutter
-description: 'Quorum - AAA Multi-Model AI Spatial Client with VisionOS Glass, 3D Consensus Galaxy, and Smart Gen Suite'
+name: convene_flutter
+description: 'Convene - AAA Multi-Model AI Spatial Client with VisionOS Glass, 3D Consensus Galaxy, and Smart Gen Suite'
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -8,6 +8,8 @@ environment:
   flutter: '>=3.19.0'
 
 dependencies:
+  cupertino_icons: ^1.0.9
+  lucide_icons_flutter: ^3.1.25
   flutter:
     sdk: flutter
   flutter_riverpod: ^2.5.1
@@ -32,7 +34,14 @@ dependencies:
   device_preview: ^3.0.0
   appflowy_board: ^0.1.2
   shadcn_ui: ^0.58.0
-  multi_split_view: ^3.2.1
+  appflowy_editor: ^6.2.0
+  gpt_markdown: ^1.4.1
+  just_audio: ^0.10.6
+  just_audio_background: ^0.0.1-beta.17
+  media_kit: ^1.2.6
+  media_kit_libs_video: ^1.0.7
+  media_kit_video: ^2.0.1
+  wolt_modal_sheet: ^0.12.0
   file_manager: ^1.0.2
   open_filex: ^4.5.0
   path_provider: ^2.1.4
@@ -45,6 +54,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^3.0.0
 
+  vector_math: any
 flutter:
   uses-material-design: true
   assets:
@@ -52,4 +62,13 @@ flutter:
     - assets/icons/apps/
     - assets/boards/
     - assets/html/
-    - assets/themes/stills/
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Regular.ttf
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Geist-Bold.ttf
+          weight: 700

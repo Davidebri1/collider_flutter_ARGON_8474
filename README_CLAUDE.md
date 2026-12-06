@@ -1,4 +1,4 @@
-# Quorum (Flutter) — Claude's build
+# Convene (Flutter) — Claude's build
 
 Made by Claude for David Ebri.
 
@@ -10,7 +10,7 @@ Made by Claude for David Ebri.
 
 ## Run
 
-- `Quorum.exe` (built by `dev/build_exe.py`), or `python tools/collider_app.py`.
+- `Convene.exe` (built by `dev/build_exe.py`), or `python tools/collider_app.py`.
 - A launch window comes up first and shows the whole configuration as a form: the host number at the top, the
   consensus agent and its instructions, every model with its own instruction and temperature, every provider with its
   address, key and models (each showing where the app reads it), the answer instruction for each mode, search, limits,
@@ -22,8 +22,8 @@ Keys live only in `data/collider_config.json` on the computer running it; `data/
 ## Build and publish (scripts in `dev/`, all paths relative to this folder)
 
 - `python dev/build.py` the web build (runs Flutter's tool directly).
-- `python dev/build_exe.py` Quorum.exe, one file.
-- `python dev/publish.py "message"` checks for keys, commits, pushes to GitHub and attaches Quorum.exe to a release.
+- `python dev/build_exe.py` Convene.exe, one file.
+- `python dev/publish.py "message"` checks for keys, commits, pushes to GitHub and attaches Convene.exe to a release.
 
 ## Where things are
 
