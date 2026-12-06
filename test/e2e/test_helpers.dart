@@ -174,20 +174,21 @@ class E2EMockHttpClientResponse extends Stream<List<int>> implements HttpClientR
       return kTransparentPng;
     }
     if (path.contains('/api/themes')) {
+      // The store's own shape: one file is one wallpaper, and the file says what it is.
       return utf8.encode(jsonEncode([
         {
-          'id': 'theme_live_1',
-          'name': 'Live Nebula Odyssey',
-          'video': 'https://example.com/live_nebula.mp4',
-          'poster': 'https://example.com/live_nebula.jpg',
+          'name': 'tier-2/images/cathedral-of-moss.jpg',
+          'url': 'https://collider-media.ebridavid.workers.dev/tier-2%2Fimages%2Fcathedral-of-moss.jpg',
+          'size': 1242362,
+          'tags': ['Nature & Sea'],
+        },
+        {
+          'name': 'tier-3/videos/alpenglow-mirror.mp4',
+          'url': 'https://collider-media.ebridavid.workers.dev/tier-3%2Fvideos%2Falpenglow-mirror.mp4',
+          'size': 16838447,
+          'tags': ['Sci-Fi & Cosmos'],
+          'productId': 'collider.theme.alpenglow_mirror',
           'price': '\$4.99',
-          'tracks': [
-            {'title': 'Track 1', 'url': 'https://example.com/t1.mp3'},
-            {'title': 'Track 2', 'url': 'https://example.com/t2.mp3'},
-            {'title': 'Track 3', 'url': 'https://example.com/t3.mp3'},
-            {'title': 'Track 4', 'url': 'https://example.com/t4.mp3'},
-            {'title': 'Track 5', 'url': 'https://example.com/t5.mp3'},
-          ],
         },
       ]));
     }
