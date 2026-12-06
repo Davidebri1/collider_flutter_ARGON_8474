@@ -1,4 +1,4 @@
-import '../core/media/theme_cloud.dart';
+import '../core/media/premium_theme_market.dart';
 
 class AmbientTrack {
   final int number;
@@ -6,14 +6,14 @@ class AmbientTrack {
   final String duration;
   final String mood;
 
-  /// The recording itself, for songs that come from the Cloudflare bucket.
+  /// The recording itself, for songs that come from the store.
   final String? audioUrl;
 
   const AmbientTrack({
     required this.number,
     required this.title,
     required this.duration,
-    this.mood = 'Ambient',
+    this.mood = '',
     this.audioUrl,
   });
 }
@@ -21,14 +21,19 @@ class AmbientTrack {
 class WallpaperTheme {
   final String id;
   final String name;
+
+  /// The picture: a still wallpaper's own file. Empty for a clip, which is drawn from its own
+  /// first frame.
   final String assetPath;
-  /// Optional looping live wallpaper (mp4 under assets/themes/premium/live/<slug>/).
+
+  /// The clip, when the wallpaper is a live one.
   final String? videoPath;
   final bool isPremium;
   final String creator;
   final String tier;
   final String collection;
   final List<AmbientTrack> tracks;
+  final List<String> tags;
   final String? productId;
   final String? priceLabel;
 
@@ -38,106 +43,32 @@ class WallpaperTheme {
     required this.assetPath,
     this.videoPath,
     this.isPremium = false,
-    this.creator = 'Studio Nebula',
-    this.tier = 'Standard Spatial',
-    this.collection = 'Spatial Ambient Series',
+    this.creator = '',
+    this.tier = '',
+    this.collection = '',
     this.productId,
     this.priceLabel,
+    this.tags = const [],
     this.tracks = const [],
   });
+
+  /// The blank wallpaper: what the app shows before the market has answered, and when it has none.
+  static const WallpaperTheme none = WallpaperTheme(id: 'none', name: '', assetPath: '');
 }
 
 class WallpaperCatalog {
-  static const List<WallpaperTheme> freeThemes = [
-    WallpaperTheme(
-      id: 'starbridge',
-      name: 'Star Bridge',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/starbridge.jpg',
-      creator: 'Studio Nebula',
-      tier: 'Free Spatial Canvas',
-    ),
-    WallpaperTheme(
-      id: 'sanctuary_free',
-      name: 'Sanctuary Still',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/sanctuary.jpg',
-      creator: 'Aethelgard Audio',
-      tier: 'Free Spatial Canvas',
-    ),
-    WallpaperTheme(
-      id: 'observatory_free',
-      name: 'Observatory',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/observatory.jpg',
-      creator: 'Kepler Dynamics',
-      tier: 'Free Spatial Canvas',
-    ),
-    WallpaperTheme(
-      id: 'ocean_free',
-      name: 'Deep Ocean Still',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/ocean.jpg',
-      creator: 'Abyssal Sound',
-      tier: 'Free Spatial Canvas',
-    ),
-    WallpaperTheme(
-      id: 'garden',
-      name: 'Ethereal Garden',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/garden.jpg',
-      creator: 'Flora Sonics',
-      tier: 'Free Spatial Canvas',
-    ),
-    WallpaperTheme(
-      id: 'neoncity_free',
-      name: 'Neon City Still',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/neoncity.jpg',
-      creator: 'Synthwave Matrix',
-      tier: 'Free Spatial Canvas',
-    ),
-    WallpaperTheme(
-      id: 'rainfall',
-      name: 'Night Rainfall',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/rainfall.jpg',
-      creator: 'Hydrophonic Labs',
-      tier: 'Free Spatial Canvas',
-    ),
-    WallpaperTheme(
-      id: 'transit',
-      name: 'Hyper Transit',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/transit.jpg',
-      creator: 'MagLev Acoustics',
-      tier: 'Free Spatial Canvas',
-    ),
-    WallpaperTheme(
-      id: 'dunehall',
-      name: 'Dune Hall',
-      assetPath: 'https://collider-media.ebridavid.workers.dev/free/dunehall.jpg',
-      creator: 'Arrakis Wind Collective',
-      tier: 'Free Spatial Canvas',
-    ),
-  ];
+  WallpaperCatalog._();
 
-  /// The live wallpapers: David's Cloudflare bucket "collider-themes" (ThemeCloud). Nothing is built into the app;
-  /// the last list read is kept on the device so the market opens at once.
-  static List<WallpaperTheme> get premiumThemes => ThemeCloud.instance.themes;
-  static List<WallpaperTheme> get allThemes => [...freeThemes, ...premiumThemes];
+  /// The wallpapers the market holds, read at run time. None are written into the app, so dropping
+  /// a file in the bucket adds a wallpaper.
+  static List<WallpaperTheme> get themes => PremiumThemeMarket.instance.themes;
 
-  /// A theme's songs. The live wallpapers carry their own (the bucket's songs); a built-in theme takes five of the
-  /// bucket's songs, a different five for each theme. Made by Claude (2026-10-18), replacing the made-up titles.
-  static List<AmbientTrack> tracksFor(WallpaperTheme t) {
-    if (t.tracks.isNotEmpty) return t.tracks;
-    final seen = <String>{};
-    final pool = <AmbientTrack>[
-      for (final c in ThemeCloud.instance.themes)
-        for (final a in c.tracks)
-          if (a.audioUrl != null && seen.add(a.audioUrl!)) a,
-    ];
-    if (pool.isEmpty) return const [];
-    final start = (freeThemes.indexWhere((f) => f.id == t.id).clamp(0, 999) * 5) % pool.length;
-    return [
-      for (int i = 0; i < 5 && i < pool.length; i++)
-        AmbientTrack(number: i + 1, title: pool[(start + i) % pool.length].title, duration: '', mood: '', audioUrl: pool[(start + i) % pool.length].audioUrl),
-    ];
-  }
+  static List<WallpaperTheme> get allThemes => themes;
 
+  /// A theme's songs. A theme carries its own or none; nothing is invented for it, and the
+  /// premium theme market does not need songs to work.
+  static List<AmbientTrack> tracksFor(WallpaperTheme t) => t.tracks;
 
-
-  static WallpaperTheme defaultTheme = freeThemes[1];
+  /// The wallpaper the app opens on: the first the market has, or the blank one until it answers.
+  static WallpaperTheme get defaultTheme => allThemes.isEmpty ? WallpaperTheme.none : allThemes.first;
 }

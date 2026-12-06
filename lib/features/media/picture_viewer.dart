@@ -18,7 +18,7 @@ class ViewedPicture {
   final String url; // full size
   final double aspect; // width / height, as far as it is known
   final String? fileRef; // "source/name" in Files, when it is there
-  final Widget Function(BoxFit fit)? builder; // a picture the app draws itself (a wallpaper's poster)
+  final Widget Function(BoxFit fit)? builder; // a picture the app draws itself (a wallpaper's own picture)
   const ViewedPicture({required this.id, required this.url, this.aspect = 9 / 16, this.fileRef, this.builder});
 }
 

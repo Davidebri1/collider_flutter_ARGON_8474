@@ -7,14 +7,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/audio/music_player.dart';
 import '../../core/lifecycle/surface_lifecycle.dart';
 import '../../core/media/live_frames.dart';
 import '../../core/media/native_video_surface.dart';
 import '../../core/media/theme_blur_layer.dart';
-import '../../core/media/theme_cloud.dart';
+import '../../core/media/premium_theme_market.dart';
 import '../../core/vision/vision_kit.dart';
 import '../../models/theme_def.dart';
 import 'theme_living_media.dart';
@@ -41,176 +40,14 @@ class PremiumThemeMarketView extends StatefulWidget {
 
 class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with SingleTickerProviderStateMixin {
   String _query = '';
-  String _activeTag = 'All Themes';
   final Set<int> _disabledTracks = {};
   List<WallpaperTheme> _shown = const [];
   int _index = 0;
 
-  static const _kCategoriesKey = 'collider_premium_categories_v1';
-  static const _defaultCategoryTags = [
-    'All Themes',
-    'Spatial Rooms',
-    'Nature & Sea',
-    'Sci-Fi & Cosmos',
-    'Architecture',
-  ];
-  List<String> _categoryTags = List<String>.from(_defaultCategoryTags);
 
-  Future<void> _loadCategories() async {
-    final p = await SharedPreferences.getInstance();
-    final saved = p.getStringList(_kCategoriesKey);
-    if (saved != null && saved.isNotEmpty && mounted) {
-      setState(() {
-        _categoryTags = saved.contains('All Themes') ? saved : ['All Themes', ...saved];
-        if (!_categoryTags.contains(_activeTag)) _activeTag = 'All Themes';
-      });
-    }
-  }
 
-  Future<void> _saveCategories() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setStringList(_kCategoriesKey, _categoryTags);
-  }
 
-  void _openEditCategoriesModal() {
-    final addCtrl = TextEditingController();
-    showDialog(
-      context: context,
-      barrierColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320, maxHeight: 360),
-              child: Material(
-                color: Colors.transparent,
-                child: VGlass(
-                  material: VMaterial.modal,
-                  radius: VRadius.card,
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Edit Theme Categories',
-                              style: VType.callout(color: Colors.white, weight: FontWeight.w700),
-                            ),
-                          ),
-                          VCircleButton(
-                            icon: Icons.close_rounded,
-                            size: 24,
-                            onTap: () => Navigator.of(ctx).pop(),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      VRecessed(
-                        height: 34,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: addCtrl,
-                                style: VType.caption(color: Colors.white),
-                                decoration: InputDecoration(
-                                  hintText: 'Add category (e.g. Cyberpunk, Zen)...',
-                                  hintStyle: VType.caption(color: VColors.textTertiary),
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                ),
-                                onSubmitted: (v) {
-                                  final clean = v.trim();
-                                  if (clean.isNotEmpty && !_categoryTags.contains(clean)) {
-                                    setState(() => _categoryTags.add(clean));
-                                    setModalState(() => addCtrl.clear());
-                                    _saveCategories();
-                                  }
-                                },
-                              ),
-                            ),
-                            VPress(
-                              onTap: () {
-                                final clean = addCtrl.text.trim();
-                                if (clean.isNotEmpty && !_categoryTags.contains(clean)) {
-                                  setState(() => _categoryTags.add(clean));
-                                  setModalState(() => addCtrl.clear());
-                                  _saveCategories();
-                                }
-                              },
-                              child: const Icon(Icons.add_circle_rounded, size: 20, color: VColors.accentBlue),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Flexible(
-                        child: SingleChildScrollView(
-                          child: Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (final tag in _categoryTags)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: VColors.glassElevated,
-                                    borderRadius: BorderRadius.circular(VRadius.full),
-                                    border: Border.all(color: VColors.borderLight, width: 0.6),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(tag, style: VType.caption(color: Colors.white, weight: FontWeight.w600)),
-                                      if (tag != 'All Themes') ...[
-                                        const SizedBox(width: 6),
-                                        GestureDetector(
-                                          onTap: () {
-                                            setState(() {
-                                              _categoryTags.remove(tag);
-                                              if (_activeTag == tag) _activeTag = 'All Themes';
-                                            });
-                                            setModalState(() {});
-                                            _saveCategories();
-                                            _reload();
-                                          },
-                                          child: const Icon(Icons.close_rounded, size: 13, color: VColors.textSecondary),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
-  static bool _matchesTag(WallpaperTheme t, String tag) {
-    if (tag == 'All Themes') return true;
-    final n = t.name.toLowerCase();
-    return switch (tag) {
-      'Nature & Sea' => n.contains('sea') || n.contains('ocean') || n.contains('forest') || n.contains('rain') || n.contains('mountain') || n.contains('beach') || n.contains('aurora') || n.contains('water'),
-      'Sci-Fi & Cosmos' => n.contains('nebula') || n.contains('space') || n.contains('cyber') || n.contains('galaxy') || n.contains('star') || n.contains('neon') || n.contains('orbit') || n.contains('moon'),
-      'Architecture' => n.contains('villa') || n.contains('loft') || n.contains('tokyo') || n.contains('city') || n.contains('sanctuary') || n.contains('temple') || n.contains('studio') || n.contains('hall'),
-      'Spatial Rooms' => true,
-      _ => n.contains(tag.toLowerCase()),
-    };
-  }
 
   bool _dragging = false;
   double _dragStart = 0, _dragOffset = 0, _velocity = 0;
@@ -244,10 +81,9 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     SurfaceLifecycle.overlayCovering.addListener(_onLifecycleChanged);
     SurfaceLifecycle.appFocused.addListener(_onLifecycleChanged);
     LiveFrames.windowFocused.addListener(_onLifecycleChanged);
-    _loadCategories();
     PremiumAmbient.playing.value = _active;
-    ThemeCloud.instance.addListener(_reload);
-    ThemeCloud.instance.init();
+    PremiumThemeMarket.instance.addListener(_reload);
+    PremiumThemeMarket.instance.init();
     ThemePackStore.instance.addListener(_storeChanged);
     ThemePackStore.instance.init();
     _move.addListener(() => setState(() {}));
@@ -290,7 +126,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     SurfaceLifecycle.overlayCovering.removeListener(_onLifecycleChanged);
     SurfaceLifecycle.appFocused.removeListener(_onLifecycleChanged);
     LiveFrames.windowFocused.removeListener(_onLifecycleChanged);
-    ThemeCloud.instance.removeListener(_reload);
+    PremiumThemeMarket.instance.removeListener(_reload);
     ThemePackStore.instance.removeListener(_storeChanged);
     _search?.cancel();
     _move.dispose();
@@ -306,43 +142,51 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
   }
 
   Widget _empty() {
-    if (!ThemeCloud.instance.failed) {
+    final cloud = PremiumThemeMarket.instance;
+    if (cloud.failed) {
+      // The store could not be read. It says so; it does not show something else instead.
+      return Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('The wallpapers could not be loaded.', textAlign: TextAlign.center, style: VType.callout(color: VColors.textSecondary)),
+          const SizedBox(height: 14),
+          VPress(
+            onTap: () => cloud.reload(),
+            child: IntrinsicWidth(
+              child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
+                child: Center(child: Text('Try again', style: VType.callout(color: Colors.white, weight: FontWeight.w600))),
+              ),
+            ),
+          ),
+        ]),
+      );
+    }
+    if (!cloud.loaded) {
       return const Center(
         child: CupertinoActivityIndicator(radius: 14, color: Color(0xFF9CA3AF)),
       );
     }
-    return Center(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('The wallpapers could not be loaded.', textAlign: TextAlign.center, style: VType.callout(color: VColors.textSecondary)),
-        const SizedBox(height: 14),
-        VPress(
-          onTap: () => ThemeCloud.instance.reload(),
-          child: IntrinsicWidth(
-            child: Container(
-              height: 36,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
-              child: Center(child: Text('Try again', style: VType.callout(color: Colors.white, weight: FontWeight.w600))),
-            ),
-          ),
-        ),
-      ]),
+    // The market answered and the bucket is empty. An empty market is not a fault, so it gets no words.
+    return const Center(
+      child: Icon(Icons.wallpaper_rounded, size: 34, color: Color(0x55FFFFFF)),
     );
   }
 
   void _reload() {
-    // Deduplicate by title so consecutive identical theme names never clutter the CoverFlow carousel
-    final rawAll = WallpaperCatalog.premiumThemes;
-    final seenNames = <String>{};
+    // One file is one wallpaper, so the carousel is keyed by the file itself.
+    final rawAll = WallpaperCatalog.themes;
+    final seenIds = <String>{};
     final all = <WallpaperTheme>[
       for (final t in rawAll)
-        if (seenNames.add(t.name.toLowerCase().trim())) t,
+        if (seenIds.add(t.id)) t,
     ];
     ThemePackStore.instance.loadPrices(all);
     final q = _query.trim().toLowerCase();
     var found = all.where((t) {
       final matchesQ = q.isEmpty || t.name.toLowerCase().contains(q) || t.id.contains(q);
-      return matchesQ && _matchesTag(t, _activeTag);
+      return matchesQ;
     }).toList();
     if (found.isEmpty) found = all;
     final keep = _selected?.id;
@@ -476,82 +320,6 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     }
   }
 
-  Widget _buildCategoryPills({required bool isMobile}) {
-    final editBtn = VPress(
-      onTap: _openEditCategoriesModal,
-      tooltip: 'Edit Categories',
-      child: Container(
-        height: 30,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: VColors.glassElevated,
-          borderRadius: BorderRadius.circular(VRadius.full),
-          border: Border.all(color: VColors.borderLight, width: 0.7),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.tune_rounded, size: 13, color: Colors.white),
-            const SizedBox(width: 4),
-            Text('Edit', style: VType.caption(color: Colors.white, weight: FontWeight.w600)),
-          ],
-        ),
-      ),
-    );
-    final list = ListView.separated(
-      scrollDirection: Axis.horizontal,
-      shrinkWrap: true,
-      physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 4 : 0),
-      itemCount: _categoryTags.length,
-      separatorBuilder: (_, __) => const SizedBox(width: 8),
-      itemBuilder: (_, idx) {
-        final tag = _categoryTags[idx];
-        final sel = tag == _activeTag;
-        return VPress(
-          onTap: () {
-            setState(() => _activeTag = tag);
-            _reload();
-          },
-          child: AnimatedContainer(
-            duration: VMotion.fast,
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: sel ? VColors.accentBlue.withValues(alpha: 0.38) : VColors.glassElevated,
-              borderRadius: BorderRadius.circular(VRadius.full),
-              border: Border.all(
-                color: sel ? VColors.accentBlue.withValues(alpha: 0.85) : VColors.borderLight,
-                width: sel ? 1.0 : 0.6,
-              ),
-              boxShadow: sel ? VShadow.emissive(VColors.accentBlue, intensity: 0.65, radius: 14) : null,
-            ),
-            child: Text(
-              tag,
-              style: VType.caption(
-                color: sel ? Colors.white : VColors.textSecondary,
-                weight: sel ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ),
-        );
-      },
-    );
-    return SizedBox(
-      height: 32,
-      child: Row(
-        mainAxisSize: isMobile ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          Flexible(
-            child: isMobile ? EdgeFade(axis: Axis.horizontal, fadeHeight: 16, child: list) : list,
-          ),
-          const SizedBox(width: 6),
-          editBtn,
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -619,17 +387,12 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: _buildCategoryPills(isMobile: true),
-                  ),
                 ] else
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 14, 24, 6),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Flexible(child: _buildCategoryPills(isMobile: false)),
                         const SizedBox(width: 16),
                         SizedBox(
                           width: (size.width * 0.28).clamp(240.0, 360.0),
@@ -753,27 +516,25 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
     final paused = !_active;
     final frames = _framesFor(i, t);
     Widget baseMedia() {
-      if (kIsWeb && isCurrent && t.videoPath != null && SurfaceLifecycle.active.value == 'premium') {
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            _Poster(theme: t),
-            NativeVideoSurface(
-              url: themeMediaUrl(t.videoPath!),
-              playing: _active,
-              blurred: paused,
-              fit: BoxFit.cover,
-            ),
-          ],
+      // A clip is the clip. The focused card plays it; every other card holds it paused.
+      if (t.videoPath != null && t.videoPath!.isNotEmpty) {
+        if (kIsWeb && isCurrent && SurfaceLifecycle.active.value == 'premium') {
+          return NativeVideoSurface(
+            url: themeMediaUrl(t.videoPath!),
+            playing: _active,
+            blurred: paused,
+            fit: BoxFit.cover,
+          );
+        }
+        if (frames == null) return ThemeClip(theme: t, fit: BoxFit.cover);
+        return ValueListenableBuilder<ui.Image?>(
+          valueListenable: frames,
+          builder: (_, img, __) => img == null
+              ? ThemeClip(theme: t, fit: BoxFit.cover)
+              : RawImage(image: img, fit: BoxFit.contain, filterQuality: FilterQuality.high),
         );
       }
-      if (frames == null) return _Poster(theme: t);
-      return ValueListenableBuilder<ui.Image?>(
-        valueListenable: frames,
-        builder: (_, img, __) => img == null
-            ? _Poster(theme: t)
-            : RawImage(image: img, fit: BoxFit.contain, filterQuality: FilterQuality.high),
-      );
+      return ThemePicture(theme: t, fit: BoxFit.cover, filterQuality: FilterQuality.medium);
     }
 
     Widget picture() => paused && (!kIsWeb || !isCurrent || t.videoPath == null)
@@ -850,7 +611,12 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
                           ).createShader(r),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(16),
-                            child: paused ? MediaBlur.apply(sigma: 18, child: _Poster(theme: t)) : _Poster(theme: t),
+                            // The reflection is drawn by the app, so only a picture can be in it.
+                            child: t.assetPath.isEmpty
+                                ? const SizedBox.shrink()
+                                : (paused
+                                    ? MediaBlur.apply(sigma: 18, child: ThemePicture(theme: t, fit: BoxFit.cover, filterQuality: FilterQuality.medium))
+                                    : ThemePicture(theme: t, fit: BoxFit.cover, filterQuality: FilterQuality.medium)),
                           ),
                         ),
                       ),
@@ -1192,26 +958,8 @@ class _TrackWheelState extends State<_TrackWheel> with SingleTickerProviderState
   }
 }
 
-class _Poster extends StatelessWidget {
-  final WallpaperTheme theme;
-  const _Poster({required this.theme});
 
-  @override
-  Widget build(BuildContext context) {
-    const empty = DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF030712), Colors.black]),
-      ),
-    );
-    if (theme.assetPath.isEmpty) return empty;
-    return ThemePosterImage(
-      theme: theme,
-      fit: BoxFit.cover,
-      filterQuality: FilterQuality.medium,
-      placeholder: empty,
-    );
-  }
-}
+
 
 class _SearchBar extends StatefulWidget {
   final ValueChanged<String> onSearch;
