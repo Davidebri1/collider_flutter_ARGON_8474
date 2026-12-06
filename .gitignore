@@ -38,3 +38,11 @@ __pycache__/
 /dev/exe/
 /dev/space_stage/ 
 /dev/online_test/ 
+
+# mavis (2026-12-06): copies of the Cloudflare worker that carry live provider keys.
+# They stay on disk, out of git, until the key rotation deals with them. A blind
+# `git add -A` must never be able to commit a credential.
+/dev/old_worker.js
+/dev/old_worker_utf8.js
+# The live log of the last flutter command; it changes on every run.
+/dev/flutter_cmd_log.txt
