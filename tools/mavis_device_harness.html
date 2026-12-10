@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mavis - device tester</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height:100%; }
+  body {
+    margin:0; background:#0a0b0d; color:#e9ecf1;
+    font:13px/1.5 'Segoe UI', system-ui, sans-serif;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  header {
+    display:flex; align-items:center; gap:14px; padding:10px 16px;
+    background:#111317; border-bottom:1px solid #1d2027; flex:0 0 auto;
+  }
+  .brand { font-weight:600; letter-spacing:.02em; }
+  .brand span { color:#6f7887; font-weight:400; margin-left:6px; }
+  select, input, button {
+    background:#171a20; color:#e9ecf1; border:1px solid #2a2f38; border-radius:7px;
+    padding:6px 10px; font:inherit; font-size:12px;
+  }
+  select { max-width:280px; }
+  button { cursor:pointer; }
+  button:hover { border-color:#3b4553; background:#1d2129; }
+  .chips { display:flex; gap:6px; margin-left:auto; }
+  .chip { padding:5px 9px; border-radius:6px; border:1px solid #262b34; background:#14171c; color:#9aa3b2; cursor:pointer; font-size:11px; }
+  .chip.on { background:#22262e; color:#e9ecf1; border-color:#3d4552; }
+  .chip small { display:block; color:#5f6877; font-size:9px; letter-spacing:.04em; text-transform:uppercase; }
+  main { flex:1 1 auto; display:grid; grid-template-columns:1fr 420px; min-height:0; }
+  .stage { display:flex; align-items:flex-start; justify-content:center; padding:22px; overflow:auto; }
+  .phone {
+    position:relative; border-radius:34px; padding:12px;
+    background:linear-gradient(160deg,#2a2f38,#14171c 45%);
+    border:1px solid #363d48; box-shadow:0 30px 70px rgba(0,0,0,.55);
+  }
+  .phone::before {
+    content:''; position:absolute; top:22px; left:50%; transform:translateX(-50%);
+    width:108px; height:20px; border-radius:12px; background:#0a0b0d; z-index:3;
+  }
+  .screen { position:relative; overflow:hidden; border-radius:24px; background:#000; }
+  iframe { border:0; display:block; background:#000; }
+  .meta { color:#6f7887; font-size:11px; text-align:center; margin-top:10px; font-family:Consolas, monospace; }
+  aside { border-left:1px solid #1d2027; background:#0e1013; display:flex; flex-direction:column; min-height:0; }
+  .railhead { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid #1d2027; }
+  .railhead h2 { font-size:12px; font-weight:600; margin:0; letter-spacing:.04em; text-transform:uppercase; color:#8b93a1; }
+  .counts { margin-left:auto; display:flex; gap:8px; font-size:11px; }
+  .counts b { font-weight:600; }
+  .err { color:#e2705f; } .wrn { color:#d9a441; }
+  #log { flex:1 1 auto; overflow:auto; padding:8px 0; font-family:Consolas, monospace; font-size:11.5px; }
+  .line { display:grid; grid-template-columns:58px 44px 1fr; gap:8px; padding:3px 14px; border-bottom:1px solid #14161a; }
+  .line:hover { background:#12151a; }
+  .t { color:#4d5665; }
+  .lv { text-transform:uppercase; font-size:10px; letter-spacing:.06em; }
+  .lv.error, .lv.exception { color:#e2705f; }
+  .lv.warn { color:#d9a441; }
+  .lv.log, .lv.info { color:#6f7887; }
+  .msg { color:#c7cdd8; white-space:pre-wrap; word-break:break-word; }
+  .line.error .msg { color:#f0b3a8; }
+  .line.warn .msg { color:#e5cb94; }
+  form.dl { display:flex; gap:8px; padding:10px 14px; border-top:1px solid #1d2027; }
+  form.dl input { flex:1 1 auto; font-family:Consolas, monospace; }
+  .dlrow { padding:0 14px 12px; color:#5f6877; font-size:11px; }
+  .dlrow code { color:#8fb8ff; background:#171a20; padding:1px 5px; border-radius:4px; }
+  a.ext { color:#8fb8ff; text-decoration:none; font-size:12px; }
+  a.ext:hover { text-decoration:underline; }
+  .hint { color:#5f6877; font-size:11px; }
+  body.nobezel .phone { padding:0; border-radius:0; border:0; background:none; box-shadow:none; }
+  body.nobezel .phone::before { display:none; }
+  body.nobezel .screen { border-radius:0; }
+</style></head>
+<body>
+<header>
+  <div class="brand">mavis <span>device tester</span></div>
+  <select id="target"></select>
+  <a class="ext" id="opentab" target="_blank" href="#">open app in a tab</a>
+  <button id="rotate" title="swap width and height">rotate</button>
+  <button id="reload">reload</button>
+  <button id="shot">save shot</button>
+  <button id="bezel">bezel</button>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <section class="stage">
+    <div>
+      <div class="phone" id="phone"><div class="screen" id="screen"><iframe id="app" title="app under test"></iframe></div></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+  <aside>
+    <div class="railhead">
+      <h2>console &amp; errors</h2>
+      <span class="counts"><b class="err" id="cerr">0 errors</b><b class="wrn" id="cwarn">0 warnings</b></span>
+      <button id="clear">clear</button>
+    </div>
+    <div id="log"></div>
+    <form class="dl" id="dlform">
+      <input id="dl" placeholder="?drawer=market  ·  /settings  ·  #/home  ·  https://..." spellcheck="false">
+      <button type="submit">go</button>
+    </form>
+    <div class="dlrow" id="dlhint">Go straight to a screen. Enter a route, a query, or a full URL.</div>
+  </aside>
+</main>
+<script>
+const APPS = __APPS__;
+const DEVICES = __DEVICES__;
+const START_SCREEN = __START_SCREEN__;
+let device = { w: 405, h: 874, name: 'Pixel 8' };
+
+function parseDevice(str) {
+  const hit = DEVICES.find(d => d.id === str);
+  if (hit) return { w: parseInt(hit.id.split('x')[0]), h: parseInt(hit.id.split('x')[1]), name: hit.name };
+  const m = /^(\d+)x(\d+)$/.exec(String(str || ''));
+  if (m) return { w: +m[1], h: +m[2], name: 'custom' };
+  return { w: 405, h: 874, name: 'Pixel 8' };
+}
+device = parseDevice(__DEVICE__);
+
+const $ = (id) => document.getElementById(id);
+const targetSel = $('target');
+APPS.forEach(a => {
+  const o = document.createElement('option');
+  o.value = a.id;
+  o.textContent = a.label + '  -  ' + a.note;
+  targetSel.appendChild(o);
+});
+
+function currentApp() { return APPS.find(a => a.id === targetSel.value) || APPS[0]; }
+function baseUrl() { return '/app/' + currentApp().id + '/'; }
+
+function renderChips() {
+  const wrap = $('chips');
+  wrap.innerHTML = '';
+  DEVICES.forEach(d => {
+    const b = document.createElement('div');
+    b.className = 'chip';
+    const on = (d.id === device.w + 'x' + device.h);
+    if (on) b.classList.add('on');
+    b.innerHTML = '<small>' + d.name + '</small>' + d.label;
+    b.onclick = () => {
+      device = { w: parseInt(d.id.split('x')[0]), h: parseInt(d.id.split('x')[1]), name: d.name };
+      renderChips(); layout(); reloadApp();
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function layout() {
+  const frame = $('app');
+  const screen = $('screen');
+  frame.style.width = device.w + 'px';
+  frame.style.height = device.h + 'px';
+  screen.style.width = device.w + 'px';
+  screen.style.height = device.h + 'px';
+  const stage = document.querySelector('.stage');
+  const availW = stage.clientWidth - 80;
+  const availH = stage.clientHeight - 90;
+  const scale = Math.min(1, availW / (device.w + 24), availH / (device.h + 24));
+  $('phone').style.transform = 'scale(' + scale.toFixed(3) + ')';
+  $('phone').style.transformOrigin = 'top center';
+  const holder = $('phone').parentElement;
+  holder.style.height = ((device.h + 24) * scale) + 'px';
+  holder.style.width = ((device.w + 24) * scale) + 'px';
+  $('meta').textContent = device.w + ' x ' + device.h + '  -  ' + device.name + '  -  ' + (scale < 1 ? (scale * 100).toFixed(0) + '% zoom' : 'actual size');
+}
+
+function dlPath() {
+  const e = ($('dl').value || '').trim();
+  if (!e) return '';
+  if (/^https?:\/\//i.test(e)) return '';
+  return e.startsWith('?') || e.startsWith('#') ? e : (e.startsWith('/') ? e.slice(1) : e);
+}
+function appUrl(extra) {
+  let u = baseUrl();
+  const e = (extra || '').trim();
+  if (e) {
+    if (/^https?:\/\//i.test(e)) u = e;
+    else if (e.startsWith('?') || e.startsWith('#')) u = u + e;
+    else u = u + (e.startsWith('/') ? e.slice(1) : e);
+  }
+  return u;
+}
+function reloadApp(extra) {
+  const u = appUrl(extra);
+  $('app').src = u;
+  $('opentab').href = u;
+  $('dlhint').innerHTML = 'Now loading <code>' + u + '</code>';
+}
+function goScreen(e) {
+  e.preventDefault();
+  reloadApp($('dl').value);
+}
+
+targetSel.onchange = () => { setActive(targetSel.value); reloadApp(); };
+function setActive(id) {
+  try { fetch('/__active', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) }); } catch (e) {}
+}
+$('bezel').onclick = () => { document.body.classList.toggle('nobezel'); $('bezel').textContent = document.body.classList.contains('nobezel') ? 'bezel off' : 'bezel'; layout(); };
+$('reload').onclick = () => reloadApp();
+$('rotate').onclick = () => {
+  const t = device.w; device.w = device.h; device.h = t;
+  renderChips(); layout(); reloadApp();
+};
+$('dlform').onsubmit = goScreen;
+$('clear').onclick = () => { $('log').innerHTML = ''; errors = 0; warns = 0; $('cerr').textContent = '0 errors'; $('cwarn').textContent = '0 warnings'; };
+
+$('shot').onclick = async () => {
+  $('shot').textContent = 'saving...';
+  try {
+    const res = await fetch('/__shot', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: 'app', label: currentApp().label, size: { width: device.w, height: device.h, app: currentApp().id, path: dlPath() } }) });
+    const j = await res.json();
+    $('shot').textContent = 'save shot';
+    if (j.file) $('dlhint').innerHTML = 'Saved <code>' + j.file + '</code>';
+    else $('dlhint').textContent = 'Could not save the shot: ' + (j.error || 'unknown');
+  } catch (e) { $('shot').textContent = 'save shot'; $('dlhint').textContent = 'Could not save the shot: ' + e.message; }
+};
+
+// live console feed
+let errors = 0, warns = 0;
+const log = $('log');
+const es = new EventSource('/__events');
+es.onmessage = (ev) => {
+  let e;
+  try { e = JSON.parse(ev.data); } catch { return; }
+  const line = document.createElement('div');
+  line.className = 'line ' + e.level;
+  line.innerHTML = '<span class="t">' + e.t + '</span><span class="lv ' + e.level + '">' + e.level + '</span><span class="msg">' +
+    String(e.text).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>';
+  log.appendChild(line);
+  if (e.level === 'error') errors++;
+  else if (e.level === 'warn') warns++;
+  $('cerr').textContent = errors + ' errors';
+  $('cwarn').textContent = warns + ' warnings';
+  log.scrollTop = log.scrollHeight;
+  while (log.children.length > 400) log.removeChild(log.firstChild);
+};
+
+renderChips();
+layout();
+setActive(targetSel.value);
+window.addEventListener('resize', layout);
+if (START_SCREEN) { $('dl').value = START_SCREEN; }
+reloadApp(START_SCREEN);
+</script>
+</body></html>
