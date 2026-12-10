@@ -244,22 +244,10 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (Uri.base.queryParameters['drawer'] == 'premium' ||
-        (Uri.base.queryParameters['drawer'] == 'market' && Uri.base.queryParameters['sub'] == 'themes')) {
-      _activeDrawer = 'premium';
-      _mountedSurfaces.add('premium');
-    } else if (Uri.base.queryParameters['drawer'] == 'music') {
-      _activeDrawer = 'files';
-      _filesPlace = 'music';
-      _mountedSurfaces.add('files');
-    } else if (Uri.base.queryParameters['drawer'] != null) {
-      final d = Uri.base.queryParameters['drawer']!;
-      if (const {'apps', 'settings', 'history', 'upgrade'}.contains(d)) {
-        _activeOverlay = d;
-      } else {
-        _activeDrawer = d;
-        _mountedSurfaces.add(d);
-      }
+    final launchDrawer = Uri.base.queryParameters['drawer'] ??
+        const String.fromEnvironment('COLLIDER_SCREEN').trim();
+    if (launchDrawer.isNotEmpty) {
+      _openSurfaceByName(launchDrawer, Uri.base.queryParameters['sub']);
     }
     if (Uri.base.queryParameters['composer'] == '1') _isComposerSummoned = true;
     if (Uri.base.queryParameters['rail'] == '1') _isMobileSideNavOpen = true;
@@ -285,6 +273,33 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
       WidgetsBinding.instance.addPostFrameCallback((_) => _openBrowserForTab('user_default'));
     }
     if (qp['split'] == '1') _isSplitView = true;
+  }
+
+  /// Opens a named surface straight away, so a test can land on one screen
+  /// without walking there by hand. The web build reaches this through the URL
+  /// query (?drawer=market); a native build through --dart-define=COLLIDER_SCREEN=market.
+  void _openSurfaceByName(String name, String? sub) {
+    if (name == 'browser') {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openBrowserForTab('user_default'));
+      return;
+    }
+    if (name == 'split') {
+      _isSplitView = true;
+      return;
+    }
+    if (name == 'premium' || (name == 'market' && sub == 'themes')) {
+      _activeDrawer = 'premium';
+      _mountedSurfaces.add('premium');
+    } else if (name == 'music') {
+      _activeDrawer = 'files';
+      _filesPlace = 'music';
+      _mountedSurfaces.add('files');
+    } else if (const {'apps', 'settings', 'history', 'upgrade'}.contains(name)) {
+      _activeOverlay = name;
+    } else {
+      _activeDrawer = name;
+      _mountedSurfaces.add(name);
+    }
   }
 
   @override
