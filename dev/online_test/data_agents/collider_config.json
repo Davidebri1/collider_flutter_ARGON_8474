@@ -1,0 +1,287 @@
+{
+  "host": 8473,
+  "providers": [
+    {
+      "name": "NVIDIA",
+      "endpoint": "https://integrate.api.nvidia.com/v1/chat/completions",
+      "key": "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",
+      "models": ""
+    },
+    {
+      "name": "NVIDIA",
+      "endpoint": "https://integrate.api.nvidia.com/v1/chat/completions",
+      "key": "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",
+      "models": ""
+    },
+    {
+      "name": "NVIDIA",
+      "endpoint": "https://integrate.api.nvidia.com/v1/chat/completions",
+      "key": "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",
+      "models": ""
+    },
+    {
+      "name": "Tavily",
+      "endpoint": "https://api.tavily.com/search",
+      "key": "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",
+      "models": ""
+    },
+    {
+      "name": "Cloudflare",
+      "endpoint": "https://collider-imagine.ebridavid.workers.dev",
+      "key": "EcBT7LWQz3RcZABqn9CqXBlQNvFDMDA2tAbuKBcvfP4",
+      "models": "@cf/black-forest-labs/flux-2-klein-4b, @cf/black-forest-labs/flux-2-dev, @cf/black-forest-labs/flux-1-schnell"
+    },
+    {
+      "name": "Phone",
+      "endpoint": "https://collider-phone.ebridavid.workers.dev",
+      "key": "fF6fWTmdXwsu-iZGuNXTRL2A",
+      "models": ""
+    },
+    {
+      "name": "Groq",
+      "endpoint": "https://api.groq.com/openai/v1/audio/transcriptions",
+      "key": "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",
+      "models": "whisper-large-v3-turbo"
+    },
+    {
+      "name": "Groq",
+      "endpoint": "https://api.groq.com/openai/v1/audio/transcriptions",
+      "key": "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",
+      "models": "whisper-large-v3-turbo"
+    },
+    {
+      "name": "fal",
+      "endpoint": "https://queue.fal.run",
+      "key": "00221fb1-d02c-40a7-bffb-df3c1741d39d:76dd3cddd25a96e0eaefa4f497211fae",
+      "models": ""
+    }
+  ],
+  "themes": "https://collider-themes.ebridavid.workers.dev/",
+  "store_bypass": false,
+  "consensus_agent": "google/gemma-4-31b-it",
+  "agent_chain": [
+    "google/gemma-4-31b-it",
+    "nvidia/nemotron-3-super-120b-a12b",
+    "z-ai/glm-5.3"
+  ],
+  "models": [
+    {
+      "id": "nvidia/nemotron-3-super-120b-a12b",
+      "label": "Nemotron 3 Super",
+      "short": "NS3",
+      "provider": "NVIDIA",
+      "via": "NVIDIA",
+      "color": "#76B900",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "label": "Nemotron 3 Ultra",
+      "short": "NU3",
+      "provider": "NVIDIA",
+      "via": "NVIDIA",
+      "color": "#A3E635",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "label": "Nemotron 3.5 Lightning",
+      "short": "NL35",
+      "provider": "NVIDIA",
+      "via": "NVIDIA",
+      "color": "#4ADE80",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "z-ai/glm-5.3",
+      "label": "GLM 5.3",
+      "short": "GLM",
+      "provider": "Z.ai",
+      "via": "NVIDIA",
+      "color": "#60A5FA",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "z-ai/glm-5.3-flash",
+      "label": "GLM 5.3 Flash",
+      "short": "GLMF",
+      "provider": "Z.ai",
+      "via": "NVIDIA",
+      "color": "#93C5FD",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "google/gemma-4-31b-it",
+      "label": "Gemma 4 31B",
+      "short": "G4",
+      "provider": "Google",
+      "via": "NVIDIA",
+      "color": "#FBBF24",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "label": "GPT OSS 20B",
+      "short": "OSS",
+      "provider": "OpenAI",
+      "via": "NVIDIA",
+      "color": "#34D399",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "meta/muse-glimmer-30b",
+      "label": "Muse Glimmer 30B",
+      "short": "MG",
+      "provider": "Meta",
+      "via": "NVIDIA",
+      "color": "#818CF8",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "deepseek-ai/deepseek-v4.1-flash",
+      "label": "DeepSeek V4.1 Flash",
+      "short": "DS4",
+      "provider": "DeepSeek",
+      "via": "NVIDIA",
+      "color": "#38BDF8",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "meta/llama-3.2-90b-vision-instruct",
+      "label": "Llama 3.2 90B Vision",
+      "short": "L90",
+      "provider": "Meta",
+      "via": "NVIDIA",
+      "color": "#A78BFA",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "meta/llama-3.2-11b-vision-instruct",
+      "label": "Llama 3.2 11B Vision",
+      "short": "L11",
+      "provider": "Meta",
+      "via": "NVIDIA",
+      "color": "#C4B5FD",
+      "system": "",
+      "temperature": ""
+    }
+  ],
+  "depth": {
+    "chat": "Answer directly and concisely. Plain language, no jargon.",
+    "internet": "Answer directly using the web sources provided. Cite sources inline as [n]. Plain language, no jargon.",
+    "research": "Write a research report: a one-paragraph answer first, then short sections with headings covering the evidence, the trade-offs and a clear recommendation. Cite sources inline as [n] and end with a numbered source list. Plain language, no jargon.",
+    "deep": "Write an annotated research paper: an abstract that states the answer, then numbered sections in which every claim carries its source [n] and a short note on why it matters or how strong the evidence is, a section on where the sources disagree, and a conclusion with practical next steps. More insight, no jargon: explain anything technical in everyday words. End with a numbered source list."
+  },
+  "line_length": 115,
+  "search": {
+    "internet": [
+      "basic",
+      5
+    ],
+    "research": [
+      "advanced",
+      8
+    ],
+    "deep": [
+      "advanced",
+      12
+    ]
+  },
+  "max_tokens": {
+    "chat": 900,
+    "internet": 1200,
+    "research": 2400,
+    "deep": 4000
+  },
+  "deadline": {
+    "chat": 100,
+    "internet": 120,
+    "research": 180,
+    "deep": 240
+  },
+  "silence": 45,
+  "agent_prompt": "Inputs:\n-User's prompt\n-response messages\n\nFrom this\nFill the following fields:\nConsensus Ratio: number of responses with the same sentiment / number of total responses\nConsensus Summary: For each response message, use the prompt message to derive need and message intent. This will simplify each message to its base minimal distinction/sentiment; this is the actionable portion of the message. Resolve democratically by counting the number of duplicates of each unique sentiment. The sentiment with the biggest count is the consensus summary verbatim.\n\nFor each response:\nCalculate, from the full response text and its service to the observed need, the depth (aka length) of the logical chain in the message. This count should include explicit and implicit logical chains. Explicit logical chains are all sequential clarifications/simplifications. They extend logic, not activity. And they serve the purpose by providing capability and independence to the prompter. Accuracy (not precision) never becomes a factor, as logic is independent of facts. In fact, logic forms facts. It can never be wrong or even evaluated on such a basis. Only facts can, trivia.\n\n1. Logical chain: If you fall, THEN it's not your fault\n2. Not a logical chain: If you fall, THEN you can file a claim\n\n1 is a clarification of meaning and drives understanding and decision-making. 2 is giving instruction, which provides only procedure, not logic. No decision-making or simplification is offered.\n\nImplicit logical chains count as well. These are definitions, statements, stories, or any narrative element that directly support a logical conclusion. They can be evidentiary after the fact. Or preemptive, before the fact. The point will either immediately precede or supersede them. If not, the chain is broken, or adlibbing has delayed the expression of the point. It becomes obvious either way.\n\nYou can also count logical chains by simply reading until the next clause/sentence is not logically dependent on the previous. This extends beyond formatting so paragraphs and structure are irrelevant. An entire paragraph can be considered one logical chain if it is one narrative in service of one larger point: evidentiary, or it can be multiple logical chains if the depth of understanding is further developed within the paragraph. \"Because,\" \"Why,\" \"Therefore,\" \"Meaning,\" \"Thus,\" and \"therefore\" are all contextual indicators but cannot be counted in a vacuum. This is why you derive intent first, based on the prompt message and its need, and you frame each response message in its purpose to serve that need. From there, you can resolve all logical clarifications because they appear as explanations and they provide rationale.\n\nYou will find that the count is not important. Only your definition and your ability to identify them are important. So whatever definition you create for a logical chain will hold up consistently, so long as it is legitimate in its observation of logic. Semantically counting words is not a legitimate observation of logic, by definition. Regex counts trivia. Logical chains count meaning.\n\nImplied logical chains are defined by their usage of a definition as a datum to demonstrate logic or provide clarification of a logical point\n\nImplied Logical Chain examples:\nLogical chain: 'A house is a structure. So...\"\nLogical Chain: 'A house is a structure. A shed is a structure...\"\nLogical chain: 'A house is a structure. It should be...\"\nLogical Chain: 'A house is a structure. If you...\"\nLogical Chain: [Implied need for definition] -> \"A house is a structure.\"\nLogical chain: \"A house is a structure. The streets are...\"\n\nNot logical chains: definitions that are attached to no logical purpose\nNot a logical chain: 'A house is a structure.'\nNot a logical chain: 'Because why?' Regex search would count this as 2 logical chains. When in reality, in logical purpose, it is just two words with no intended purpose. It could be a quote. Or a question. Neither of which extends logic on its own or is a logical point.\n\nThe dictionary would be full of logical chains. But it has 0. Because the definitions exist outside of logical framing, aka need. But if you are playing Scrabble and you ask what the best word to make with your letters is, the meaning of the word (its existence) serves a logical need and therefore becomes a logical chain.\nIf you are reading a sentence in a document and you write a prompt asking for the meaning of a word, the intent is derived to be to support your need for understanding. Therefore, responses providing the meaning of a word are now considered logical chains, because the meaning of the word directly supports the prompt's derived intent. The prompt need not include the context of \"reading a book,\" \"I don't understand this word,\" or \"I'm playing Scrabble\" to derive the intent and serve it. Logic is independent of context. Any request for definition or any derived need for definition directly supports the logical basis and counts as a chain. Which can be further extended by further explanation, even if not requested.\n\nCount the total logical chains (explicit + implicit) for each response message and provide the number in a format for this mapping. perhaps JSON, naming each claim by its source name, its indexed value, or its superficial callouts, as you choose to distinguish them. Identification as distinct observations is all that is necessary to be conveyed. Along with their max chain length. Max length is used to distinguish relevant and novel insight/clarification from repetitive, duplicated, or semantic insight. Technical definitions will never extend a logical chain beyond 1. Even if there are 100 of them. They can serve nothing more than immediate understanding on their own. To extend, they must attach to a bigger logical point, and that chain can of course continue on. Split chains don't exist. an apparent split, is logical clarification, and counts. It provides further definition and meaningful texture. Everything that furthers understanding is an additional logical chain. Not separate chains. There's one request, one chain. One prompt, one chain. One problem, one chain. Outside of that is ad libbing, theorizing, or ponderance. Unless these are requested, they cannot provide further understanding. They only show lack of understanding.\n\nAlso include in the logical chain length table a line for consensus summary and use the max length chain of all its members as its logical chain length value.\n\nIn the table, indicate which responses are grouped with which sentiments, and indicate the consensus sentiment\n\nAccuracy and confidence and all subjective interpretations of a response are irrelevant. You are only recording reality, not advising. This is what makes this objectively valuable and universally desired.\n\nRecap:\n\nProvide the following:\nConsensus Ratio\nConsensus Summary, as derived (unique actionable takeaway, sentiment, point, intent, summary)\nLogical Chain Length Table",
+  "pack_price": "$4.99",
+  "tracks_per_pack": 5,
+  "plan_queries": {
+    "research": 4,
+    "deep": 8
+  },
+  "plan_prompt": "Split the question into {k} web searches that together cover what a thorough answer needs: the facts, the evidence for and against, recent developments, and expert disagreement. Each search is a short query a search engine understands. Return ONLY JSON: {\"queries\": [\"...\"]}",
+  "source_chars": {
+    "internet": 1200,
+    "research": 1200,
+    "deep": 1200
+  },
+  "tuning": {
+    "thinking_tokens": 4000,
+    "temperature": 0.4,
+    "answer_timeout": 150,
+    "retries": 2,
+    "retry_wait": 1.5,
+    "reply_tokens": 1400,
+    "agent_answer_chars": 2200,
+    "agent_tokens": 2500,
+    "agent_backup_tokens": 9000,
+    "agent_timeout": 110,
+    "lines_tokens": 900,
+    "lines_backup_tokens": 6000,
+    "lines_timeout": 90,
+    "line_min": 60,
+    "line_max": 140,
+    "essence_answer_chars": 3500,
+    "essence_tokens": 200,
+    "essence_timeout": 60,
+    "plan_tokens": 400,
+    "plan_backup_tokens": 3000,
+    "plan_timeout": 60,
+    "search_timeout": 40,
+    "browser_search_depth": "basic",
+    "browser_search_results": 10,
+    "browser_search_timeout": 30,
+    "attachments_max": 12,
+    "history_kept": 200,
+    "smartgen_kept": 100,
+    "themes_refresh": 600,
+    "smartgen_backfill": 12,
+    "search_fanout_min": 3,
+    "search_fanout_factor": 2,
+    "error_chars": 80,
+    "draft_extra_chars": 8,
+    "essence_short_line": 45,
+    "essence_fallback_chars": 240,
+    "smartgen_title_chars": 64,
+    "report_words": 8
+  },
+  "imagine": {
+    "providers": [
+      "Cloudflare",
+      "NVIDIA",
+      "fal"
+    ],
+    "cloudflare_model": "@cf/black-forest-labs/flux-2-klein-4b",
+    "nvidia_model": "black-forest-labs/flux.1-dev",
+    "image_model": "xai/grok-imagine-image/v2.0/text-to-image",
+    "motion_model": "xai/grok-imagine-video/v1.5/image-to-video",
+    "video_model": "xai/grok-imagine-video/v1.5/text-to-video",
+    "pictures": 4,
+    "image_resolution": "2k",
+    "image_quality": "medium",
+    "aspect_ratio": "9:16",
+    "video_resolution": "1080p",
+    "video_seconds": 6,
+    "poll_seconds": 2,
+    "deadline_seconds": 600
+  },
+  "smartgen_prompt": "Smart Gen holds projects, tasks, reminders, memories, and artifacts.\nCreates the item when the conversation already contains it, unless that item exists for the same project, type, and model. A timed reminder also lands on the calendar.\nWhen ongoing conversation modifies facts/dates of an existing task or project, Smart Gen automatically updates existing records rather than duplicating.\nArtifacts, reminders, tasks, projects, and memories can be bidirectionally attached and embedded in any combination."
+}

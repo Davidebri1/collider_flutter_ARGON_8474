@@ -1,0 +1,289 @@
+{
+  "host": 8473,
+  "providers": [
+    {
+      "name": "NVIDIA",
+      "endpoint": "https://integrate.api.nvidia.com/v1/chat/completions",
+      "key": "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",
+      "models": ""
+    },
+    {
+      "name": "NVIDIA",
+      "endpoint": "https://integrate.api.nvidia.com/v1/chat/completions",
+      "key": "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",
+      "models": ""
+    },
+    {
+      "name": "NVIDIA",
+      "endpoint": "https://integrate.api.nvidia.com/v1/chat/completions",
+      "key": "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",
+      "models": ""
+    },
+    {
+      "name": "Tavily",
+      "endpoint": "https://api.tavily.com/search",
+      "key": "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",
+      "models": ""
+    },
+    {
+      "name": "Cloudflare",
+      "endpoint": "https://collider-imagine.ebridavid.workers.dev",
+      "key": "EcBT7LWQz3RcZABqn9CqXBlQNvFDMDA2tAbuKBcvfP4",
+      "models": "@cf/black-forest-labs/flux-2-klein-4b, @cf/black-forest-labs/flux-2-dev, @cf/black-forest-labs/flux-1-schnell"
+    },
+    {
+      "name": "Phone",
+      "endpoint": "https://collider-phone.ebridavid.workers.dev",
+      "key": "fF6fWTmdXwsu-iZGuNXTRL2A",
+      "models": ""
+    },
+    {
+      "name": "Groq",
+      "endpoint": "https://api.groq.com/openai/v1/audio/transcriptions",
+      "key": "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",
+      "models": "whisper-large-v3-turbo"
+    },
+    {
+      "name": "Groq",
+      "endpoint": "https://api.groq.com/openai/v1/audio/transcriptions",
+      "key": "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",
+      "models": "whisper-large-v3-turbo"
+    },
+    {
+      "name": "fal",
+      "endpoint": "https://queue.fal.run",
+      "key": "00221fb1-d02c-40a7-bffb-df3c1741d39d:76dd3cddd25a96e0eaefa4f497211fae",
+      "models": ""
+    }
+  ],
+  "themes": "https://collider-themes.ebridavid.workers.dev/",
+  "store_bypass": false,
+  "consensus_agent": "google/gemma-4-31b-it",
+  "agent_chain": [
+    "google/gemma-4-31b-it",
+    "nvidia/nemotron-3-super-120b-a12b",
+    "z-ai/glm-5.3"
+  ],
+  "models": [
+    {
+      "id": "nvidia/nemotron-3-super-120b-a12b",
+      "label": "Nemotron 3 Super",
+      "short": "NS3",
+      "provider": "NVIDIA",
+      "via": "NVIDIA",
+      "color": "#76B900",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "label": "Nemotron 3 Ultra",
+      "short": "NU3",
+      "provider": "NVIDIA",
+      "via": "NVIDIA",
+      "color": "#A3E635",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "label": "Nemotron 3.5 Lightning",
+      "short": "NL35",
+      "provider": "NVIDIA",
+      "via": "NVIDIA",
+      "color": "#4ADE80",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "z-ai/glm-5.3",
+      "label": "GLM 5.3",
+      "short": "GLM",
+      "provider": "Z.ai",
+      "via": "NVIDIA",
+      "color": "#60A5FA",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "z-ai/glm-5.3-flash",
+      "label": "GLM 5.3 Flash",
+      "short": "GLMF",
+      "provider": "Z.ai",
+      "via": "NVIDIA",
+      "color": "#93C5FD",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "google/gemma-4-31b-it",
+      "label": "Gemma 4 31B",
+      "short": "G4",
+      "provider": "Google",
+      "via": "NVIDIA",
+      "color": "#FBBF24",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "label": "GPT OSS 20B",
+      "short": "OSS",
+      "provider": "OpenAI",
+      "via": "NVIDIA",
+      "color": "#34D399",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "meta/muse-glimmer-30b",
+      "label": "Muse Glimmer 30B",
+      "short": "MG",
+      "provider": "Meta",
+      "via": "NVIDIA",
+      "color": "#818CF8",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "deepseek-ai/deepseek-v4.1-flash",
+      "label": "DeepSeek V4.1 Flash",
+      "short": "DS4",
+      "provider": "DeepSeek",
+      "via": "NVIDIA",
+      "color": "#38BDF8",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "meta/llama-3.2-90b-vision-instruct",
+      "label": "Llama 3.2 90B Vision",
+      "short": "L90",
+      "provider": "Meta",
+      "via": "NVIDIA",
+      "color": "#A78BFA",
+      "system": "",
+      "temperature": ""
+    },
+    {
+      "id": "meta/llama-3.2-11b-vision-instruct",
+      "label": "Llama 3.2 11B Vision",
+      "short": "L11",
+      "provider": "Meta",
+      "via": "NVIDIA",
+      "color": "#C4B5FD",
+      "system": "",
+      "temperature": ""
+    }
+  ],
+  "depth": {
+    "chat": "Answer directly and concisely. Plain language, no jargon.",
+    "internet": "Answer directly using the web sources provided. Cite sources inline as [n]. Plain language, no jargon.",
+    "research": "Write a research report: a one-paragraph answer first, then short sections with headings covering the evidence, the trade-offs and a clear recommendation. Cite sources inline as [n] and end with a numbered source list. Plain language, no jargon.",
+    "deep": "Write an annotated research paper: an abstract that states the answer, then numbered sections in which every claim carries its source [n] and a short note on why it matters or how strong the evidence is, a section on where the sources disagree, and a conclusion with practical next steps. More insight, no jargon: explain anything technical in everyday words. End with a numbered source list."
+  },
+  "line_rule": "Begin your reply with one line of at most {n} characters, spaces included, that is the complete answer itself: the conclusion, stated outright in plain words, with no full stop. Then an empty line. Then the full answer.",
+  "line_length": 28,
+  "search": {
+    "internet": [
+      "basic",
+      5
+    ],
+    "research": [
+      "advanced",
+      8
+    ],
+    "deep": [
+      "advanced",
+      12
+    ]
+  },
+  "max_tokens": {
+    "chat": 900,
+    "internet": 1200,
+    "research": 2400,
+    "deep": 4000
+  },
+  "deadline": {
+    "chat": 100,
+    "internet": 120,
+    "research": 180,
+    "deep": 240
+  },
+  "silence": 45,
+  "agent_prompt": "You are the Collider consensus agent. Consensus is a headcount: how many responses say essentially the same thing.\nSteps:\n1. Read the question and derive the need behind it.\n2. Reduce each response to its essence: what it says, as one standalone sentence (occasionally two) in service of that need.\n   Not a description of the response. Never mention which model produced it.\n3. Group responses whose essences say the same thing. The largest group is the consensus.\n4. The summary IS the winning group's essence, copied verbatim. Do not rewrite or blend.\n5. Every other group's essence is a dissenting view, verbatim.\n6. score = size of the largest group / number of responses.\nOn a tie you may choose, and state the logical basis in one line as tie_basis.\n7. Separately, count the logical chains in each RAW response (not the essence): every explicit connective\n   (because, so, therefore, thus, hence, as a result) and every instance of implied logic (a definition used to support\n   a claim, a clarification that adds meaning, a preemptive challenge to a presumption).\n8. For each response also write its line: the complete answer in at most {n} characters, spaces included.\n   The conclusion itself, stated outright in plain words. Never a teaser, never \"it depends\", never cut off.\n   No full stop at the end. Responses in the same group share the same line, word for word.\n   Different groups get different lines that show how they differ.\nReturn ONLY JSON:\n{\"need\": \"...\", \"essences\": {\"R1\": \"...\", \"R2\": \"...\"}, \"lines\": {\"R1\": \"...\", \"R2\": \"...\"}, \"chains\": {\"R1\": 4, \"R2\": 2}, \"groups\": [[\"R1\",\"R3\"],[\"R2\"]], \"summary\": \"...\", \"score\": \"2/3\", \"dissent\": [\"...\"], \"tie_basis\": \"\"}",
+  "lines_prompt": "For each response below, write its line: the complete answer to the question in at most {n} characters, spaces included.\nThe conclusion itself, stated outright in plain words. Never a teaser, never \"it depends\", never cut off.\nNo full stop at the end. Responses listed together under Groups agree: they share one line, word for word.\nResponses in different groups disagree: their lines must show how they differ.\nReturn ONLY JSON: {\"lines\": {\"R1\": \"...\", \"R2\": \"...\"}}",
+  "pack_price": "$4.99",
+  "tracks_per_pack": 5,
+  "plan_queries": {
+    "research": 4,
+    "deep": 8
+  },
+  "plan_prompt": "Split the question into {k} web searches that together cover what a thorough answer needs: the facts, the evidence for and against, recent developments, and expert disagreement. Each search is a short query a search engine understands. Return ONLY JSON: {\"queries\": [\"...\"]}",
+  "source_chars": {
+    "internet": 1200,
+    "research": 1200,
+    "deep": 1200
+  },
+  "essence_prompt": "Reduce the answer below to its essence: one standalone sentence stating what it says, in service of the question's need. Never mention who wrote it. Reply with the sentence only.",
+  "tuning": {
+    "thinking_tokens": 4000,
+    "temperature": 0.4,
+    "answer_timeout": 150,
+    "retries": 2,
+    "retry_wait": 1.5,
+    "reply_tokens": 1400,
+    "agent_answer_chars": 2200,
+    "agent_tokens": 2500,
+    "agent_backup_tokens": 9000,
+    "agent_timeout": 110,
+    "lines_tokens": 900,
+    "lines_backup_tokens": 6000,
+    "lines_timeout": 90,
+    "line_min": 18,
+    "line_max": 72,
+    "essence_answer_chars": 3500,
+    "essence_tokens": 200,
+    "essence_timeout": 60,
+    "plan_tokens": 400,
+    "plan_backup_tokens": 3000,
+    "plan_timeout": 60,
+    "search_timeout": 40,
+    "browser_search_depth": "basic",
+    "browser_search_results": 10,
+    "browser_search_timeout": 30,
+    "attachments_max": 12,
+    "history_kept": 200,
+    "smartgen_kept": 100,
+    "themes_refresh": 600,
+    "smartgen_backfill": 12,
+    "search_fanout_min": 3,
+    "search_fanout_factor": 2,
+    "error_chars": 80,
+    "draft_extra_chars": 8,
+    "essence_short_line": 45,
+    "essence_fallback_chars": 240,
+    "smartgen_title_chars": 32,
+    "report_words": 8
+  },
+  "imagine": {
+    "providers": [
+      "Cloudflare",
+      "NVIDIA",
+      "fal"
+    ],
+    "cloudflare_model": "@cf/black-forest-labs/flux-2-klein-4b",
+    "nvidia_model": "black-forest-labs/flux.1-dev",
+    "image_model": "xai/grok-imagine-image/v2.0/text-to-image",
+    "motion_model": "xai/grok-imagine-video/v1.5/image-to-video",
+    "video_model": "xai/grok-imagine-video/v1.5/text-to-video",
+    "pictures": 4,
+    "image_resolution": "2k",
+    "image_quality": "medium",
+    "aspect_ratio": "9:16",
+    "video_resolution": "1080p",
+    "video_seconds": 6,
+    "poll_seconds": 2,
+    "deadline_seconds": 600
+  }
+}
