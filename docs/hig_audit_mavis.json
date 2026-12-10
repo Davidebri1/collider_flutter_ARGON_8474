@@ -1,0 +1,1667 @@
+{
+ "m01_OCT25_HIGHLIGHT": {
+  "score": 53.3,
+  "rows": [
+   {
+    "id": "HIG-02",
+    "label": "Materials & Translucent Glass",
+    "w": 10,
+    "score": 58,
+    "evidence": "backdrop=5 specular=20 glass8-14%=0"
+   },
+   {
+    "id": "HIG-03",
+    "label": "Layout & Adaptive Boundaries",
+    "w": 10,
+    "score": 10,
+    "evidence": "contentHug=1 dockWidth=0"
+   },
+   {
+    "id": "HIG-04",
+    "label": "Spatial Layout & Depth Hierarchy",
+    "w": 10,
+    "score": 52,
+    "evidence": "planes=17 celestial=0 zIndex=1"
+   },
+   {
+    "id": "HIG-05",
+    "label": "Typography & Dynamic Type",
+    "w": 8,
+    "score": 100,
+    "evidence": "manrope=0 visionTypo=21"
+   },
+   {
+    "id": "HIG-06",
+    "label": "Color & Contrast Compliance",
+    "w": 10,
+    "score": 100,
+    "evidence": "fraction=44 statusColors=31 darkBlocks=18"
+   },
+   {
+    "id": "HIG-07",
+    "label": "Navigation & Capsule Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "capsule=18 nav=7 obsoleteFiveIcon=0"
+   },
+   {
+    "id": "HIG-08",
+    "label": "Modality & Dual Escape Laws",
+    "w": 10,
+    "score": 90,
+    "evidence": "escape=11 tapOutside=44 scrim=9"
+   },
+   {
+    "id": "HIG-09",
+    "label": "Search, Filters & Instant Feedback",
+    "w": 8,
+    "score": 90,
+    "evidence": "search=21 noResults=0 chips=39"
+   },
+   {
+    "id": "HIG-10",
+    "label": "Windows, Ornaments & Overlays",
+    "w": 10,
+    "score": 63,
+    "evidence": "floating=53 max40%=7 apps=1 settings=0"
+   },
+   {
+    "id": "HIG-11",
+    "label": "Menus, Drawers & Expanding Sheets",
+    "w": 10,
+    "score": 43,
+    "evidence": "deepResearch=1 agentic=0 incognito=10 ribbon=15"
+   },
+   {
+    "id": "HIG-12",
+    "label": "Cards & Collection Grids",
+    "w": 8,
+    "score": 90,
+    "evidence": "transparent=35 stroke=33 discover=46"
+   },
+   {
+    "id": "HIG-13",
+    "label": "Media Controls & Audio Capsules",
+    "w": 8,
+    "score": 75,
+    "evidence": "volume=35 fiveTrack=31 mute=21 haptic=1"
+   },
+   {
+    "id": "HIG-14",
+    "label": "Gestures, Physics & Spring Curves",
+    "w": 10,
+    "score": 45,
+    "evidence": "spring=0 squircle=10 momentum=37"
+   },
+   {
+    "id": "HIG-15",
+    "label": "Dictation, Voice Nodes & Keyboards",
+    "w": 8,
+    "score": 85,
+    "evidence": "voice=142 attach=56 record=11"
+   },
+   {
+    "id": "HIG-16",
+    "label": "visionOS Spatial Computing",
+    "w": 10,
+    "score": 25,
+    "evidence": "celestial=0 obsidian=33 three=0"
+   },
+   {
+    "id": "HIG-17",
+    "label": "Live Activities & Audio Backgrounding",
+    "w": 8,
+    "score": 15,
+    "evidence": "previewBar=0 dashBadge=2 bgAudio=0"
+   },
+   {
+    "id": "HIG-18",
+    "label": "Flutter 3.47 Release Portal",
+    "w": 5,
+    "score": 30,
+    "evidence": "flutter sdk project"
+   },
+   {
+    "id": "HIG-19",
+    "label": "Flutter Engineering Docs / Reactive State",
+    "w": 8,
+    "score": 33,
+    "evidence": "owned=0 reactive=11"
+   },
+   {
+    "id": "HIG-20",
+    "label": "Impeller Rendering Engine",
+    "w": 8,
+    "score": 40,
+    "evidence": "shaders=22 living=0"
+   },
+   {
+    "id": "HIG-21",
+    "label": "Modular UI & Standalone Packages",
+    "w": 8,
+    "score": 76,
+    "evidence": "painter=7 squircle=10 specular=6"
+   },
+   {
+    "id": "HIG-22",
+    "label": "iOS Platform Lifecycle & Native Plugins",
+    "w": 8,
+    "score": 0,
+    "evidence": "storekit=0 price=0 bgAudio=0"
+   },
+   {
+    "id": "HIG-23",
+    "label": "Streaming Concurrency & Isolate Mgmt",
+    "w": 10,
+    "score": 45,
+    "evidence": "nine=1 isolate=22 buffer=2 cache=2"
+   },
+   {
+    "id": "HIG-24",
+    "label": "Custom Shaders & Media Canvas",
+    "w": 8,
+    "score": 85,
+    "evidence": "gradient=60 edgeFade=29 rim=168"
+   },
+   {
+    "id": "HIG-25",
+    "label": "visionOS Liquid Glass Layer Separation",
+    "w": 10,
+    "score": 30,
+    "evidence": "glass=0 glassOnContent=False"
+   },
+   {
+    "id": "HIG-26",
+    "label": "Baker Blur Tiers",
+    "w": 10,
+    "score": 0,
+    "evidence": "sigma16-24=0 sigma24-32=0 sigma32-40=0"
+   },
+   {
+    "id": "HIG-27",
+    "label": "Adaptive Dimming & Clear Glass",
+    "w": 8,
+    "score": 31,
+    "evidence": "adaptiveDim=1 38pct=57"
+   },
+   {
+    "id": "HIG-28",
+    "label": "Progressive Immersion Boundaries",
+    "w": 8,
+    "score": 0,
+    "evidence": "immersion=0 exit=0"
+   },
+   {
+    "id": "HIG-29",
+    "label": "Environment Crafting & Audio Coexistence",
+    "w": 8,
+    "score": 16,
+    "evidence": "duck=2 environment=2"
+   },
+   {
+    "id": "HIG-30",
+    "label": "Scroll Edge Effects (single fade)",
+    "w": 8,
+    "score": 100,
+    "evidence": "edgeFade=35 fourEdgeDeco=0"
+   },
+   {
+    "id": "HIG-31",
+    "label": "Button States & Look-Glow Bloom",
+    "w": 8,
+    "score": 40,
+    "evidence": "lookGlow=0 8pctBase=16 states=28"
+   },
+   {
+    "id": "HIG-32",
+    "label": "Pause-Menu Modality",
+    "w": 8,
+    "score": 85,
+    "evidence": "center=411 cascade=0 bottomSheet=0"
+   },
+   {
+    "id": "HIG-33",
+    "label": "Window Sizing & Edge-to-Edge",
+    "w": 10,
+    "score": 45,
+    "evidence": "hug40=5 edgeToEdge=47"
+   },
+   {
+    "id": "HIG-34",
+    "label": "Spatial Target Spacing",
+    "w": 8,
+    "score": 65,
+    "evidence": "sixty=32 pill=59 hitTarget=0"
+   }
+  ],
+  "dartFiles": 74
+ },
+ "m02_ARGON_8474": {
+  "score": 58.7,
+  "rows": [
+   {
+    "id": "HIG-02",
+    "label": "Materials & Translucent Glass",
+    "w": 10,
+    "score": 80,
+    "evidence": "backdrop=6 specular=26 glass8-14%=2"
+   },
+   {
+    "id": "HIG-03",
+    "label": "Layout & Adaptive Boundaries",
+    "w": 10,
+    "score": 20,
+    "evidence": "contentHug=2 dockWidth=0"
+   },
+   {
+    "id": "HIG-04",
+    "label": "Spatial Layout & Depth Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "planes=47 celestial=0 zIndex=1"
+   },
+   {
+    "id": "HIG-05",
+    "label": "Typography & Dynamic Type",
+    "w": 8,
+    "score": 100,
+    "evidence": "manrope=0 visionTypo=23"
+   },
+   {
+    "id": "HIG-06",
+    "label": "Color & Contrast Compliance",
+    "w": 10,
+    "score": 100,
+    "evidence": "fraction=39 statusColors=33 darkBlocks=23"
+   },
+   {
+    "id": "HIG-07",
+    "label": "Navigation & Capsule Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "capsule=21 nav=6 obsoleteFiveIcon=0"
+   },
+   {
+    "id": "HIG-08",
+    "label": "Modality & Dual Escape Laws",
+    "w": 10,
+    "score": 90,
+    "evidence": "escape=26 tapOutside=74 scrim=12"
+   },
+   {
+    "id": "HIG-09",
+    "label": "Search, Filters & Instant Feedback",
+    "w": 8,
+    "score": 60,
+    "evidence": "search=16 noResults=1 chips=23"
+   },
+   {
+    "id": "HIG-10",
+    "label": "Windows, Ornaments & Overlays",
+    "w": 10,
+    "score": 63,
+    "evidence": "floating=63 max40%=4 apps=1 settings=0"
+   },
+   {
+    "id": "HIG-11",
+    "label": "Menus, Drawers & Expanding Sheets",
+    "w": 10,
+    "score": 65,
+    "evidence": "deepResearch=4 agentic=0 incognito=33 ribbon=20"
+   },
+   {
+    "id": "HIG-12",
+    "label": "Cards & Collection Grids",
+    "w": 8,
+    "score": 90,
+    "evidence": "transparent=53 stroke=81 discover=43"
+   },
+   {
+    "id": "HIG-13",
+    "label": "Media Controls & Audio Capsules",
+    "w": 8,
+    "score": 90,
+    "evidence": "volume=76 fiveTrack=48 mute=51 haptic=4"
+   },
+   {
+    "id": "HIG-14",
+    "label": "Gestures, Physics & Spring Curves",
+    "w": 10,
+    "score": 20,
+    "evidence": "spring=0 squircle=0 momentum=38"
+   },
+   {
+    "id": "HIG-15",
+    "label": "Dictation, Voice Nodes & Keyboards",
+    "w": 8,
+    "score": 85,
+    "evidence": "voice=183 attach=109 record=15"
+   },
+   {
+    "id": "HIG-16",
+    "label": "visionOS Spatial Computing",
+    "w": 10,
+    "score": 35,
+    "evidence": "celestial=0 obsidian=27 three=2"
+   },
+   {
+    "id": "HIG-17",
+    "label": "Live Activities & Audio Backgrounding",
+    "w": 8,
+    "score": 20,
+    "evidence": "previewBar=0 dashBadge=0 bgAudio=5"
+   },
+   {
+    "id": "HIG-18",
+    "label": "Flutter 3.47 Release Portal",
+    "w": 5,
+    "score": 30,
+    "evidence": "flutter sdk project"
+   },
+   {
+    "id": "HIG-19",
+    "label": "Flutter Engineering Docs / Reactive State",
+    "w": 8,
+    "score": 40,
+    "evidence": "owned=0 reactive=16"
+   },
+   {
+    "id": "HIG-20",
+    "label": "Impeller Rendering Engine",
+    "w": 8,
+    "score": 70,
+    "evidence": "shaders=16 living=10"
+   },
+   {
+    "id": "HIG-21",
+    "label": "Modular UI & Standalone Packages",
+    "w": 8,
+    "score": 47,
+    "evidence": "painter=9 squircle=0 specular=10"
+   },
+   {
+    "id": "HIG-22",
+    "label": "iOS Platform Lifecycle & Native Plugins",
+    "w": 8,
+    "score": 20,
+    "evidence": "storekit=0 price=0 bgAudio=6"
+   },
+   {
+    "id": "HIG-23",
+    "label": "Streaming Concurrency & Isolate Mgmt",
+    "w": 10,
+    "score": 64,
+    "evidence": "nine=2 isolate=23 buffer=7 cache=2"
+   },
+   {
+    "id": "HIG-24",
+    "label": "Custom Shaders & Media Canvas",
+    "w": 8,
+    "score": 85,
+    "evidence": "gradient=75 edgeFade=31 rim=281"
+   },
+   {
+    "id": "HIG-25",
+    "label": "visionOS Liquid Glass Layer Separation",
+    "w": 10,
+    "score": 40,
+    "evidence": "glass=2 glassOnContent=False"
+   },
+   {
+    "id": "HIG-26",
+    "label": "Baker Blur Tiers",
+    "w": 10,
+    "score": 20,
+    "evidence": "sigma16-24=2 sigma24-32=0 sigma32-40=1"
+   },
+   {
+    "id": "HIG-27",
+    "label": "Adaptive Dimming & Clear Glass",
+    "w": 8,
+    "score": 31,
+    "evidence": "adaptiveDim=1 38pct=58"
+   },
+   {
+    "id": "HIG-28",
+    "label": "Progressive Immersion Boundaries",
+    "w": 8,
+    "score": 0,
+    "evidence": "immersion=0 exit=0"
+   },
+   {
+    "id": "HIG-29",
+    "label": "Environment Crafting & Audio Coexistence",
+    "w": 8,
+    "score": 41,
+    "evidence": "duck=4 environment=7"
+   },
+   {
+    "id": "HIG-30",
+    "label": "Scroll Edge Effects (single fade)",
+    "w": 8,
+    "score": 100,
+    "evidence": "edgeFade=39 fourEdgeDeco=0"
+   },
+   {
+    "id": "HIG-31",
+    "label": "Button States & Look-Glow Bloom",
+    "w": 8,
+    "score": 40,
+    "evidence": "lookGlow=0 8pctBase=10 states=52"
+   },
+   {
+    "id": "HIG-32",
+    "label": "Pause-Menu Modality",
+    "w": 8,
+    "score": 65,
+    "evidence": "center=356 cascade=0 bottomSheet=4"
+   },
+   {
+    "id": "HIG-33",
+    "label": "Window Sizing & Edge-to-Edge",
+    "w": 10,
+    "score": 42,
+    "evidence": "hug40=4 edgeToEdge=45"
+   },
+   {
+    "id": "HIG-34",
+    "label": "Spatial Target Spacing",
+    "w": 8,
+    "score": 68,
+    "evidence": "sixty=53 pill=92 hitTarget=1"
+   }
+  ],
+  "dartFiles": 104
+ },
+ "m03_argon_8474_glm": {
+  "error": "no lib"
+ },
+ "m04_glm533flash": {
+  "score": 55.9,
+  "rows": [
+   {
+    "id": "HIG-02",
+    "label": "Materials & Translucent Glass",
+    "w": 10,
+    "score": 74,
+    "evidence": "backdrop=7 specular=14 glass8-14%=0"
+   },
+   {
+    "id": "HIG-03",
+    "label": "Layout & Adaptive Boundaries",
+    "w": 10,
+    "score": 20,
+    "evidence": "contentHug=2 dockWidth=0"
+   },
+   {
+    "id": "HIG-04",
+    "label": "Spatial Layout & Depth Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "planes=45 celestial=0 zIndex=0"
+   },
+   {
+    "id": "HIG-05",
+    "label": "Typography & Dynamic Type",
+    "w": 8,
+    "score": 100,
+    "evidence": "manrope=0 visionTypo=19"
+   },
+   {
+    "id": "HIG-06",
+    "label": "Color & Contrast Compliance",
+    "w": 10,
+    "score": 100,
+    "evidence": "fraction=37 statusColors=30 darkBlocks=23"
+   },
+   {
+    "id": "HIG-07",
+    "label": "Navigation & Capsule Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "capsule=21 nav=5 obsoleteFiveIcon=0"
+   },
+   {
+    "id": "HIG-08",
+    "label": "Modality & Dual Escape Laws",
+    "w": 10,
+    "score": 90,
+    "evidence": "escape=15 tapOutside=44 scrim=14"
+   },
+   {
+    "id": "HIG-09",
+    "label": "Search, Filters & Instant Feedback",
+    "w": 8,
+    "score": 90,
+    "evidence": "search=15 noResults=0 chips=35"
+   },
+   {
+    "id": "HIG-10",
+    "label": "Windows, Ornaments & Overlays",
+    "w": 10,
+    "score": 63,
+    "evidence": "floating=60 max40%=6 apps=1 settings=0"
+   },
+   {
+    "id": "HIG-11",
+    "label": "Menus, Drawers & Expanding Sheets",
+    "w": 10,
+    "score": 43,
+    "evidence": "deepResearch=1 agentic=0 incognito=10 ribbon=19"
+   },
+   {
+    "id": "HIG-12",
+    "label": "Cards & Collection Grids",
+    "w": 8,
+    "score": 90,
+    "evidence": "transparent=43 stroke=53 discover=39"
+   },
+   {
+    "id": "HIG-13",
+    "label": "Media Controls & Audio Capsules",
+    "w": 8,
+    "score": 80,
+    "evidence": "volume=35 fiveTrack=34 mute=79 haptic=2"
+   },
+   {
+    "id": "HIG-14",
+    "label": "Gestures, Physics & Spring Curves",
+    "w": 10,
+    "score": 52,
+    "evidence": "spring=8 squircle=0 momentum=38"
+   },
+   {
+    "id": "HIG-15",
+    "label": "Dictation, Voice Nodes & Keyboards",
+    "w": 8,
+    "score": 85,
+    "evidence": "voice=178 attach=45 record=12"
+   },
+   {
+    "id": "HIG-16",
+    "label": "visionOS Spatial Computing",
+    "w": 10,
+    "score": 30,
+    "evidence": "celestial=0 obsidian=24 three=1"
+   },
+   {
+    "id": "HIG-17",
+    "label": "Live Activities & Audio Backgrounding",
+    "w": 8,
+    "score": 15,
+    "evidence": "previewBar=0 dashBadge=1 bgAudio=0"
+   },
+   {
+    "id": "HIG-18",
+    "label": "Flutter 3.47 Release Portal",
+    "w": 5,
+    "score": 30,
+    "evidence": "flutter sdk project"
+   },
+   {
+    "id": "HIG-19",
+    "label": "Flutter Engineering Docs / Reactive State",
+    "w": 8,
+    "score": 40,
+    "evidence": "owned=0 reactive=16"
+   },
+   {
+    "id": "HIG-20",
+    "label": "Impeller Rendering Engine",
+    "w": 8,
+    "score": 40,
+    "evidence": "shaders=15 living=0"
+   },
+   {
+    "id": "HIG-21",
+    "label": "Modular UI & Standalone Packages",
+    "w": 8,
+    "score": 41,
+    "evidence": "painter=7 squircle=0 specular=6"
+   },
+   {
+    "id": "HIG-22",
+    "label": "iOS Platform Lifecycle & Native Plugins",
+    "w": 8,
+    "score": 0,
+    "evidence": "storekit=0 price=0 bgAudio=0"
+   },
+   {
+    "id": "HIG-23",
+    "label": "Streaming Concurrency & Isolate Mgmt",
+    "w": 10,
+    "score": 69,
+    "evidence": "nine=1 isolate=11 buffer=24 cache=3"
+   },
+   {
+    "id": "HIG-24",
+    "label": "Custom Shaders & Media Canvas",
+    "w": 8,
+    "score": 85,
+    "evidence": "gradient=58 edgeFade=15 rim=216"
+   },
+   {
+    "id": "HIG-25",
+    "label": "visionOS Liquid Glass Layer Separation",
+    "w": 10,
+    "score": 40,
+    "evidence": "glass=2 glassOnContent=False"
+   },
+   {
+    "id": "HIG-26",
+    "label": "Baker Blur Tiers",
+    "w": 10,
+    "score": 0,
+    "evidence": "sigma16-24=0 sigma24-32=0 sigma32-40=0"
+   },
+   {
+    "id": "HIG-27",
+    "label": "Adaptive Dimming & Clear Glass",
+    "w": 8,
+    "score": 31,
+    "evidence": "adaptiveDim=1 38pct=34"
+   },
+   {
+    "id": "HIG-28",
+    "label": "Progressive Immersion Boundaries",
+    "w": 8,
+    "score": 0,
+    "evidence": "immersion=0 exit=0"
+   },
+   {
+    "id": "HIG-29",
+    "label": "Environment Crafting & Audio Coexistence",
+    "w": 8,
+    "score": 10,
+    "evidence": "duck=2 environment=0"
+   },
+   {
+    "id": "HIG-30",
+    "label": "Scroll Edge Effects (single fade)",
+    "w": 8,
+    "score": 100,
+    "evidence": "edgeFade=24 fourEdgeDeco=0"
+   },
+   {
+    "id": "HIG-31",
+    "label": "Button States & Look-Glow Bloom",
+    "w": 8,
+    "score": 30,
+    "evidence": "lookGlow=0 8pctBase=5 states=41"
+   },
+   {
+    "id": "HIG-32",
+    "label": "Pause-Menu Modality",
+    "w": 8,
+    "score": 65,
+    "evidence": "center=238 cascade=0 bottomSheet=2"
+   },
+   {
+    "id": "HIG-33",
+    "label": "Window Sizing & Edge-to-Edge",
+    "w": 10,
+    "score": 45,
+    "evidence": "hug40=5 edgeToEdge=48"
+   },
+   {
+    "id": "HIG-34",
+    "label": "Spatial Target Spacing",
+    "w": 8,
+    "score": 65,
+    "evidence": "sixty=49 pill=38 hitTarget=0"
+   }
+  ],
+  "dartFiles": 98
+ },
+ "m05_port_gemini": {
+  "score": 53.9,
+  "rows": [
+   {
+    "id": "HIG-02",
+    "label": "Materials & Translucent Glass",
+    "w": 10,
+    "score": 82,
+    "evidence": "backdrop=8 specular=13 glass8-14%=0"
+   },
+   {
+    "id": "HIG-03",
+    "label": "Layout & Adaptive Boundaries",
+    "w": 10,
+    "score": 20,
+    "evidence": "contentHug=2 dockWidth=0"
+   },
+   {
+    "id": "HIG-04",
+    "label": "Spatial Layout & Depth Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "planes=43 celestial=0 zIndex=1"
+   },
+   {
+    "id": "HIG-05",
+    "label": "Typography & Dynamic Type",
+    "w": 8,
+    "score": 100,
+    "evidence": "manrope=0 visionTypo=16"
+   },
+   {
+    "id": "HIG-06",
+    "label": "Color & Contrast Compliance",
+    "w": 10,
+    "score": 100,
+    "evidence": "fraction=35 statusColors=20 darkBlocks=24"
+   },
+   {
+    "id": "HIG-07",
+    "label": "Navigation & Capsule Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "capsule=20 nav=5 obsoleteFiveIcon=0"
+   },
+   {
+    "id": "HIG-08",
+    "label": "Modality & Dual Escape Laws",
+    "w": 10,
+    "score": 90,
+    "evidence": "escape=13 tapOutside=43 scrim=11"
+   },
+   {
+    "id": "HIG-09",
+    "label": "Search, Filters & Instant Feedback",
+    "w": 8,
+    "score": 90,
+    "evidence": "search=16 noResults=0 chips=22"
+   },
+   {
+    "id": "HIG-10",
+    "label": "Windows, Ornaments & Overlays",
+    "w": 10,
+    "score": 63,
+    "evidence": "floating=59 max40%=5 apps=1 settings=0"
+   },
+   {
+    "id": "HIG-11",
+    "label": "Menus, Drawers & Expanding Sheets",
+    "w": 10,
+    "score": 23,
+    "evidence": "deepResearch=1 agentic=0 incognito=10 ribbon=0"
+   },
+   {
+    "id": "HIG-12",
+    "label": "Cards & Collection Grids",
+    "w": 8,
+    "score": 90,
+    "evidence": "transparent=41 stroke=48 discover=36"
+   },
+   {
+    "id": "HIG-13",
+    "label": "Media Controls & Audio Capsules",
+    "w": 8,
+    "score": 80,
+    "evidence": "volume=37 fiveTrack=34 mute=25 haptic=2"
+   },
+   {
+    "id": "HIG-14",
+    "label": "Gestures, Physics & Spring Curves",
+    "w": 10,
+    "score": 20,
+    "evidence": "spring=0 squircle=0 momentum=37"
+   },
+   {
+    "id": "HIG-15",
+    "label": "Dictation, Voice Nodes & Keyboards",
+    "w": 8,
+    "score": 85,
+    "evidence": "voice=138 attach=44 record=11"
+   },
+   {
+    "id": "HIG-16",
+    "label": "visionOS Spatial Computing",
+    "w": 10,
+    "score": 25,
+    "evidence": "celestial=0 obsidian=17 three=0"
+   },
+   {
+    "id": "HIG-17",
+    "label": "Live Activities & Audio Backgrounding",
+    "w": 8,
+    "score": 15,
+    "evidence": "previewBar=0 dashBadge=1 bgAudio=0"
+   },
+   {
+    "id": "HIG-18",
+    "label": "Flutter 3.47 Release Portal",
+    "w": 5,
+    "score": 30,
+    "evidence": "flutter sdk project"
+   },
+   {
+    "id": "HIG-19",
+    "label": "Flutter Engineering Docs / Reactive State",
+    "w": 8,
+    "score": 36,
+    "evidence": "owned=0 reactive=12"
+   },
+   {
+    "id": "HIG-20",
+    "label": "Impeller Rendering Engine",
+    "w": 8,
+    "score": 40,
+    "evidence": "shaders=11 living=0"
+   },
+   {
+    "id": "HIG-21",
+    "label": "Modular UI & Standalone Packages",
+    "w": 8,
+    "score": 38,
+    "evidence": "painter=6 squircle=0 specular=5"
+   },
+   {
+    "id": "HIG-22",
+    "label": "iOS Platform Lifecycle & Native Plugins",
+    "w": 8,
+    "score": 0,
+    "evidence": "storekit=0 price=0 bgAudio=0"
+   },
+   {
+    "id": "HIG-23",
+    "label": "Streaming Concurrency & Isolate Mgmt",
+    "w": 10,
+    "score": 50,
+    "evidence": "nine=1 isolate=9 buffer=2 cache=3"
+   },
+   {
+    "id": "HIG-24",
+    "label": "Custom Shaders & Media Canvas",
+    "w": 8,
+    "score": 85,
+    "evidence": "gradient=60 edgeFade=18 rim=151"
+   },
+   {
+    "id": "HIG-25",
+    "label": "visionOS Liquid Glass Layer Separation",
+    "w": 10,
+    "score": 40,
+    "evidence": "glass=2 glassOnContent=False"
+   },
+   {
+    "id": "HIG-26",
+    "label": "Baker Blur Tiers",
+    "w": 10,
+    "score": 0,
+    "evidence": "sigma16-24=0 sigma24-32=0 sigma32-40=0"
+   },
+   {
+    "id": "HIG-27",
+    "label": "Adaptive Dimming & Clear Glass",
+    "w": 8,
+    "score": 37,
+    "evidence": "adaptiveDim=2 38pct=33"
+   },
+   {
+    "id": "HIG-28",
+    "label": "Progressive Immersion Boundaries",
+    "w": 8,
+    "score": 0,
+    "evidence": "immersion=0 exit=0"
+   },
+   {
+    "id": "HIG-29",
+    "label": "Environment Crafting & Audio Coexistence",
+    "w": 8,
+    "score": 10,
+    "evidence": "duck=2 environment=0"
+   },
+   {
+    "id": "HIG-30",
+    "label": "Scroll Edge Effects (single fade)",
+    "w": 8,
+    "score": 100,
+    "evidence": "edgeFade=25 fourEdgeDeco=0"
+   },
+   {
+    "id": "HIG-31",
+    "label": "Button States & Look-Glow Bloom",
+    "w": 8,
+    "score": 28,
+    "evidence": "lookGlow=0 8pctBase=4 states=25"
+   },
+   {
+    "id": "HIG-32",
+    "label": "Pause-Menu Modality",
+    "w": 8,
+    "score": 85,
+    "evidence": "center=214 cascade=0 bottomSheet=0"
+   },
+   {
+    "id": "HIG-33",
+    "label": "Window Sizing & Edge-to-Edge",
+    "w": 10,
+    "score": 42,
+    "evidence": "hug40=4 edgeToEdge=48"
+   },
+   {
+    "id": "HIG-34",
+    "label": "Spatial Target Spacing",
+    "w": 8,
+    "score": 65,
+    "evidence": "sixty=41 pill=33 hitTarget=0"
+   }
+  ],
+  "dartFiles": 81
+ },
+ "m06_argon_37418": {
+  "error": "no lib"
+ },
+ "m07_port_flash": {
+  "score": 53.6,
+  "rows": [
+   {
+    "id": "HIG-02",
+    "label": "Materials & Translucent Glass",
+    "w": 10,
+    "score": 82,
+    "evidence": "backdrop=8 specular=13 glass8-14%=0"
+   },
+   {
+    "id": "HIG-03",
+    "label": "Layout & Adaptive Boundaries",
+    "w": 10,
+    "score": 20,
+    "evidence": "contentHug=2 dockWidth=0"
+   },
+   {
+    "id": "HIG-04",
+    "label": "Spatial Layout & Depth Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "planes=43 celestial=0 zIndex=1"
+   },
+   {
+    "id": "HIG-05",
+    "label": "Typography & Dynamic Type",
+    "w": 8,
+    "score": 100,
+    "evidence": "manrope=0 visionTypo=17"
+   },
+   {
+    "id": "HIG-06",
+    "label": "Color & Contrast Compliance",
+    "w": 10,
+    "score": 100,
+    "evidence": "fraction=34 statusColors=20 darkBlocks=24"
+   },
+   {
+    "id": "HIG-07",
+    "label": "Navigation & Capsule Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "capsule=19 nav=5 obsoleteFiveIcon=0"
+   },
+   {
+    "id": "HIG-08",
+    "label": "Modality & Dual Escape Laws",
+    "w": 10,
+    "score": 90,
+    "evidence": "escape=13 tapOutside=44 scrim=13"
+   },
+   {
+    "id": "HIG-09",
+    "label": "Search, Filters & Instant Feedback",
+    "w": 8,
+    "score": 90,
+    "evidence": "search=16 noResults=0 chips=22"
+   },
+   {
+    "id": "HIG-10",
+    "label": "Windows, Ornaments & Overlays",
+    "w": 10,
+    "score": 63,
+    "evidence": "floating=59 max40%=3 apps=1 settings=0"
+   },
+   {
+    "id": "HIG-11",
+    "label": "Menus, Drawers & Expanding Sheets",
+    "w": 10,
+    "score": 23,
+    "evidence": "deepResearch=1 agentic=0 incognito=10 ribbon=0"
+   },
+   {
+    "id": "HIG-12",
+    "label": "Cards & Collection Grids",
+    "w": 8,
+    "score": 90,
+    "evidence": "transparent=44 stroke=48 discover=37"
+   },
+   {
+    "id": "HIG-13",
+    "label": "Media Controls & Audio Capsules",
+    "w": 8,
+    "score": 80,
+    "evidence": "volume=37 fiveTrack=34 mute=25 haptic=2"
+   },
+   {
+    "id": "HIG-14",
+    "label": "Gestures, Physics & Spring Curves",
+    "w": 10,
+    "score": 20,
+    "evidence": "spring=0 squircle=0 momentum=37"
+   },
+   {
+    "id": "HIG-15",
+    "label": "Dictation, Voice Nodes & Keyboards",
+    "w": 8,
+    "score": 85,
+    "evidence": "voice=138 attach=42 record=11"
+   },
+   {
+    "id": "HIG-16",
+    "label": "visionOS Spatial Computing",
+    "w": 10,
+    "score": 25,
+    "evidence": "celestial=0 obsidian=16 three=0"
+   },
+   {
+    "id": "HIG-17",
+    "label": "Live Activities & Audio Backgrounding",
+    "w": 8,
+    "score": 15,
+    "evidence": "previewBar=0 dashBadge=1 bgAudio=0"
+   },
+   {
+    "id": "HIG-18",
+    "label": "Flutter 3.47 Release Portal",
+    "w": 5,
+    "score": 30,
+    "evidence": "flutter sdk project"
+   },
+   {
+    "id": "HIG-19",
+    "label": "Flutter Engineering Docs / Reactive State",
+    "w": 8,
+    "score": 36,
+    "evidence": "owned=0 reactive=12"
+   },
+   {
+    "id": "HIG-20",
+    "label": "Impeller Rendering Engine",
+    "w": 8,
+    "score": 40,
+    "evidence": "shaders=13 living=0"
+   },
+   {
+    "id": "HIG-21",
+    "label": "Modular UI & Standalone Packages",
+    "w": 8,
+    "score": 38,
+    "evidence": "painter=6 squircle=0 specular=5"
+   },
+   {
+    "id": "HIG-22",
+    "label": "iOS Platform Lifecycle & Native Plugins",
+    "w": 8,
+    "score": 0,
+    "evidence": "storekit=0 price=0 bgAudio=0"
+   },
+   {
+    "id": "HIG-23",
+    "label": "Streaming Concurrency & Isolate Mgmt",
+    "w": 10,
+    "score": 50,
+    "evidence": "nine=1 isolate=9 buffer=2 cache=3"
+   },
+   {
+    "id": "HIG-24",
+    "label": "Custom Shaders & Media Canvas",
+    "w": 8,
+    "score": 85,
+    "evidence": "gradient=60 edgeFade=17 rim=156"
+   },
+   {
+    "id": "HIG-25",
+    "label": "visionOS Liquid Glass Layer Separation",
+    "w": 10,
+    "score": 40,
+    "evidence": "glass=2 glassOnContent=False"
+   },
+   {
+    "id": "HIG-26",
+    "label": "Baker Blur Tiers",
+    "w": 10,
+    "score": 0,
+    "evidence": "sigma16-24=0 sigma24-32=0 sigma32-40=0"
+   },
+   {
+    "id": "HIG-27",
+    "label": "Adaptive Dimming & Clear Glass",
+    "w": 8,
+    "score": 31,
+    "evidence": "adaptiveDim=1 38pct=37"
+   },
+   {
+    "id": "HIG-28",
+    "label": "Progressive Immersion Boundaries",
+    "w": 8,
+    "score": 0,
+    "evidence": "immersion=0 exit=0"
+   },
+   {
+    "id": "HIG-29",
+    "label": "Environment Crafting & Audio Coexistence",
+    "w": 8,
+    "score": 10,
+    "evidence": "duck=2 environment=0"
+   },
+   {
+    "id": "HIG-30",
+    "label": "Scroll Edge Effects (single fade)",
+    "w": 8,
+    "score": 100,
+    "evidence": "edgeFade=26 fourEdgeDeco=0"
+   },
+   {
+    "id": "HIG-31",
+    "label": "Button States & Look-Glow Bloom",
+    "w": 8,
+    "score": 28,
+    "evidence": "lookGlow=0 8pctBase=4 states=41"
+   },
+   {
+    "id": "HIG-32",
+    "label": "Pause-Menu Modality",
+    "w": 8,
+    "score": 85,
+    "evidence": "center=212 cascade=0 bottomSheet=0"
+   },
+   {
+    "id": "HIG-33",
+    "label": "Window Sizing & Edge-to-Edge",
+    "w": 10,
+    "score": 39,
+    "evidence": "hug40=3 edgeToEdge=47"
+   },
+   {
+    "id": "HIG-34",
+    "label": "Spatial Target Spacing",
+    "w": 8,
+    "score": 65,
+    "evidence": "sixty=40 pill=37 hitTarget=0"
+   }
+  ],
+  "dartFiles": 80
+ },
+ "m08_a778e66": {
+  "score": 52.9,
+  "rows": [
+   {
+    "id": "HIG-02",
+    "label": "Materials & Translucent Glass",
+    "w": 10,
+    "score": 100,
+    "evidence": "backdrop=12 specular=17 glass8-14%=0"
+   },
+   {
+    "id": "HIG-03",
+    "label": "Layout & Adaptive Boundaries",
+    "w": 10,
+    "score": 40,
+    "evidence": "contentHug=4 dockWidth=0"
+   },
+   {
+    "id": "HIG-04",
+    "label": "Spatial Layout & Depth Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "planes=40 celestial=0 zIndex=1"
+   },
+   {
+    "id": "HIG-05",
+    "label": "Typography & Dynamic Type",
+    "w": 8,
+    "score": 100,
+    "evidence": "manrope=0 visionTypo=18"
+   },
+   {
+    "id": "HIG-06",
+    "label": "Color & Contrast Compliance",
+    "w": 10,
+    "score": 100,
+    "evidence": "fraction=47 statusColors=15 darkBlocks=22"
+   },
+   {
+    "id": "HIG-07",
+    "label": "Navigation & Capsule Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "capsule=18 nav=4 obsoleteFiveIcon=0"
+   },
+   {
+    "id": "HIG-08",
+    "label": "Modality & Dual Escape Laws",
+    "w": 10,
+    "score": 75,
+    "evidence": "escape=5 tapOutside=33 scrim=5"
+   },
+   {
+    "id": "HIG-09",
+    "label": "Search, Filters & Instant Feedback",
+    "w": 8,
+    "score": 90,
+    "evidence": "search=16 noResults=0 chips=23"
+   },
+   {
+    "id": "HIG-10",
+    "label": "Windows, Ornaments & Overlays",
+    "w": 10,
+    "score": 63,
+    "evidence": "floating=60 max40%=9 apps=1 settings=0"
+   },
+   {
+    "id": "HIG-11",
+    "label": "Menus, Drawers & Expanding Sheets",
+    "w": 10,
+    "score": 23,
+    "evidence": "deepResearch=1 agentic=0 incognito=10 ribbon=0"
+   },
+   {
+    "id": "HIG-12",
+    "label": "Cards & Collection Grids",
+    "w": 8,
+    "score": 90,
+    "evidence": "transparent=32 stroke=21 discover=21"
+   },
+   {
+    "id": "HIG-13",
+    "label": "Media Controls & Audio Capsules",
+    "w": 8,
+    "score": 80,
+    "evidence": "volume=18 fiveTrack=27 mute=26 haptic=2"
+   },
+   {
+    "id": "HIG-14",
+    "label": "Gestures, Physics & Spring Curves",
+    "w": 10,
+    "score": 20,
+    "evidence": "spring=0 squircle=0 momentum=19"
+   },
+   {
+    "id": "HIG-15",
+    "label": "Dictation, Voice Nodes & Keyboards",
+    "w": 8,
+    "score": 74,
+    "evidence": "voice=24 attach=26 record=3"
+   },
+   {
+    "id": "HIG-16",
+    "label": "visionOS Spatial Computing",
+    "w": 10,
+    "score": 25,
+    "evidence": "celestial=0 obsidian=9 three=0"
+   },
+   {
+    "id": "HIG-17",
+    "label": "Live Activities & Audio Backgrounding",
+    "w": 8,
+    "score": 0,
+    "evidence": "previewBar=0 dashBadge=0 bgAudio=0"
+   },
+   {
+    "id": "HIG-18",
+    "label": "Flutter 3.47 Release Portal",
+    "w": 5,
+    "score": 30,
+    "evidence": "flutter sdk project"
+   },
+   {
+    "id": "HIG-19",
+    "label": "Flutter Engineering Docs / Reactive State",
+    "w": 8,
+    "score": 21,
+    "evidence": "owned=0 reactive=7"
+   },
+   {
+    "id": "HIG-20",
+    "label": "Impeller Rendering Engine",
+    "w": 8,
+    "score": 40,
+    "evidence": "shaders=14 living=0"
+   },
+   {
+    "id": "HIG-21",
+    "label": "Modular UI & Standalone Packages",
+    "w": 8,
+    "score": 32,
+    "evidence": "painter=4 squircle=0 specular=5"
+   },
+   {
+    "id": "HIG-22",
+    "label": "iOS Platform Lifecycle & Native Plugins",
+    "w": 8,
+    "score": 0,
+    "evidence": "storekit=0 price=0 bgAudio=0"
+   },
+   {
+    "id": "HIG-23",
+    "label": "Streaming Concurrency & Isolate Mgmt",
+    "w": 10,
+    "score": 32,
+    "evidence": "nine=1 isolate=8 buffer=1 cache=0"
+   },
+   {
+    "id": "HIG-24",
+    "label": "Custom Shaders & Media Canvas",
+    "w": 8,
+    "score": 85,
+    "evidence": "gradient=48 edgeFade=14 rim=110"
+   },
+   {
+    "id": "HIG-25",
+    "label": "visionOS Liquid Glass Layer Separation",
+    "w": 10,
+    "score": 40,
+    "evidence": "glass=2 glassOnContent=False"
+   },
+   {
+    "id": "HIG-26",
+    "label": "Baker Blur Tiers",
+    "w": 10,
+    "score": 0,
+    "evidence": "sigma16-24=0 sigma24-32=0 sigma32-40=0"
+   },
+   {
+    "id": "HIG-27",
+    "label": "Adaptive Dimming & Clear Glass",
+    "w": 8,
+    "score": 25,
+    "evidence": "adaptiveDim=0 38pct=37"
+   },
+   {
+    "id": "HIG-28",
+    "label": "Progressive Immersion Boundaries",
+    "w": 8,
+    "score": 0,
+    "evidence": "immersion=0 exit=0"
+   },
+   {
+    "id": "HIG-29",
+    "label": "Environment Crafting & Audio Coexistence",
+    "w": 8,
+    "score": 3,
+    "evidence": "duck=0 environment=1"
+   },
+   {
+    "id": "HIG-30",
+    "label": "Scroll Edge Effects (single fade)",
+    "w": 8,
+    "score": 100,
+    "evidence": "edgeFade=25 fourEdgeDeco=0"
+   },
+   {
+    "id": "HIG-31",
+    "label": "Button States & Look-Glow Bloom",
+    "w": 8,
+    "score": 28,
+    "evidence": "lookGlow=0 8pctBase=4 states=11"
+   },
+   {
+    "id": "HIG-32",
+    "label": "Pause-Menu Modality",
+    "w": 8,
+    "score": 85,
+    "evidence": "center=179 cascade=0 bottomSheet=0"
+   },
+   {
+    "id": "HIG-33",
+    "label": "Window Sizing & Edge-to-Edge",
+    "w": 10,
+    "score": 60,
+    "evidence": "hug40=10 edgeToEdge=48"
+   },
+   {
+    "id": "HIG-34",
+    "label": "Spatial Target Spacing",
+    "w": 8,
+    "score": 65,
+    "evidence": "sixty=34 pill=32 hitTarget=0"
+   }
+  ],
+  "dartFiles": 63
+ },
+ "m09_argon8474_closeout": {
+  "score": 59.9,
+  "rows": [
+   {
+    "id": "HIG-02",
+    "label": "Materials & Translucent Glass",
+    "w": 10,
+    "score": 80,
+    "evidence": "backdrop=6 specular=28 glass8-14%=2"
+   },
+   {
+    "id": "HIG-03",
+    "label": "Layout & Adaptive Boundaries",
+    "w": 10,
+    "score": 20,
+    "evidence": "contentHug=2 dockWidth=0"
+   },
+   {
+    "id": "HIG-04",
+    "label": "Spatial Layout & Depth Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "planes=47 celestial=0 zIndex=1"
+   },
+   {
+    "id": "HIG-05",
+    "label": "Typography & Dynamic Type",
+    "w": 8,
+    "score": 100,
+    "evidence": "manrope=0 visionTypo=23"
+   },
+   {
+    "id": "HIG-06",
+    "label": "Color & Contrast Compliance",
+    "w": 10,
+    "score": 100,
+    "evidence": "fraction=39 statusColors=33 darkBlocks=23"
+   },
+   {
+    "id": "HIG-07",
+    "label": "Navigation & Capsule Hierarchy",
+    "w": 10,
+    "score": 100,
+    "evidence": "capsule=21 nav=6 obsoleteFiveIcon=0"
+   },
+   {
+    "id": "HIG-08",
+    "label": "Modality & Dual Escape Laws",
+    "w": 10,
+    "score": 90,
+    "evidence": "escape=32 tapOutside=74 scrim=12"
+   },
+   {
+    "id": "HIG-09",
+    "label": "Search, Filters & Instant Feedback",
+    "w": 8,
+    "score": 60,
+    "evidence": "search=16 noResults=1 chips=23"
+   },
+   {
+    "id": "HIG-10",
+    "label": "Windows, Ornaments & Overlays",
+    "w": 10,
+    "score": 63,
+    "evidence": "floating=63 max40%=5 apps=1 settings=0"
+   },
+   {
+    "id": "HIG-11",
+    "label": "Menus, Drawers & Expanding Sheets",
+    "w": 10,
+    "score": 65,
+    "evidence": "deepResearch=7 agentic=0 incognito=33 ribbon=20"
+   },
+   {
+    "id": "HIG-12",
+    "label": "Cards & Collection Grids",
+    "w": 8,
+    "score": 90,
+    "evidence": "transparent=53 stroke=85 discover=46"
+   },
+   {
+    "id": "HIG-13",
+    "label": "Media Controls & Audio Capsules",
+    "w": 8,
+    "score": 90,
+    "evidence": "volume=76 fiveTrack=48 mute=51 haptic=4"
+   },
+   {
+    "id": "HIG-14",
+    "label": "Gestures, Physics & Spring Curves",
+    "w": 10,
+    "score": 32,
+    "evidence": "spring=3 squircle=0 momentum=38"
+   },
+   {
+    "id": "HIG-15",
+    "label": "Dictation, Voice Nodes & Keyboards",
+    "w": 8,
+    "score": 85,
+    "evidence": "voice=189 attach=114 record=17"
+   },
+   {
+    "id": "HIG-16",
+    "label": "visionOS Spatial Computing",
+    "w": 10,
+    "score": 35,
+    "evidence": "celestial=0 obsidian=27 three=2"
+   },
+   {
+    "id": "HIG-17",
+    "label": "Live Activities & Audio Backgrounding",
+    "w": 8,
+    "score": 20,
+    "evidence": "previewBar=0 dashBadge=0 bgAudio=5"
+   },
+   {
+    "id": "HIG-18",
+    "label": "Flutter 3.47 Release Portal",
+    "w": 5,
+    "score": 30,
+    "evidence": "flutter sdk project"
+   },
+   {
+    "id": "HIG-19",
+    "label": "Flutter Engineering Docs / Reactive State",
+    "w": 8,
+    "score": 40,
+    "evidence": "owned=0 reactive=19"
+   },
+   {
+    "id": "HIG-20",
+    "label": "Impeller Rendering Engine",
+    "w": 8,
+    "score": 70,
+    "evidence": "shaders=16 living=10"
+   },
+   {
+    "id": "HIG-21",
+    "label": "Modular UI & Standalone Packages",
+    "w": 8,
+    "score": 47,
+    "evidence": "painter=9 squircle=0 specular=10"
+   },
+   {
+    "id": "HIG-22",
+    "label": "iOS Platform Lifecycle & Native Plugins",
+    "w": 8,
+    "score": 20,
+    "evidence": "storekit=0 price=0 bgAudio=6"
+   },
+   {
+    "id": "HIG-23",
+    "label": "Streaming Concurrency & Isolate Mgmt",
+    "w": 10,
+    "score": 81,
+    "evidence": "nine=10 isolate=23 buffer=7 cache=2"
+   },
+   {
+    "id": "HIG-24",
+    "label": "Custom Shaders & Media Canvas",
+    "w": 8,
+    "score": 85,
+    "evidence": "gradient=75 edgeFade=31 rim=304"
+   },
+   {
+    "id": "HIG-25",
+    "label": "visionOS Liquid Glass Layer Separation",
+    "w": 10,
+    "score": 40,
+    "evidence": "glass=2 glassOnContent=False"
+   },
+   {
+    "id": "HIG-26",
+    "label": "Baker Blur Tiers",
+    "w": 10,
+    "score": 20,
+    "evidence": "sigma16-24=2 sigma24-32=0 sigma32-40=1"
+   },
+   {
+    "id": "HIG-27",
+    "label": "Adaptive Dimming & Clear Glass",
+    "w": 8,
+    "score": 31,
+    "evidence": "adaptiveDim=1 38pct=59"
+   },
+   {
+    "id": "HIG-28",
+    "label": "Progressive Immersion Boundaries",
+    "w": 8,
+    "score": 0,
+    "evidence": "immersion=0 exit=0"
+   },
+   {
+    "id": "HIG-29",
+    "label": "Environment Crafting & Audio Coexistence",
+    "w": 8,
+    "score": 44,
+    "evidence": "duck=4 environment=8"
+   },
+   {
+    "id": "HIG-30",
+    "label": "Scroll Edge Effects (single fade)",
+    "w": 8,
+    "score": 100,
+    "evidence": "edgeFade=39 fourEdgeDeco=0"
+   },
+   {
+    "id": "HIG-31",
+    "label": "Button States & Look-Glow Bloom",
+    "w": 8,
+    "score": 40,
+    "evidence": "lookGlow=0 8pctBase=10 states=52"
+   },
+   {
+    "id": "HIG-32",
+    "label": "Pause-Menu Modality",
+    "w": 8,
+    "score": 65,
+    "evidence": "center=359 cascade=0 bottomSheet=4"
+   },
+   {
+    "id": "HIG-33",
+    "label": "Window Sizing & Edge-to-Edge",
+    "w": 10,
+    "score": 45,
+    "evidence": "hug40=5 edgeToEdge=45"
+   },
+   {
+    "id": "HIG-34",
+    "label": "Spatial Target Spacing",
+    "w": 8,
+    "score": 68,
+    "evidence": "sixty=57 pill=92 hitTarget=1"
+   }
+  ],
+  "dartFiles": 110
+ }
+}

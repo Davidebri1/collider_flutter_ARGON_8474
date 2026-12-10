@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import '../../core/ui/failure_bus.dart';
 import '../../core/vision/vision_kit.dart';
 import 'consensus_scene_frame.dart';
 import 'consensus_view.dart';
@@ -39,7 +40,17 @@ class ConsensusWebView extends StatefulWidget {
     if (_cachedHtml != null) return _cachedHtml;
     try {
       _cachedHtml = await rootBundle.loadString('assets/html/consensus.html');
-    } catch (_) {}
+    } catch (e) {
+      // Without the page there is no scene to show, so the reason is reported
+      // and the load is offered again.
+      FailureBus.instance.report(
+        id: 'consensus.page',
+        title: 'The consensus scene could not be loaded',
+        detail: shortFailureDetail(e),
+        source: 'Consensus',
+        onRetry: preload,
+      );
+    }
     return _cachedHtml;
   }
 
@@ -158,7 +169,16 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
       try {
         ctrl.setJavaScriptMode(JavaScriptMode.unrestricted);
         ctrl.setBackgroundColor(const Color(0xFF07080B));
-      } catch (_) {}
+      } catch (e) {
+        FailureBus.instance.report(
+          id: 'consensus.configure',
+          title: 'The consensus scene could not be set up',
+          detail: shortFailureDetail(e),
+          source: 'Consensus',
+          severity: FailureSeverity.warning,
+          onRetry: () => _initNative(html),
+        );
+      }
       try {
         ctrl.addJavaScriptChannel(
           'FlutterBridge',
@@ -171,7 +191,16 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
             }
           },
         );
-      } catch (_) {}
+      } catch (e) {
+        // Without the bridge the scene's buttons cannot talk back.
+        FailureBus.instance.report(
+          id: 'consensus.bridge',
+          title: 'The consensus scene lost its link to the app',
+          detail: shortFailureDetail(e),
+          source: 'Consensus',
+          onRetry: () => _initNative(html),
+        );
+      }
       try {
         ctrl.setNavigationDelegate(
           NavigationDelegate(
@@ -183,10 +212,25 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
             },
           ),
         );
-      } catch (_) {}
+      } catch (e) {
+        FailureBus.instance.report(
+          id: 'consensus.navigation',
+          title: 'The consensus scene could not follow navigation',
+          detail: shortFailureDetail(e),
+          source: 'Consensus',
+          severity: FailureSeverity.warning,
+        );
+      }
       setState(() => _controller = ctrl);
       ctrl.loadHtmlString(html);
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'consensus.open',
+        title: 'The consensus view could not be opened',
+        detail: shortFailureDetail(e),
+        source: 'Consensus',
+        onRetry: () => _initNative(html),
+      );
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -203,7 +247,16 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
           }
         })();
       ''');
-    } catch (_) {}
+    } catch (e) {
+      // The scene stays on screen with its last state instead of going blank.
+      FailureBus.instance.report(
+        id: 'consensus.update',
+        title: 'The consensus scene could not be updated',
+        detail: shortFailureDetail(e),
+        source: 'Consensus',
+        severity: FailureSeverity.warning,
+      );
+    }
   }
 
   /// Scene payload, built as ConsensusDrawer.tsx builds `scenePayload`.

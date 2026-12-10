@@ -3,6 +3,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/api/collider_api.dart';
 import '../../core/drafts.dart';
+import '../../core/thinking/thinking_settings.dart';
+import '../../core/ui/failure_bus.dart';
 import '../../core/vision/vision_kit.dart';
 import '../../core/voice/voice.dart';
 
@@ -15,6 +17,12 @@ class FloatingPrompt extends StatefulWidget {
   final bool incognito;
   final ValueChanged<AskMode> onMode;
   final ValueChanged<bool> onIncognito;
+
+  /// The reasoning effort the models in play are answering at.
+  final ThinkingLevel thinkingLevel;
+
+  /// Sets the reasoning effort for every model in play.
+  final ValueChanged<ThinkingLevel>? onThinking;
   final void Function(String prompt, List<String> attachments) onSubmitPrompt;
   final VoidCallback onSummon;
   final VoidCallback onTuck;
@@ -32,6 +40,8 @@ class FloatingPrompt extends StatefulWidget {
     required this.incognito,
     required this.onMode,
     required this.onIncognito,
+    this.thinkingLevel = ThinkingLevel.high,
+    this.onThinking,
     required this.onSubmitPrompt,
     required this.onSummon,
     required this.onTuck,
@@ -52,6 +62,7 @@ class _FloatingPromptState extends State<FloatingPrompt> {
   final FocusNode _focus = FocusNode();
   final List<String> _files = Drafts.files('composer');
   final GlobalKey _optionsButton = GlobalKey();
+  final GlobalKey _thinkingButton = GlobalKey();
   bool _menuOpen = false;
 
   @override
@@ -109,7 +120,17 @@ class _FloatingPromptState extends State<FloatingPrompt> {
         if (saved != null && mounted) setState(() => _files.add(saved));
         Drafts.touch();
       }
-    } catch (_) {}
+    } catch (e) {
+      // Nothing was attached. The reason is shown and the picker is offered
+      // again, rather than the file quietly disappearing.
+      FailureBus.instance.report(
+        id: 'composer.attach',
+        title: 'A file could not be attached',
+        detail: shortFailureDetail(e),
+        source: 'Composer',
+        onRetry: _attach,
+      );
+    }
   }
 
   @override
@@ -147,8 +168,53 @@ class _FloatingPromptState extends State<FloatingPrompt> {
     _menuOpen = false;
   }
 
+  /// The reasoning level is chosen from a small, bounded list. It is a real
+  /// setting on every model, not a one-off for the next question.
+  Future<void> _openThinking() async {
+    if (widget.onThinking == null) return;
+    if (_menuOpen) {
+      _closeMenu();
+      return;
+    }
+    final box = _thinkingButton.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final at = box.localToGlobal(Offset.zero);
+    final items = <VMenuItem>[
+      for (final level in ThinkingLevel.values)
+        VMenuItem(
+          _levelIcon(level),
+          level.label,
+          () {
+            _closeMenu();
+            widget.onThinking!(level);
+          },
+          checked: widget.thinkingLevel == level,
+        ),
+    ];
+    _menuOpen = true;
+    await showVMenu(context, at, items, align: VMenuAlign.start);
+    _menuOpen = false;
+  }
+
+  /// A step count, so the four levels read as one scale.
+  static IconData _levelIcon(ThinkingLevel level) => switch (level) {
+        ThinkingLevel.off => Icons.remove_circle_outline_rounded,
+        ThinkingLevel.low => Icons.looks_one_rounded,
+        ThinkingLevel.medium => Icons.looks_two_rounded,
+        ThinkingLevel.high => Icons.looks_3_rounded,
+      };
+
   Widget _open() {
     final chosen = <Widget>[
+      if (widget.onThinking != null)
+        KeyedSubtree(
+          key: _thinkingButton,
+          child: VChip(
+            label: 'Thinking · ${widget.thinkingLevel.label}',
+            selected: true,
+            onTap: _openThinking,
+          ),
+        ),
       if (widget.mode != AskMode.chat) VChip(label: widget.mode.label, selected: true, onTap: () => widget.onMode(AskMode.chat)),
       if (widget.voice != null) VChip(label: 'Voice Chat', selected: true, onTap: () => widget.onVoiceChat?.call(false)),
       if (widget.incognito) VChip(label: 'Private', selected: true, onTap: () => widget.onIncognito(false)),

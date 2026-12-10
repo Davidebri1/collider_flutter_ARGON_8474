@@ -7,9 +7,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'dart:math' as math;
-import 'package:google_fonts/google_fonts.dart';
+import '../../../core/vision/app_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../core/api/collider_api.dart';
+import '../../../core/ui/failure_bus.dart';
 import '../../../core/audio/generated_songs.dart';
 import '../../../core/audio/music_player.dart';
 import '../../../core/media/premium_theme_market.dart';
@@ -33,7 +34,7 @@ class _N {
   static const hint = VColors.textTertiary;
 
   static TextStyle text(double size, FontWeight w, Color c, {double? height}) =>
-      GoogleFonts.instrumentSans(fontSize: size < 9.5 ? 9.5 : size, fontWeight: w, color: c, height: height, decoration: TextDecoration.none);
+      AppFonts.sans(fontSize: size < 9.5 ? 9.5 : size, fontWeight: w, color: c, height: height, decoration: TextDecoration.none);
 }
 
 class _Source {
@@ -297,7 +298,16 @@ class _FilesScreenState extends State<FilesScreen> {
         if (f.bytes != null) await _api.uploadFile(f.name, f.bytes!);
       }
       await _load(forceRefresh: true);
-    } catch (_) {
+    } catch (e) {
+      // Nothing was uploaded, or the list could not be refreshed afterwards.
+      // Both are worth saying rather than leaving the shelf looking empty.
+      FailureBus.instance.report(
+        id: 'files.upload',
+        title: 'A file could not be uploaded',
+        detail: shortFailureDetail(e),
+        source: 'Files',
+        onRetry: _upload,
+      );
     } finally {
       if (mounted) setState(() => _uploading = false);
     }

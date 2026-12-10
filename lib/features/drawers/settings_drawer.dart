@@ -315,10 +315,9 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
               if (t != 'Free') const SizedBox(width: 4),
               Expanded(
                 child: VPress(
-                  onTap: () async {
-                    await AccountStore.setTier(t);
-                    if (mounted) setState(() {});
-                  },
+                  // A plan is bought, not switched. The row leads to the
+                  // surface where the purchase happens.
+                  onTap: w.onOpenUpgrade,
                   child: Container(
                     height: 22,
                     alignment: Alignment.center,

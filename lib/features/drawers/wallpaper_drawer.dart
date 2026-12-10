@@ -1,7 +1,7 @@
 import '../../core/drafts.dart';
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../../core/vision/app_fonts.dart';
 import '../../models/theme_def.dart';
 import '../../core/theme/vision_pressable.dart';
 import '../../core/theme/spatial_theme.dart';
@@ -149,10 +149,10 @@ class _WallpaperDrawerState extends State<WallpaperDrawer> {
                           ),
                           child: TextField(
                             controller: _searchCtrl,
-                            style: GoogleFonts.instrumentSans(fontSize: 11, color: Colors.white),
+                            style: AppFonts.sans(fontSize: 11, color: Colors.white),
                             decoration: InputDecoration(
                               hintText: "Search themes by name or palette...",
-                              hintStyle: GoogleFonts.instrumentSans(fontSize: 11, color: Colors.white38),
+                              hintStyle: AppFonts.sans(fontSize: 11, color: Colors.white38),
                               prefixIcon: const Icon(Icons.search_rounded, size: 16, color: Colors.white54),
                               suffixIcon: _searchQuery.isNotEmpty
                                   ? IconButton(
@@ -244,7 +244,7 @@ class _WallpaperDrawerState extends State<WallpaperDrawer> {
                                               child: Text(
                                                 theme.name,
                                                 textAlign: TextAlign.center,
-                                                style: GoogleFonts.instrumentSans(
+                                                style: AppFonts.sans(
                                                   fontSize: 11,
                                                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                                                   color: Colors.white,
@@ -278,7 +278,7 @@ class _WallpaperDrawerState extends State<WallpaperDrawer> {
                               ),
                               child: Text(
                                 "Done",
-                                style: GoogleFonts.instrumentSans(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
+                                style: AppFonts.sans(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
                               ),
                             ),
                           ),

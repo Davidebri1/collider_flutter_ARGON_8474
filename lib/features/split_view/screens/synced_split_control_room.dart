@@ -606,6 +606,23 @@ class _SyncedSplitControlRoomState extends State<SyncedSplitControlRoom> {
     );
   }
 
+  /// The window names the pairing it is actually holding, so the header says
+  /// what the user is looking at rather than a generic label.
+  String get _workspaceLabel {
+    var browser = false;
+    var board = false;
+    for (final pane in _ctrl.activePanes) {
+      for (final slot in pane.tabs.values) {
+        if (slot.kind == SplitContentKind.webBrowser) browser = true;
+        if (slot.kind == SplitContentKind.smartGenBoard) board = true;
+      }
+    }
+    if (browser && board) return 'Paired Workspace (Browser + Smart Gen)';
+    if (browser) return 'Paired Workspace (Browser)';
+    if (board) return 'Paired Workspace (Smart Gen)';
+    return 'Paired Workspace';
+  }
+
   Widget _header() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(VSpace.md, VSpace.sm, VSpace.md, VSpace.sm),
@@ -618,11 +635,24 @@ class _SyncedSplitControlRoomState extends State<SyncedSplitControlRoom> {
           ),
           const SizedBox(width: VSpace.sm),
           Expanded(
-            child: Text(
-              'Split View',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: VType.headline(weight: FontWeight.w600),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Split View',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: VType.headline(weight: FontWeight.w600),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  _workspaceLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: VType.caption(color: VColors.textSecondary),
+                ),
+              ],
             ),
           ),
           _SplitPill(

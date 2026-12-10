@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/animation/shared_element.dart';
 import '../../core/theme/specular_border.dart';
 import '../../core/vision/vision_kit.dart';
 
@@ -212,6 +213,33 @@ class _AppIcon extends StatefulWidget {
 
 class _AppIconState extends State<_AppIcon> {
   bool _hover = false;
+  final GlobalKey _iconKey = GlobalKey();
+
+  /// The icon is the shared element: it travels with the surface it opens,
+  /// so the hand-off is a movement rather than a cut.
+  void _open() {
+    final box = _iconKey.currentContext?.findRenderObject() as RenderBox?;
+    final from = box == null ? Rect.zero : (box.localToGlobal(Offset.zero) & box.size);
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final screen = MediaQuery.sizeOf(context);
+    final art = widget.app.art;
+    final asset = 'assets/icons/apps/claude_app_$art.png';
+
+    widget.onTap();
+
+    // Everything the flight needs is captured now: this icon is about to be
+    // taken down with the platter.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      SharedElementHandoff.fly(
+        overlay: overlay,
+        element: ClipOval(
+          child: Image.asset(asset, fit: BoxFit.contain, filterQuality: FilterQuality.high),
+        ),
+        from: from,
+        to: SharedElementSlot.destinationFor(art, screen),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +248,7 @@ class _AppIconState extends State<_AppIcon> {
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: VPress(
-        onTap: widget.onTap,
+        onTap: _open,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -229,6 +257,7 @@ class _AppIconState extends State<_AppIcon> {
               duration: VMotion.fast,
               curve: Curves.easeOutCubic,
               child: Container(
+                key: _iconKey,
                 width: size,
                 height: size,
                 decoration: BoxDecoration(

@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../core/vision/vision_kit.dart';
-import '../../drawers/settings_drawer.dart' show AccountStore;
 
-/// Tiers & Quotas — Snap Submenu Popover (<= 1/4 screen size, anchored above PermanentNavBar).
+import '../../../core/vision/vision_kit.dart';
+import '../entitlement_store.dart';
+
+/// Plan & Quotas — Snap Submenu Popover (<= 1/4 screen size, anchored above PermanentNavBar).
 /// Zero full-screen blur scrim so the sacred background stage stays crystal-clear.
+///
+/// A plan is bought here: the button runs the purchase, and the surface says
+/// what the purchase did. Nothing on this screen changes the plan by itself.
 class UpgradeScreen extends StatefulWidget {
   final VoidCallback onClose;
 
@@ -14,47 +18,55 @@ class UpgradeScreen extends StatefulWidget {
 }
 
 class _UpgradeScreenState extends State<UpgradeScreen> {
-  static const _tiers = ['Free', 'Pro', 'Elite'];
-  int _idx = switch (AccountStore.tier) {
-    'Elite' => 2,
-    'Pro' => 1,
-    _ => 0,
-  };
+  PlanTier _selected = PlanTier.free;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    EntitlementStore.instance.addListener(_onStore);
+    EntitlementStore.instance.init().then((_) {
+      if (mounted) setState(() => _selected = EntitlementStore.instance.plan);
+    });
+  }
+
+  @override
+  void dispose() {
+    EntitlementStore.instance.removeListener(_onStore);
+    super.dispose();
+  }
+
+  void _onStore() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _buy() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    await EntitlementStore.instance.purchase(_selected);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _restore() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    await EntitlementStore.instance.restore();
+    if (mounted) setState(() => _busy = false);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final store = EntitlementStore.instance;
     final size = MediaQuery.sizeOf(context);
-    final selectedTier = _tiers[_idx];
-    final isCurrent = AccountStore.tier == selectedTier;
-    final (String price, Color accent, List<String> perks) = switch (selectedTier) {
-      'Elite' => (
-          '\$49/mo',
-          VColors.accentGold,
-          const [
-            '9-model parallel grid & priority speed',
-            '10,000 monthly synthesis & video credits',
-            'Unlimited Smart Gen & Cinema themes',
-          ]
-        ),
-      'Pro' => (
-          '\$19/mo',
-          VColors.accentBlue,
-          const [
-            'All Pro General, Image, Video & Audio models',
-            '6-model parallel streaming & 3D Consensus',
-            '2,000 monthly credits + Smart Gen Boards',
-          ]
-        ),
-      _ => (
-          '\$0',
-          VColors.textSecondary,
-          const [
-            '5 Free models (Nemotron, Gemma 4, GLM)',
-            '50 daily queries & single-stream consensus',
-            'Curated free Live Wallpaper themes',
-          ]
-        ),
+    final current = store.plan;
+    final isCurrent = current == _selected;
+    final accent = switch (_selected) {
+      PlanTier.elite => VColors.accentGold,
+      PlanTier.pro => VColors.accentBlue,
+      PlanTier.free => VColors.textSecondary,
     };
+    final price = store.priceFor(_selected);
+    final outcome = store.lastMessage;
 
     final popW = (size.width * 0.62).clamp(228.0, 248.0);
     final maxH = (size.height * 0.245).clamp(188.0, 210.0);
@@ -76,7 +88,9 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
               constraints: BoxConstraints(maxWidth: popW, maxHeight: maxH),
               child: GestureDetector(
                 onTap: () {},
-                child: VGlass(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: VGlass(
                   material: VMaterial.modal,
                   radius: VRadius.lg,
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -91,7 +105,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                           children: [
                             Center(
                               child: Text(
-                                'Tiers & Quotas',
+                                'Plan & Quotas',
                                 textAlign: TextAlign.center,
                                 style: VType.callout(weight: FontWeight.w600).copyWith(fontSize: 11.5),
                               ),
@@ -106,28 +120,28 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          for (int i = 0; i < _tiers.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 5),
+                          for (final tier in PlanTier.values) ...[
+                            if (tier != PlanTier.free) const SizedBox(width: 5),
                             Expanded(
                               child: VPress(
-                                onTap: () => setState(() => _idx = i),
+                                onTap: () => setState(() => _selected = tier),
                                 child: AnimatedContainer(
                                   duration: VMotion.fast,
                                   height: 24,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: _idx == i ? VColors.fillActive : VColors.fillCell,
+                                    color: _selected == tier ? VColors.fillActive : VColors.fillCell,
                                     borderRadius: BorderRadius.circular(VRadius.full),
                                     border: Border.all(
-                                      color: _idx == i ? accent.withValues(alpha: 0.7) : VColors.borderSubtle,
+                                      color: _selected == tier ? accent.withValues(alpha: 0.7) : VColors.borderSubtle,
                                       width: 0.6,
                                     ),
                                   ),
                                   child: Text(
-                                    _tiers[i],
+                                    tier.tier,
                                     style: VType.caption(
-                                      color: _idx == i ? Colors.white : VColors.textSecondary,
-                                      weight: _idx == i ? FontWeight.w700 : FontWeight.w500,
+                                      color: _selected == tier ? Colors.white : VColors.textSecondary,
+                                      weight: _selected == tier ? FontWeight.w700 : FontWeight.w500,
                                     ).copyWith(fontSize: 10.0),
                                   ),
                                 ),
@@ -142,7 +156,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            for (final p in perks)
+                            for (final p in _selected.perks)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 3),
                                 child: Row(
@@ -160,33 +174,73 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                                   ],
                                 ),
                               ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _selected.quota,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: VType.metaCaption(color: VColors.textTertiary),
+                            ),
+                            if (outcome != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 3),
+                                child: Text(
+                                  outcome,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: VType.metaCaption(
+                                    color: store.lastOutcome == PurchaseOutcome.purchased
+                                        ? VColors.accentGreen
+                                        : VColors.accentOrange,
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 4),
                       VPress(
-                        onTap: () async {
-                          await AccountStore.setTier(selectedTier);
-                          if (mounted) setState(() {});
-                        },
+                        onTap: isCurrent || _busy ? null : _buy,
                         child: Container(
                           height: 28,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: isCurrent ? VColors.fillActive : VColors.accentBlue,
+                            color: isCurrent ? VColors.fillActive : accent,
                             borderRadius: BorderRadius.circular(VRadius.full),
                             border: Border.all(
-                              color: isCurrent ? VColors.borderHeavy : VColors.accentBlue,
+                              color: isCurrent ? VColors.borderHeavy : accent,
                               width: 0.6,
                             ),
                           ),
                           child: Text(
-                            isCurrent ? 'Current Plan ($price) ✓' : 'Switch to $selectedTier · $price',
+                            isCurrent
+                                ? 'Current Plan · $price'
+                                : _busy
+                                    ? 'Working…'
+                                    : 'Buy ${_selected.tier} · $price',
                             style: VType.caption(color: Colors.white, weight: FontWeight.w600).copyWith(fontSize: 10.5),
                           ),
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            current == PlanTier.free ? 'On the Free plan' : 'On the ${current.tier} plan',
+                            style: VType.metaCaption(color: VColors.textTertiary),
+                          ),
+                          VPress(
+                            onTap: _busy ? null : _restore,
+                            child: Text(
+                              'Restore purchases',
+                              style: VType.metaCaption(color: VColors.textSecondary, weight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
+                  ),
                   ),
                 ),
               ),

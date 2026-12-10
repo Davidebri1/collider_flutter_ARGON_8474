@@ -11,6 +11,8 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ui/failure_bus.dart';
+
 class Drafts {
   Drafts._();
   static const _key = 'drafts_v1';
@@ -68,7 +70,17 @@ class Drafts {
       _saved = out;
       try {
         (await SharedPreferences.getInstance()).setString(_key, jsonEncode(out));
-      } catch (_) {}
+      } catch (e) {
+        // The words are still safe in memory; only the copy on disk was lost.
+        // Reported so it is never a draft that quietly vanishes on a reload.
+        FailureBus.instance.report(
+          id: 'drafts.save',
+          title: 'A draft could not be saved to this device',
+          detail: shortFailureDetail(e),
+          source: 'Drafts',
+          onRetry: _keep,
+        );
+      }
     });
   }
 }

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/audio/music_player.dart';
+import '../../core/ui/failure_bus.dart';
 import '../../core/lifecycle/surface_lifecycle.dart';
 import '../../core/media/live_frames.dart';
 import '../../core/media/native_video_surface.dart';
@@ -169,14 +170,34 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
             : <String>['All Themes', ...saved];
         if (!_categoryTags.contains(_activeTag)) _activeTag = 'All Themes';
       });
-    } catch (_) {}
+    } catch (e) {
+      // The reader's own categories did not come back; the market still opens,
+      // but the loss is said out loud.
+      FailureBus.instance.report(
+        id: 'market.categories.load',
+        title: 'Your theme categories could not be loaded',
+        detail: shortFailureDetail(e),
+        source: 'Premium Market',
+        onRetry: _loadCategories,
+      );
+    }
   }
 
   Future<void> _saveCategories() async {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setStringList(_kCategoriesKey, _categoryTags);
-    } catch (_) {}
+    } catch (e) {
+      // The categories still work this session; they just will not be there
+      // next time.
+      FailureBus.instance.report(
+        id: 'market.categories.save',
+        title: 'Your theme categories could not be saved',
+        detail: shortFailureDetail(e),
+        source: 'Premium Market',
+        onRetry: _saveCategories,
+      );
+    }
   }
 
   void _addCategory(String raw, TextEditingController controller, StateSetter setModalState) {

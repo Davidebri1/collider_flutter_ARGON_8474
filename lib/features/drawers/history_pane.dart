@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/drafts.dart';
+import '../../core/ui/failure_bus.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/collider_api.dart';
@@ -194,7 +195,16 @@ class _HistoryPaneState extends State<HistoryPane> {
                           _localIsolated.removeWhere((s) => _selectedIds.contains(s.id));
                           try {
                             widget.sessions.removeWhere((s) => _selectedIds.contains(s.id));
-                          } catch (_) {}
+                          } catch (e) {
+                            // The list on screen is already updated; the source
+                            // list did not take the change, so it is reported.
+                            FailureBus.instance.report(
+                              id: 'history.delete',
+                              title: 'A conversation could not be removed',
+                              detail: shortFailureDetail(e),
+                              source: 'Conversations',
+                            );
+                          }
                           if (_open != null && _selectedIds.contains(_open!.id)) {
                             _open = null;
                           }

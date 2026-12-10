@@ -7,6 +7,7 @@ import '../../core/media/live_frames.dart';
 import '../../core/media/native_video_surface.dart';
 import '../../core/media/theme_blur_layer.dart';
 import '../../core/lifecycle/surface_lifecycle.dart';
+import '../../core/ui/failure_bus.dart';
 import 'package:flutter/foundation.dart';
 
 /// Renders a decoded [ui.Image] at native sharpness: fits completely without cropping when
@@ -464,7 +465,17 @@ class _ThemeClipState extends State<ThemeClip> {
       // of quietly, because a failed clip is not a reason to fail the screen.
       try {
         c.dispose().catchError((Object _) {});
-      } catch (_) {}
+      } catch (e) {
+        // The picture stands in for the clip, so a failed release is a
+        // degradation, not a broken screen.
+        FailureBus.instance.report(
+          id: 'theme.clip.release',
+          title: 'A media clip could not be released',
+          detail: shortFailureDetail(e),
+          source: 'Theme',
+          severity: FailureSeverity.warning,
+        );
+      }
     });
   }
 

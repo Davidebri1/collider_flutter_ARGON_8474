@@ -181,8 +181,14 @@ class SmartGenPhysicalCardTile extends StatelessWidget {
               child: Text(card.type, style: VType.caption.copyWith(color: VColors.textPrimary, fontWeight: FontWeight.w600)),
             ),
             const SizedBox(width: 6),
-            Text(card.priority, style: VType.caption),
-            const Spacer(),
+            Flexible(
+              child: Text(
+                card.priority,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: VType.caption,
+              ),
+            ),
             if (card.privateNotes.isNotEmpty || card.hiddenFields.isNotEmpty)
               VCircleIconButton(
                 icon: Icons.flip_camera_android_rounded,
@@ -195,6 +201,8 @@ class SmartGenPhysicalCardTile extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           card.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: VType.callout.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         if (card.subtitle.isNotEmpty) ...[
@@ -232,8 +240,14 @@ class SmartGenPhysicalCardTile extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            Text(card.assignee, style: VType.caption.copyWith(color: VColors.textSecondary)),
-            const Spacer(),
+            Flexible(
+              child: Text(
+                card.assignee,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: VType.caption.copyWith(color: VColors.textSecondary),
+              ),
+            ),
             if (countdown != null)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),

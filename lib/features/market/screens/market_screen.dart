@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/api/collider_api.dart';
 import '../../../core/drafts.dart';
 import '../../../core/lifecycle/surface_lifecycle.dart';
+import '../../../core/ui/failure_bus.dart';
 import '../../../core/vision/vision_kit.dart';
 import '../../../core/vision/work_surface.dart';
 import '../../media/generations_pane.dart' show BreathingTile;
@@ -274,7 +275,16 @@ class _MarketScreenState extends State<MarketScreen> {
             _remixCache
               ..clear()
               ..addAll(list.map((e) => _Item.fromJson(Map<String, dynamic>.from(e as Map))));
-          } catch (_) {}
+          } catch (e) {
+            // The remixes stay unavailable, so the shelf says why instead of
+            // showing an empty shelf.
+            FailureBus.instance.report(
+              id: 'market.remixes.load',
+              title: 'Your saved remixes could not be loaded',
+              detail: shortFailureDetail(e),
+              source: 'Discover Market',
+            );
+          }
         }
         _prefsLoaded = true;
         if (mounted) {

@@ -2,9 +2,11 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart' hide ThemeMode;
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'core/vision/app_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import 'core/thinking/thinking_settings.dart';
+import 'core/ui/failure_notice.dart';
 import 'core/ui/overlay_reveal.dart';
 import 'features/split_view/models/synced_split_controller.dart';
 import 'features/split_view/screens/synced_split_control_room.dart';
@@ -23,7 +25,7 @@ import 'features/ticker/widgets/model_pill.dart';
 import 'features/ticker/widgets/consensus_row.dart';
 import 'features/ticker/widgets/conversation_view.dart';
 import 'features/ticker/widgets/message_zoom_overlay.dart';
-import 'features/ticker/widgets/research_document.dart';
+import 'features/ticker/widgets/research_outputs.dart';
 import 'features/ticker/widgets/local_history_pane.dart';
 import 'features/prompt/floating_prompt.dart';
 import 'features/nav/permanent_nav_bar.dart';
@@ -101,7 +103,7 @@ class ConveneApp extends StatelessWidget {
         scrollBehavior: const NoScrollbarsScrollBehavior(),
         theme: ThemeData.dark(useMaterial3: true).copyWith(
           scaffoldBackgroundColor: const Color(0xFF07080B),
-          textTheme: ThemeData.dark().textTheme.apply(fontFamily: GoogleFonts.instrumentSans().fontFamily),
+          textTheme: ThemeData.dark().textTheme.apply(fontFamily: AppFonts.instrumentSans),
           scrollbarTheme: const ScrollbarThemeData(
             thumbVisibility: WidgetStatePropertyAll(false),
             trackVisibility: WidgetStatePropertyAll(false),
@@ -265,6 +267,8 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
     _initializeTickerItems();
     _initializeHistorySessions();
     _initializeBrowserTabs();
+    // Every model reasons at high until the reader says otherwise.
+    ThinkingSettings.instance.load();
     _boot();
     final qp = Uri.base.queryParameters;
     if (qp['zoom'] == '1' && _tickerItems.isNotEmpty) {
@@ -594,7 +598,7 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
 
   static String _plain(String s) => s.replaceAll(RegExp(r'\*\*|__|`'), '').replaceFirst(RegExp(r'^\s*(#+|[-*>])\s+'), '').trim();
 
-  static const _kLightweightOverlays = {'apps', 'settings', 'history', 'upgrade', 'skills'};
+  static const _kLightweightOverlays = {'apps', 'settings', 'history', 'upgrade'};
 
   void _closeAllPanes() {
     if (_isSplitView) _exitingSplit = true;
@@ -1109,6 +1113,13 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
 
   List<Map<String, dynamic>> get _currentSources => _jobsById[_currentJobId]?.sources ?? const [];
 
+  /// The mode the current answer was asked in. Each searching mode has its own
+  /// output window, so the mode decides what the reader sees.
+  AskMode get _currentJobMode {
+    final wire = _jobsById[_currentJobId]?.mode ?? AskMode.chat.wire;
+    return AskMode.values.firstWhere((m) => m.wire == wire, orElse: () => AskMode.chat);
+  }
+
   void _openBrowserForTab(String tabId) {
     setState(() {
       _activeOverlay = null;
@@ -1324,6 +1335,9 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
     // One authority for surface ownership. Every route in and out of a work
     // surface ends in a setState, so deriving it here cannot miss a path.
     final nextSurface = _activeDrawer ?? (_browserOpen ? 'browser' : (_isSplitView ? 'split' : null));
+    // The resting canvas is the only place the failure strip belongs: on a work
+    // surface it would sit over that surface's own controls.
+    final restingCanvas = !_browserOpen && !_isSplitView && _activeOverlay == null && _activeDrawer == null;
     // Wallpaper keeps playing (dimmed/obscured) on Home, the Theme Gallery, the preview
     // pane and the Premium Market � cinematic flair. It pauses + blurs only when a real
     // work surface (smartgen, discover, files, documents, consensus, browser, split) takes over.
@@ -1795,6 +1809,10 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
                                   mode: _mode,
                                   incognito: _incognito,
                                   onMode: (m) => setState(() => _mode = m),
+                                  thinkingLevel: ThinkingSettings.instance.sharedLevel(_selectedModelIds),
+                                  onThinking: (level) => setState(() {
+                                    ThinkingSettings.instance.setLevelForAll(_selectedModelIds, level);
+                                  }),
                                   onIncognito: (v) {
                                     setState(() => _incognito = v);
                                     _persistState();
@@ -2117,10 +2135,13 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
 
           if (_zoomedMessage != null && _zoomedModelDef != null && _zoomedMessage!.sender == 'model' && _currentSources.isNotEmpty)
             Positioned.fill(
-              child: ResearchDocument(
-                message: _zoomedMessage!,
+              child: ResearchOutputModal(
+                mode: _currentJobMode,
+                question: _currentPrompt,
                 modelName: _zoomedModelDef!.label,
+                message: _zoomedMessage!,
                 sources: _currentSources,
+                modelCount: _tickerItems.length,
                 onOpenSource: (i) => _openBrowserForTab('src_$i'),
                 onClose: () => setState(() => _zoomedMessage = null),
               ),
@@ -2246,6 +2267,25 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
                 ),
               );
             }),
+
+          // Failures raised away from any surface still have to reach the reader.
+          // The strip belongs to the resting canvas: on a work surface it would
+          // sit over the surface's own controls.
+          if (restingCanvas && !FailureBus.instance.isEmpty)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 76,
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: isMobile ? 320 : 460),
+                    child: const FailureStrip(),
+                  ),
+                ),
+              ),
+            ),
 
           // ================= PLANE 4: PERMANENT BOTTOM DOCK =================
           Positioned(

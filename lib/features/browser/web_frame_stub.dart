@@ -2,6 +2,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../core/ui/failure_bus.dart';
+
 class WebFrame extends StatefulWidget {
   final String url;
   final int reload;
@@ -22,6 +24,12 @@ class _WebFrameState extends State<WebFrame> {
   void initState() {
     super.initState();
     _showing = widget.url;
+    _create();
+  }
+
+  /// Builds the web view. A failure here leaves the surface with nothing in
+  /// it, so it is reported and offered again rather than swallowed.
+  void _create() {
     try {
       final ctrl = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -32,14 +40,31 @@ class _WebFrameState extends State<WebFrame> {
               String title = '';
               try {
                 title = (await _controller?.getTitle()) ?? '';
-              } catch (_) {}
+              } catch (e) {
+                // The page loaded; only its title is missing.
+                FailureBus.instance.report(
+                  id: 'browser.title',
+                  title: 'The page title could not be read',
+                  detail: shortFailureDetail(e),
+                  source: 'In-App Browser',
+                  severity: FailureSeverity.warning,
+                );
+              }
               widget.onNavigated?.call(url, title);
             },
           ),
         )
         ..loadRequest(Uri.parse(widget.url));
       _controller = ctrl;
-    } catch (_) {}
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'browser.open',
+        title: 'The page could not be opened',
+        detail: shortFailureDetail(e),
+        source: 'In-App Browser',
+        onRetry: _create,
+      );
+    }
   }
 
   @override
