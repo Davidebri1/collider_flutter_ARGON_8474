@@ -1,38 +1,42 @@
 [
   {
     "name": "mavis cloud",
-    "path": "F:\\\\mavis-flutter-temp\\\\build-src\\\\mavis\\\\build\\\\web"
+    "path": "F:\\mavis-flutter-temp\\build-src\\mavis\\build\\web"
   },
   {
     "name": "mavis 6420",
-    "path": "C:\\\\Users\\\\D\\\\Documents\\\\mavis-collider-6420\\\\build\\\\web"
+    "path": "C:\\Users\\D\\Documents\\mavis-collider-6420\\build\\web"
   },
   {
     "name": "6420 mangled",
-    "path": "C:\\\\Users\\\\D\\\\Documents\\\\collider_flutter_ARGON_6420\\\\build\\\\web"
+    "path": "C:\\Users\\D\\Documents\\collider_flutter_ARGON_6420\\build\\web"
   },
   {
     "name": "glm533",
-    "path": "C:\\\\Users\\\\D\\\\Documents\\\\glm533flash-collider\\\\build\\\\web"
+    "path": "C:\\Users\\D\\Documents\\glm533flash-collider\\build\\web"
   },
   {
-    "name": "4193 HIGHLIGHT",
-    "path": "C:\\\\Users\\\\D\\\\Documents\\\\collider_flutter_OCT25_HIGHLIGHT_41923\\\\build\\\\web"
+    "name": "41923 HIGHLIGHT dirty (branch session-41924-argon-high + 47 uncommitted, build 11-22)",
+    "path": "C:\\Users\\D\\Documents\\collider_flutter_OCT25_HIGHLIGHT_41923\\build\\web"
+  },
+  {
+    "name": "41923 HIGHLIGHT clean snapshot 2026-12-03 (commit b091be6, same app build as the dirty tree)",
+    "path": "C:\\Users\\D\\Documents\\.mavis-review\\oct25-41923\\build\\web"
   },
   {
     "name": "claude 20261020",
-    "path": "C:\\\\Users\\\\D\\\\Documents\\\\collider_flutter_CLAUDE_20261020\\\\build\\\\web"
+    "path": "C:\\Users\\D\\Documents\\collider_flutter_CLAUDE_20261020\\build\\web"
   },
   {
     "name": "crouton alpha",
-    "path": "C:\\\\Users\\\\D\\\\Documents\\\\collider_crouton_alpha\\\\build\\\\web"
-  },
-  {
-    "name": "collider source main",
-    "path": "C:\\\\Users\\\\D\\\\Documents\\\\.mavis-review\\\\source-main\\\\build\\\\web"
+    "path": "C:\\Users\\D\\Documents\\collider_crouton_alpha\\build\\web"
   },
   {
     "name": "unified 7423",
-    "path": "C:\\\\Users\\\\D\\\\Documents\\\\collider_unified_7423\\\\build\\\\web"
+    "path": "C:\\Users\\D\\Documents\\collider_unified_7423\\build\\web"
+  },
+  {
+    "name": "41923 flash41923 dirty (branch session-41924-argon-high + 37 uncommitted, fresh web build 12-09 on F:)",
+    "path": "F:\\mavis-device-tester\\build-src\\flash41923\\build\\web"
   }
 ]
