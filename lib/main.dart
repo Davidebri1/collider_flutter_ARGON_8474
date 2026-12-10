@@ -1,10 +1,10 @@
 // E.D. — Collider — Signed: Gemini 4 Argon (2026-10-27)
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide GlobalMaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'core/vision/vision_kit.dart';
+import 'core/vision/vision_kit.dart' hide GlobalCupertinoLocalizations;
 import 'core/api/collider_api.dart';
 import 'features/music/music_widget.dart';
 import 'core/audio/music_player.dart';
@@ -26,7 +26,7 @@ import 'features/apps/apps_popup_pane.dart';
 import 'features/wallpaper/widgets/windowless_theme_scroller.dart';
 import 'features/drawers/settings_drawer.dart';
 import 'features/consensus/consensus_webview.dart';
-import 'features/smartgen/screens/smartgen_screen.dart';
+import 'features/smartgen/memex_pane.dart';
 import 'features/smartgen/smartgen_store.dart';
 import 'features/market/screens/market_screen.dart';
 import 'features/upgrade/screens/upgrade_screen.dart';
@@ -46,6 +46,8 @@ import 'core/media/theme_media_bundle.dart';
 import 'core/drafts.dart';
 import 'core/platform/open_url.dart';
 import 'package:device_preview/device_preview.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:memex/l10n/app_localizations.dart';
 
 Future<void> main() async {
   DevicePreview.enable();
@@ -71,6 +73,13 @@ class ColliderApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       title: 'Collider',
       debugShowCheckedModeBanner: false,
       scrollBehavior:
@@ -1744,7 +1753,7 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                       _activeOverlay == null,
                   child: IgnorePointer(
                     ignoring: _activeOverlay != null,
-                    child: SmartGenScreen(
+                    child: SmartGenMemexPane(
                       onClose: () => _requestSwitchSurface(null),
                       viewMode: _smartGenView,
                       onViewModeChanged: (v) =>

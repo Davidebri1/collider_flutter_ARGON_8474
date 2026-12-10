@@ -37,4 +37,6 @@ __pycache__/
 # about 75 MB a time; the exe itself goes up as a release download instead.
 /dev/exe/
 /dev/space_stage/ 
-/dev/online_test/ 
+/dev/online_test/ 
+!/third_party/
+!/third_party/memex/
