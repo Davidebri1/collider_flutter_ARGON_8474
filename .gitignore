@@ -1,0 +1,4 @@
+﻿__pycache__/
+*.pyc# credential-bearing files kept out of the repository (closeout 2026-12-10)
+tools/collider_config.py
+web/configurator.html
