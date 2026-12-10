@@ -42,4 +42,6 @@ __pycache__/
 /dev/space_stage/ 
 /dev/online_test/ 
 
-.figma-token
+.figma-token
+!/third_party/
+!/third_party/memex/
