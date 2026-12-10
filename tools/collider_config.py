@@ -301,7 +301,7 @@ def key_catalog(existing_providers=None):
     # 6. Discover Market Image Generation (Cloudflare Workers AI & fal.ai)
     add_item(
         "5. Discover Market — Image Generation (Cloudflare & fal.ai)",
-        "Cloudflare Workers AI — Quorum Imagine Worker (Free Daily FLUX.2)",
+        "Cloudflare Workers AI — Convene Imagine Worker (Free Daily FLUX.2)",
         "Cloudflare",
         CF_IMAGINE,
         "EcBT7LWQz3RcZABqn9CqXBlQNvFDMDA2tAbuKBcvfP4",
@@ -345,7 +345,7 @@ def key_catalog(existing_providers=None):
     # 8. Permanent Phone Link Tunnel
     add_item(
         "7. Remote Phone Access Tunnel (Cloudflare Worker)",
-        "Quorum Phone Worker — Permanent Mobile URL Key",
+        "Convene Phone Worker — Permanent Mobile URL Key",
         "Phone",
         CF_PHONE,
         "fF6fWTmdXwsu-iZGuNXTRL2A",

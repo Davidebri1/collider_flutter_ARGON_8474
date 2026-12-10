@@ -599,33 +599,16 @@ const stripBody = (o) => {
   return rest;
 };
 
-let CACHED_THEMES = null;
-async function loadThemes(env, requestUrl) {
-  if (CACHED_THEMES && CACHED_THEMES.length) return CACHED_THEMES;
-  try {
-    const r = await fetch("https://collider-themes.ebridavid.workers.dev/", {
-      signal: AbortSignal.timeout(8000),
-    });
-    if (r.ok) {
-      const list = await r.json();
-      if (Array.isArray(list) && list.length) {
-        CACHED_THEMES = list;
-        return CACHED_THEMES;
-      }
-    }
-  } catch (_) {}
-  try {
-    const assetUrl = new URL("/assets/assets/data/themes_cache.json", requestUrl);
-    const res = await env.ASSETS.fetch(new Request(assetUrl));
-    if (res.ok) {
-      const list = await res.json();
-      if (Array.isArray(list)) {
-        CACHED_THEMES = list;
-        return CACHED_THEMES;
-      }
-    }
-  } catch (_) {}
-  return [];
+// The store's list, read fresh every time. Nothing is remembered between requests and no list is
+// built into the site: a store that answers from an old copy is a store that hides its own faults.
+async function loadThemes() {
+  const r = await fetch("https://collider-themes.ebridavid.workers.dev/", {
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!r.ok) throw new Error("the wallpaper store answered " + r.status);
+  const list = await r.json();
+  if (!Array.isArray(list)) throw new Error("the wallpaper store sent something that is not a list");
+  return list;
 }
 
 function describeModels(env) {
@@ -657,7 +640,14 @@ export default {
     if (path === "/api/whoami") return json({ root: "cloudflare-edge", port: 0 });
     if (path === "/api/phone") return json({ link: url.origin, qr: "" });
     if (path === "/api/models") return json(describeModels(env));
-    if (path === "/api/themes") return json(await loadThemes(env, request.url));
+    if (path === "/api/themes") {
+      try {
+        return json(await loadThemes());
+      } catch (e) {
+        // The store could not be read. Say so; do not answer with something else.
+        return json({ error: String((e && e.message) || e) }, 502);
+      }
+    }
     if (path === "/api/store") return json({ bypass: false });
     if (path === "/api/history") return json({ sessions: await loadHistory(env) });
     if (path === "/api/smartgen") {
