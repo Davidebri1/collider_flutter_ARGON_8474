@@ -14,7 +14,11 @@ import 'package:memex/utils/user_storage.dart';
 /// Google OAuth constants (from Gemini CLI)
 const _clientId =
     '681255809395-oo8ft2oprdrnp9e3aqf6av3hmdib135j.apps.googleusercontent.com';
-const _clientSecret = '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';
+// Upstream carries a literal Google OAuth client secret here. It is not
+// carried in this vendored copy: GitHub secret scanning refuses any push
+// that contains one. Supply it at build time instead:
+//   flutter build web --dart-define=GEMINI_OAUTH_CLIENT_SECRET=<value>
+const _clientSecret = String.fromEnvironment('GEMINI_OAUTH_CLIENT_SECRET');
 const _redirectUri = 'http://localhost:8085/oauth2callback';
 const _scopes = [
   'https://www.googleapis.com/auth/cloud-platform',
