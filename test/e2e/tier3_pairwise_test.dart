@@ -4,7 +4,7 @@ import 'package:convene_flutter/core/audio/music_player.dart';
 import 'package:convene_flutter/core/drafts.dart';
 import 'package:convene_flutter/models/theme_def.dart';
 import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
-import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/smartgen/memex_pane.dart';
 import 'package:convene_flutter/features/drawers/settings_drawer.dart';
 import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
 
@@ -42,10 +42,10 @@ void main() {
 
       // Verify card appears in Smart Gen surface
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       expect(find.textContaining(synthesisTitle), findsOneWidget);
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
     });
 
     // =========================================================================
@@ -118,7 +118,7 @@ void main() {
 
       // Open Apps platter -> select Smart Gen
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       expect(find.byType(AppsPopupPane), findsNothing);
 
       // Plane 1 must now be paused (TickerMode enabled: false)
@@ -126,7 +126,7 @@ void main() {
 
       // Close Smart Gen and return home
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
 
       // Plane 1 must resume with enabled: true
       E2EHelpers.verifyPlane1RestingState(tester, isPaused: false);

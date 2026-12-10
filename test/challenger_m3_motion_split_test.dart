@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart' as modern;
 import 'package:convene_flutter/core/animation/spatial_motion.dart';
 import 'package:convene_flutter/core/theme/spatial_theme.dart';
 import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
-import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/smartgen/memex_pane.dart';
 import 'package:convene_flutter/features/split_view/screens/synced_split_control_room.dart';
 import 'e2e/test_helpers.dart';
 
@@ -333,7 +333,7 @@ void main() {
               body: SizedBox(
                 width: 1600,
                 height: 900,
-                child: SmartGenScreen(viewMode: 'cards'),
+                child: SmartGenMemexPane(viewMode: 'cards'),
               ),
             ),
           ),
@@ -370,7 +370,7 @@ void main() {
               body: SizedBox(
                 width: 1600,
                 height: 900,
-                child: SmartGenScreen(viewMode: 'cards'),
+                child: SmartGenMemexPane(viewMode: 'cards'),
               ),
             ),
           ),
@@ -406,7 +406,7 @@ void main() {
               body: SizedBox(
                 width: 1600,
                 height: 900,
-                child: SmartGenScreen(viewMode: 'cards'),
+                child: SmartGenMemexPane(viewMode: 'cards'),
               ),
             ),
           ),
@@ -442,7 +442,7 @@ void main() {
               body: SizedBox(
                 width: 1600,
                 height: 900,
-                child: SmartGenScreen(viewMode: 'cards'),
+                child: SmartGenMemexPane(viewMode: 'cards'),
               ),
             ),
           ),
@@ -499,7 +499,7 @@ void main() {
               body: SizedBox(
                 width: 1600,
                 height: 900,
-                child: SmartGenScreen(viewMode: 'cards'),
+                child: SmartGenMemexPane(viewMode: 'cards'),
               ),
             ),
           ),

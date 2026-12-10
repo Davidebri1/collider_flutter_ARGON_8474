@@ -8,6 +8,11 @@ environment:
   flutter: '>=3.19.0'
 
 dependencies:
+  flutter_localizations:
+    sdk: flutter
+  provider: ^6.1.1
+  memex:
+    path: third_party/memex
   cupertino_icons: ^1.0.9
   lucide_icons_flutter: ^3.1.25
   flutter:
@@ -49,6 +54,10 @@ dependencies:
 dependency_overrides:
   intl: ^0.20.2
 
+  # memex (through its health plugin) and the superseded AppFlowy board ask
+  # for different device_info_plus majors. Both only read the stable
+  # DeviceInfoPlugin API, so one pinned version satisfies them both.
+  device_info_plus: 12.4.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -45,4 +45,6 @@ __pycache__/
 /dev/old_worker.js
 /dev/old_worker_utf8.js
 # The live log of the last flutter command; it changes on every run.
-/dev/flutter_cmd_log.txt
+/dev/flutter_cmd_log.txt
+!/third_party/
+!/third_party/memex/

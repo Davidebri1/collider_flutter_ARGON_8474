@@ -10,7 +10,7 @@ import 'package:convene_flutter/main.dart';
 import 'package:convene_flutter/core/vision/vision_kit.dart';
 import 'package:convene_flutter/core/theme/specular_border.dart';
 import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
-import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/smartgen/memex_pane.dart';
 import 'package:convene_flutter/features/market/screens/market_screen.dart';
 import 'package:convene_flutter/features/files/screens/files_screen.dart';
 import 'package:convene_flutter/features/documents/documents_screen.dart';
@@ -286,7 +286,7 @@ void main() {
 
       // 2. Open SmartGen: VScrim is present behind surface
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       expect(find.byType(VScrim), findsOneWidget, reason: 'SmartGen must have VScrim backdrop blur/dim');
       final smartGenScrim = tester.widget<VScrim>(find.byType(VScrim));
       expect(smartGenScrim.blur, isTrue);
@@ -294,7 +294,7 @@ void main() {
       // Tap VScrim to close SmartGen
       await tester.tapAt(const Offset(20, 20));
       await E2EHelpers.flush(tester);
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
       expect(find.byType(VScrim), findsNothing, reason: 'Dismissing SmartGen must remove VScrim');
 
       // 3. Open Market: VScrim is present
@@ -617,13 +617,13 @@ void main() {
 
       // Open SmartGen (Plane 2 durable surface)
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       expect(find.byType(VScrim), findsOneWidget);
 
       // Open Apps Platter (Plane 4 modal overlay) over SmartGen
       await E2EHelpers.openAppsPlatter(tester);
       expect(find.byType(AppsPopupPane), findsOneWidget);
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       expect(find.byType(VScrim), findsOneWidget);
 
       // Press Escape: Must dismiss AppsPopupPane (tier 3), NOT SmartGen (tier 7)!
@@ -632,8 +632,8 @@ void main() {
 
       expect(find.byType(AppsPopupPane), findsNothing,
           reason: 'Tier 3 escape must dismiss AppsPopupPane overlay');
-      expect(find.byType(SmartGenScreen), findsOneWidget,
-          reason: 'SmartGenScreen durable workspace must remain intact after transient overlay dismissal');
+      expect(find.byType(SmartGenMemexPane), findsOneWidget,
+          reason: 'SmartGenMemexPane durable workspace must remain intact after transient overlay dismissal');
       expect(find.byType(VScrim), findsOneWidget,
           reason: 'VScrim backdrop must remain active for SmartGen');
 
@@ -641,7 +641,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await E2EHelpers.flush(tester);
 
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
       expect(find.byType(VScrim), findsNothing);
       expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });

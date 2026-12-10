@@ -8,7 +8,7 @@ import 'package:convene_flutter/core/lifecycle/surface_lifecycle.dart';
 import 'package:convene_flutter/models/model_def.dart';
 import 'package:convene_flutter/models/theme_def.dart';
 import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
-import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/smartgen/memex_pane.dart';
 import 'package:convene_flutter/features/drawers/settings_drawer.dart';
 import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
 import 'package:convene_flutter/features/nav/permanent_nav_bar.dart';
@@ -67,10 +67,10 @@ void main() {
       await tester.pumpWidget(const ConveneApp());
       await E2EHelpers.flush(tester);
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       expect(find.text(taskTitle), findsOneWidget);
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
     });
 
     // =========================================================================
@@ -242,14 +242,14 @@ void main() {
       await E2EHelpers.flush(tester);
 
       // 4. Verify Smart Gen opened and Plane 1 paused
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       E2EHelpers.verifyPlane1RestingState(tester, isPaused: true);
       expect(SurfaceLifecycle.active.value, equals('smartgen'));
       expect(SurfaceLifecycle.mediaPaused.value, isTrue); // wallpaper frames frozen too
 
       // 5. Dismiss Smart Gen via Return Home
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
       E2EHelpers.verifyPlane1RestingState(tester, isPaused: false);
       expect(SurfaceLifecycle.active.value, isNull);
       expect(SurfaceLifecycle.mediaPaused.value, isFalse);

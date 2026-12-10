@@ -8,7 +8,7 @@ import 'package:convene_flutter/models/model_def.dart';
 import 'package:convene_flutter/models/theme_def.dart';
 import 'package:convene_flutter/models/ticker_item.dart';
 import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
-import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/smartgen/memex_pane.dart';
 import 'package:convene_flutter/features/market/screens/market_screen.dart';
 import 'package:convene_flutter/features/files/screens/files_screen.dart';
 import 'package:convene_flutter/features/theme/premium_theme_market_view.dart';
@@ -190,7 +190,7 @@ void main() {
       expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(AppsPopupPane), findsNothing);
       expect(find.byType(SettingsDrawer), findsNothing);
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
     });
 
     testWidgets('R13: Mutual exclusivity: opening nav pane closes other panes', (tester) async {
@@ -219,7 +219,7 @@ void main() {
       await pumpColliderApp(tester);
       expect(find.byType(ConveneHomeScreen), findsOneWidget);
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       expect(find.byType(AppsPopupPane), findsNothing);
       expect(find.text('Kanban'), findsAtLeast(1));
     });
@@ -518,9 +518,9 @@ void main() {
     testWidgets('R39: Leaving surface preserves in-flight replies and unsent drafts', (tester) async {
       await pumpColliderApp(tester);
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
       expect(find.byType(ConveneHomeScreen), findsOneWidget);
       expect(find.byType(PermanentNavBar), findsOneWidget);
     });
@@ -719,7 +719,7 @@ void main() {
     testWidgets('R59: App-wide unsubmitted draft persistence across all view toggles', (tester) async {
       await pumpColliderApp(tester);
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       await E2EHelpers.openAppSurface(tester, 'Files');
       expect(find.byType(FilesScreen), findsOneWidget);
       await E2EHelpers.returnHome(tester);
@@ -731,10 +731,10 @@ void main() {
       await pumpColliderApp(tester);
       E2EHelpers.verifyPlane1RestingState(tester, isPaused: false);
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       E2EHelpers.verifyPlane1RestingState(tester, isPaused: true);
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
     });
 
     testWidgets('R61: Autonomous card deadline alerts: <1hr amber toast, overdue red alert', (tester) async {

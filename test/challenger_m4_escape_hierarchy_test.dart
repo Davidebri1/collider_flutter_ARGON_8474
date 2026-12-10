@@ -9,7 +9,7 @@ import 'package:convene_flutter/core/drafts.dart';
 import 'package:convene_flutter/features/apps/apps_popup_pane.dart';
 import 'package:convene_flutter/features/drawers/settings_drawer.dart';
 import 'package:convene_flutter/features/upgrade/screens/upgrade_screen.dart';
-import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/smartgen/memex_pane.dart';
 import 'package:convene_flutter/features/market/screens/market_screen.dart';
 import 'package:convene_flutter/features/files/screens/files_screen.dart';
 import 'package:convene_flutter/features/browser/screens/in_app_browser_sheet.dart';
@@ -40,26 +40,26 @@ void main() {
 
       // Step A: Open durable Plane 2 surface SmartGen
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget, reason: 'SmartGenScreen must be mounted');
+      expect(find.byType(SmartGenMemexPane), findsOneWidget, reason: 'SmartGenMemexPane must be mounted');
       expect(find.byType(AppsPopupPane), findsNothing);
 
       // Step B: Open temporary overlay (Apps platter) over active SmartGen
       await E2EHelpers.openAppsPlatter(tester);
       expect(find.byType(AppsPopupPane), findsOneWidget, reason: 'Apps platter overlay must be mounted over SmartGen');
-      expect(find.byType(SmartGenScreen), findsOneWidget, reason: 'SmartGenScreen must remain mounted underneath');
+      expect(find.byType(SmartGenMemexPane), findsOneWidget, reason: 'SmartGenMemexPane must remain mounted underneath');
 
       // Step C: First Escape key dispatch — MUST pop Apps overlay ONLY
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await E2EHelpers.flush(tester);
 
       expect(find.byType(AppsPopupPane), findsNothing, reason: 'First Escape must dismiss the top overlay (AppsPopupPane)');
-      expect(find.byType(SmartGenScreen), findsOneWidget, reason: 'SmartGenScreen must NOT be dismissed by first Escape');
+      expect(find.byType(SmartGenMemexPane), findsOneWidget, reason: 'SmartGenMemexPane must NOT be dismissed by first Escape');
 
       // Step D: Second Escape key dispatch — MUST pop durable surface SmartGen
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await E2EHelpers.flush(tester);
 
-      expect(find.byType(SmartGenScreen), findsNothing, reason: 'Second Escape must dismiss SmartGenScreen back to resting canvas');
+      expect(find.byType(SmartGenMemexPane), findsNothing, reason: 'Second Escape must dismiss SmartGenMemexPane back to resting canvas');
       expect(find.byType(ConveneHomeScreen), findsOneWidget, reason: 'App must return to resting home view');
     });
 
@@ -68,7 +68,7 @@ void main() {
 
       // Open SmartGen
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
 
       // Open Settings drawer overlay
       await E2EHelpers.openSettings(tester);
@@ -87,20 +87,20 @@ void main() {
       await E2EHelpers.flush(tester);
 
       expect(find.byType(UpgradeScreen), findsOneWidget, reason: 'UpgradeScreen must be mounted');
-      expect(find.byType(SmartGenScreen), findsOneWidget, reason: 'SmartGenScreen must still exist underneath');
+      expect(find.byType(SmartGenMemexPane), findsOneWidget, reason: 'SmartGenMemexPane must still exist underneath');
 
       // First Escape: dismisses UpgradeScreen
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await E2EHelpers.flush(tester);
 
       expect(find.byType(UpgradeScreen), findsNothing, reason: 'First Escape must dismiss UpgradeScreen');
-      expect(find.byType(SmartGenScreen), findsOneWidget, reason: 'SmartGenScreen must remain intact after Upgrade dismissal');
+      expect(find.byType(SmartGenMemexPane), findsOneWidget, reason: 'SmartGenMemexPane must remain intact after Upgrade dismissal');
 
-      // Second Escape: dismisses SmartGenScreen
+      // Second Escape: dismisses SmartGenMemexPane
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await E2EHelpers.flush(tester);
 
-      expect(find.byType(SmartGenScreen), findsNothing, reason: 'Second Escape must dismiss SmartGenScreen');
+      expect(find.byType(SmartGenMemexPane), findsNothing, reason: 'Second Escape must dismiss SmartGenMemexPane');
     });
 
     testWidgets('1.3 Paired MultiSplitView (Tier 4): Esc exits paired split view back to resting plane', (tester) async {
@@ -195,7 +195,7 @@ void main() {
 
       // Open SmartGen
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
 
       // Find VScrim behind Plane 2
       final scrimFinder = find.byType(VScrim);
@@ -205,21 +205,21 @@ void main() {
       await tester.tapAt(const Offset(30, 20));
       await E2EHelpers.flush(tester);
 
-      expect(find.byType(SmartGenScreen), findsNothing, reason: 'Tapping VScrim backdrop must dismiss SmartGen back to resting plane');
+      expect(find.byType(SmartGenMemexPane), findsNothing, reason: 'Tapping VScrim backdrop must dismiss SmartGen back to resting plane');
       expect(find.byType(ConveneHomeScreen), findsOneWidget);
     });
 
     testWidgets('2.4 Inside-tap on SmartGen window pane does NOT trigger dismissal', (tester) async {
       await pumpTestApp(tester);
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
 
-      // Tap center of SmartGenScreen window pane
-      final center = tester.getCenter(find.byType(SmartGenScreen));
+      // Tap center of SmartGenMemexPane window pane
+      final center = tester.getCenter(find.byType(SmartGenMemexPane));
       await tester.tapAt(center);
       await E2EHelpers.flush(tester);
 
-      expect(find.byType(SmartGenScreen), findsOneWidget, reason: 'Inside taps must NOT dismiss SmartGenScreen');
+      expect(find.byType(SmartGenMemexPane), findsOneWidget, reason: 'Inside taps must NOT dismiss SmartGenMemexPane');
     });
   });
 
@@ -239,7 +239,7 @@ void main() {
 
       // Switch to SmartGen
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
 
       // Plane 1 is now hidden-and-paused
       E2EHelpers.verifyPlane1RestingState(tester, isPaused: true);

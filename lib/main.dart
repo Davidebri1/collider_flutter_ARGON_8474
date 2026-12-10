@@ -1,5 +1,5 @@
 import 'dart:ui' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart' hide ThemeMode;
+import 'package:material_ui/material_ui.dart' hide GlobalMaterialLocalizations, ThemeMode;
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/services.dart';
 import 'core/vision/app_fonts.dart';
@@ -13,7 +13,7 @@ import 'features/split_view/screens/synced_split_control_room.dart';
 import 'core/theme/spatial_theme.dart';
 import 'features/browser/models/browser_model.dart';
 
-import 'core/vision/vision_kit.dart';
+import 'core/vision/vision_kit.dart' hide GlobalCupertinoLocalizations;
 import 'core/lifecycle/surface_lifecycle.dart';
 import 'core/api/collider_api.dart';
 import 'features/music/music_widget.dart';
@@ -35,7 +35,7 @@ import 'features/apps/apps_popup_pane.dart';
 import 'features/wallpaper/widgets/windowless_theme_scroller.dart';
 import 'features/drawers/settings_drawer.dart';
 import 'features/consensus/consensus_webview.dart';
-import 'features/smartgen/screens/smartgen_screen.dart';
+import 'features/smartgen/memex_pane.dart';
 import 'features/smartgen/smartgen_store.dart';
 import 'features/market/screens/market_screen.dart';
 import 'features/upgrade/screens/upgrade_screen.dart';
@@ -55,6 +55,8 @@ import 'core/media/theme_media_bundle.dart';
 import 'core/drafts.dart';
 import 'core/platform/open_url.dart';
 import 'package:device_preview/device_preview.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:memex/l10n/app_localizations.dart';
 
 Future<void> main() async {
   DevicePreview.enable();
@@ -98,6 +100,13 @@ class ConveneApp extends StatelessWidget {
       themeMode: ThemeMode.dark,
       darkTheme: SpatialShadTheme.buildShadTheme(),
       appBuilder: (context) => MaterialApp(
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
         title: 'Convene',
         debugShowCheckedModeBanner: false,
         scrollBehavior: const NoScrollbarsScrollBehavior(),
@@ -1885,7 +1894,7 @@ class _ConveneHomeScreenState extends State<ConveneHomeScreen> with WidgetsBindi
                       },
                       child: Focus(
                         autofocus: true,
-                        child: SmartGenScreen(
+                        child: SmartGenMemexPane(
                           onClose: () => _requestSwitchSurface(null),
                           viewMode: _smartGenView,
                           onViewModeChanged: (v) => setState(() => _smartGenView = v),

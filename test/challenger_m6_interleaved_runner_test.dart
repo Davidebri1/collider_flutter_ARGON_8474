@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:convene_flutter/core/audio/music_player.dart';
 import 'package:convene_flutter/core/drafts.dart';
 import 'package:convene_flutter/features/smartgen/smartgen_store.dart';
-import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/smartgen/memex_pane.dart';
 import 'package:convene_flutter/features/drawers/settings_drawer.dart';
 import 'package:convene_flutter/main.dart';
 
@@ -208,9 +208,9 @@ void main() {
       // Step B (Tier 1 R39/R59: Mount and unmount surfaces)
       await pumpColliderApp(tester);
       await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-      expect(find.byType(SmartGenScreen), findsOneWidget);
+      expect(find.byType(SmartGenMemexPane), findsOneWidget);
       await E2EHelpers.returnHome(tester);
-      expect(find.byType(SmartGenScreen), findsNothing);
+      expect(find.byType(SmartGenMemexPane), findsNothing);
 
       // Step C (Verify draft strictly persists across surface transitions)
       expect(Drafts.text('composer.draft').text, equals(draftContent));

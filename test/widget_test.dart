@@ -8,7 +8,7 @@ import 'package:convene_flutter/features/drawers/settings_drawer.dart';
 import 'package:convene_flutter/features/nav/permanent_nav_bar.dart';
 import 'package:convene_flutter/features/nav/side_nav_rail.dart';
 import 'package:convene_flutter/features/prompt/floating_prompt.dart';
-import 'package:convene_flutter/features/smartgen/screens/smartgen_screen.dart';
+import 'package:convene_flutter/features/smartgen/memex_pane.dart';
 import 'package:convene_flutter/features/theme/premium_theme_market_view.dart';
 import 'package:convene_flutter/features/wallpaper/widgets/windowless_theme_scroller.dart';
 import 'package:convene_flutter/main.dart';
@@ -121,7 +121,7 @@ void main() {
 
     // 2. Open Smart Gen from Apps platter
     await E2EHelpers.openAppSurface(tester, 'Smart Gen');
-    expect(find.byType(SmartGenScreen), findsOneWidget);
+    expect(find.byType(SmartGenMemexPane), findsOneWidget);
     expect(find.text('Smart Gen'), findsAtLeast(1));
     expect(find.text('Kanban'), findsOneWidget);
     expect(find.text('Calendar'), findsOneWidget);
@@ -133,7 +133,7 @@ void main() {
 
     // 4. Return Home via PermanentNavBar and verify clean restoration
     await E2EHelpers.returnHome(tester);
-    expect(find.byType(SmartGenScreen), findsNothing);
+    expect(find.byType(SmartGenMemexPane), findsNothing);
     expect(find.byType(FloatingPrompt), findsOneWidget);
     expect(find.descendant(of: find.byType(SideNavRail), matching: find.text('New')), findsOneWidget);
   });
