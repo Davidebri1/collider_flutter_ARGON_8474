@@ -1,0 +1,286 @@
+{
+  "journey": [
+    {
+      "img": "j_01_home.jpg",
+      "fn": "01_home",
+      "title": "Home — cold open",
+      "sev": "P0",
+      "note": "The app opens on a full-bleed photo with a twelve-model roster stacked down the middle of the screen and an empty composer. Nothing on it says what the product does, or that one prompt will be answered by every model at once.",
+      "evidence": "Model picker measured 262 × 332 — a quarter of the display; rail items 28–38 px wide; Send 23 × 23; the 29 × 29 ⋯ control produced no visible change when tapped."
+    },
+    {
+      "img": "j_02_apps.jpg",
+      "fn": "02_apps",
+      "title": "Apps drawer",
+      "sev": "P2",
+      "note": "Eight destinations as saturated circles floating over a blurred home. Smart Gen — the flagship — is one of eight, with no hint of what a board can become.",
+      "evidence": "Tiles 80 × 78 with zero horizontal gap between them; the platter spans 320 px against a 290 px rule (COLLIDER_MASTER_SPEC.md:314); Settings is the only grey circle of the eight."
+    },
+    {
+      "img": "j_03_smartgen.jpg",
+      "fn": "03_smartgen",
+      "title": "Smart Gen — first open",
+      "sev": "P0",
+      "note": "“No boards yet”, one title field, one Create board button. Nineteen board surfaces exist in the build; the customer sees an empty list and a text field.",
+      "evidence": "Create board measures 138 × 32, below the 44 pt rule, and does nothing at all on an empty title (sg_pane.dart:763). The title field has no accessibility label."
+    },
+    {
+      "img": "j_17_discover.jpg",
+      "fn": "17_discover",
+      "title": "Discover Market",
+      "sev": "P1",
+      "note": "A finished-looking storefront: hero carousel, template row, a “Remix a wallpaper” action — sitting over an engine that cannot generate media.",
+      "evidence": "Media generation is not wired (PROGRESS.md:35); the hero strip shows the same image in slots one and three, and template names mix casing — “twilight”, “Sanctuary Still”, “blade”."
+    },
+    {
+      "img": "j_18_gallery.jpg",
+      "fn": "18_gallery",
+      "title": "Theme Gallery",
+      "sev": "P2",
+      "note": "Portrait wallpaper cards, a filmstrip and a “Set wallpaper” action. The rail reshapes to the surface, which is the right instinct.",
+      "evidence": "The category row is clipped mid-word at the right edge (“F…”), and the large hero preview is visibly upscaled and blocky."
+    },
+    {
+      "img": "j_19_premium.jpg",
+      "fn": "19_premium",
+      "title": "Premium Theme Market",
+      "sev": "P1",
+      "note": "A card carousel on a black void with a “Set as wallpaper” action. Three titles overlap in the same region — the hero card, its track and the next item — so the customer cannot tell which name belongs to the card they are looking at.",
+      "evidence": "Hero preview is blocky; the category row is clipped at the right edge; the surface abandons the wallpaper-as-environment idea with a flat black field."
+    },
+    {
+      "img": "j_20_files.jpg",
+      "fn": "20_files",
+      "title": "Files — Recently Added",
+      "sev": "P1",
+      "note": "A glass panel with Upload and a Year / Month / Today / All Files control, over six rows of unreadable placeholder where nothing has been added.",
+      "evidence": "The panel is translucent enough that the model list behind reads straight through the rows; empty states are supposed to show nothing at all (CHANGES.md:117)."
+    },
+    {
+      "img": "j_21_music.jpg",
+      "fn": "21_music",
+      "title": "Music",
+      "sev": "P2",
+      "note": "A track list with artwork, album and a Play all row — but five consecutive tracks share one album name and one identical thumbnail, so the list reads as seed data rather than a library.",
+      "evidence": "“Apartment over the City” repeats as the album for five rows; the last row is cut by the panel edge with no fade."
+    },
+    {
+      "img": "j_22_browser.jpg",
+      "fn": "22_browser",
+      "title": "In-app browser",
+      "sev": "OK",
+      "note": "The best-built surface in the app: a floating address capsule with home, reload, new tab and tabs, and a real page loading inside a rounded window.",
+      "evidence": "It opens www.bing.com, while browser_urls.dart:1–3 states the home page is Google in every case."
+    },
+    {
+      "img": "j_24_settings.jpg",
+      "fn": "24_settings",
+      "title": "Settings",
+      "sev": "P2",
+      "note": "Clean, legible, four rows, nothing decorative. But three plain toggles wear three unrelated colours — a grey eye, a blue clock, a red music note.",
+      "evidence": "Colour is meant for status, identity and the primary action only (VISIONOS_DESIGN_SYSTEM.md:122–127); here it is decoration with no key."
+    },
+    {
+      "img": "j_27_roundup.jpg",
+      "fn": "27_roundup",
+      "title": "Roundup → Consensus History",
+      "sev": "P2",
+      "note": "One history entry and one large “Open 3D Celestial Map” button, then roughly 300 px of dead panel below them. The rail calls it Roundup; the pane calls it Consensus History.",
+      "evidence": "The panel is not content-hugging (COLLIDER_MASTER_SPEC.md:40), and two names for one surface breaks the naming rule (INTENT.md:14)."
+    },
+    {
+      "img": "j_28_local.jpg",
+      "fn": "28_local",
+      "title": "Local History",
+      "sev": "P2",
+      "note": "A title, a search field and about 400 px of empty panel. Empty states are meant to show nothing — this does — but the pane is a fixed slab with nothing in it.",
+      "evidence": "Same non-content-hugging panel as Consensus History (COLLIDER_MASTER_SPEC.md:40)."
+    },
+    {
+      "img": "j_29_newchat.jpg",
+      "fn": "29_newchat",
+      "title": "New — composer with capability chips",
+      "sev": "P1",
+      "note": "The composer reveals itself here: Attach, Web, Research and Private chips above the field. It is the most promising screen in the app — and the Attach chip is the one that collects files and sends them nowhere.",
+      "evidence": "Attachments are picked but not sent to the models (PROGRESS.md:34); the send control is again 23 × 23."
+    },
+    {
+      "img": "j_31_consensus_map.jpg",
+      "fn": "31_consensus_map",
+      "title": "Consensus map — “3D Celestial Map”",
+      "sev": "P0",
+      "note": "The product's flagship differentiator opens to a black void. The scene is bundled and needs no GPU; it draws only the models it is handed, and on a fresh install it is handed none — with no empty state and no explanation.",
+      "evidence": "Tap path works (Roundup → Open 3D Celestial Map, 2 of 2 taps); the rendered surface is entirely black above the dock. The scene HTML sets its contents from a payload of models (consensus.html, ColliderConsensus.update)."
+    }
+  ],
+  "smartgen": [
+    {
+      "img": "sg_home_empty.jpg",
+      "fn": "sg_home_empty",
+      "title": "Boards home — first run",
+      "sev": "P0",
+      "note": "What a customer gets on first open of the flagship: a title field, a Create board button, and “No boards yet”. Nothing on this screen suggests a board can be a calendar, a map, a corkboard or a desk.",
+      "evidence": "The pane is nine accessibility nodes deep and one text field wide. Nineteen surfaces exist in the same build."
+    },
+    {
+      "img": "sg_home_boards.jpg",
+      "fn": "sg_home_boards",
+      "title": "Boards home — populated",
+      "sev": "OK",
+      "note": "The same screen with boards in it: starred and recent sections, gradient tiles in each board's own colour, and a name the customer chose. This is the design the screen was built for — it simply never ships populated.",
+      "evidence": "Three seeded boards render as 88 px tiles with gradient covers; the design intent is real, the shipping state is not."
+    },
+    {
+      "img": "sg_kanban.jpg",
+      "fn": "sg_kanban",
+      "title": "Kanban — the default board",
+      "sev": "OK",
+      "note": "The strongest surface in the product: columns, cards with covers, labels, due dates, checklists, attachments, members and drop targets. A customer who has a board gets a genuinely good tool.",
+      "evidence": "Five seeded cards with typed fields, three labels and three status columns render at 402 px wide. This is what the empty first run is hiding."
+    },
+    {
+      "img": "sg_calendar.jpg",
+      "fn": "sg_calendar",
+      "title": "Calendar",
+      "sev": "OK",
+      "note": "The board read as a month grid by due date — deadlines become the organising principle instead of a column. Coloured event bars sit directly on the wallpaper.",
+      "evidence": "R9b in the requirements ledger; the densest of the surfaces (68 nodes) because every day cell carries its own card."
+    },
+    {
+      "img": "sg_notebook.jpg",
+      "fn": "sg_notebook",
+      "title": "Notebook",
+      "sev": "P2",
+      "note": "Intended as the reflective surface — memory cards as pages. What a customer gets is the wallpaper and the words “No notebook pages yet”, which is exactly the placeholder copy the project's own rule forbids.",
+      "evidence": "sg_views.dart:825 prints 'No notebook pages yet'; empty states should show nothing (CHANGES.md:117)."
+    },
+    {
+      "img": "sg_photo_album.jpg",
+      "fn": "sg_photo_album",
+      "title": "Photo album",
+      "sev": "OK",
+      "note": "The board's media as an image grid — visual recall of what was attached, with the caption carried underneath.",
+      "evidence": "R9d; the only surface where the card is represented by its picture rather than its text."
+    },
+    {
+      "img": "sg_storyboard.jpg",
+      "fn": "sg_storyboard",
+      "title": "Storyboard",
+      "sev": "P1",
+      "note": "Frames in sequence, which is the right idea. But every frame is labelled with the word “SHOT” — capture-harness vocabulary that shipped into a customer-facing surface.",
+      "evidence": "sg_views.dart:961 hard-codes Text('SHOT ${i + 1}') above each frame; the render shows “SHOT 5” in plain sight."
+    },
+    {
+      "img": "sg_vision_board.jpg",
+      "fn": "sg_vision_board",
+      "title": "Vision board",
+      "sev": "OK",
+      "note": "A dark plane for loose visual references — the one surface designed for thinking rather than tracking.",
+      "evidence": "R9f; the same free-placement plane the corkboard uses, without the cork."
+    },
+    {
+      "img": "sg_swimlane.jpg",
+      "fn": "sg_swimlane",
+      "title": "Swimlane",
+      "sev": "OK",
+      "note": "Lanes grouped by card type, so one kind of work can be read across every column at once.",
+      "evidence": "R9g; the lane grouping uses the card-type field the spec calls for in R11."
+    },
+    {
+      "img": "sg_portfolio_desk.jpg",
+      "fn": "sg_portfolio_desk",
+      "title": "Portfolio desk",
+      "sev": "OK",
+      "note": "Cards as papers on a wood surface with the card's own colour as a strip along the top — the physical-object idea at its most convincing.",
+      "evidence": "R9h, and the surface the spec's physical-realism requirement was written for (SMART_GEN_REQUIREMENTS.md:113)."
+    },
+    {
+      "img": "sg_us_map.jpg",
+      "fn": "sg_us_map",
+      "title": "US map",
+      "sev": "P2",
+      "note": "Named a map, built as a grid of place names with a counter over them. There is no map, no shape of the country, nothing spatial about it.",
+      "evidence": "sg_views.dart:1185 prints 'US map · 0 / 50 states'; the body is a list of state names and their cities. The counter also breaks the no-counts rule (CHANGES.md:51)."
+    },
+    {
+      "img": "sg_world_map.jpg",
+      "fn": "sg_world_map",
+      "title": "World map",
+      "sev": "P2",
+      "note": "Same surface, twenty countries. A customer looking for a map gets a list.",
+      "evidence": "sg_views.dart:1185 prints 'World map · 0 / 20 mapped' over a grid of country names."
+    },
+    {
+      "img": "sg_files.jpg",
+      "fn": "sg_files",
+      "title": "Files",
+      "sev": "OK",
+      "note": "The strongest of the physical surfaces: a real file browser with type/name sorting, thumbnails that say what each file is, a preview pane and a link back to the card that owns it.",
+      "evidence": "R9l — one of only three board views the requirements ledger marks as done."
+    },
+    {
+      "img": "sg_whiteboard.jpg",
+      "fn": "sg_whiteboard",
+      "title": "Whiteboard",
+      "sev": "P2",
+      "note": "The open spatial surface is a desktop-window mock with traffic lights — and inside that window it renders the Kanban again, not a free plane.",
+      "evidence": "sg_views.dart:1625 wraps a Kanban column in fake macOS chrome. The surface named for free thinking is a picture of a window around a different board view."
+    },
+    {
+      "img": "sg_canvas.jpg",
+      "fn": "sg_canvas",
+      "title": "Canvas",
+      "sev": "P1",
+      "note": "The fourth pillar of Smart Gen renders as a black void with one line of help text. The surface that is supposed to marry cards and boards together is, on a fresh board, an empty black rectangle.",
+      "evidence": "sg_views.dart:1539 — the whole surface is Center(child: Text('Add a canvas from the board menu')) on black. R22."
+    },
+    {
+      "img": "sg_corkboard.jpg",
+      "fn": "sg_corkboard",
+      "title": "Corkboard",
+      "sev": "P1",
+      "note": "A real implementation — painted cork, cream notes, a red pushpin, free placement — with no defined purpose anywhere in the project's documents. The customer has to guess what it is for.",
+      "evidence": "sg_views.dart:1385 SgCork. The name appears in no spec document; it exists only as an enum value (sg_model.dart:26)."
+    },
+    {
+      "img": "sg_clipboard.jpg",
+      "fn": "sg_clipboard",
+      "title": "Clipboard",
+      "sev": "P1",
+      "note": "Same story: a cream board with a metal clip and a dense list of cards, undefined in every specification the project has written.",
+      "evidence": "sg_views.dart:1421 SgClipboard; absent from the spec set, sg_model.dart:28."
+    },
+    {
+      "img": "sg_ledger.jpg",
+      "fn": "sg_ledger",
+      "title": "Ledger",
+      "sev": "P1",
+      "note": "Same story, and the name is a trap: the specification document that governs this whole project is itself titled “Smart Gen — Unified Requirements Ledger”, so the word already means something else here.",
+      "evidence": "sg_views.dart:1449 SgLedger; the surface is a ruled page of title and status. The spec document is the ledger."
+    },
+    {
+      "img": "sg_binder.jpg",
+      "fn": "sg_binder",
+      "title": "Binder",
+      "sev": "P1",
+      "note": "A dark blue slab with a spine and cream tabs — the physical idea is right, the job is undefined.",
+      "evidence": "sg_views.dart:1477 SgBinder; absent from the spec set, sg_model.dart:30."
+    },
+    {
+      "img": "sg_slate.jpg",
+      "fn": "sg_slate",
+      "title": "Slate",
+      "sev": "P1",
+      "note": "Same story: a chalkboard with a bulleted list of card titles.",
+      "evidence": "sg_views.dart:1508 SgSlate; absent from the spec set, sg_model.dart:31."
+    },
+    {
+      "img": "sg_desk.jpg",
+      "fn": "sg_desk",
+      "title": "Desk",
+      "sev": "P2",
+      "note": "Not a second desk — the same renderer as Portfolio desk in a darker wood. One of the nineteen surfaces is a colour swap of another one.",
+      "evidence": "sg_views.dart:1616 maps both portfolio and desk to SgDesk, differing only in the wood colour (0xFF6E4428 vs 0xFF8B5E3C)."
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+[
+ {
+  "label": "No Trackwhat are  the typical methds of doing spors projections for DF",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "No Trackwhat are  the typical methds of doing spors projections for DF",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "No Trackwhat are  the typical methds of doing spors projections for DF",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "No Trackwhat are  the typical methds of doing spors projections for DF",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "No Trackwhat are  the typical methds of doing spors projections for DF",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "No Track",
+  "role": "flt-semantics",
+  "x": 47,
+  "y": 16,
+  "w": 203,
+  "h": 28
+ },
+ {
+  "label": "No Track",
+  "role": "button",
+  "x": 113,
+  "y": 19,
+  "w": 72,
+  "h": 22
+ },
+ {
+  "label": "what are  the typical methds of doing spors projections for DFS? the c",
+  "role": "button",
+  "x": 59,
+  "y": 333,
+  "w": 284,
+  "h": 29
+ },
+ {
+  "label": "New",
+  "role": "button",
+  "x": 13,
+  "y": 397,
+  "w": 36,
+  "h": 36
+ },
+ {
+  "label": "History",
+  "role": "button",
+  "x": 13,
+  "y": 441,
+  "w": 36,
+  "h": 36
+ },
+ {
+  "label": "General\n3/4\nBuild DFS projections from weighted historical averages an",
+  "role": "group",
+  "x": 59,
+  "y": 370,
+  "w": 284,
+  "h": 368
+ },
+ {
+  "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical",
+  "role": "group",
+  "x": 69,
+  "y": 459,
+  "w": 264,
+  "h": 269
+ },
+ {
+  "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical",
+  "role": "button",
+  "x": 69,
+  "y": 459,
+  "w": 264,
+  "h": 62
+ },
+ {
+  "label": "Nemotron 3 Ultra\n3d ago\nBuild DFS projections from weighted historical",
+  "role": "button",
+  "x": 69,
+  "y": 525,
+  "w": 264,
+  "h": 62
+ },
+ {
+  "label": "Nemotron 3.5 Lightning\n3d ago\nBuild DFS projections from weighted hist",
+  "role": "button",
+  "x": 69,
+  "y": 591,
+  "w": 264,
+  "h": 62
+ },
+ {
+  "label": "GLM 5.3\n3d ago\nHere are the main approaches, roughly in order of how c",
+  "role": "button",
+  "x": 69,
+  "y": 657,
+  "w": 264,
+  "h": 62
+ },
+ {
+  "label": "Nemotron 3 Super\nTap to enable",
+  "role": "button",
+  "x": 69,
+  "y": 732,
+  "w": 264,
+  "h": 29
+ },
+ {
+  "label": "GLM 5.3 Flash\nTap to enable",
+  "role": "button",
+  "x": 69,
+  "y": 765,
+  "w": 264,
+  "h": 29
+ },
+ {
+  "label": "Gemma 4 31B\nTap to enable",
+  "role": "button",
+  "x": 69,
+  "y": 798,
+  "w": 264,
+  "h": 29
+ },
+ {
+  "label": "GPT OSS 20B\nTap to enable\nOpenAI",
+  "role": "button",
+  "x": 69,
+  "y": 831,
+  "w": 264,
+  "h": 47
+ },
+ {
+  "label": "DeepSeek V4.1 Flash\nTap to enable",
+  "role": "button",
+  "x": 69,
+  "y": 882,
+  "w": 264,
+  "h": 29
+ },
+ {
+  "label": "Llama 3.2 90B Vision\nTap to enable\nMeta",
+  "role": "button",
+  "x": 69,
+  "y": 915,
+  "w": 264,
+  "h": 47
+ },
+ {
+  "label": "Llama 3.2 11B Vision\nTap to enable\nMeta",
+  "role": "button",
+  "x": 69,
+  "y": 966,
+  "w": 264,
+  "h": 47
+ },
+ {
+  "label": "Options",
+  "role": "button",
+  "x": 67,
+  "y": 756,
+  "w": 34,
+  "h": 34
+ },
+ {
+  "label": "Home / Compose",
+  "role": "button",
+  "x": 89,
+  "y": 816,
+  "w": 44,
+  "h": 40
+ },
+ {
+  "label": "Settings & Account",
+  "role": "button",
+  "x": 179,
+  "y": 816,
+  "w": 44,
+  "h": 40
+ },
+ {
+  "label": "Apps",
+  "role": "button",
+  "x": 269,
+  "y": 816,
+  "w": 44,
+  "h": 40
+ }
+]

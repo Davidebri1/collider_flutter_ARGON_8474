@@ -1,0 +1,63 @@
+{
+ "commandcode": [
+  "01_home",
+  "02_smart_gen",
+  "03_discover",
+  "04_gallery",
+  "05_premium",
+  "06_files",
+  "07_music",
+  "08_browser",
+  "18_alt_home",
+  "10_settings",
+  "09_history"
+ ],
+ "claude0927": [
+  "01_home",
+  "02_smart_gen",
+  "03_discover",
+  "04_gallery",
+  "05_premium",
+  "06_files",
+  "07_music",
+  "08_browser",
+  "09_history",
+  "10_settings"
+ ],
+ "argon6420": [
+  "01_home",
+  "02_smart_gen",
+  "03_discover",
+  "04_gallery",
+  "05_premium",
+  "06_files",
+  "07_music",
+  "08_browser",
+  "10_settings",
+  "09_history"
+ ],
+ "flash5180": [
+  "01_home",
+  "02_smart_gen",
+  "03_discover",
+  "04_gallery",
+  "05_premium",
+  "06_files",
+  "07_music",
+  "08_browser",
+  "09_history",
+  "10_settings"
+ ],
+ "deepseek": [
+  "01_home",
+  "02_smart_gen",
+  "03_discover",
+  "04_gallery",
+  "06_files",
+  "05_premium",
+  "07_music",
+  "08_browser",
+  "09_history",
+  "10_settings"
+ ]
+}

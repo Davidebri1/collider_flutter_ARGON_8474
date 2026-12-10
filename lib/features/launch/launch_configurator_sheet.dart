@@ -17,10 +17,12 @@ class LaunchConfiguratorSheet extends StatefulWidget {
   final VoidCallback onClose;
   final void Function(String url) onLaunched;
 
-  const LaunchConfiguratorSheet({super.key, required this.onClose, required this.onLaunched});
+  const LaunchConfiguratorSheet(
+      {super.key, required this.onClose, required this.onLaunched});
 
   @override
-  State<LaunchConfiguratorSheet> createState() => _LaunchConfiguratorSheetState();
+  State<LaunchConfiguratorSheet> createState() =>
+      _LaunchConfiguratorSheetState();
 }
 
 class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
@@ -42,18 +44,13 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
 
   List<Map<String, dynamic>> _providers = [];
   List<Map<String, dynamic>> _models = [];
+  List<Map<String, dynamic>> _modelCatalog = [];
   List<Map<String, dynamic>> _catalog = [];
   Map<String, dynamic> _settings = {};
-
-  /// The models the server holds, so nobody ever has to look a name up.
-  List<Map<String, dynamic>> _modelCatalog = [];
-
-  /// A written-in value, in place of a choice. While one is set it wins.
-  final Map<String, String> _overrides = {};
-  final Set<String> _editing = {};
-  final Map<String, TextEditingController> _overrideCtl = {};
-  String? _status;
-  final Set<String> _open = {};
+  final Set<String> _open = {
+    'grp_consensus_and_smartgen_agents',
+    'grp_prompt_modes_configuration',
+  };
 
   @override
   void initState() {
@@ -83,8 +80,8 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
       _hostCtl.text = '${cfg['host'] ?? ''}';
       _providers = _asMapList(cfg['providers']);
       _models = _asMapList(settings['ticker_response_models']);
-      _catalog = _asMapList(cfg['key_catalog']);
       _modelCatalog = _asMapList(cfg['model_catalog']);
+      _catalog = _asMapList(cfg['key_catalog']);
       _settings = settings;
       _loading = false;
     });
@@ -93,8 +90,9 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
   static Map<String, dynamic> _asMap(Object? v) =>
       v is Map ? v.map((k, x) => MapEntry('$k', x)) : <String, dynamic>{};
 
-  static List<Map<String, dynamic>> _asMapList(Object? v) =>
-      v is List ? v.whereType<Map>().map(_asMap).toList() : <Map<String, dynamic>>[];
+  static List<Map<String, dynamic>> _asMapList(Object? v) => v is List
+      ? v.whereType<Map>().map(_asMap).toList()
+      : <Map<String, dynamic>>[];
 
   Future<void> _launch() async {
     if (_busy) return;
@@ -111,7 +109,8 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
     if (r == null) {
       setState(() {
         _busy = false;
-        _error = 'That host is taken, or the server refused it. Pick another port.';
+        _error =
+            'That host is taken, or the server refused it. Pick another port.';
       });
       return;
     }
@@ -142,7 +141,9 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xF01A1E28),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(VRadius.card))),
+      shape: const RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(VRadius.card))),
       builder: (ctx) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -150,12 +151,15 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
           children: [
             Text('Add a key from the catalog', style: VType.title2()),
             const SizedBox(height: 2),
-            Text('Every key in API KEYS.txt, ready to add as a provider row.', style: VType.caption(color: VColors.textTertiary)),
+            Text('Every key in API KEYS.txt, ready to add as a provider row.',
+                style: VType.caption(color: VColors.textTertiary)),
             const SizedBox(height: 12),
             for (final k in _catalog)
               Container(
                 margin: const EdgeInsets.only(bottom: 6),
-                decoration: BoxDecoration(color: VColors.fillRow, borderRadius: BorderRadius.circular(VRadius.sm)),
+                decoration: BoxDecoration(
+                    color: VColors.fillRow,
+                    borderRadius: BorderRadius.circular(VRadius.sm)),
                 child: VPress(
                   minHitSize: 44,
                   onTap: () {
@@ -172,12 +176,21 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
                     Navigator.of(ctx).pop();
                   },
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text('${k['label'] ?? k['provider_name'] ?? 'Key'}', maxLines: 2, style: VType.headline()),
-                      const SizedBox(height: 2),
-                      Text('${k['category'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption(color: VColors.textTertiary)),
-                    ]),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('${k['label'] ?? k['provider_name'] ?? 'Key'}',
+                              maxLines: 2, style: VType.headline()),
+                          const SizedBox(height: 2),
+                          Text('${k['category'] ?? ''}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  VType.caption(color: VColors.textTertiary)),
+                        ]),
                   ),
                 ),
               ),
@@ -194,13 +207,13 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
     return Align(
       alignment: phone ? Alignment.bottomCenter : Alignment.centerRight,
       child: Padding(
-        padding: phone ? const EdgeInsets.fromLTRB(12, 12, 12, 96) : const EdgeInsets.all(16),
+        padding: phone ? EdgeInsets.zero : const EdgeInsets.all(16),
         child: VGlass(
           material: VMaterial.modal,
           radius: VRadius.card,
           child: SizedBox(
-            width: phone ? 340.0 : 460.0,
-            height: phone ? size.height * 0.78 : size.height * 0.9,
+            width: phone ? size.width : 460,
+            height: phone ? size.height * 0.94 : size.height * 0.9,
             child: Column(
               children: [
                 _header(),
@@ -224,17 +237,22 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
               children: [
                 Text('Launch Configurator', style: VType.title()),
                 const SizedBox(height: 2),
-                Text('Everything the app is running on right now.', style: VType.caption(color: VColors.textTertiary)),
+                Text('Everything the app is running on right now.',
+                    style: VType.caption(color: VColors.textTertiary)),
               ],
             ),
           ),
-          VCircleButton(icon: Icons.close_rounded, size: 30, tooltip: 'Close', onTap: widget.onClose),
+          VCircleButton(
+              icon: Icons.close_rounded,
+              size: 30,
+              tooltip: 'Close',
+              onTap: widget.onClose),
         ]),
       );
 
   Widget _body() {
     if (_loading) {
-      return const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)));
+      return const Center(child: Text('Loading…', style: TextStyle(color: Colors.white70, fontSize: 12)));
     }
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
@@ -247,7 +265,8 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
         const SizedBox(height: 10),
         for (final g in _settings.entries)
           if (g.key != 'ticker_response_models' && g.value is Map) ...[
-            _groupCard(g.key, _groupNames[g.key] ?? _human(g.key), g.value as Map),
+            _groupCard(
+                g.key, _groupNames[g.key] ?? _human(g.key), g.value as Map),
             const SizedBox(height: 10),
           ],
         if (_error != null) _errorCard(_error!),
@@ -261,66 +280,32 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
           color: Color(0x22000000),
           border: Border(top: BorderSide(color: VColors.borderSubtle)),
         ),
-        child: Column(children: [
-          if (_status != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(children: [
-                const Icon(Icons.check_circle_outline_rounded, size: 14, color: VColors.accentGreen),
-                const SizedBox(width: 6),
-                Expanded(child: Text(_status!, style: VType.caption(color: VColors.textSecondary))),
-              ]),
-            ),
-          Row(children: [
-            Expanded(child: VPress(onTap: widget.onClose, minHitSize: 44, child: _ghost('Not now'))),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
+        child: Row(children: [
+          Expanded(
               child: VPress(
-                onTap: _busy ? null : () => _saveEntry(),
-                minHitSize: 44,
-                child: Container(
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: VColors.fillActive,
-                    borderRadius: BorderRadius.circular(VRadius.row),
-                    border: Border.all(color: VColors.borderSubtle, width: 0.6),
-                  ),
-                  child: Text(_busy ? 'Working…' : 'Save all to config file',
-                      style: VType.headline(color: VColors.textPrimary)),
+                  onTap: widget.onClose,
+                  minHitSize: 44,
+                  child: _ghost('Not now'))),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 2,
+            child: VPress(
+              onTap: _busy ? null : _launch,
+              minHitSize: 44,
+              child: Container(
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: VColors.accentBlue,
+                  borderRadius: BorderRadius.circular(VRadius.row),
+                  boxShadow:
+                      VShadow.emissive(VColors.accentBlue, intensity: 0.45),
                 ),
+                child: Text(_busy ? 'Launching…' : 'Launch',
+                    style: VType.headline(color: Colors.white)),
               ),
             ),
-          ]),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: VPress(
-                onTap: _busy ? null : () => _restoreDefaults(),
-                minHitSize: 44,
-                child: _ghost('Restore defaults'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: VPress(
-                onTap: _busy ? null : _launch,
-                minHitSize: 44,
-                child: Container(
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: VColors.accentBlue,
-                    borderRadius: BorderRadius.circular(VRadius.row),
-                    boxShadow: VShadow.emissive(VColors.accentBlue, intensity: 0.45),
-                  ),
-                  child: Text(_busy ? 'Launching…' : 'Launch', style: VType.headline(color: Colors.white)),
-                ),
-              ),
-            ),
-          ]),
+          ),
         ]),
       );
 
@@ -346,7 +331,9 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
 
   Widget _hostInput() => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(color: VColors.fillRecessed, borderRadius: BorderRadius.circular(VRadius.sm)),
+        decoration: BoxDecoration(
+            color: VColors.fillRecessed,
+            borderRadius: BorderRadius.circular(VRadius.sm)),
         child: TextField(
           controller: _hostCtl,
           keyboardType: TextInputType.number,
@@ -363,14 +350,21 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
   // ---- providers -----------------------------------------------------------
 
   Widget _providersCard() => _card([
-        _cardHead('Providers & keys', 'Who answers the ticker, and with which key.',
-            trailing: _pill('Add from catalog', Icons.add_rounded, _addFromCatalog)),
+        _cardHead(
+            'Providers & keys', 'Who answers the ticker, and with which key.',
+            trailing:
+                _pill('Add from catalog', Icons.add_rounded, _addFromCatalog)),
         const SizedBox(height: 8),
         if (_providers.isEmpty)
-          Text('No providers yet.', style: VType.caption(color: VColors.textTertiary)),
-        for (var i = 0; i < _providers.length; i++) _providerRow(i, _providers[i]),
+          Text('No providers yet.',
+              style: VType.caption(color: VColors.textTertiary)),
+        for (var i = 0; i < _providers.length; i++)
+          _providerRow(i, _providers[i]),
         const SizedBox(height: 8),
-        VPress(onTap: _addBlankProvider, minHitSize: 44, child: _ghost('Add a provider row')),
+        VPress(
+            onTap: _addBlankProvider,
+            minHitSize: 44,
+            child: _ghost('Add a provider row')),
       ]);
 
   Widget _providerRow(int i, Map<String, dynamic> p) {
@@ -379,7 +373,9 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
     final key = '${p['api_key'] ?? ''}';
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
-      decoration: BoxDecoration(color: VColors.fillRow, borderRadius: BorderRadius.circular(VRadius.sm)),
+      decoration: BoxDecoration(
+          color: VColors.fillRow,
+          borderRadius: BorderRadius.circular(VRadius.sm)),
       child: Column(children: [
         VPress(
           minHitSize: 44,
@@ -392,51 +388,56 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('${p['provider_name'] ?? 'Provider'}'.trim().isEmpty ? 'Provider' : '${p['provider_name']}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.headline()),
+                    Text(
+                        '${p['provider_name'] ?? 'Provider'}'.trim().isEmpty
+                            ? 'Provider'
+                            : '${p['provider_name']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: VType.headline()),
                     const SizedBox(height: 2),
                     Text('${_mask(key)}  ·  ${p['api_endpoint_url'] ?? ''}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption(color: VColors.textTertiary)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: VType.caption(color: VColors.textTertiary)),
                   ],
                 ),
               ),
-              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: VColors.textSecondary),
+              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                  size: 18, color: VColors.textSecondary),
             ]),
           ),
         ),
         if (open)
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _label('Provider name'),
-              _input('$id.name', '${p['provider_name'] ?? ''}', (v) => p['provider_name'] = v),
+              _input('$id.name', '${p['provider_name'] ?? ''}',
+                  (v) => p['provider_name'] = v),
               const SizedBox(height: 8),
               _label('Endpoint'),
-              _input('$id.ep', '${p['api_endpoint_url'] ?? ''}', (v) => p['api_endpoint_url'] = v),
+              _input('$id.ep', '${p['api_endpoint_url'] ?? ''}',
+                  (v) => p['api_endpoint_url'] = v),
               const SizedBox(height: 8),
               _label('API key'),
-              Row(children: [
-                Expanded(child: _valueChip(_revealKeys ? key : _mask(key), () => _pickKey(id, p))),
-                const SizedBox(width: 6),
-                _iconButton(Icons.edit_outlined, 'Write in a key', () => _editOverride('$id.key', key)),
-              ]),
-              if (_editing.contains('$id.key')) _overrideField('$id.key', key, (v) => p['api_key'] = v),
+              _input('$id.key', key, (v) => p['api_key'] = v,
+                  obscure: !_revealKeys),
               const SizedBox(height: 8),
-              _label('Models on this key'),
-              Row(children: [
-                Expanded(child: _valueChip('${p['extra_model_ids'] ?? ''}', () => _pickModels(id, p))),
-                const SizedBox(width: 6),
-                _iconButton(Icons.edit_outlined, 'Write in model ids',
-                    () => _editOverride('$id.models', '${p['extra_model_ids'] ?? ''}')),
-              ]),
-              if (_editing.contains('$id.models'))
-                _overrideField('$id.models', '${p['extra_model_ids'] ?? ''}', (v) => p['extra_model_ids'] = v),
+              _label('Extra model ids'),
+              _input('$id.models', '${p['extra_model_ids'] ?? ''}',
+                  (v) => p['extra_model_ids'] = v),
               const SizedBox(height: 10),
               Row(children: [
-                _pill(_revealKeys ? 'Hide keys' : 'Show keys', Icons.visibility_rounded,
+                _pill(
+                    _revealKeys ? 'Hide keys' : 'Show keys',
+                    Icons.visibility_rounded,
                     () => setState(() => _revealKeys = !_revealKeys)),
                 const Spacer(),
-                _pill('Remove', Icons.delete_outline_rounded, () => setState(() => _providers.removeAt(i)), danger: true),
+                _pill('Remove', Icons.delete_outline_rounded,
+                    () => setState(() => _providers.removeAt(i)),
+                    danger: true),
               ]),
             ]),
           ),
@@ -444,121 +445,130 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
     );
   }
 
-  /// Picks a key from the catalog the server already holds: nobody has to go
-  /// and find one.
-  void _pickKey(String id, Map<String, dynamic> p) {
-    final items = <(String, String, VoidCallback)>[];
-    for (final k in _catalog) {
-      final provider = k['provider_name'].toString();
-      final label = k['label'].toString();
-      items.add((
-        label.isEmpty ? provider : label,
-        provider,
-        () => setState(() {
-          p['api_key'] = k['api_key'].toString();
-          p['api_endpoint_url'] = k['api_endpoint_url'].toString();
-          p['provider_name'] = provider;
-          p['extra_model_ids'] = k['extra_model_ids'].toString();
-          p['purpose_in_app'] = k['consequence'].toString();
-        }),
-      ));
-    }
-    items.add((
-      'Write in a key…',
-      'Type the key yourself, in place of a choice',
-      () => _editOverride('$id.key', p['api_key'].toString()),
-    ));
-    _openPicker('API key', items);
-  }
+  // ---- ticker models -------------------------------------------------------
 
-  /// Picks the models a key may answer for: the catalog the server holds, one
-  /// tap each.
-  void _pickModels(String id, Map<String, dynamic> p) {
-    final chosen =
-        p['extra_model_ids'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toSet();
-    showModalBottomSheet<void>(
+  Widget _modelsCard() => _card([
+        _cardHead(
+            'Ticker response models', 'One model per tab on the ticker tape.',
+            trailing:
+                _pill('Add a model', Icons.add_rounded, _addFromModelCatalog)),
+        const SizedBox(height: 8),
+        if (_models.isEmpty)
+          Text('No models yet. Add one from the running list.',
+              style: VType.caption(color: VColors.textTertiary)),
+        for (var i = 0; i < _models.length; i++) _modelRow(i, _models[i]),
+      ]);
+
+  /// The model picker: every model the running server knows, one tap to choose. Typing a
+  /// model id is not needed anywhere (2026-11-09).
+  Future<Map<String, dynamic>?> _pickModel({bool onlyMissing = false}) {
+    const already = 'Already on the tape';
+    final present = {for (final m in _models) '${m['model_id'] ?? ''}'};
+    final rows = [
+      for (final m in _modelCatalog)
+        if (!onlyMissing || !present.contains('${m['model_id'] ?? ''}'))
+          (
+            '${m['display_name'] ?? 'Model'}',
+            '${m['model_id'] ?? ''}',
+            '${m['model_creator'] ?? ''}${present.contains('${m['model_id'] ?? ''}') ? '  ·  $already' : ''}',
+            m,
+          ),
+    ];
+    return showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       backgroundColor: const Color(0xF01A1E28),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(VRadius.card))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
-            children: [
-              Text('Models on this key', style: VType.title2()),
-              const SizedBox(height: 2),
-              Text('Pick the models this key may answer for.', style: VType.caption(color: VColors.textTertiary)),
-              const SizedBox(height: 10),
-              for (final c in _modelCatalog)
-                VPress(
+      shape: const RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(VRadius.card))),
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+          children: [
+            Text('Choose a model', style: VType.title2()),
+            const SizedBox(height: 2),
+            Text('The running servers list, one tap each.',
+                style: VType.caption(color: VColors.textTertiary)),
+            const SizedBox(height: 12),
+            if (rows.isEmpty)
+              Text('Every model on the list is already on the tape.',
+                  style: VType.caption(color: VColors.textTertiary)),
+            for (final r in rows)
+              Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                decoration: BoxDecoration(
+                    color: VColors.fillRow,
+                    borderRadius: BorderRadius.circular(VRadius.sm)),
+                child: VPress(
                   minHitSize: 44,
-                  onTap: () => setSheet(() {
-                    final mid = c['model_id'].toString();
-                    if (chosen.contains(mid)) {
-                      chosen.remove(mid);
-                    } else {
-                      chosen.add(mid);
-                    }
-                  }),
-                  child: Row(children: [
-                    Icon(
-                      chosen.contains(c['model_id'].toString())
-                          ? Icons.check_box_rounded
-                          : Icons.check_box_outline_blank_rounded,
-                      size: 18,
-                      color: VColors.accentBlue,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        c['display_name'].toString().isEmpty
-                            ? c['model_id'].toString()
-                            : c['display_name'].toString(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: VType.callout(color: VColors.textPrimary),
-                      ),
-                    ),
-                  ]),
+                  onTap: () => Navigator.of(ctx).pop(r.$4),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(r.$1, maxLines: 2, style: VType.headline()),
+                          const SizedBox(height: 2),
+                          Text(r.$2,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  VType.caption(color: VColors.textTertiary)),
+                          if (r.$3.trim().isNotEmpty) ...[
+                            const SizedBox(height: 1),
+                            Text(r.$3,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: VType.metaCaption(
+                                    color: VColors.textSecondary)),
+                          ],
+                        ]),
+                  ),
                 ),
-              const SizedBox(height: 12),
-              VPress(
-                minHitSize: 44,
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  setState(() => p['extra_model_ids'] = chosen.join(', '));
-                },
-                child: _ghost('Use these models'),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );
   }
 
-  // ---- ticker models -------------------------------------------------------
+  Future<void> _addFromModelCatalog() async {
+    if (_modelCatalog.isEmpty) return;
+    final chosen = await _pickModel(onlyMissing: true);
+    if (chosen != null && mounted) setState(() => _models.add({...chosen}));
+  }
 
-  Widget _modelsCard() => _card([
-        _cardHead('Ticker response models', 'One model per tab on the ticker tape.',
-            trailing: _pill('Add model', Icons.add_rounded, _addModelFromCatalog)),
-        const SizedBox(height: 8),
-        for (var i = 0; i < _models.length; i++) _modelRow(i, _models[i]),
-      ]);
+  /// The chosen catalog row fills the fields the tape reads; anything the row carried beyond
+  /// the catalog's shape (a custom instruction, a temperature) stays.
+  void _applyCatalog(Map<String, dynamic> m, Map<String, dynamic> pick) {
+    for (final k in const [
+      'model_id',
+      'display_name',
+      'ticker_badge',
+      'model_creator',
+      'api_provider_route',
+      'badge_color_hex',
+    ]) {
+      if (pick.containsKey(k)) m[k] = pick[k];
+    }
+  }
 
   Widget _modelRow(int i, Map<String, dynamic> m) {
     final id = 'mod$i';
     final open = _open.contains(id);
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
-      decoration: BoxDecoration(color: VColors.fillRow, borderRadius: BorderRadius.circular(VRadius.sm)),
+      decoration: BoxDecoration(
+          color: VColors.fillRow,
+          borderRadius: BorderRadius.circular(VRadius.sm)),
       child: Column(children: [
         VPress(
           minHitSize: 44,
           onTap: () => setState(() => open ? _open.remove(id) : _open.add(id)),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
             child: Row(children: [
               Expanded(
                 child: Column(
@@ -566,91 +576,60 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text('${m['display_name'] ?? m['model_id'] ?? 'Model'}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.headline()),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: VType.headline()),
                     const SizedBox(height: 2),
                     Text('${m['model_id'] ?? ''}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.caption(color: VColors.textTertiary)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: VType.caption(color: VColors.textTertiary)),
                   ],
                 ),
               ),
-              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: VColors.textSecondary),
+              VCircleButton(
+                icon: Icons.close_rounded,
+                size: 26,
+                tooltip: 'Remove',
+                onTap: () => setState(() => _models.removeAt(i)),
+              ),
+              const SizedBox(width: 2),
+              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                  size: 18, color: VColors.textSecondary),
+              const SizedBox(width: 6),
             ]),
           ),
         ),
         if (open)
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _label('Model'),
-              Row(children: [
-                Expanded(child: _valueChip('${m['model_id'] ?? ''}', () => _pickTickerModel(id, m))),
-                const SizedBox(width: 6),
-                _iconButton(Icons.edit_outlined, 'Write in a model id',
-                    () => _editOverride('$id.model_id', '${m['model_id'] ?? ''}')),
-              ]),
-              if (_editing.contains('$id.model_id'))
-                _overrideField('$id.model_id', '${m['model_id'] ?? ''}', (v) => m['model_id'] = v),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               for (final f in m.entries)
                 if (f.key != 'model_id') ...[
-                  const SizedBox(height: 8),
                   _label(_human(f.key)),
-                  Row(children: [
-                    Expanded(
-                      child: _valueChip('${f.value ?? ''}',
-                          () => _pickValue('$id.${f.key}', '${f.key}', f.value, (v) => m[f.key] = v)),
-                    ),
-                    const SizedBox(width: 6),
-                    _iconButton(Icons.save_outlined, 'Save to config file', () => _saveEntry()),
-                  ]),
-                  if (_editing.contains('$id.${f.key}'))
-                    _overrideField('$id.${f.key}', '${f.value ?? ''}', (v) => m[f.key] = v),
+                  _input(
+                      '$id.${f.key}', '${f.value ?? ''}', (v) => m[f.key] = v),
+                  const SizedBox(height: 8),
                 ],
+              _label('model id'),
+              _input('$id.model_id', '${m['model_id'] ?? ''}',
+                  (v) => m['model_id'] = v),
+              const SizedBox(height: 10),
+              Row(children: [
+                _pill('Choose from list', Icons.list_rounded, () async {
+                  final pick = await _pickModel();
+                  if (pick != null) setState(() => _applyCatalog(m, pick));
+                }),
+                const Spacer(),
+                _pill('Remove', Icons.delete_outline_rounded,
+                    () => setState(() => _models.removeAt(i)),
+                    danger: true),
+              ]),
             ]),
           ),
       ]),
     );
-  }
-
-  void _addModelFromCatalog() {
-    final items = <(String, String, VoidCallback)>[];
-    for (final c in _modelCatalog) {
-      final mid = c['model_id'].toString();
-      if (mid.isEmpty) continue;
-      final name = c['display_name'].toString().isEmpty ? mid : c['display_name'].toString();
-      items.add((name, mid, () => setState(() {
-            _models.add({
-              'model_id': mid,
-              'display_name': c['display_name'],
-              'ticker_badge': c['ticker_badge'],
-              'badge_color_hex': c['badge_color_hex'],
-              'consequence': c['consequence'],
-            });
-          })));
-    }
-    _openPicker('Add a model to the ticker', items);
-  }
-
-  void _pickTickerModel(String id, Map<String, dynamic> m) {
-    final items = <(String, String, VoidCallback)>[];
-    for (final c in _modelCatalog) {
-      final mid = c['model_id'].toString();
-      if (mid.isEmpty) continue;
-      final name = c['display_name'].toString().isEmpty ? mid : c['display_name'].toString();
-      final creator = c['model_creator'].toString();
-      items.add((name, creator.isEmpty ? mid : creator + ' · ' + mid, () => setState(() {
-            m['model_id'] = mid;
-            m['display_name'] = c['display_name'];
-            m['ticker_badge'] = c['ticker_badge'];
-            m['badge_color_hex'] = c['badge_color_hex'];
-            m['consequence'] = c['consequence'];
-          })));
-    }
-    items.add((
-      'Write in a model id…',
-      'Type it yourself, in place of a choice',
-      () => _editOverride('$id.model_id', m['model_id'].toString()),
-    ));
-    _openPicker('Model', items);
   }
 
   // ---- other setting groups ------------------------------------------------
@@ -662,325 +641,156 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
       _cardHead(
         title,
         null,
-        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          _pill('Defaults', Icons.restart_alt_rounded, () => _restoreDefaults(group: key)),
-          const SizedBox(width: 8),
-          VPress(
-            minHitSize: 44,
-            onTap: () => setState(() => open ? _open.remove(id) : _open.add(id)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(open ? 'Hide' : 'Show', style: VType.caption(color: VColors.accentBlue, weight: FontWeight.w600)),
-              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 16, color: VColors.accentBlue),
-            ]),
-          ),
-        ]),
+        trailing: VPress(
+          minHitSize: 44,
+          onTap: () => setState(() => open ? _open.remove(id) : _open.add(id)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(open ? 'Hide' : 'Show',
+                style: VType.caption(
+                    color: VColors.accentBlue, weight: FontWeight.w600)),
+            Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                size: 16, color: VColors.accentBlue),
+          ]),
+        ),
       ),
       if (open)
         for (final f in group.entries)
-          _groupField('$id.${f.key}', '${f.key}', f.value, (nv) => group[f.key] = nv),
+          _groupField(
+              '$id.${f.key}', '${f.key}', f.value, (nv) => group[f.key] = nv),
     ]);
   }
 
-  Widget _groupField(String path, String label, dynamic value, ValueChanged<dynamic> onChanged) {
+  Widget _groupField(String path, String label, dynamic value,
+      ValueChanged<dynamic> onChanged) {
     if (value is Map) {
       final id = 'sub_$path';
       final open = _open.contains(id);
       return Container(
         margin: const EdgeInsets.only(top: 8),
-        decoration: BoxDecoration(color: VColors.fillRow, borderRadius: BorderRadius.circular(VRadius.sm)),
+        decoration: BoxDecoration(
+            color: VColors.fillRow,
+            borderRadius: BorderRadius.circular(VRadius.sm)),
         child: Column(children: [
           VPress(
             minHitSize: 44,
-            onTap: () => setState(() => open ? _open.remove(id) : _open.add(id)),
+            onTap: () =>
+                setState(() => open ? _open.remove(id) : _open.add(id)),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               child: Row(children: [
                 Expanded(child: Text(_human(label), style: VType.headline())),
-                Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 16, color: VColors.textSecondary),
+                Icon(
+                    open
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: 16,
+                    color: VColors.textSecondary),
               ]),
             ),
           ),
           if (open)
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                for (final f in (value as Map).entries)
-                  _groupField('$path.${f.key}', '${f.key}', f.value, (nv) => (value as Map)[f.key] = nv),
-              ]),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final f in value.entries)
+                      _groupField('$path.${f.key}', '${f.key}', f.value,
+                          (nv) => value[f.key] = nv),
+                  ]),
             ),
         ]),
       );
     }
-    return _settingRow(path, label, value, onChanged);
-  }
-
-  /// True when a setting names a model, so it can be chosen from the catalog the
-  /// server holds rather than typed.
-  static bool _isModelLabel(String label) {
-    final l = label.toLowerCase();
-    return l.contains('model') || l.contains('agent') || l.contains('judge');
-  }
-
-  /// One setting: the value as a discrete choice, a written-in value in its
-  /// place, and a button that writes this entry to the config file.
-  Widget _settingRow(String path, String label, dynamic value, ValueChanged<dynamic> onChanged) {
-    final editing = _editing.contains(path);
-    final override = _overrides[path];
-    final shown = override ?? (value is bool ? (value ? 'On' : 'Off') : value.toString());
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
+        _label(_human(label)),
+        _generic(path, value, onChanged),
+      ]),
+    );
+  }
+
+  Widget _generic(String path, dynamic value, ValueChanged<dynamic> onChanged) {
+    if (value is bool) {
+      return VPress(
+        minHitSize: 44,
+        onTap: () => onChanged(!value),
+        child: Row(children: [
           Expanded(
-            child: Text(_human(label),
-                maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600)),
+            child: Text(value ? 'On' : 'Off',
+                style: VType.callout(
+                    color: value ? VColors.accentGreen : VColors.textSecondary,
+                    weight: FontWeight.w600)),
           ),
-          const SizedBox(width: 8),
-          if (value is bool)
-            VToggle(value: value as bool, onChanged: (v) => onChanged(v))
-          else if (value is num)
-            _stepper(value, (v) => onChanged(v))
-          else
-            _valueChip(shown, () => _pickValue(path, label, value, onChanged)),
-          _iconButton(Icons.edit_outlined, 'Write in a value', () => _editOverride(path, value)),
-          _iconButton(Icons.save_outlined, 'Save to config file', () => _saveEntry()),
-        ]),
-        if (editing) _overrideField(path, value, onChanged),
-      ]),
-    );
-  }
-
-  /// A number steps up and down; the written-in value stands in for it.
-  Widget _stepper(num value, ValueChanged<num> onChanged) {
-    final whole = value is int;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      _iconButton(Icons.remove_rounded, 'Lower', () => onChanged(whole ? value - 1 : value - 0.1)),
-      SizedBox(
-        width: 50,
-        child: Text(value.toString(),
-            textAlign: TextAlign.center, style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600)),
-      ),
-      _iconButton(Icons.add_rounded, 'Higher', () => onChanged(whole ? value + 1 : value + 0.1)),
-    ]);
-  }
-
-  Widget _valueChip(String value, VoidCallback onTap) => VPress(
-        minHitSize: 44,
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 140),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: VColors.fillActive,
-            borderRadius: BorderRadius.circular(VRadius.full),
-            border: Border.all(color: VColors.borderSubtle, width: 0.6),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Flexible(
-              child: Text(value.isEmpty ? 'Not set' : value,
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: VType.caption(color: VColors.textPrimary, weight: FontWeight.w600)),
+          Container(
+            width: 42,
+            height: 24,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: value
+                  ? VColors.accentGreen.withValues(alpha: 0.85)
+                  : VColors.fillRecessed,
+              borderRadius: BorderRadius.circular(VRadius.full),
             ),
-            const SizedBox(width: 4),
-            const Icon(Icons.expand_more_rounded, size: 14, color: VColors.textSecondary),
-          ]),
-        ),
-      );
-
-  Widget _iconButton(IconData icon, String tip, VoidCallback onTap) => VPress(
-        minHitSize: 44,
-        onTap: onTap,
-        tooltip: tip,
-        child: SizedBox(width: 30, height: 40, child: Icon(icon, size: 16, color: VColors.textSecondary)),
-      );
-
-  /// The choices for one setting. A model comes from the catalog the server
-  /// holds; anything else can be written in by hand.
-  void _pickValue(String path, String label, dynamic value, ValueChanged<dynamic> onChanged) {
-    final items = <(String, String, VoidCallback)>[];
-    if (_isModelLabel(label)) {
-      for (final m in _modelCatalog) {
-        final mid = m['model_id'].toString();
-        if (mid.isEmpty) continue;
-        final name = m['display_name'].toString().isEmpty ? mid : m['display_name'].toString();
-        final creator = m['model_creator'].toString();
-        items.add((name, creator.isEmpty ? mid : creator + ' · ' + mid, () => onChanged(mid)));
-      }
-    }
-    items.add((
-      'Write in a value…',
-      'Type the entry yourself, in place of a choice',
-      () => _editOverride(path, value),
-    ));
-    if (value is String && value.isNotEmpty) {
-      items.add(('Remove this entry', 'Leave it out of the config file', () => onChanged('')));
-    }
-    _openPicker(_human(label), items);
-  }
-
-  void _openPicker(String title, List<(String, String, VoidCallback)> items) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: const Color(0xF01A1E28),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(VRadius.card))),
-      builder: (ctx) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
-          children: [
-            Text(title, style: VType.title2()),
-            const SizedBox(height: 2),
-            Text('Pick a value, or write one in.', style: VType.caption(color: VColors.textTertiary)),
-            const SizedBox(height: 10),
-            for (final it in items)
-              VPress(
-                minHitSize: 44,
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  it.$3();
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(it.$1,
-                        maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: VType.callout(color: VColors.textPrimary, weight: FontWeight.w600)),
-                    if (it.$2.isNotEmpty)
-                      Text(it.$2,
-                          maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: VType.footnote(color: VColors.textTertiary)),
-                  ]),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _editOverride(String path, dynamic value) {
-    setState(() {
-      if (_editing.contains(path)) {
-        _editing.remove(path);
-      } else {
-        _editing.add(path);
-        if (!_overrideCtl.containsKey(path)) {
-          _overrideCtl[path] = TextEditingController(text: _overrides[path] ?? value.toString());
-        }
-      }
-    });
-  }
-
-  /// The written-in value. It stands in for the choice, and it is what the config
-  /// file receives.
-  Widget _overrideField(String path, dynamic value, ValueChanged<dynamic> onChanged) {
-    final ctl = _overrideCtl.putIfAbsent(
-        path, () => TextEditingController(text: _overrides[path] ?? value.toString()));
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(color: VColors.fillRecessed, borderRadius: BorderRadius.circular(VRadius.sm)),
-          child: TextField(
-            controller: ctl,
-            style: VType.callout(color: VColors.textPrimary),
-            cursorColor: VColors.accentBlue,
-            maxLines: 1,
-            decoration: const InputDecoration(
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(vertical: 10),
-              border: InputBorder.none,
+            child: AnimatedAlign(
+              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+              duration: VMotion.fast,
+              child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: const BoxDecoration(
+                      color: Colors.white, shape: BoxShape.circle)),
             ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Row(children: [
-          _pill('Use this value', Icons.check_rounded, () {
-            setState(() {
-              _overrides[path] = ctl.text;
-              _editing.remove(path);
-            });
-            onChanged(ctl.text);
-          }),
-          const SizedBox(width: 6),
-          _pill('Discard', Icons.close_rounded, () {
-            setState(() {
-              _overrides.remove(path);
-              _editing.remove(path);
-            });
-            ctl.clear();
-          }),
         ]),
-      ]),
-    );
-  }
-
-  /// Writes the configuration to the file on the server: one entry or all of them.
-  Future<void> _saveEntry() async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _status = null;
-    });
-    final ok = await ColliderApi.instance.saveConfig(
-      host: _hostCtl.text.trim(),
-      providers: _providers,
-      settings: _settings,
-    );
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _status = ok ? 'Saved to the config file.' : 'The server refused the save.';
-    });
-  }
-
-  /// Puts the shipped defaults back, for one group or for everything.
-  Future<void> _restoreDefaults({String? group}) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _status = null;
-    });
-    final d = await ColliderApi.instance.restoreDefaults(group: group);
-    if (!mounted) return;
-    if (d == null) {
-      setState(() {
-        _busy = false;
-        _status = 'The server refused.';
-      });
-      return;
+      );
     }
-    final settings = _asMap(d['settings']);
-    setState(() {
-      _providers = _asMapList(d['providers']);
-      _models = _asMapList(settings['ticker_response_models']);
-      _settings = settings;
-      _busy = false;
-      _status = group == null ? 'Defaults restored.' : 'Defaults restored for that group.';
-    });
+    if (value is num) {
+      return _input(
+          path, '$value', (v) => onChanged(num.tryParse(v.trim()) ?? value),
+          numeric: true);
+    }
+    if (value is List) {
+      return _input(
+        path,
+        value.map((e) => '$e').join(', '),
+        (v) => onChanged(v
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList()),
+      );
+    }
+    return _input(path, '$value', (v) => onChanged(v));
   }
 
   // ---- small parts ---------------------------------------------------------
 
   Widget _card(List<Widget> children) => Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: VColors.fillCell, borderRadius: BorderRadius.circular(VRadius.row)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+        decoration: BoxDecoration(
+            color: VColors.fillCell,
+            borderRadius: BorderRadius.circular(VRadius.row)),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: children),
       );
 
   Widget _cardHead(String title, String? sub, {Widget? trailing}) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(title, style: VType.headline()),
-              if (sub != null) ...[
-                const SizedBox(height: 2),
-                Text(sub, style: VType.caption(color: VColors.textTertiary)),
-              ],
-            ]),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(title, style: VType.headline()),
+                  if (sub != null) ...[
+                    const SizedBox(height: 2),
+                    Text(sub,
+                        style: VType.caption(color: VColors.textTertiary)),
+                  ],
+                ]),
           ),
           if (trailing != null) trailing,
         ],
@@ -988,47 +798,78 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
-        child: Text(t, style: VType.metaCaption(color: VColors.textTertiary, weight: FontWeight.w600)),
+        child: Text(t,
+            style: VType.metaCaption(
+                color: VColors.textTertiary, weight: FontWeight.w600)),
       );
 
-  Widget _input(String key, String value, ValueChanged<String> onChanged, {bool obscure = false, bool numeric = false}) =>
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(color: VColors.fillRecessed, borderRadius: BorderRadius.circular(VRadius.sm)),
-        child: TextFormField(
-          key: ValueKey(key),
-          initialValue: value,
-          obscureText: obscure,
-          keyboardType: numeric ? TextInputType.number : TextInputType.text,
-          style: VType.callout(color: VColors.textPrimary),
-          cursorColor: VColors.accentBlue,
-          maxLines: 1,
-          decoration: const InputDecoration(
-            isDense: true,
-            contentPadding: EdgeInsets.symmetric(vertical: 10),
-            border: InputBorder.none,
-          ),
-          onChanged: onChanged,
+  Widget _input(String key, String value, ValueChanged<String> onChanged,
+      {bool obscure = false, bool numeric = false}) {
+    final lower = key.toLowerCase();
+    final multiline = !obscure &&
+        !numeric &&
+        (lower.contains('instruction') ||
+            lower.contains('prompt') ||
+            lower.contains('summary') ||
+            lower.contains('chain') ||
+            lower.contains('extraction') ||
+            value.contains('\n'));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+          color: VColors.fillRecessed,
+          borderRadius: BorderRadius.circular(VRadius.sm)),
+      child: TextFormField(
+        key: ValueKey(key),
+        initialValue: value,
+        obscureText: obscure,
+        keyboardType: multiline
+            ? TextInputType.multiline
+            : (numeric ? TextInputType.number : TextInputType.text),
+        textInputAction:
+            multiline ? TextInputAction.newline : TextInputAction.done,
+        style: VType.callout(color: VColors.textPrimary),
+        cursorColor: VColors.accentBlue,
+        minLines: multiline ? 4 : 1,
+        maxLines: obscure ? 1 : (multiline ? 16 : 1),
+        decoration: const InputDecoration(
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(vertical: 10),
+          border: InputBorder.none,
         ),
-      );
+        onChanged: onChanged,
+      ),
+    );
+  }
 
-  Widget _pill(String label, IconData icon, VoidCallback onTap, {bool danger = false}) => VPress(
+  Widget _pill(String label, IconData icon, VoidCallback onTap,
+          {bool danger = false}) =>
+      VPress(
         minHitSize: 44,
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
-            color: danger ? VColors.accentRed.withValues(alpha: 0.14) : VColors.fillActive,
+            color: danger
+                ? VColors.accentRed.withValues(alpha: 0.14)
+                : VColors.fillActive,
             borderRadius: BorderRadius.circular(VRadius.full),
             border: Border.all(
-              color: danger ? VColors.accentRed.withValues(alpha: 0.5) : VColors.borderSubtle,
+              color: danger
+                  ? VColors.accentRed.withValues(alpha: 0.5)
+                  : VColors.borderSubtle,
               width: 0.6,
             ),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 13, color: danger ? VColors.accentRed : VColors.textSecondary),
+            Icon(icon,
+                size: 13,
+                color: danger ? VColors.accentRed : VColors.textSecondary),
             const SizedBox(width: 5),
-            Text(label, style: VType.caption(color: danger ? VColors.accentRed : VColors.textPrimary, weight: FontWeight.w600)),
+            Text(label,
+                style: VType.caption(
+                    color: danger ? VColors.accentRed : VColors.textPrimary,
+                    weight: FontWeight.w600)),
           ]),
         ),
       );
@@ -1049,12 +890,16 @@ class _LaunchConfiguratorSheetState extends State<LaunchConfiguratorSheet> {
         decoration: BoxDecoration(
           color: VColors.accentRed.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(VRadius.row),
-          border: Border.all(color: VColors.accentRed.withValues(alpha: 0.45), width: 0.6),
+          border: Border.all(
+              color: VColors.accentRed.withValues(alpha: 0.45), width: 0.6),
         ),
         child: Row(children: [
-          const Icon(Icons.error_outline_rounded, size: 16, color: VColors.accentRed),
+          const Icon(Icons.error_outline_rounded,
+              size: 16, color: VColors.accentRed),
           const SizedBox(width: 8),
-          Expanded(child: Text(message, style: VType.callout(color: VColors.textPrimary))),
+          Expanded(
+              child: Text(message,
+                  style: VType.callout(color: VColors.textPrimary))),
         ]),
       );
 

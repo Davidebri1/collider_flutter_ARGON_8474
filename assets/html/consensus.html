@@ -89,7 +89,7 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
 .dissenter-dot{width:6px;height:6px;border-radius:3px;flex-shrink:0}
 .dissenter-name{font-size:10px;font-weight:700;letter-spacing:1px}
 .dissenter-badge{margin-left:auto;font-family:var(--font-mono);font-size:8px;color:#ff6a5c}
-.dissenter-text{font-size:11px;line-height:1.5;color:var(--text-secondary)}
+.dissenter-text{font-size:11px;line-height:1.5;color:var(--text-secondary);max-height:4.8em;overflow-y:auto}
 .consensus-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:20px;text-align:center;color:var(--text-tertiary);font-size:11.5px;line-height:1.55;z-index:2}
 .consensus-empty .title{font-family:var(--font-mono);font-size:9px;letter-spacing:2px}
 @media (max-width:380px){.consensus-summary{margin:12px 20px 0}}
@@ -108,8 +108,8 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
   </div>
   <div class="consensus-summary empty" id="consensusSummary">Ask a question to compare model readings.</div>
   <div class="map-tabs">
-    <button class="map-tab on" id="tabDissent" data-tab="dissent">DISSENT</button>
-    <button class="map-tab" id="tabTotal" data-tab="total">TOTAL</button>
+    <button class="map-tab" id="tabDissent" data-tab="dissent">DISSENT</button>
+    <button class="map-tab on" id="tabTotal" data-tab="total">TOTAL</button>
   </div>
   <div class="consensus-map">
     <div class="consensus-map-inner" id="consensusMap"></div>
@@ -128,7 +128,7 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
     ratioM: 0,
     hasRun: false,
     labels: true,
-    activeTab: 'dissent',
+    activeTab: 'total',
     summary: '',
     nucleusSize: 14,
     glowOpacity: 0.15,
@@ -435,7 +435,10 @@ body{font-family:var(--font-sans);background:var(--bg-deep);color:var(--text-pri
           : '<div style="color:var(--text-tertiary);font-size:11px;padding:6px 4px;font-style:italic">One reading. Nothing sits outside it.</div>';
       } else {
         diss.innerHTML = dissModels.map(function(m){
-          return '<div class="dissenter"><div class="dissenter-header"><div class="dissenter-dot" style="background:'+m.color+';box-shadow:0 0 6px '+m.color+'"></div><div class="dissenter-name">'+escapeHtml(m.label || m.id)+'</div><div class="dissenter-badge">DISSENT</div></div><div class="dissenter-text">'+escapeHtml(m.reply || '')+'</div></div>';
+          // The reading itself, not just the name. reply is the model's own
+          // words; view is the same essence the scene draws under a sphere.
+          var body = m.reply || m.view || '';
+          return '<div class="dissenter"><div class="dissenter-header"><div class="dissenter-dot" style="background:'+m.color+';box-shadow:0 0 6px '+m.color+'"></div><div class="dissenter-name">'+escapeHtml(m.label || m.id)+'</div><div class="dissenter-badge">DISSENT</div></div><div class="dissenter-text">'+escapeHtml(body)+'</div></div>';
         }).join('');
       }
     }

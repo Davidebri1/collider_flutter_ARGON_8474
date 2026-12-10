@@ -1,0 +1,19 @@
+[
+  {"shot": "01_home",            "wait": 1500},
+  {"shot": "02_apps",            "tap": "Apps",        "wait": 3200},
+  {"shot": "03_smart_gen",       "tap": "Smart Gen",   "wait": 5000},
+  {"shot": "04_apps",            "tap": "Apps",        "wait": 2400},
+  {"shot": "05_discover",        "tap": "Discover",    "wait": 5000},
+  {"shot": "06_apps",            "tap": "Apps",        "wait": 2400},
+  {"shot": "07_gallery",         "tap": "Gallery",     "wait": 5000},
+  {"shot": "08_apps",            "tap": "Apps",        "wait": 2400},
+  {"shot": "09_premium",         "tap": "Premium",     "wait": 5000},
+  {"shot": "10_apps",            "tap": "Apps",        "wait": 2400},
+  {"shot": "11_files",           "tap": "Files",       "wait": 5000},
+  {"shot": "12_apps",            "tap": "Apps",        "wait": 2400},
+  {"shot": "13_music",           "tap": "Music",       "wait": 5000},
+  {"shot": "14_apps",            "tap": "Apps",        "wait": 2400},
+  {"shot": "15_browser",         "tap": "Browser",     "wait": 5000},
+  {"shot": "16_history",         "tap": "Global",      "wait": 4000},
+  {"shot": "17_settings",        "tap": "Settings",    "wait": 4000}
+]

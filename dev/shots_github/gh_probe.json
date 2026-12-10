@@ -1,0 +1,5102 @@
+{
+ "01_home_ladder": [
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "button",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "button",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "button",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "button",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "button",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "button",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "button",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "button",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "button",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "button",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "button",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "New\nNew",
+   "role": "button",
+   "x": 20,
+   "y": 428,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Local\nLocal",
+   "role": "button",
+   "x": 20,
+   "y": 475,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Global\nGlobal",
+   "role": "button",
+   "x": 20,
+   "y": 523,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Roundup\nRoundup",
+   "role": "button",
+   "x": 15,
+   "y": 570,
+   "w": 38,
+   "h": 47
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "02_apps_platter": [
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart Gen",
+   "role": "button",
+   "x": 41,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Market\nMarket",
+   "role": "button",
+   "x": 121,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Themes\nThemes",
+   "role": "button",
+   "x": 201,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Premium\nPremium",
+   "role": "button",
+   "x": 281,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Files\nFiles",
+   "role": "button",
+   "x": 41,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Music\nMusic",
+   "role": "button",
+   "x": 121,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Browser\nBrowser",
+   "role": "button",
+   "x": 201,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 281,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 214,
+   "y": 789,
+   "w": 29,
+   "h": 17
+  }
+ ],
+ "03_smart_gen": [
+  {
+   "label": "List menuDesign\nDraft launch post\n00:29:55\nACaliforniaJapanTrip notes+ Add a cardRush\nBook",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "List menuDesign\nDraft launch post\n00:29:55\nACaliforniaJapanTrip notes+ Add a cardRush\nBook",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "List menuDesign\nDraft launch post\n00:29:55\nACaliforniaJapanTrip notes+ Add a cardRush\nBook",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "List menuDesign\nDraft launch post\n00:29:55\nACaliforniaJapanTrip notes+ Add a cardRush\nBook",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Unstar board",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Kanban",
+   "role": "checkbox",
+   "x": 88,
+   "y": 56,
+   "w": 73,
+   "h": 40
+  },
+  {
+   "label": "Calendar",
+   "role": "checkbox",
+   "x": 165,
+   "y": 56,
+   "w": 78,
+   "h": 40
+  },
+  {
+   "label": "Notebook",
+   "role": "checkbox",
+   "x": 247,
+   "y": 56,
+   "w": 82,
+   "h": 40
+  },
+  {
+   "label": "Photo album",
+   "role": "checkbox",
+   "x": 333,
+   "y": 56,
+   "w": 57,
+   "h": 40
+  },
+  {
+   "label": "Storyboard",
+   "role": "checkbox",
+   "x": 434,
+   "y": 56,
+   "w": 89,
+   "h": 40
+  },
+  {
+   "label": "Vision board",
+   "role": "checkbox",
+   "x": 527,
+   "y": 56,
+   "w": 96,
+   "h": 40
+  },
+  {
+   "label": "Swimlane",
+   "role": "checkbox",
+   "x": 627,
+   "y": 56,
+   "w": 13,
+   "h": 40
+  },
+  {
+   "label": "List menuDesign\nDraft launch post\n00:29:55\nACaliforniaJapanTrip notes+ Add a cardRush\nBook",
+   "role": "",
+   "x": 80,
+   "y": 96,
+   "w": 310,
+   "h": 347
+  },
+  {
+   "label": "List menuDesign\nDraft launch post\n00:29:55\nACaliforniaJapanTrip notes+ Add a cardRush\nBook",
+   "role": "",
+   "x": 80,
+   "y": 96,
+   "w": 310,
+   "h": 347
+  },
+  {
+   "label": "To Do",
+   "role": "group",
+   "x": 80,
+   "y": 96,
+   "w": 260,
+   "h": 347
+  },
+  {
+   "label": "List menu",
+   "role": "button",
+   "x": 292,
+   "y": 104,
+   "w": 40,
+   "h": 40
+  },
+  {
+   "label": "Design\nDraft launch post\n00:29:55\nA",
+   "role": "button",
+   "x": 96,
+   "y": 144,
+   "w": 228,
+   "h": 84
+  },
+  {
+   "label": "California",
+   "role": "button",
+   "x": 96,
+   "y": 234,
+   "w": 228,
+   "h": 45
+  },
+  {
+   "label": "Japan",
+   "role": "button",
+   "x": 96,
+   "y": 285,
+   "w": 228,
+   "h": 45
+  },
+  {
+   "label": "Trip notes",
+   "role": "button",
+   "x": 96,
+   "y": 336,
+   "w": 228,
+   "h": 45
+  },
+  {
+   "label": "+ Add a card",
+   "role": "button",
+   "x": 96,
+   "y": 395,
+   "w": 228,
+   "h": 36
+  },
+  {
+   "label": "Doing",
+   "role": "group",
+   "x": 340,
+   "y": 96,
+   "w": 50,
+   "h": 347
+  },
+  {
+   "label": "Rush\nBook the venue\nOVERDUE\nS",
+   "role": "button",
+   "x": 356,
+   "y": 144,
+   "w": 34,
+   "h": 84
+  },
+  {
+   "label": "Design lead\nCollider \u00b7 Design lead",
+   "role": "button",
+   "x": 356,
+   "y": 234,
+   "w": 34,
+   "h": 59
+  },
+  {
+   "label": "+ Add a card",
+   "role": "button",
+   "x": 356,
+   "y": 307,
+   "w": 34,
+   "h": 36
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "04_discover": [
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart Gen",
+   "role": "button",
+   "x": 41,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Market\nMarket",
+   "role": "button",
+   "x": 121,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Themes\nThemes",
+   "role": "button",
+   "x": 201,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Premium\nPremium",
+   "role": "button",
+   "x": 281,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Files\nFiles",
+   "role": "button",
+   "x": 41,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Music\nMusic",
+   "role": "button",
+   "x": 121,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Browser\nBrowser",
+   "role": "button",
+   "x": 201,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 281,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 214,
+   "y": 789,
+   "w": 29,
+   "h": 17
+  }
+ ],
+ "04b_discover": [
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenMarket\nMarketThemes\nThemesPremium\nPremiumNemotron 3 SuperNemotron 3 Ult",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart Gen",
+   "role": "button",
+   "x": 41,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Market\nMarket",
+   "role": "button",
+   "x": 121,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Themes\nThemes",
+   "role": "button",
+   "x": 201,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Premium\nPremium",
+   "role": "button",
+   "x": 281,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Files\nFiles",
+   "role": "button",
+   "x": 41,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Music\nMusic",
+   "role": "button",
+   "x": 121,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Browser\nBrowser",
+   "role": "button",
+   "x": 201,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 281,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 214,
+   "y": 789,
+   "w": 29,
+   "h": 17
+  }
+ ],
+ "05_theme_gallery": [
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "button",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "button",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "button",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "button",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "button",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "button",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "button",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "button",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "button",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "button",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "button",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "New\nNew",
+   "role": "button",
+   "x": 20,
+   "y": 428,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Local\nLocal",
+   "role": "button",
+   "x": 20,
+   "y": 475,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Global\nGlobal",
+   "role": "button",
+   "x": 20,
+   "y": 523,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Roundup\nRoundup",
+   "role": "button",
+   "x": 15,
+   "y": 570,
+   "w": 38,
+   "h": 47
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "05b_theme_gallery": [
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "button",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "button",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "button",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "button",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "button",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "button",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "button",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "button",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "button",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "button",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "button",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "New\nNew",
+   "role": "button",
+   "x": 20,
+   "y": 428,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Local\nLocal",
+   "role": "button",
+   "x": 20,
+   "y": 475,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Global\nGlobal",
+   "role": "button",
+   "x": 20,
+   "y": 523,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Roundup\nRoundup",
+   "role": "button",
+   "x": 15,
+   "y": 570,
+   "w": 38,
+   "h": 47
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "06_premium": [
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart Gen",
+   "role": "button",
+   "x": 41,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Market\nMarket",
+   "role": "button",
+   "x": 121,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Themes\nThemes",
+   "role": "button",
+   "x": 201,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Premium\nPremium",
+   "role": "button",
+   "x": 281,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Files\nFiles",
+   "role": "button",
+   "x": 41,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Music\nMusic",
+   "role": "button",
+   "x": 121,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Browser\nBrowser",
+   "role": "button",
+   "x": 201,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 281,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 214,
+   "y": 789,
+   "w": 29,
+   "h": 17
+  }
+ ],
+ "06b_premium": [
+  {
+   "label": "SearchPremium. Swipe up or down to switch\nPremiumAll\nAllNature\nNatureOcean\nOceanSpace\nSpac",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "SearchPremium. Swipe up or down to switch\nPremiumAll\nAllNature\nNatureOcean\nOceanSpace\nSpac",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "SearchPremium. Swipe up or down to switch\nPremiumAll\nAllNature\nNatureOcean\nOceanSpace\nSpac",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "SearchPremium. Swipe up or down to switch\nPremiumAll\nAllNature\nNatureOcean\nOceanSpace\nSpac",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "SearchPremium. Swipe up or down to switch\nPremiumAll\nAllNature\nNatureOcean\nOceanSpace\nSpac",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Alley Wet",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Search",
+   "role": "button",
+   "x": 12,
+   "y": 12,
+   "w": 56,
+   "h": 52
+  },
+  {
+   "label": "Premium. Swipe up or down to switch\nPremium",
+   "role": "button",
+   "x": 141,
+   "y": 16,
+   "w": 119,
+   "h": 44
+  },
+  {
+   "label": "All\nAllNature\nNatureOcean\nOceanSpace\nSpaceCity\nCityRain\nRainCozy\nCozyFantasy\nFantasyAbstra",
+   "role": "",
+   "x": 12,
+   "y": 66,
+   "w": 378,
+   "h": 44
+  },
+  {
+   "label": "All\nAllNature\nNatureOcean\nOceanSpace\nSpaceCity\nCityRain\nRainCozy\nCozyFantasy\nFantasyAbstra",
+   "role": "group",
+   "x": 12,
+   "y": 66,
+   "w": 378,
+   "h": 44
+  },
+  {
+   "label": "All\nAll",
+   "role": "button",
+   "x": 16,
+   "y": 70,
+   "w": 51,
+   "h": 36
+  },
+  {
+   "label": "Nature\nNature",
+   "role": "button",
+   "x": 67,
+   "y": 70,
+   "w": 82,
+   "h": 36
+  },
+  {
+   "label": "Ocean\nOcean",
+   "role": "button",
+   "x": 149,
+   "y": 70,
+   "w": 80,
+   "h": 36
+  },
+  {
+   "label": "Space\nSpace",
+   "role": "button",
+   "x": 229,
+   "y": 70,
+   "w": 77,
+   "h": 36
+  },
+  {
+   "label": "City\nCity",
+   "role": "button",
+   "x": 305,
+   "y": 70,
+   "w": 62,
+   "h": 36
+  },
+  {
+   "label": "Rain\nRain",
+   "role": "button",
+   "x": 367,
+   "y": 70,
+   "w": 23,
+   "h": 36
+  },
+  {
+   "label": "Cozy\nCozy",
+   "role": "button",
+   "x": 430,
+   "y": 70,
+   "w": 68,
+   "h": 36
+  },
+  {
+   "label": "Fantasy\nFantasy",
+   "role": "button",
+   "x": 498,
+   "y": 70,
+   "w": 88,
+   "h": 36
+  },
+  {
+   "label": "Abstract\nAbstract",
+   "role": "button",
+   "x": 587,
+   "y": 70,
+   "w": 53,
+   "h": 36
+  },
+  {
+   "label": "Candles by the Rainy WindowRain Smeared City Lights",
+   "role": "",
+   "x": 31,
+   "y": 590,
+   "w": 340,
+   "h": 132
+  },
+  {
+   "label": "Candles by the Rainy WindowRain Smeared City Lights",
+   "role": "group",
+   "x": 31,
+   "y": 590,
+   "w": 340,
+   "h": 132
+  },
+  {
+   "label": "Candles by the Rainy Window",
+   "role": "button",
+   "x": 31,
+   "y": 590,
+   "w": 340,
+   "h": 44
+  },
+  {
+   "label": "Rain Smeared City Lights",
+   "role": "button",
+   "x": 31,
+   "y": 634,
+   "w": 340,
+   "h": 44
+  },
+  {
+   "label": "$3.99\n$3.99",
+   "role": "button",
+   "x": 162,
+   "y": 739,
+   "w": 78,
+   "h": 34
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "07_files": [
+  {
+   "label": "Themes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Themes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Themes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Themes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Themes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 ",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Themes\nThemes",
+   "role": "button",
+   "x": 201,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Market\nMarket",
+   "role": "button",
+   "x": 121,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Smart Gen\nSmart Gen",
+   "role": "button",
+   "x": 41,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Music\nMusic",
+   "role": "button",
+   "x": 121,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Browser\nBrowser",
+   "role": "button",
+   "x": 201,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Files\nFiles",
+   "role": "button",
+   "x": 41,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Premium\nPremium",
+   "role": "button",
+   "x": 281,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 281,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 214,
+   "y": 789,
+   "w": 29,
+   "h": 17
+  }
+ ],
+ "07b_files": [
+  {
+   "label": "Show sidebarAdd files\nUploadNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3G",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Show sidebarAdd files\nUploadNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3G",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Show sidebarAdd files\nUploadNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3G",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Show sidebarAdd files\nUploadNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3G",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Recently Added\nFiles\nRecent",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Show sidebar",
+   "role": "button",
+   "x": 30,
+   "y": 72,
+   "w": 37,
+   "h": 32
+  },
+  {
+   "label": "Add files\nUpload",
+   "role": "button",
+   "x": 300,
+   "y": 74,
+   "w": 72,
+   "h": 29
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Year\nYear",
+   "role": "button",
+   "x": 68,
+   "y": 583,
+   "w": 54,
+   "h": 25
+  },
+  {
+   "label": "Month\nMonth",
+   "role": "button",
+   "x": 122,
+   "y": 583,
+   "w": 67,
+   "h": 25
+  },
+  {
+   "label": "Today\nToday",
+   "role": "button",
+   "x": 190,
+   "y": 583,
+   "w": 63,
+   "h": 25
+  },
+  {
+   "label": "All Files\nAll Files",
+   "role": "button",
+   "x": 253,
+   "y": 583,
+   "w": 74,
+   "h": 25
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "08_music": [
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart GenNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 Fl",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Smart Gen\nSmart Gen",
+   "role": "button",
+   "x": 41,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Market\nMarket",
+   "role": "button",
+   "x": 121,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Themes\nThemes",
+   "role": "button",
+   "x": 201,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Premium\nPremium",
+   "role": "button",
+   "x": 281,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Files\nFiles",
+   "role": "button",
+   "x": 41,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Music\nMusic",
+   "role": "button",
+   "x": 121,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Browser\nBrowser",
+   "role": "button",
+   "x": 201,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 281,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 214,
+   "y": 789,
+   "w": 29,
+   "h": 17
+  }
+ ],
+ "08b_music": [
+  {
+   "label": "Play allNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Play allNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Play allNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Play allNemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Music",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Play all",
+   "role": "",
+   "x": 48,
+   "y": 61,
+   "w": 306,
+   "h": 729
+  },
+  {
+   "label": "Play all",
+   "role": "group",
+   "x": 48,
+   "y": 61,
+   "w": 306,
+   "h": 729
+  },
+  {
+   "label": "Play all",
+   "role": "",
+   "x": 61,
+   "y": 61,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Candles by the Rainy Window\nAlley Wet",
+   "role": "img",
+   "x": 61,
+   "y": 124,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Rain Smeared City Lights\nAlley Wet",
+   "role": "img",
+   "x": 61,
+   "y": 186,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Fairy Light Bedroom\nApartment over the City",
+   "role": "img",
+   "x": 61,
+   "y": 248,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Two Cats at the Window\nApartment over the City",
+   "role": "img",
+   "x": 61,
+   "y": 310,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Apartment over the City",
+   "role": "img",
+   "x": 61,
+   "y": 373,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Apartment Above the Skyline\nApartment over the City",
+   "role": "img",
+   "x": 61,
+   "y": 435,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Bedroom Over Neon City\nApartment over the City",
+   "role": "img",
+   "x": 61,
+   "y": 497,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Two Cats in Sunlight\nApartment over the City",
+   "role": "img",
+   "x": 61,
+   "y": 559,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Sunset Surf\nBeach Waves",
+   "role": "img",
+   "x": 61,
+   "y": 622,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Rippling Sunset Water\nBeach Waves",
+   "role": "img",
+   "x": 61,
+   "y": 684,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Waves at Sunset\nBeach Waves",
+   "role": "img",
+   "x": 61,
+   "y": 746,
+   "w": 289,
+   "h": 44
+  },
+  {
+   "label": "Candle at the Rainy Window\nBedroom with desk and cat",
+   "role": "img",
+   "x": 61,
+   "y": 809,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Candlelight Through Rain\nBedroom with desk and cat",
+   "role": "img",
+   "x": 61,
+   "y": 871,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Old Tree and the Moon\nDock under the Blossom Tree",
+   "role": "img",
+   "x": 61,
+   "y": 933,
+   "w": 289,
+   "h": 62
+  },
+  {
+   "label": "Gnarled Tree and Orb\nDock under the Blossom Tree",
+   "role": "img",
+   "x": 61,
+   "y": 995,
+   "w": 289,
+   "h": 45
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "09_browser": [
+  {
+   "label": "Premium\nPremiumThemes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Premium\nPremiumThemes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Premium\nPremiumThemes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Premium\nPremiumThemes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 Ult",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Premium\nPremiumThemes\nThemesMarket\nMarketSmart Gen\nSmart GenNemotron 3 SuperNemotron 3 Ult",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Premium\nPremium",
+   "role": "button",
+   "x": 281,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Themes\nThemes",
+   "role": "button",
+   "x": 201,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Market\nMarket",
+   "role": "button",
+   "x": 121,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Smart Gen\nSmart Gen",
+   "role": "button",
+   "x": 41,
+   "y": 351,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Files\nFiles",
+   "role": "button",
+   "x": 41,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Music\nMusic",
+   "role": "button",
+   "x": 121,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Browser\nBrowser",
+   "role": "button",
+   "x": 201,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 281,
+   "y": 445,
+   "w": 80,
+   "h": 78
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 214,
+   "y": 789,
+   "w": 29,
+   "h": 17
+  }
+ ],
+ "09b_browser": [
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew Tab",
+   "role": "button",
+   "x": 277,
+   "y": 164,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "label": "Reload",
+   "role": "button",
+   "x": 248,
+   "y": 173,
+   "w": 15,
+   "h": 15
+  },
+  {
+   "label": "Home",
+   "role": "button",
+   "x": 71,
+   "y": 173,
+   "w": 14,
+   "h": 14
+  },
+  {
+   "label": "Open Windows & Tabs\nOpen Windows & Tabs",
+   "role": "button",
+   "x": 313,
+   "y": 164,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "10_global_history": [
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew Tab",
+   "role": "button",
+   "x": 277,
+   "y": 164,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "label": "Reload",
+   "role": "button",
+   "x": 248,
+   "y": 173,
+   "w": 15,
+   "h": 15
+  },
+  {
+   "label": "Home",
+   "role": "button",
+   "x": 71,
+   "y": 173,
+   "w": 14,
+   "h": 14
+  },
+  {
+   "label": "Open Windows & Tabs\nOpen Windows & Tabs",
+   "role": "button",
+   "x": 313,
+   "y": 164,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "11_roundup": [
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew TabReloadHomeOpen Windows & Tabs\nOpen Windows & TabsNemotron 3 SuperNemotron 3",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "New Tab\nNew Tab",
+   "role": "button",
+   "x": 277,
+   "y": 164,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "label": "Reload",
+   "role": "button",
+   "x": 248,
+   "y": 173,
+   "w": 15,
+   "h": 15
+  },
+  {
+   "label": "Home",
+   "role": "button",
+   "x": 71,
+   "y": 173,
+   "w": 14,
+   "h": 14
+  },
+  {
+   "label": "Open Windows & Tabs\nOpen Windows & Tabs",
+   "role": "button",
+   "x": 313,
+   "y": 164,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  }
+ ],
+ "12_settings": [
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Settings\nDavid Ebri\nCollider",
+   "role": "group",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 SuperNemotron 3 UltraNemotron 3.5 LightningGLM 5.3GLM 5.3 FlashGemma 4 31BGPT O",
+   "role": "group",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 332
+  },
+  {
+   "label": "Nemotron 3 Super",
+   "role": "",
+   "x": 70,
+   "y": 376,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3 Ultra",
+   "role": "",
+   "x": 70,
+   "y": 424,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Nemotron 3.5 Lightning",
+   "role": "",
+   "x": 70,
+   "y": 472,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "GLM 5.3",
+   "role": "",
+   "x": 70,
+   "y": 520,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GLM 5.3 Flash",
+   "role": "",
+   "x": 70,
+   "y": 559,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Gemma 4 31B",
+   "role": "",
+   "x": 70,
+   "y": 598,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "GPT OSS 20B",
+   "role": "",
+   "x": 70,
+   "y": 637,
+   "w": 262,
+   "h": 33
+  },
+  {
+   "label": "Muse Glimmer 30B",
+   "role": "",
+   "x": 70,
+   "y": 676,
+   "w": 262,
+   "h": 32
+  },
+  {
+   "label": "DeepSeek V4.1 Flash",
+   "role": "",
+   "x": 70,
+   "y": 724,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 90B Vision",
+   "role": "",
+   "x": 70,
+   "y": 772,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Llama 3.2 11B Vision",
+   "role": "",
+   "x": 70,
+   "y": 820,
+   "w": 262,
+   "h": 42
+  },
+  {
+   "label": "Incognito",
+   "role": "group",
+   "x": 52,
+   "y": 420,
+   "w": 298,
+   "h": 50
+  },
+  {
+   "label": "New\nNew",
+   "role": "button",
+   "x": 20,
+   "y": 428,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Save to History",
+   "role": "group",
+   "x": 52,
+   "y": 470,
+   "w": 298,
+   "h": 50
+  },
+  {
+   "label": "Local\nLocal",
+   "role": "button",
+   "x": 20,
+   "y": 475,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Music widget",
+   "role": "group",
+   "x": 52,
+   "y": 521,
+   "w": 298,
+   "h": 50
+  },
+  {
+   "label": "Global\nGlobal",
+   "role": "button",
+   "x": 20,
+   "y": 523,
+   "w": 28,
+   "h": 47
+  },
+  {
+   "label": "Roundup\nRoundup",
+   "role": "button",
+   "x": 15,
+   "y": 570,
+   "w": 38,
+   "h": 47
+  },
+  {
+   "label": "Account",
+   "role": "button",
+   "x": 52,
+   "y": 583,
+   "w": 298,
+   "h": 50
+  },
+  {
+   "label": "MoreSend",
+   "role": "",
+   "x": 16,
+   "y": 730,
+   "w": 370,
+   "h": 56
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 35,
+   "y": 737,
+   "w": 29,
+   "h": 29
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 341,
+   "y": 742,
+   "w": 23,
+   "h": 23
+  },
+  {
+   "label": "Settings\nSettingsApps\nApps",
+   "role": "",
+   "x": 145,
+   "y": 806,
+   "w": 112,
+   "h": 56
+  },
+  {
+   "label": "Settings\nSettings",
+   "role": "button",
+   "x": 151,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Apps\nApps",
+   "role": "button",
+   "x": 207,
+   "y": 812,
+   "w": 44,
+   "h": 44
+  },
+  {
+   "label": "Settings",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Settings",
+   "role": "",
+   "x": 149,
+   "y": 789,
+   "w": 47,
+   "h": 17
+  }
+ ]
+}

@@ -66,8 +66,11 @@ class _ConsensusWebViewState extends State<ConsensusWebView> {
     return [
       for (final e in j.results.entries)
         if (e.value.status == 'done' && ModelRoster.byId(e.key) != null)
+          // reply carries the model's own reading, so the dissent table is never
+          // a bare name: the scene draws m.reply and falls back to m.view.
           _DemoModel(e.key, ModelRoster.byId(e.key)!.label, ModelRoster.byId(e.key)!.label,
-              _hex(ModelRoster.byId(e.key)!.providerColor), e.value.essence),
+              _hex(ModelRoster.byId(e.key)!.providerColor), e.value.essence,
+              e.value.essence.isNotEmpty ? e.value.essence : e.value.text),
     ];
   }
 

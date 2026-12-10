@@ -219,7 +219,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (Uri.base.queryParameters['view'] != null) _smartGenView = Uri.base.queryParameters['view']!;
     // The Launch Configurator opens with the link (2026-11-04): the existing inputs, the
     // host the user wants, then Launch.
-    if (Uri.base.queryParameters['config'] != '0') {
+    // The Launch Configurator never blocks the app (2026-12-02). The app runs on
+    // whatever the server already has configured; the sheet opens only when it is
+    // asked for from Settings. ?config=1 still opens it deliberately.
+    if (Uri.base.queryParameters['config'] == '1') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _activeOverlay == null) setState(() => _activeOverlay = 'launch');
       });

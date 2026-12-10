@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Collider — Product Review · November 2026</title>
+<style>
+  :root{
+    --bg:#080A0E; --bg2:#0B0E14; --panel:#0F131A; --panel2:#121722;
+    --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.13);
+    --ink:#EDF1F7; --ink2:#A7B4C7; --ink3:#6E7B8E;
+    --accent:#2f6bff; --accent-soft:rgba(47,107,255,.14);
+    --p0:#FF6B5A; --p1:#FFB020; --p2:#5AA9FF; --ok:#37D39B;
+    --sans:"Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.6; font-feature-settings:"tnum" 1,"cv05" 1;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1440px;margin:0 auto;padding:0 56px}
+  .glow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .glow i{position:absolute;display:block;border-radius:50%;filter:blur(120px);opacity:.30}
+  .glow i.a{width:620px;height:620px;background:#1b4bd8;top:-260px;left:-120px}
+  .glow i.b{width:520px;height:520px;background:#0d7fb8;top:120px;right:-220px;opacity:.18}
+  .rel{position:relative;z-index:1}
+
+  /* ---------- type ---------- */
+  h1{font-size:clamp(40px,5.2vw,72px);line-height:1.02;letter-spacing:-.032em;font-weight:700;margin:0 0 24px}
+  h2{font-size:clamp(28px,3vw,40px);line-height:1.1;letter-spacing:-.022em;font-weight:660;margin:0 0 14px}
+  h3{font-size:19px;letter-spacing:-.01em;font-weight:620;margin:0 0 8px}
+  h4{font-size:15px;letter-spacing:-.005em;font-weight:620;margin:0 0 6px}
+  p{margin:0 0 14px}
+  .lede{font-size:20px;line-height:1.56;color:var(--ink2);max-width:880px}
+  .eyebrow{font-size:11.5px;font-weight:620;letter-spacing:.17em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+  .muted{color:var(--ink3)}
+  .small{font-size:13.5px;line-height:1.55;color:var(--ink2)}
+  .cite{font-family:var(--mono);font-size:11.5px;color:var(--ink3);letter-spacing:-.01em}
+  strong{font-weight:620;color:#fff}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(8,10,14,.82);backdrop-filter:blur(18px) saturate(1.4);
+      border-bottom:1px solid var(--line)}
+  .navin{max-width:1440px;margin:0 auto;padding:0 56px;height:60px;display:flex;align-items:center;gap:26px}
+  .brand{font-weight:680;letter-spacing:-.02em;font-size:15px;white-space:nowrap}
+  .brand span{color:var(--ink3);font-weight:450}
+  nav a{color:var(--ink2);text-decoration:none;font-size:13.5px;white-space:nowrap}
+  nav a:hover{color:var(--ink)}
+  .navin .sp{margin-left:auto}
+
+  /* ---------- blocks ---------- */
+  section{padding:92px 0;border-top:1px solid var(--line)}
+  section:first-of-type{border-top:0}
+  .hero{padding:110px 0 86px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:52px}
+  .stat{background:var(--panel);padding:26px 24px}
+  .stat b{display:block;font-size:38px;font-weight:660;letter-spacing:-.03em;line-height:1;color:#fff}
+  .stat b i{font-style:normal;color:var(--accent)}
+  .stat span{display:block;margin-top:9px;font-size:13px;color:var(--ink3);line-height:1.4}
+
+  .grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;margin-top:34px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 30px}
+  .card.acc{border-color:rgba(47,107,255,.4);background:linear-gradient(180deg,rgba(47,107,255,.10),rgba(47,107,255,.02))}
+  .card.dark{background:var(--bg2)}
+  .card h3{margin-bottom:12px}
+  ul.clean{margin:0;padding:0;list-style:none}
+  ul.clean li{position:relative;padding-left:24px;margin:0 0 13px;font-size:14.5px;color:var(--ink2);line-height:1.55}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--accent)}
+  ul.clean li b{color:var(--ink)}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:22px}
+  th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);font-weight:620;
+     padding:0 14px 11px 0;border-bottom:1px solid var(--line2)}
+  td{padding:13px 14px 13px 0;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top;line-height:1.5}
+  td b{color:var(--ink);font-weight:600}
+  tr:last-child td{border-bottom:0}
+  td.num{font-family:var(--mono);font-size:13px;color:var(--ink);white-space:nowrap}
+
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+        padding:3px 8px;border-radius:5px;vertical-align:middle;margin-right:8px}
+  .pill.p0{background:rgba(255,107,90,.15);color:#FF8B7C}
+  .pill.p1{background:rgba(255,176,32,.14);color:#FFC55C}
+  .pill.p2{background:rgba(90,169,255,.13);color:#7FBBFF}
+  .pill.ok{background:rgba(55,211,155,.13);color:#5FE0B0}
+
+  /* ---------- screenshot grid ---------- */
+  .screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:26px;margin-top:34px}
+  .shot{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;margin:0}
+  .shot img{width:100%;display:block;background:#000}
+  .shot .body{padding:17px 19px 20px;flex:1;display:flex;flex-direction:column}
+  .shot .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+  .shot .nm{font-size:14.5px;font-weight:620;letter-spacing:-.008em;color:#fff}
+  .shot .fn{font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+  .shot p{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:0 0 10px}
+  .shot .ev{font-size:12.5px;line-height:1.45;color:var(--ink3);border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+  .shot .ev b{color:var(--ink2);font-weight:560}
+
+  .quote{border-left:2px solid var(--accent);padding:4px 0 4px 20px;margin:22px 0;color:var(--ink);font-size:16.5px;line-height:1.55}
+  .quote cite{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--ink3);font-family:var(--mono)}
+
+  .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:26px}
+  .kv div{background:var(--panel);padding:20px 22px}
+  .kv b{display:block;font-size:15px;margin-bottom:5px;color:#fff}
+  .kv span{font-size:13px;color:var(--ink3);line-height:1.45;display:block}
+
+  footer{padding:60px 0 80px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px}
+  .tag{display:inline-block;font-size:11px;font-family:var(--mono);color:var(--ink3);border:1px solid var(--line2);
+       border-radius:5px;padding:2px 7px;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="glow"><i class="a"></i><i class="b"></i></div>
+<div class="rel">
+
+<nav>
+  <div class="navin">
+    <div class="brand">Collider <span>· product review</span></div>
+    <a href="#promise">The promise</a>
+    <a href="#journey">The journey</a>
+    <a href="#smartgen">Smart Gen</a>
+    <a href="#craft">Craft</a>
+    <a href="#gaps">Gaps</a>
+    <a href="#bugs">Bugs</a>
+    <a href="#ship">What to ship</a>
+    <div class="sp"></div>
+    <span class="cite">captured 31 Oct 2026</span>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Product review · played and measured, not benchmarked</p>
+    <h1>Deep engineering.<br />A promise the customer never sees.</h1>
+    <p class="lede">Collider is the most unusual multi-model workspace I have played through: nineteen board
+    surfaces, a consensus scene, a real in-app browser, file viewers that actually read the file. And on a phone,
+    a first-time customer gets a wallpaper, a list of model names and an empty board.
+    This review is the product as a customer meets it — every screen played, every measurement taken, every gap
+    named. The work between here and launch is not more features. It is making what exists <strong>visible</strong>.</p>
+
+    <div class="stats">
+      <div class="stat"><b>19<i>/19</i></b><span>Smart&nbsp;Gen board surfaces photographed, populated</span></div>
+      <div class="stat"><b>31</b><span>screens played end&#8209;to&#8209;end in a real browser</span></div>
+      <div class="stat"><b>44</b><span>rules checked against the app's own written spec</span></div>
+      <div class="stat"><b>7</b><span>launch blockers, ranked by what the customer loses</span></div>
+    </div>
+  </header>
+
+  <section id="promise">
+    <p class="eyebrow">01 · The promise</p>
+    <h2>What the product says it is</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>In the app's own words</h3>
+        <div class="quote">“A unified, transparent lens into multi-model artificial intelligence without forcing
+          the user to context-switch across fragmented interfaces or grapple with model selection anxiety.”
+          <cite>COLLIDER_MASTER_SPEC.md:18</cite></div>
+        <div class="quote">“The wallpaper and the conversation are the product. UI serves them and then gets out of the way.”
+          <cite>INTENT.md:7</cite></div>
+        <div class="quote">“This app is not for developers. No developer vocabulary anywhere a user can read it.”
+          <cite>INTENT.md:14</cite></div>
+        <p class="small" style="margin-top:22px">The customer is promised zero-tap comparison across every model,
+        a consensus verdict before they ask for one, and no onboarding wizard. The conversation <em>is</em> the ticker —
+        there is no separate chat screen to go and find.</p>
+      </div>
+      <div class="card acc">
+        <h3>What the customer actually gets, in the first five seconds</h3>
+        <ul class="clean">
+          <li><b>A full-bleed photo.</b> Correct instinct, and the wallpaper is genuinely the strongest thing here.</li>
+          <li><b>A roster of twelve model names</b> — <b>Nemotron 3.5 Lightning</b>, <b>GPT OSS 20B</b>,
+              <b>Llama 3.2 90B Vision</b>, <b>Muse Glimmer 30B</b> — stacked down the middle of the screen.
+              That is developer vocabulary, which the spec forbids outright, and the roster takes a quarter of the display.</li>
+          <li><b>An empty composer.</b> No prompt suggestion, no example, no hint that nine models will answer it at once.</li>
+          <li><b>No ticker, no consensus.</b> Both need one prompt, and nothing on screen invites the first prompt.</li>
+        </ul>
+        <p class="small" style="margin-top:18px"><strong>The single strongest promise in the product is invisible on the
+        first screen.</strong> The wallpaper rule says the environment should stay 65–75% clear in resting states
+        (COLLIDER_MASTER_SPEC.md:39); measured, resting Home clears about <b>65%</b> — the very bottom of its own rule,
+        with the single biggest block of it spent on a list of model names nobody asked for.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="journey">
+    <p class="eyebrow">02 · The journey</p>
+    <h2>Every screen, played as a customer</h2>
+    <p class="lede" style="font-size:18px">Thirty-one stops from cold open to Files, Browser, Settings, History, Roundup
+    and the consensus map. Each shot is a real render at 402×874&nbsp;@2×; every number under it comes from the
+    accessibility tree, not from eyeballing.</p>
+    <div class="screens">
+    <figure class="shot">
+      <img src="assets/j_01_home.jpg" alt="Home — cold open — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p0">P0</span>Home — cold open</div><div class="fn">01_home</div></div>
+        <p>The app opens on a full-bleed photo with a twelve-model roster stacked down the middle of the screen and an empty composer. Nothing on it says what the product does, or that one prompt will be answered by every model at once.</p>
+        <div class="ev"><b>Evidence</b> — Model picker measured 262 × 332 — a quarter of the display; rail items 28–38 px wide; Send 23 × 23; the 29 × 29 ⋯ control produced no visible change when tapped.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_02_apps.jpg" alt="Apps drawer — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Apps drawer</div><div class="fn">02_apps</div></div>
+        <p>Eight destinations as saturated circles floating over a blurred home. Smart Gen — the flagship — is one of eight, with no hint of what a board can become.</p>
+        <div class="ev"><b>Evidence</b> — Tiles 80 × 78 with zero horizontal gap between them; the platter spans 320 px against a 290 px rule (COLLIDER_MASTER_SPEC.md:314); Settings is the only grey circle of the eight.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_03_smartgen.jpg" alt="Smart Gen — first open — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p0">P0</span>Smart Gen — first open</div><div class="fn">03_smartgen</div></div>
+        <p>“No boards yet”, one title field, one Create board button. Nineteen board surfaces exist in the build; the customer sees an empty list and a text field.</p>
+        <div class="ev"><b>Evidence</b> — Create board measures 138 × 32, below the 44 pt rule, and does nothing at all on an empty title (sg_pane.dart:763). The title field has no accessibility label.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_17_discover.jpg" alt="Discover Market — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Discover Market</div><div class="fn">17_discover</div></div>
+        <p>A finished-looking storefront: hero carousel, template row, a “Remix a wallpaper” action — sitting over an engine that cannot generate media.</p>
+        <div class="ev"><b>Evidence</b> — Media generation is not wired (PROGRESS.md:35); the hero strip shows the same image in slots one and three, and template names mix casing — “twilight”, “Sanctuary Still”, “blade”.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_18_gallery.jpg" alt="Theme Gallery — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Theme Gallery</div><div class="fn">18_gallery</div></div>
+        <p>Portrait wallpaper cards, a filmstrip and a “Set wallpaper” action. The rail reshapes to the surface, which is the right instinct.</p>
+        <div class="ev"><b>Evidence</b> — The category row is clipped mid-word at the right edge (“F…”), and the large hero preview is visibly upscaled and blocky.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_19_premium.jpg" alt="Premium Theme Market — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Premium Theme Market</div><div class="fn">19_premium</div></div>
+        <p>A card carousel on a black void with a “Set as wallpaper” action. Three titles overlap in the same region — the hero card, its track and the next item — so the customer cannot tell which name belongs to the card they are looking at.</p>
+        <div class="ev"><b>Evidence</b> — Hero preview is blocky; the category row is clipped at the right edge; the surface abandons the wallpaper-as-environment idea with a flat black field.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_20_files.jpg" alt="Files — Recently Added — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Files — Recently Added</div><div class="fn">20_files</div></div>
+        <p>A glass panel with Upload and a Year / Month / Today / All Files control, over six rows of unreadable placeholder where nothing has been added.</p>
+        <div class="ev"><b>Evidence</b> — The panel is translucent enough that the model list behind reads straight through the rows; empty states are supposed to show nothing at all (CHANGES.md:117).</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_21_music.jpg" alt="Music — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Music</div><div class="fn">21_music</div></div>
+        <p>A track list with artwork, album and a Play all row — but five consecutive tracks share one album name and one identical thumbnail, so the list reads as seed data rather than a library.</p>
+        <div class="ev"><b>Evidence</b> — “Apartment over the City” repeats as the album for five rows; the last row is cut by the panel edge with no fade.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_22_browser.jpg" alt="In-app browser — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill ok">OK</span>In-app browser</div><div class="fn">22_browser</div></div>
+        <p>The best-built surface in the app: a floating address capsule with home, reload, new tab and tabs, and a real page loading inside a rounded window.</p>
+        <div class="ev"><b>Evidence</b> — It opens www.bing.com, while browser_urls.dart:1–3 states the home page is Google in every case.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_24_settings.jpg" alt="Settings — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Settings</div><div class="fn">24_settings</div></div>
+        <p>Clean, legible, four rows, nothing decorative. But three plain toggles wear three unrelated colours — a grey eye, a blue clock, a red music note.</p>
+        <div class="ev"><b>Evidence</b> — Colour is meant for status, identity and the primary action only (VISIONOS_DESIGN_SYSTEM.md:122–127); here it is decoration with no key.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_27_roundup.jpg" alt="Roundup → Consensus History — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Roundup → Consensus History</div><div class="fn">27_roundup</div></div>
+        <p>One history entry and one large “Open 3D Celestial Map” button, then roughly 300 px of dead panel below them. The rail calls it Roundup; the pane calls it Consensus History.</p>
+        <div class="ev"><b>Evidence</b> — The panel is not content-hugging (COLLIDER_MASTER_SPEC.md:40), and two names for one surface breaks the naming rule (INTENT.md:14).</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_28_local.jpg" alt="Local History — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Local History</div><div class="fn">28_local</div></div>
+        <p>A title, a search field and about 400 px of empty panel. Empty states are meant to show nothing — this does — but the pane is a fixed slab with nothing in it.</p>
+        <div class="ev"><b>Evidence</b> — Same non-content-hugging panel as Consensus History (COLLIDER_MASTER_SPEC.md:40).</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_29_newchat.jpg" alt="New — composer with capability chips — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>New — composer with capability chips</div><div class="fn">29_newchat</div></div>
+        <p>The composer reveals itself here: Attach, Web, Research and Private chips above the field. It is the most promising screen in the app — and the Attach chip is the one that collects files and sends them nowhere.</p>
+        <div class="ev"><b>Evidence</b> — Attachments are picked but not sent to the models (PROGRESS.md:34); the send control is again 23 × 23.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/j_31_consensus_map.jpg" alt="Consensus map — “3D Celestial Map” — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p0">P0</span>Consensus map — “3D Celestial Map”</div><div class="fn">31_consensus_map</div></div>
+        <p>The product's flagship differentiator opens to a black void. The scene is bundled and needs no GPU; it draws only the models it is handed, and on a fresh install it is handed none — with no empty state and no explanation.</p>
+        <div class="ev"><b>Evidence</b> — Tap path works (Roundup → Open 3D Celestial Map, 2 of 2 taps); the rendered surface is entirely black above the dock. The scene HTML sets its contents from a payload of models (consensus.html, ColliderConsensus.update).</div>
+      </figcaption>
+    </figure>
+  </div>
+    
+  </section>
+
+  <section id="smartgen">
+    <p class="eyebrow">03 · Smart Gen</p>
+    <h2>The flagship ships empty</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>What a customer gets on first open</h3>
+        <p>“No boards yet”, one text field, one <b>Create board</b> button, and a <b>Close</b> button.
+        Nineteen surfaces of code sit behind that empty state, and the app gives no hint of what a board can become.</p>
+        <p class="small">To review the surfaces at all I had to use the capture harness the app itself ships
+        (<span class="cite">?cap=1&amp;board=…&amp;rich=1</span>, <span class="cite">sg_pane.dart:67</span>) —
+        a seed path with no customer-facing route. <strong>Every image below is reachable only by an author,
+        not by a user.</strong></p>
+      </div>
+      <div class="card">
+        <h3>Five have no purpose; one is a duplicate</h3>
+        <p>Across the whole spec set — master spec, intent, design system, the requirements ledger —
+        <b>Corkboard, Clipboard, Ledger, Binder and Slate</b> are never given a job. They are built properly,
+        as physical objects, and nothing anywhere says what they are for. A customer who lands on one has no way
+        to learn what it is meant to be, and no reason to come back.</p>
+        <p class="small">And <b>Desk</b> is not a surface of its own: it renders through the same widget as
+        Portfolio desk, in a darker wood. One of the nineteen is a colour swap of another.</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:28px">
+      <div class="card">
+        <h3>The fourth pillar renders as a black void</h3>
+        <p>Canvas — the surface that is supposed to marry cards and boards into one working space — is a black
+        rectangle with the line “Add a canvas from the board menu” in the middle of it. Whiteboard, meanwhile, is
+        a picture of a desktop window with traffic lights wrapped around <em>the Kanban view again</em>.</p>
+        <p class="small">“Shot” is not a word a customer should read. Every frame of the Storyboard is labelled
+        with it, because the label is hard-coded in the shipped renderer.</p>
+      </div>
+      <div class="card">
+        <h3>Two of the nineteen are not what they say</h3>
+        <p>US map and World map are grids of place names with a counter above them — “0 / 50 states” — rather than
+        anything spatial. A customer who opens a map to see where things are gets a list of names and a score.</p>
+        <p class="small">Notebook, for its part, opens on the wallpaper with the words “No notebook pages yet”,
+        which is the placeholder copy the project's own rule forbids.</p>
+      </div>
+    </div>
+    <div class="screens">
+    <figure class="shot">
+      <img src="assets/sg_home_empty.jpg" alt="Boards home — first run — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p0">P0</span>Boards home — first run</div><div class="fn">sg_home_empty</div></div>
+        <p>What a customer gets on first open of the flagship: a title field, a Create board button, and “No boards yet”. Nothing on this screen suggests a board can be a calendar, a map, a corkboard or a desk.</p>
+        <div class="ev"><b>Evidence</b> — The pane is nine accessibility nodes deep and one text field wide. Nineteen surfaces exist in the same build.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_home_boards.jpg" alt="Boards home — populated — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill ok">OK</span>Boards home — populated</div><div class="fn">sg_home_boards</div></div>
+        <p>The same screen with boards in it: starred and recent sections, gradient tiles in each board's own colour, and a name the customer chose. This is the design the screen was built for — it simply never ships populated.</p>
+        <div class="ev"><b>Evidence</b> — Three seeded boards render as 88 px tiles with gradient covers; the design intent is real, the shipping state is not.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_kanban.jpg" alt="Kanban — the default board — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill ok">OK</span>Kanban — the default board</div><div class="fn">sg_kanban</div></div>
+        <p>The strongest surface in the product: columns, cards with covers, labels, due dates, checklists, attachments, members and drop targets. A customer who has a board gets a genuinely good tool.</p>
+        <div class="ev"><b>Evidence</b> — Five seeded cards with typed fields, three labels and three status columns render at 402 px wide. This is what the empty first run is hiding.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_calendar.jpg" alt="Calendar — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill ok">OK</span>Calendar</div><div class="fn">sg_calendar</div></div>
+        <p>The board read as a month grid by due date — deadlines become the organising principle instead of a column. Coloured event bars sit directly on the wallpaper.</p>
+        <div class="ev"><b>Evidence</b> — R9b in the requirements ledger; the densest of the surfaces (68 nodes) because every day cell carries its own card.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_notebook.jpg" alt="Notebook — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Notebook</div><div class="fn">sg_notebook</div></div>
+        <p>Intended as the reflective surface — memory cards as pages. What a customer gets is the wallpaper and the words “No notebook pages yet”, which is exactly the placeholder copy the project's own rule forbids.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:825 prints 'No notebook pages yet'; empty states should show nothing (CHANGES.md:117).</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_photo_album.jpg" alt="Photo album — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill ok">OK</span>Photo album</div><div class="fn">sg_photo_album</div></div>
+        <p>The board's media as an image grid — visual recall of what was attached, with the caption carried underneath.</p>
+        <div class="ev"><b>Evidence</b> — R9d; the only surface where the card is represented by its picture rather than its text.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_storyboard.jpg" alt="Storyboard — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Storyboard</div><div class="fn">sg_storyboard</div></div>
+        <p>Frames in sequence, which is the right idea. But every frame is labelled with the word “SHOT” — capture-harness vocabulary that shipped into a customer-facing surface.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:961 hard-codes Text('SHOT ${i + 1}') above each frame; the render shows “SHOT 5” in plain sight.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_vision_board.jpg" alt="Vision board — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill ok">OK</span>Vision board</div><div class="fn">sg_vision_board</div></div>
+        <p>A dark plane for loose visual references — the one surface designed for thinking rather than tracking.</p>
+        <div class="ev"><b>Evidence</b> — R9f; the same free-placement plane the corkboard uses, without the cork.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_swimlane.jpg" alt="Swimlane — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill ok">OK</span>Swimlane</div><div class="fn">sg_swimlane</div></div>
+        <p>Lanes grouped by card type, so one kind of work can be read across every column at once.</p>
+        <div class="ev"><b>Evidence</b> — R9g; the lane grouping uses the card-type field the spec calls for in R11.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_portfolio_desk.jpg" alt="Portfolio desk — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill ok">OK</span>Portfolio desk</div><div class="fn">sg_portfolio_desk</div></div>
+        <p>Cards as papers on a wood surface with the card's own colour as a strip along the top — the physical-object idea at its most convincing.</p>
+        <div class="ev"><b>Evidence</b> — R9h, and the surface the spec's physical-realism requirement was written for (SMART_GEN_REQUIREMENTS.md:113).</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_us_map.jpg" alt="US map — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>US map</div><div class="fn">sg_us_map</div></div>
+        <p>Named a map, built as a grid of place names with a counter over them. There is no map, no shape of the country, nothing spatial about it.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1185 prints 'US map · 0 / 50 states'; the body is a list of state names and their cities. The counter also breaks the no-counts rule (CHANGES.md:51).</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_world_map.jpg" alt="World map — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>World map</div><div class="fn">sg_world_map</div></div>
+        <p>Same surface, twenty countries. A customer looking for a map gets a list.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1185 prints 'World map · 0 / 20 mapped' over a grid of country names.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_files.jpg" alt="Files — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill ok">OK</span>Files</div><div class="fn">sg_files</div></div>
+        <p>The strongest of the physical surfaces: a real file browser with type/name sorting, thumbnails that say what each file is, a preview pane and a link back to the card that owns it.</p>
+        <div class="ev"><b>Evidence</b> — R9l — one of only three board views the requirements ledger marks as done.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_whiteboard.jpg" alt="Whiteboard — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Whiteboard</div><div class="fn">sg_whiteboard</div></div>
+        <p>The open spatial surface is a desktop-window mock with traffic lights — and inside that window it renders the Kanban again, not a free plane.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1625 wraps a Kanban column in fake macOS chrome. The surface named for free thinking is a picture of a window around a different board view.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_canvas.jpg" alt="Canvas — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Canvas</div><div class="fn">sg_canvas</div></div>
+        <p>The fourth pillar of Smart Gen renders as a black void with one line of help text. The surface that is supposed to marry cards and boards together is, on a fresh board, an empty black rectangle.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1539 — the whole surface is Center(child: Text('Add a canvas from the board menu')) on black. R22.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_corkboard.jpg" alt="Corkboard — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Corkboard</div><div class="fn">sg_corkboard</div></div>
+        <p>A real implementation — painted cork, cream notes, a red pushpin, free placement — with no defined purpose anywhere in the project's documents. The customer has to guess what it is for.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1385 SgCork. The name appears in no spec document; it exists only as an enum value (sg_model.dart:26).</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_clipboard.jpg" alt="Clipboard — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Clipboard</div><div class="fn">sg_clipboard</div></div>
+        <p>Same story: a cream board with a metal clip and a dense list of cards, undefined in every specification the project has written.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1421 SgClipboard; absent from the spec set, sg_model.dart:28.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_ledger.jpg" alt="Ledger — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Ledger</div><div class="fn">sg_ledger</div></div>
+        <p>Same story, and the name is a trap: the specification document that governs this whole project is itself titled “Smart Gen — Unified Requirements Ledger”, so the word already means something else here.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1449 SgLedger; the surface is a ruled page of title and status. The spec document is the ledger.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_binder.jpg" alt="Binder — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Binder</div><div class="fn">sg_binder</div></div>
+        <p>A dark blue slab with a spine and cream tabs — the physical idea is right, the job is undefined.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1477 SgBinder; absent from the spec set, sg_model.dart:30.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_slate.jpg" alt="Slate — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p1">P1</span>Slate</div><div class="fn">sg_slate</div></div>
+        <p>Same story: a chalkboard with a bulleted list of card titles.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1508 SgSlate; absent from the spec set, sg_model.dart:31.</div>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/sg_desk.jpg" alt="Desk — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Desk</div><div class="fn">sg_desk</div></div>
+        <p>Not a second desk — the same renderer as Portfolio desk in a darker wood. One of the nineteen surfaces is a colour swap of another one.</p>
+        <div class="ev"><b>Evidence</b> — sg_views.dart:1616 maps both portfolio and desk to SgDesk, differing only in the wood colour (0xFF6E4428 vs 0xFF8B5E3C).</div>
+      </figcaption>
+    </figure>
+  </div>
+  </section>
+
+  <section id="craft">
+    <p class="eyebrow">04 · Craft</p>
+    <h2>Measured against the app's own rules</h2>
+    <p class="lede" style="font-size:18px">The app writes its design rules down, so the review does not have to invent
+    taste. Every number below is measured from the rendered accessibility tree against the rule it breaks.</p>
+
+    <h3 style="margin-top:44px">Hit targets — the rule is 44×44 pt</h3>
+    <table>
+      <thead><tr><th>Element</th><th>Measured</th><th>Where</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td><b>Send</b></td><td class="num">23 × 23</td><td>Home composer</td><td>DEVIATIONS.md:28</td></tr>
+        <tr><td><b>More (⋯)</b></td><td class="num">29 × 29</td><td>Home composer</td><td>DEVIATIONS.md:28</td></tr>
+        <tr><td><b>Create board</b></td><td class="num">138 × 32</td><td>Smart Gen boards home</td><td>DEVIATIONS.md:28</td></tr>
+        <tr><td><b>Model rows</b></td><td class="num">32–42 tall</td><td>Home model picker</td><td>DEVIATIONS.md:28</td></tr>
+        <tr><td><b>Side-rail items</b></td><td class="num">28–38 wide</td><td>New / Local / Global / Roundup</td><td>DEVIATIONS.md:28</td></tr>
+        <tr><td><b>Apps / Settings dock</b></td><td class="num">44 × 44</td><td>Bottom dock</td><td><span class="pill ok">pass</span></td></tr>
+        <tr><td><b>Close</b></td><td class="num">44 × 44</td><td>Smart Gen boards home</td><td><span class="pill ok">pass</span></td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:14px">The primary action of the entire product — <b>Send</b> — is the smallest
+    target on the screen. On a phone that is a thumb-sized miss waiting to happen.</p>
+
+    <h3 style="margin-top:52px">Density and rhythm</h3>
+    <div class="kv">
+      <div><b>About 65% wallpaper clear</b><span>Resting Home, measured: model picker 262 × 332, side rail, dock and composer together. The rule asks 65–75% (COLLIDER_MASTER_SPEC.md:39) — so the app sits on its own floor, and the largest single block is a list of model names.</span></div>
+      <div><b>33–42 px row pitch</b><span>Model rows sit 33–42 px apart; the rule asks for 60 pt between button centres (VISIONOS_DESIGN_SYSTEM.md:211).</span></div>
+      <div><b>11 px view chips</b><span>Nineteen board surfaces are chosen from 11 px chips — the smallest type token in the system.</span></div>
+    </div>
+
+    <h3 style="margin-top:52px">Colour discipline</h3>
+    <div class="grid2">
+      <div class="card">
+        <h3>Eight hues that mean nothing</h3>
+        <p>The Apps platter gives every destination its own saturated circle: Smart Gen purple, Market orange,
+        Themes green, Premium gold, Files blue, Music red, Browser teal, and <b>Settings in flat grey</b> —
+        the one destination a customer actually needs, rendered as the dead one.</p>
+        <p class="small">The rule is that colour is for status, identity and the primary action
+        (VISIONOS_DESIGN_SYSTEM.md:122–127). Here colour is decoration with no key, and the same defect repeats
+        inside Settings, where an eye is grey, a clock is blue and a music note is red — three plain toggles
+        wearing three unrelated colours.</p>
+      </div>
+      <div class="card">
+        <h3>Glass that eats its own content</h3>
+        <p>“Grey cancels the wallpaper's hue” (VISIONOS_DESIGN_SYSTEM.md:225) is the design system's own warning.
+        The Files window takes it further: the panel is translucent enough that the model list behind it reads
+        straight through the file rows, which are themselves placeholders — <b>six rows of unreadable smudge</b>
+        where there is nothing to show.</p>
+        <p class="small">Empty states here should show nothing at all (CHANGES.md:117). Files shows six rows of
+        nothing; Smart Gen shows the copy “No boards yet”. Both break the same rule.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:52px">Accessibility and naming</h3>
+    <table>
+      <thead><tr><th>Issue</th><th>Evidence</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td><b>Board-title field has no label</b></td><td>Nothing in the semantics tree for the “Add board title” input — a screen reader announces an unnamed field</td><td>SMART_GEN_REQUIREMENTS.md:52</td></tr>
+        <tr><td><b>Icon-only controls without tooltips</b></td><td>The Files segmented control and the browser capsule buttons expose no accessible name</td><td>SMART_GEN_REQUIREMENTS.md:52</td></tr>
+        <tr><td><b>152 of 165 icons are the filled variant</b></td><td>There is no outline/fill pair for most icons, so “selected” cannot be shown by fill — the Global rail item is filled while its neighbours are outlined</td><td>INTENT.md:65</td></tr>
+        <tr><td><b>Two names for one thing</b></td><td>The rail item is “Roundup”; the pane it opens is “Consensus History”</td><td>INTENT.md:14</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="gaps">
+    <p class="eyebrow">05 · Gaps</p>
+    <h2>What the customer is missing</h2>
+    <p class="lede" style="font-size:18px">Ordered by what the customer loses, not by what is easiest to build.
+    Every line is taken from the app's own progress notes, so nothing here is an opinion about scope.</p>
+    <table>
+      <thead><tr><th>Gap</th><th>What the customer gets instead</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td><b>Image, video and audio models are not wired</b></td><td>Market and Premium ship as finished-looking commerce surfaces over an engine that cannot generate anything</td><td class="cite">PROGRESS.md:35</td></tr>
+        <tr><td><b>Attachments never reach the models</b></td><td>The composer offers an attach button that collects files and sends them nowhere</td><td class="cite">PROGRESS.md:34</td></tr>
+        <tr><td><b>The Genie chat panel has no provider</b></td><td>One of the four Smart Gen pillars is a panel that cannot answer</td><td class="cite">SMART_GEN_REQUIREMENTS.md:180</td></tr>
+        <tr><td><b>Reminders never sync to a calendar</b></td><td>A card type whose whole point is a deadline elsewhere</td><td class="cite">COLLIDER_MASTER_SPEC.md:250</td></tr>
+        <tr><td><b>Five board surfaces have no purpose</b></td><td>A quarter of the flagship is unmotivated for the customer</td><td class="cite">spec set, absent</td></tr>
+        <tr><td><b>Nothing on the first screen invites the first prompt</b></td><td>The zero-tap comparison promise needs one prompt, and the app never asks for one</td><td class="cite">COLLIDER_MASTER_SPEC.md:19</td></tr>
+        <tr><td><b>Ambient motion is unaudited</b></td><td>The “living wallpaper” claim is unverified on most surfaces</td><td class="cite">PROGRESS.md:33</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="bugs">
+    <p class="eyebrow">06 · Bugs</p>
+    <h2>Reported as bugs, not as scores</h2>
+    <p class="lede" style="font-size:18px">These are defects. None of them is a design decision, and none of them
+    belongs in a quality score.</p>
+    <table>
+      <thead><tr><th>Severity</th><th>Bug</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill p0">P0</span></td><td><b>The current main renders a blank white page</b> when built the way production builds it</td>
+            <td><span class="cite">media_gen.dart:240</span> throws <span class="cite">MediaGenError('no-key')</span> from
+            <span class="cite">hasCredentials()</span> during a Home field initialiser (<span class="cite">main.dart:208</span>),
+            so the app dies before its first frame. Production web builds carry no key by policy
+            (<span class="cite">tool/build_web.sh</span>). The same commit with one
+            <span class="cite">--dart-define</span> renders completely.</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><b>An uncaught error on every cold load</b></td>
+            <td>An unhandled <span class="cite">Error</span> is present in the console from the first paint, on every screen of every build.</td></tr>
+        <tr><td><span class="pill p1">P1</span></td><td><b>The Skills screen is unreachable</b></td>
+            <td><span class="cite">lib/main.dart:485</span> routes <span class="cite">'skills'</span> with no
+            <span class="cite">SkillsScreen</span> import; the screen exists at
+            <span class="cite">lib/features/skills/screens/skills_screen.dart</span> and is never shown.</td></tr>
+        <tr><td><span class="pill p1">P1</span></td><td><b>“Create board” does nothing, silently</b></td>
+            <td><span class="cite">sg_pane.dart:763</span> returns on an empty title with no message and no disabled
+            state — the button looks live and is not.</td></tr>
+        <tr><td><span class="pill p2">P2</span></td><td><b>The in-app browser opens Bing</b></td>
+            <td><span class="cite">browser_urls.dart:1–3</span> states “Home is Google. The home page is Google in
+            every case”; the shipped home is <span class="cite">www.bing.com</span>.</td></tr>
+        <tr><td><span class="pill p2">P2</span></td><td><b>Empty states draw placeholder rows</b></td>
+            <td>Files renders six illegible rows where nothing exists, against the rule that empty states show nothing
+            (CHANGES.md:117).</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="ship">
+    <p class="eyebrow">07 · What to ship</p>
+    <h2>One build, three grafts, seven fixes</h2>
+    <div class="grid2">
+      <div class="card acc">
+        <h3>Ship: <span style="font-family:var(--mono);font-size:15px">main @ 9d86a02</span></h3>
+        <p>The only build carrying the full Smart&nbsp;Gen — nineteen surfaces, typed fields, embeds, triggers,
+        multi-select, statistics — and the only one with the consensus scene. Everything else is behind it.</p>
+        <p class="small">It does not currently boot in a keyless production web build. That is a one-line fix,
+        not a reason to pick a different tree.</p>
+      </div>
+      <div class="card">
+        <h3>Graft in three pieces</h3>
+        <ul class="clean">
+          <li><b>The live Home treatment</b> from <span class="cite">collider-9.1.6h-live</span> — the current main's
+              frosted Consensus pane washes the wallpaper out and greys two model rows to the point of failing contrast.</li>
+          <li><b>The backend</b> from the ARGON family — it is the only tree with a working server whose extraction
+              agent turns every chat turn into typed Smart&nbsp;Gen cards. The GitHub tree ships no server at all.</li>
+          <li><b>The visual best</b> from <span class="cite">cursor/restore-live-screens-78be</span> — ledger
+              Smart&nbsp;Gen plus the live look, the strongest build in the repo and, by its own commit message, not deployed.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:52px">Every build, and what it is worth</h3>
+    <table>
+      <thead><tr><th>Build</th><th>Smart&nbsp;Gen</th><th>Boots keyless</th><th>Backend</th><th>Worth</th></tr></thead>
+      <tbody>
+        <tr><td><b>main @ 9d86a02</b><br><span class="cite">31 Oct, Davidebri1/collider-source</span></td>
+            <td>All 19 surfaces, typed fields, embeds, triggers</td><td><span class="pill p0">no</span> blank page</td>
+            <td>none in tree</td><td><b>The base to ship.</b> The only build with the full flagship.</td></tr>
+        <tr><td><b>release/v9.2.0-smartgen</b><br><span class="cite">a9b13a2, tag force-moved 31 Oct</span></td>
+            <td>Same as main</td><td><span class="pill p0">no</span></td><td>none</td>
+            <td>Same product, older base, no docs. No reason to prefer it.</td></tr>
+        <tr><td><b>deploy/v920n</b><br><span class="cite">2fa4461</span></td>
+            <td>Old main's Dart, byte-identical</td><td><span class="pill p0">no</span></td><td>none</td>
+            <td>A branch plus a workflow file.</td></tr>
+        <tr><td><b>deploy/v920o1</b><br><span class="cite">6e9ff9b</span></td>
+            <td>Main without the Cloudflare worker</td><td><span class="pill p0">no</span></td><td>none</td>
+            <td>No advantage over main.</td></tr>
+        <tr><td><b>cursor/restore-live-screens</b><br><span class="cite">7c7b940</span></td>
+            <td>Ledger Smart Gen, live Home treatment</td><td><span class="pill p1">partial</span></td><td>none</td>
+            <td><b>The visual best in the repo</b> — and, by its own commit message, not deployed.</td></tr>
+        <tr><td><b>collider-9.1.6h-live</b><br><span class="cite">cf0d986, the deployed build</span></td>
+            <td>2 files — 10 of the 25 ledger rows</td><td><span class="pill ok">yes</span></td><td>none</td>
+            <td>The prettiest Home, the weakest flagship.</td></tr>
+        <tr><td><b>ARGON family</b><br><span class="cite">six local trees; commandcode is a superset</span></td>
+            <td>2 files — a generic card</td><td><span class="pill ok">yes</span></td>
+            <td><b>working server</b> + the extraction agent that turns a chat turn into typed cards</td>
+            <td><b>The missing backend.</b> Not a shipping candidate — the piece main needs.</td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:14px">The two ARGON trees that did not compile as found were repaired
+    minimally to be judged at all; their defects are reported as defects, not as design.</p>
+
+    <h3 style="margin-top:52px">Then fix, in this order</h3>
+    <table>
+      <thead><tr><th>Order</th><th>Fix</th><th>Why it is first</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td><b>Make the first screen show the promise</b></td><td>One prompt suggestion, one line that says every model will answer. It costs a string and it converts the product's best feature from invisible to obvious.</td></tr>
+        <tr><td class="num">2</td><td><b>Ship one real board with Smart Gen</b></td><td>Nineteen surfaces exist; zero are visible. A single seeded board turns a text field into a flagship.</td></tr>
+        <tr><td class="num">3</td><td><b>Fix the blank keyless build</b></td><td>A white screen is a launch blocker; it is one <span class="cite">if</span> around a throw.</td></tr>
+        <tr><td class="num">4</td><td><b>Wire media generation and attachments, or take them out of the UI</b></td><td>A commerce surface over an unwired engine is worse than no surface.</td></tr>
+        <tr><td class="num">5</td><td><b>Give Corkboard, Clipboard, Ledger, Binder and Slate a job — or cut them. Merge Desk into Portfolio desk, and give Canvas a body</b></td><td>Five unmotivated surfaces and one duplicate are dead ends a customer can reach; the fourth pillar of the flagship is currently a black rectangle.</td></tr>
+        <tr><td class="num">6</td><td><b>Raise every control to 44×44, starting with Send</b></td><td>It is a phone app. The primary action is 23 px tall.</td></tr>
+        <tr><td class="num">7</td><td><b>Give the Apps platter one accent, and let Settings stop being grey</b></td><td>Eight arbitrary hues and one dead grey circle read as unfinished in a single glance.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kv" style="margin-top:44px">
+      <div><b>One sentence</b><span>Collider's problem is not missing craft. It is that its best work is behind an empty state.</span></div>
+      <div><b>One week</b><span>Fixes 1, 3 and 6 are the cheapest hours in the list and change the most.</span></div>
+      <div><b>One truth</b><span>Judged as a product, the app is one seeded board and one suggestion away from being the thing it claims to be.</span></div>
+    </div>
+  </section>
+
+  <section id="method">
+    <p class="eyebrow">08 · Method &amp; limits</p>
+    <h2>What this is based on</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>How it was produced</h3>
+        <ul class="clean">
+          <li>Every surface played in a real browser at <b>402 × 874 @2×</b>, one clean page load per stop, screenshot plus the full accessibility tree with bounding boxes.</li>
+          <li>Geometry, hit areas and spacing are <b>measured</b>, not estimated; only the aesthetic judgement is mine.</li>
+          <li>The yardstick is the app's own written spec, cited inline — master spec, intent, design system, deviations and the Smart&nbsp;Gen requirements ledger.</li>
+          <li>The nineteen board surfaces were reached through the app's own capture harness, because the shipped app never gives a customer a board.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Limits, stated plainly</h3>
+        <ul class="clean">
+          <li><b>No live model calls.</b> The ticker rows and the consensus verdict need real responses, so the ticker is judged from the shipped design and the earlier capture set — not from a live conversation.</li>
+          <li><b>The live deployment did not resolve</b> from this machine, so the deployed build is judged from its source and its committed screenshots.</li>
+          <li><b>The blank-page result is a build fact, not a design judgement</b>, and is reported as a bug for that reason.</li>
+          <li>The two local ARGON trees that failed to compile were repaired minimally to be judged; their defects are reported as defects.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap" style="padding:0">
+      <p><span class="tag">Collider</span><span class="tag">product review</span><span class="tag">4 Nov 2026</span></p>
+      <p>Captures taken 31 October 2026 from <span class="cite">main @ 9d86a02</span>; review written 4 November 2026.
+      Every claim in this document points to a rendered screenshot, a measured number, or a line of the app's own
+      documentation. Nothing here is a benchmark score, a model comparison, or a claim about the author's process.</p>
+    </div>
+  </footer>
+
+</div>
+</div>
+</body>
+</html>

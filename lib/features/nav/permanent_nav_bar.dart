@@ -4,13 +4,13 @@ import '../../core/vision/vision_kit.dart';
 
 /// The permanent bottom bar.
 ///
-/// Three filled icons in one glass capsule, in the order a bar should read: Home
+/// Three Mac-dock app icons in one glass capsule, in the order a bar should read: Home
 /// (the conversation), Apps, then Settings. Settings is the door out of the app,
 /// so it belongs at the end, never in the middle of the path.
 ///
 /// The bar is exactly as wide as its three 44pt targets need, every icon is the
-/// same colour and the same filled weight, and the active one is marked with
-/// light rather than a box around it (D81).
+/// size and weight, each in its own colour, and the active one carries the dock's dot
+/// rather than a box around it (D81).
 class PermanentNavBar extends StatelessWidget {
   final bool isComposerSummoned;
   final VoidCallback onToggleComposer;
@@ -35,7 +35,10 @@ class PermanentNavBar extends StatelessWidget {
   static const double _padX = 7;
   static const double _padY = 4;
 
-  Widget _icon(IconData icon, String label, bool selected, VoidCallback onTap) {
+  /// A Mac-dock app icon: a continuous-corner tile lit from above, its own colour, a white glyph, resting on a soft
+  /// shadow; the active app carries the dock's small dot beneath it.
+  Widget _icon(IconData icon, String label, List<Color> tile, bool selected, VoidCallback onTap) {
+    const side = 34.0;
     return Semantics(
       button: true,
       selected: selected,
@@ -49,13 +52,33 @@ class PermanentNavBar extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: 22,
-                color: selected ? Colors.white : VColors.accentBlue.withValues(alpha: 0.95),
-                shadows: selected
-                    ? [Shadow(color: VColors.accentBlue.withValues(alpha: 0.9), blurRadius: 14)]
-                    : null,
+              Container(
+                width: side,
+                height: side,
+                decoration: ShapeDecoration(
+                  shape: ContinuousRectangleBorder(borderRadius: BorderRadius.circular(side * 0.45)),
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: tile),
+                  shadows: const [
+                    BoxShadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 3)),
+                    BoxShadow(color: Color(0x26000000), blurRadius: 1.5, offset: Offset(0, 0.5)),
+                  ],
+                ),
+                child: Stack(fit: StackFit.expand, children: [
+                  // the glossy top light every dock icon carries
+                  DecoratedBox(
+                    decoration: ShapeDecoration(
+                      shape: ContinuousRectangleBorder(borderRadius: BorderRadius.circular(side * 0.45)),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.center,
+                        colors: [Color(0x47FFFFFF), Color(0x00FFFFFF)],
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Icon(icon, size: 19, color: Colors.white, shadows: const [Shadow(color: Color(0x40000000), blurRadius: 2, offset: Offset(0, 1))]),
+                  ),
+                ]),
               ),
               const SizedBox(height: 3),
               AnimatedContainer(
@@ -64,10 +87,7 @@ class PermanentNavBar extends StatelessWidget {
                 height: 4,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? VColors.accentBlue : const Color(0x00FFFFFF),
-                  boxShadow: selected
-                      ? [BoxShadow(color: VColors.accentBlue.withValues(alpha: 0.8), blurRadius: 6)]
-                      : null,
+                  color: selected ? const Color(0xE6FFFFFF) : const Color(0x00FFFFFF),
                 ),
               ),
             ],
@@ -91,9 +111,9 @@ class PermanentNavBar extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _icon(cu.CupertinoIcons.chat_bubble_fill, 'Home / Compose', homeActive, onHome),
-            _icon(cu.CupertinoIcons.square_grid_2x2_fill, 'Apps', activeDrawer == 'apps', onApps),
-            _icon(cu.CupertinoIcons.gear_alt_fill, 'Settings & Account', activeDrawer == 'settings', onSettings),
+            _icon(cu.CupertinoIcons.chat_bubble_fill, 'Home / Compose', const [Color(0xFF5CF07A), Color(0xFF14B83A)], homeActive, onHome),
+            _icon(cu.CupertinoIcons.square_grid_2x2_fill, 'Apps', const [Color(0xFF7C95FF), Color(0xFF3B4FE0)], activeDrawer == 'apps', onApps),
+            _icon(cu.CupertinoIcons.gear_alt_fill, 'Settings & Account', const [Color(0xFFA9AEB5), Color(0xFF5E636B)], activeDrawer == 'settings', onSettings),
           ],
         ),
       ),

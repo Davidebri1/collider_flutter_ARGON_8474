@@ -1,0 +1,13 @@
+[
+  {"shot": "20_options_menu",     "tap": "^Options$",        "wait": 3000},
+  {"shot": "21_home",             "tap": "^Home / Compose$","wait": 2800},
+  {"shot": "22_history",          "tap": "^History$",        "wait": 3400},
+  {"shot": "23_home",             "tap": "^Home / Compose$","wait": 2800},
+  {"shot": "24_model_card",       "tap": "^Nemotron 3 Ultra","wait": 4500},
+  {"shot": "25_home",             "tap": "^Home / Compose$","wait": 2800},
+  {"shot": "26_sg_boards",        "tap": "^Apps$",           "wait": 2200},
+  {"shot": "26b_sg_boards",       "tap": "^Smart Gen$",      "wait": 3800},
+  {"shot": "27_sg_cards",         "tap": "^Cards$",          "wait": 3600},
+  {"shot": "28_sg_canvas",        "tap": "^Canvas$",         "wait": 3800},
+  {"shot": "29_sg_genie",         "tap": "^Genie$",          "wait": 4200}
+]

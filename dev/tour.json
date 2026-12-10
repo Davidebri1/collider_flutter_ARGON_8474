@@ -1,0 +1,20 @@
+[
+  {"shot": "01_home_grid",        "wait": 1500},
+  {"shot": "02_apps_platter",     "tap": "^Apps$",            "wait": 3000},
+  {"shot": "03_smart_gen",        "tap": "^Smart Gen$",       "wait": 4200},
+  {"shot": "04_discover_market",  "tap": "^Apps$",            "wait": 2200},
+  {"shot": "04b_discover_market", "tap": "^Discover Market$", "wait": 4200},
+  {"shot": "05_theme_gallery",    "tap": "^Apps$",            "wait": 2200},
+  {"shot": "05b_theme_gallery",   "tap": "^Theme Gallery$",   "wait": 4200},
+  {"shot": "06_premium_market",   "tap": "^Apps$",            "wait": 2200},
+  {"shot": "06b_premium_market",  "tap": "^Premium Theme Market$", "wait": 4200},
+  {"shot": "07_files",            "tap": "^Apps$",            "wait": 2200},
+  {"shot": "07b_files",           "tap": "^Files$",           "wait": 4200},
+  {"shot": "08_music",            "tap": "^Apps$",            "wait": 2200},
+  {"shot": "08b_music",           "tap": "^Music Player$",    "wait": 4200},
+  {"shot": "09_browser",          "tap": "^Apps$",            "wait": 2200},
+  {"shot": "09b_browser",         "tap": "^Browser$",         "wait": 4500},
+  {"shot": "10_history",          "tap": "^History$",         "wait": 3200},
+  {"shot": "11_settings_account", "tap": "^Settings & Account$", "wait": 3500},
+  {"shot": "12_model_card",       "tap": "^Nemotron 3 Ultra", "wait": 4200}
+]

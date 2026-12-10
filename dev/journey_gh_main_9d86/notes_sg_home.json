@@ -1,0 +1,217 @@
+[
+ {
+  "stop": "sg_home_empty",
+  "url": "http://127.0.0.1:56345/index.html",
+  "labels": [
+   {
+    "label": "Create boardCloseSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Create boardCloseSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Create boardCloseSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Create boardCloseSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Close Boards Close No boards yet",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Create board",
+    "x": 26,
+    "y": 128,
+    "w": 138,
+    "h": 32
+   },
+   {
+    "label": "Close",
+    "x": 332,
+    "y": 18,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ]
+ },
+ {
+  "stop": "sg_home_boards",
+  "url": "http://127.0.0.1:56345/index.html?cap=1&multiboard=1",
+  "labels": [
+   {
+    "label": "Create boardCloseStarred boardsPersonalRecent boardsWorkSprintYour boardsPersonalWorkSprin",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Create boardCloseStarred boardsPersonalRecent boardsWorkSprintYour boardsPersonalWorkSprin",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Create boardCloseStarred boardsPersonalRecent boardsWorkSprintYour boardsPersonalWorkSprin",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Create boardCloseStarred boardsPersonalRecent boardsWorkSprintYour boardsPersonalWorkSprin",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Close Boards Close",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Create board",
+    "x": 26,
+    "y": 128,
+    "w": 138,
+    "h": 32
+   },
+   {
+    "label": "Close",
+    "x": 332,
+    "y": 18,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Starred boardsPersonalRecent boardsWorkSprintYour boardsPersonalWorkSprint",
+    "x": 26,
+    "y": 174,
+    "w": 350,
+    "h": 610
+   },
+   {
+    "label": "Starred boardsPersonalRecent boardsWorkSprintYour boardsPersonalWorkSprint",
+    "x": 26,
+    "y": 174,
+    "w": 350,
+    "h": 610
+   },
+   {
+    "label": "Starred boards",
+    "x": 26,
+    "y": 174,
+    "w": 350,
+    "h": 19
+   },
+   {
+    "label": "Personal",
+    "x": 26,
+    "y": 201,
+    "w": 350,
+    "h": 110
+   },
+   {
+    "label": "Recent boards",
+    "x": 26,
+    "y": 327,
+    "w": 350,
+    "h": 19
+   },
+   {
+    "label": "Work",
+    "x": 26,
+    "y": 354,
+    "w": 350,
+    "h": 88
+   },
+   {
+    "label": "Sprint",
+    "x": 26,
+    "y": 450,
+    "w": 350,
+    "h": 88
+   },
+   {
+    "label": "Your boards",
+    "x": 26,
+    "y": 552,
+    "w": 350,
+    "h": 19
+   },
+   {
+    "label": "Personal",
+    "x": 26,
+    "y": 579,
+    "w": 350,
+    "h": 60
+   },
+   {
+    "label": "Work",
+    "x": 26,
+    "y": 647,
+    "w": 350,
+    "h": 60
+   },
+   {
+    "label": "Sprint",
+    "x": 26,
+    "y": 715,
+    "w": 350,
+    "h": 60
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ]
+ }
+]

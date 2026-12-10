@@ -1,0 +1,4775 @@
+[
+ {
+  "stop": "sg_kanban",
+  "surface": "kanban",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuList menuUrgent Ship Plan the beta 11/6 1/3 1 AFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuList menuUrgent Ship Plan the beta 11/6 1/3 1 AFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuList menuUrgent Ship Plan the beta 11/6 1/3 1 AFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuList menuUrgent Ship Plan the beta 11/6 1/3 1 AFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuList menuUrgent Ship Plan the beta 11/6 1/3 1 AFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 73,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 97,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 179,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 265,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 366,
+    "y": 56,
+    "w": 24,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 459,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 559,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "List menuUrgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board pol",
+    "x": 12,
+    "y": 96,
+    "w": 378,
+    "h": 700
+   },
+   {
+    "label": "List menuUrgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board pol",
+    "x": 12,
+    "y": 96,
+    "w": 378,
+    "h": 700
+   },
+   {
+    "label": "To Do",
+    "x": 12,
+    "y": 96,
+    "w": 321,
+    "h": 700
+   },
+   {
+    "label": "List menu",
+    "x": 281,
+    "y": 110,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board polish pass",
+    "x": 20,
+    "y": 154,
+    "w": 305,
+    "h": 590
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board polish pass",
+    "x": 20,
+    "y": 154,
+    "w": 305,
+    "h": 590
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 A",
+    "x": 28,
+    "y": 154,
+    "w": 289,
+    "h": 100
+   },
+   {
+    "label": "Fix the empty state 2/2 S",
+    "x": 28,
+    "y": 254,
+    "w": 289,
+    "h": 76
+   },
+   {
+    "label": "Ship the board polish pass",
+    "x": 28,
+    "y": 330,
+    "w": 289,
+    "h": 64
+   },
+   {
+    "label": "+ Add a card",
+    "x": 28,
+    "y": 744,
+    "w": 289,
+    "h": 36
+   },
+   {
+    "label": "Doing",
+    "x": 333,
+    "y": 96,
+    "w": 57,
+    "h": 700
+   },
+   {
+    "label": "Design Write the launch notes 11/7Design Book the design review 00:24:36 1",
+    "x": 341,
+    "y": 154,
+    "w": 49,
+    "h": 590
+   },
+   {
+    "label": "Design Write the launch notes 11/7Design Book the design review 00:24:36 1",
+    "x": 341,
+    "y": 154,
+    "w": 49,
+    "h": 590
+   },
+   {
+    "label": "Design Write the launch notes 11/7",
+    "x": 349,
+    "y": 154,
+    "w": 41,
+    "h": 100
+   },
+   {
+    "label": "Design Book the design review 00:24:36 1",
+    "x": 349,
+    "y": 254,
+    "w": 41,
+    "h": 102
+   },
+   {
+    "label": "+ Add a card",
+    "x": 349,
+    "y": 744,
+    "w": 41,
+    "h": 36
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_calendar",
+  "surface": "calendar",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuNovember 2026SMTWTFS123Book the design review5Plan ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuNovember 2026SMTWTFS123Book the design review5Plan ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuNovember 2026SMTWTFS123Book the design review5Plan ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuNovember 2026SMTWTFS123Book the design review5Plan ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuNovember 2026SMTWTFS123Book the design review5Plan ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 81,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 179,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 265,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 366,
+    "y": 56,
+    "w": 24,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 459,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 559,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "November 2026SMTWTFS123Book the design review5Plan the betaWrite the launch notes891011121",
+    "x": 12,
+    "y": 96,
+    "w": 378,
+    "h": 700
+   },
+   {
+    "label": "Previous month",
+    "x": 20,
+    "y": 104,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "November 2026",
+    "x": 60,
+    "y": 114,
+    "w": 282,
+    "h": 20
+   },
+   {
+    "label": "Next month",
+    "x": 342,
+    "y": 104,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "SMTWTFS123Book the design review5Plan the betaWrite the launch notes8910111213141516171819",
+    "x": 20,
+    "y": 144,
+    "w": 362,
+    "h": 384
+   },
+   {
+    "label": "SMTWTFS123Book the design review5Plan the betaWrite the launch notes8910111213141516171819",
+    "x": 20,
+    "y": 144,
+    "w": 362,
+    "h": 384
+   },
+   {
+    "label": "S",
+    "x": 20,
+    "y": 144,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "M",
+    "x": 72,
+    "y": 144,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "T",
+    "x": 123,
+    "y": 144,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "W",
+    "x": 175,
+    "y": 144,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "T",
+    "x": 227,
+    "y": 144,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "F",
+    "x": 279,
+    "y": 144,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "S",
+    "x": 330,
+    "y": 144,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "1",
+    "x": 20,
+    "y": 208,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "2",
+    "x": 72,
+    "y": 208,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "3",
+    "x": 123,
+    "y": 208,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "4",
+    "x": 175,
+    "y": 208,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "Book the design review",
+    "x": 176,
+    "y": 223,
+    "w": 50,
+    "h": 14
+   },
+   {
+    "label": "5",
+    "x": 227,
+    "y": 208,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "6",
+    "x": 279,
+    "y": 208,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "Plan the beta",
+    "x": 280,
+    "y": 223,
+    "w": 50,
+    "h": 14
+   },
+   {
+    "label": "7",
+    "x": 330,
+    "y": 208,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "Write the launch notes",
+    "x": 331,
+    "y": 223,
+    "w": 50,
+    "h": 14
+   },
+   {
+    "label": "8",
+    "x": 20,
+    "y": 272,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "9",
+    "x": 72,
+    "y": 272,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "10",
+    "x": 123,
+    "y": 272,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "11",
+    "x": 175,
+    "y": 272,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "12",
+    "x": 227,
+    "y": 272,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "13",
+    "x": 279,
+    "y": 272,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "14",
+    "x": 330,
+    "y": 272,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "15",
+    "x": 20,
+    "y": 336,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "16",
+    "x": 72,
+    "y": 336,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "17",
+    "x": 123,
+    "y": 336,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "18",
+    "x": 175,
+    "y": 336,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "19",
+    "x": 227,
+    "y": 336,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "20",
+    "x": 279,
+    "y": 336,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "21",
+    "x": 330,
+    "y": 336,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "22",
+    "x": 20,
+    "y": 400,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "23",
+    "x": 72,
+    "y": 400,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "24",
+    "x": 123,
+    "y": 400,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "25",
+    "x": 175,
+    "y": 400,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "26",
+    "x": 227,
+    "y": 400,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "27",
+    "x": 279,
+    "y": 400,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "28",
+    "x": 330,
+    "y": 400,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "29",
+    "x": 20,
+    "y": 464,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "30",
+    "x": 72,
+    "y": 464,
+    "w": 52,
+    "h": 64
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_notebook",
+  "surface": "notebook",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "No notebook pages yet",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 85,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 265,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 365,
+    "y": 56,
+    "w": 25,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 459,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 559,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_photo_album",
+  "surface": "album",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewSettings Setting",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewSettings Setting",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewSettings Setting",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewSettings Setting",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Photo album",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 100,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 367,
+    "y": 56,
+    "w": 23,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 460,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 560,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Book the design review",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design review",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design review",
+    "x": 12,
+    "y": 144,
+    "w": 175,
+    "h": 190
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_storyboard",
+  "surface": "storyboard",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridFrame 4 Book the design review Beat no",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridFrame 4 Book the design review Beat no",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridFrame 4 Book the design review Beat no",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridFrame 4 Book the design review Beat no",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Storyboard",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 460,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 560,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Frame 4 Book the design review Beat notes\u2026 SHOT 4Frame 3 Fix the empty state Beat notes\u2026 S",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Frame 4 Book the design review Beat notes\u2026 SHOT 4Frame 3 Fix the empty state Beat notes\u2026 S",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Frame 4 Book the design review Beat notes\u2026 SHOT 4",
+    "x": 12,
+    "y": 144,
+    "w": 321,
+    "h": 620
+   },
+   {
+    "label": "Frame 3 Fix the empty state Beat notes\u2026 SHOT 3",
+    "x": 24,
+    "y": 156,
+    "w": 321,
+    "h": 620
+   },
+   {
+    "label": "Frame 2 Write the launch notes Tighten list peek SHOT 2",
+    "x": 24,
+    "y": 156,
+    "w": 321,
+    "h": 620
+   },
+   {
+    "label": "Frame 1 Plan the beta Ship the board polish pass SHOT 1",
+    "x": 24,
+    "y": 156,
+    "w": 321,
+    "h": 620
+   },
+   {
+    "label": "Frame 5 Ship the board polish pass Follow up before Friday SHOT 5",
+    "x": 24,
+    "y": 156,
+    "w": 321,
+    "h": 620
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_vision_board",
+  "surface": "vision",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Vision board",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 100,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 560,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Book the design reviewFix the empty stateWrite the launch notesPlan the betaShip the board",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design reviewFix the empty stateWrite the launch notesPlan the betaShip the board",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design review",
+    "x": 12,
+    "y": 144,
+    "w": 175,
+    "h": 161
+   },
+   {
+    "label": "Fix the empty state",
+    "x": 24,
+    "y": 156,
+    "w": 175,
+    "h": 236
+   },
+   {
+    "label": "Write the launch notes",
+    "x": 24,
+    "y": 156,
+    "w": 175,
+    "h": 161
+   },
+   {
+    "label": "Plan the beta",
+    "x": 24,
+    "y": 156,
+    "w": 175,
+    "h": 236
+   },
+   {
+    "label": "Ship the board polish pass",
+    "x": 24,
+    "y": 156,
+    "w": 175,
+    "h": 236
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_swimlane",
+  "surface": "swimlane",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuUrgent Ship Plan the beta 11/6 1/3 1 AFix the empty",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuUrgent Ship Plan the beta 11/6 1/3 1 AFix the empty",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuUrgent Ship Plan the beta 11/6 1/3 1 AFix the empty",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuUrgent Ship Plan the beta 11/6 1/3 1 AFix the empty",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Swimlanes",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 83,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board polish passD",
+    "x": 12,
+    "y": 127,
+    "w": 378,
+    "h": 669
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board polish passD",
+    "x": 12,
+    "y": 127,
+    "w": 378,
+    "h": 669
+   },
+   {
+    "label": "Task",
+    "x": 20,
+    "y": 127,
+    "w": 362,
+    "h": 195
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board polish passD",
+    "x": 21,
+    "y": 163,
+    "w": 360,
+    "h": 148
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board polish passD",
+    "x": 21,
+    "y": 163,
+    "w": 360,
+    "h": 148
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 A",
+    "x": 29,
+    "y": 163,
+    "w": 168,
+    "h": 138
+   },
+   {
+    "label": "Fix the empty state 2/2 S",
+    "x": 197,
+    "y": 163,
+    "w": 168,
+    "h": 138
+   },
+   {
+    "label": "Ship the board polish pass",
+    "x": 365,
+    "y": 163,
+    "w": 16,
+    "h": 138
+   },
+   {
+    "label": "Design Write the launch notes 11/7",
+    "x": 533,
+    "y": 163,
+    "w": 98,
+    "h": 138
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_portfolio_desk",
+  "surface": "portfolio",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Portfolio desk",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Book the design reviewFix the empty stateWrite the launch notesPlan the betaShip the board",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design reviewFix the empty stateWrite the launch notesPlan the betaShip the board",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design review",
+    "x": 12,
+    "y": 144,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Fix the empty state",
+    "x": 24,
+    "y": 156,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Write the launch notes",
+    "x": 24,
+    "y": 156,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Plan the beta",
+    "x": 24,
+    "y": 156,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Ship the board polish pass",
+    "x": 24,
+    "y": 156,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_us_map",
+  "surface": "usMap",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlabama MontgomeryAlaska JuneauArizona PhoenixArkan",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlabama MontgomeryAlaska JuneauArizona PhoenixArkan",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlabama MontgomeryAlaska JuneauArizona PhoenixArkan",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlabama MontgomeryAlaska JuneauArizona PhoenixArkan",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "US map \u00b7 0 / 50 states",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Alabama MontgomeryAlaska JuneauArizona PhoenixArkansas Little RockCalifornia SacramentoCol",
+    "x": 12,
+    "y": 127,
+    "w": 378,
+    "h": 669
+   },
+   {
+    "label": "Alabama MontgomeryAlaska JuneauArizona PhoenixArkansas Little RockCalifornia SacramentoCol",
+    "x": 12,
+    "y": 127,
+    "w": 378,
+    "h": 669
+   },
+   {
+    "label": "Alabama Montgomery",
+    "x": 20,
+    "y": 127,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Alaska Juneau",
+    "x": 142,
+    "y": 127,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Arizona Phoenix",
+    "x": 265,
+    "y": 127,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Arkansas Little Rock",
+    "x": 20,
+    "y": 194,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "California Sacramento",
+    "x": 142,
+    "y": 194,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Colorado Denver",
+    "x": 265,
+    "y": 194,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Connecticut Hartford",
+    "x": 20,
+    "y": 261,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Delaware Dover",
+    "x": 142,
+    "y": 261,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Florida Tallahassee",
+    "x": 265,
+    "y": 261,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Georgia Atlanta",
+    "x": 20,
+    "y": 327,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Hawaii Honolulu",
+    "x": 142,
+    "y": 327,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Idaho Boise",
+    "x": 265,
+    "y": 327,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Illinois Springfield",
+    "x": 20,
+    "y": 394,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Indiana Indianapolis",
+    "x": 142,
+    "y": 394,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Iowa Des Moines",
+    "x": 265,
+    "y": 394,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Kansas Topeka",
+    "x": 20,
+    "y": 461,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Kentucky Frankfort",
+    "x": 142,
+    "y": 461,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Louisiana Baton Rouge",
+    "x": 265,
+    "y": 461,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Maine Augusta",
+    "x": 20,
+    "y": 528,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Maryland Annapolis",
+    "x": 142,
+    "y": 528,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Massachusetts Boston",
+    "x": 265,
+    "y": 528,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Michigan Lansing",
+    "x": 20,
+    "y": 594,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Minnesota Saint Paul",
+    "x": 142,
+    "y": 594,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Mississippi Jackson",
+    "x": 265,
+    "y": 594,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Missouri Jefferson City",
+    "x": 20,
+    "y": 661,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Montana Helena",
+    "x": 142,
+    "y": 661,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Nebraska Lincoln",
+    "x": 265,
+    "y": 661,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Nevada Carson City",
+    "x": 20,
+    "y": 728,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "New Hampshire Concord",
+    "x": 142,
+    "y": 728,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "New Jersey Trenton",
+    "x": 265,
+    "y": 728,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "New Mexico Santa Fe",
+    "x": 20,
+    "y": 795,
+    "w": 117,
+    "h": 1
+   },
+   {
+    "label": "New York Albany",
+    "x": 142,
+    "y": 795,
+    "w": 117,
+    "h": 1
+   },
+   {
+    "label": "North Carolina Raleigh",
+    "x": 265,
+    "y": 795,
+    "w": 117,
+    "h": 1
+   },
+   {
+    "label": "North Dakota Bismarck",
+    "x": 20,
+    "y": 861,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Ohio Columbus",
+    "x": 142,
+    "y": 861,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Oklahoma Oklahoma City",
+    "x": 265,
+    "y": 861,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Oregon Salem",
+    "x": 20,
+    "y": 928,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Pennsylvania Harrisburg",
+    "x": 142,
+    "y": 928,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "Rhode Island Providence",
+    "x": 265,
+    "y": 928,
+    "w": 117,
+    "h": 62
+   },
+   {
+    "label": "South Carolina Columbia",
+    "x": 20,
+    "y": 995,
+    "w": 117,
+    "h": 51
+   },
+   {
+    "label": "South Dakota Pierre",
+    "x": 142,
+    "y": 995,
+    "w": 117,
+    "h": 51
+   },
+   {
+    "label": "Tennessee Nashville",
+    "x": 265,
+    "y": 995,
+    "w": 117,
+    "h": 51
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_world_map",
+  "surface": "worldMap",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuUnited StatesCanadaMexicoBrazilUnited KingdomFrance",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuUnited StatesCanadaMexicoBrazilUnited KingdomFrance",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuUnited StatesCanadaMexicoBrazilUnited KingdomFrance",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuUnited StatesCanadaMexicoBrazilUnited KingdomFrance",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "World map \u00b7 0 / 20 mapped",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "United StatesCanadaMexicoBrazilUnited KingdomFranceGermanyItalySpainSwedenEgyptNigeriaSout",
+    "x": 12,
+    "y": 127,
+    "w": 378,
+    "h": 669
+   },
+   {
+    "label": "United StatesCanadaMexicoBrazilUnited KingdomFranceGermanyItalySpainSwedenEgyptNigeriaSout",
+    "x": 12,
+    "y": 127,
+    "w": 378,
+    "h": 669
+   },
+   {
+    "label": "United States",
+    "x": 20,
+    "y": 127,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Canada",
+    "x": 142,
+    "y": 127,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Mexico",
+    "x": 265,
+    "y": 127,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Brazil",
+    "x": 20,
+    "y": 201,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "United Kingdom",
+    "x": 142,
+    "y": 201,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "France",
+    "x": 265,
+    "y": 201,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Germany",
+    "x": 20,
+    "y": 275,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Italy",
+    "x": 142,
+    "y": 275,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Spain",
+    "x": 265,
+    "y": 275,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Sweden",
+    "x": 20,
+    "y": 349,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Egypt",
+    "x": 142,
+    "y": 349,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Nigeria",
+    "x": 265,
+    "y": 349,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "South Africa",
+    "x": 20,
+    "y": 423,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "India",
+    "x": 142,
+    "y": 423,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "China",
+    "x": 265,
+    "y": 423,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Japan",
+    "x": 20,
+    "y": 497,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "South Korea",
+    "x": 142,
+    "y": 497,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Australia",
+    "x": 265,
+    "y": 497,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "New Zealand",
+    "x": 20,
+    "y": 571,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Argentina",
+    "x": 142,
+    "y": 571,
+    "w": 117,
+    "h": 69
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_files",
+  "surface": "files",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuTypeNameIMAGE mock.pngPDF spec.pdfSettings Settings",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuTypeNameIMAGE mock.pngPDF spec.pdfSettings Settings",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuTypeNameIMAGE mock.pngPDF spec.pdfSettings Settings",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuTypeNameIMAGE mock.pngPDF spec.pdfSettings Settings",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Files 2 mock.png IMAGE mock.png From Book the design review",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Type",
+    "x": 265,
+    "y": 104,
+    "w": 45,
+    "h": 26
+   },
+   {
+    "label": "Name",
+    "x": 313,
+    "y": 104,
+    "w": 50,
+    "h": 26
+   },
+   {
+    "label": "IMAGE mock.pngPDF spec.pdf",
+    "x": 12,
+    "y": 134,
+    "w": 92,
+    "h": 662
+   },
+   {
+    "label": "IMAGE mock.pngPDF spec.pdf",
+    "x": 12,
+    "y": 134,
+    "w": 92,
+    "h": 662
+   },
+   {
+    "label": "IMAGE mock.png",
+    "x": 20,
+    "y": 138,
+    "w": 80,
+    "h": 114
+   },
+   {
+    "label": "PDF spec.pdf",
+    "x": 20,
+    "y": 252,
+    "w": 80,
+    "h": 114
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Open card",
+    "x": 282,
+    "y": 739,
+    "w": 86,
+    "h": 32
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_corkboard",
+  "surface": "corkboard",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Corkboard",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Book the design reviewFix the empty stateWrite the launch notesPlan the betaShip the board",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design reviewFix the empty stateWrite the launch notesPlan the betaShip the board",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design review",
+    "x": 12,
+    "y": 144,
+    "w": 132,
+    "h": 100
+   },
+   {
+    "label": "Fix the empty state",
+    "x": 24,
+    "y": 156,
+    "w": 132,
+    "h": 100
+   },
+   {
+    "label": "Write the launch notes",
+    "x": 24,
+    "y": 156,
+    "w": 132,
+    "h": 100
+   },
+   {
+    "label": "Plan the beta",
+    "x": 24,
+    "y": 156,
+    "w": 132,
+    "h": 100
+   },
+   {
+    "label": "Ship the board polish pass",
+    "x": 24,
+    "y": 156,
+    "w": 132,
+    "h": 100
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_clipboard",
+  "surface": "clipboard",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Plan the betaWrite the launch notesFix the empty stateBook the design reviewShip the board",
+    "x": 20,
+    "y": 128,
+    "w": 362,
+    "h": 660
+   },
+   {
+    "label": "Plan the beta",
+    "x": 20,
+    "y": 128,
+    "w": 362,
+    "h": 40
+   },
+   {
+    "label": "Write the launch notes",
+    "x": 20,
+    "y": 168,
+    "w": 362,
+    "h": 40
+   },
+   {
+    "label": "Fix the empty state",
+    "x": 20,
+    "y": 208,
+    "w": 362,
+    "h": 40
+   },
+   {
+    "label": "Book the design review",
+    "x": 20,
+    "y": 248,
+    "w": 362,
+    "h": 40
+   },
+   {
+    "label": "Ship the board polish pass",
+    "x": 20,
+    "y": 288,
+    "w": 362,
+    "h": 40
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_ledger",
+  "surface": "ledger",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the beta To DoWrite the launch notes DoingFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the beta To DoWrite the launch notes DoingFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the beta To DoWrite the launch notes DoingFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the beta To DoWrite the launch notes DoingFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the beta To DoWrite the launch notes DoingFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Plan the beta To DoWrite the launch notes DoingFix the empty state To DoBook the design re",
+    "x": 12,
+    "y": 96,
+    "w": 378,
+    "h": 700
+   },
+   {
+    "label": "Plan the beta To Do",
+    "x": 12,
+    "y": 96,
+    "w": 378,
+    "h": 34
+   },
+   {
+    "label": "Write the launch notes Doing",
+    "x": 12,
+    "y": 130,
+    "w": 378,
+    "h": 34
+   },
+   {
+    "label": "Fix the empty state To Do",
+    "x": 12,
+    "y": 164,
+    "w": 378,
+    "h": 34
+   },
+   {
+    "label": "Book the design review Doing",
+    "x": 12,
+    "y": 198,
+    "w": 378,
+    "h": 34
+   },
+   {
+    "label": "Ship the board polish pass To Do",
+    "x": 12,
+    "y": 232,
+    "w": 378,
+    "h": 34
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_desk",
+  "surface": "desk",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuAlign to gridBook the design reviewFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Portfolio desk",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Align to grid",
+    "x": 346,
+    "y": 102,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Book the design reviewFix the empty stateWrite the launch notesPlan the betaShip the board",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design reviewFix the empty stateWrite the launch notesPlan the betaShip the board",
+    "x": 12,
+    "y": 144,
+    "w": 378,
+    "h": 652
+   },
+   {
+    "label": "Book the design review",
+    "x": 12,
+    "y": 144,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Fix the empty state",
+    "x": 24,
+    "y": 156,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Write the launch notes",
+    "x": 24,
+    "y": 156,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Plan the beta",
+    "x": 24,
+    "y": 156,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Ship the board polish pass",
+    "x": 24,
+    "y": 156,
+    "w": 152,
+    "h": 110
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_binder",
+  "surface": "binder",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuPlan the betaWrite the launch notesFix the empty st",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Plan the betaWrite the launch notesFix the empty stateBook the design reviewShip the board",
+    "x": 26,
+    "y": 349,
+    "w": 364,
+    "h": 195
+   },
+   {
+    "label": "Plan the beta",
+    "x": 155,
+    "y": 349,
+    "w": 106,
+    "h": 39
+   },
+   {
+    "label": "Write the launch notes",
+    "x": 126,
+    "y": 388,
+    "w": 163,
+    "h": 39
+   },
+   {
+    "label": "Fix the empty state",
+    "x": 137,
+    "y": 427,
+    "w": 142,
+    "h": 39
+   },
+   {
+    "label": "Book the design review",
+    "x": 125,
+    "y": 466,
+    "w": 167,
+    "h": 39
+   },
+   {
+    "label": "Ship the board polish pass",
+    "x": 115,
+    "y": 505,
+    "w": 186,
+    "h": 39
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_slate",
+  "surface": "slate",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menu\u2022 Plan the beta\u2022 Write the launch notes\u2022 Fix the em",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menu\u2022 Plan the beta\u2022 Write the launch notes\u2022 Fix the em",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menu\u2022 Plan the beta\u2022 Write the launch notes\u2022 Fix the em",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menu\u2022 Plan the beta\u2022 Write the launch notes\u2022 Fix the em",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menu\u2022 Plan the beta\u2022 Write the launch notes\u2022 Fix the em",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "\u2022 Plan the beta\u2022 Write the launch notes\u2022 Fix the empty state\u2022 Book the design review\u2022 Ship",
+    "x": 12,
+    "y": 96,
+    "w": 378,
+    "h": 700
+   },
+   {
+    "label": "\u2022 Plan the beta",
+    "x": 22,
+    "y": 106,
+    "w": 96,
+    "h": 28
+   },
+   {
+    "label": "\u2022 Write the launch notes",
+    "x": 22,
+    "y": 134,
+    "w": 158,
+    "h": 28
+   },
+   {
+    "label": "\u2022 Fix the empty state",
+    "x": 22,
+    "y": 162,
+    "w": 136,
+    "h": 28
+   },
+   {
+    "label": "\u2022 Book the design review",
+    "x": 22,
+    "y": 190,
+    "w": 163,
+    "h": 28
+   },
+   {
+    "label": "\u2022 Ship the board polish pass",
+    "x": 22,
+    "y": 218,
+    "w": 183,
+    "h": 28
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_whiteboard",
+  "surface": "whiteboard",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuList menuUrgent Ship Plan the beta 11/6 1/3 1 AFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuList menuUrgent Ship Plan the beta 11/6 1/3 1 AFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuList menuUrgent Ship Plan the beta 11/6 1/3 1 AFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuList menuUrgent Ship Plan the beta 11/6 1/3 1 AFix ",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Whiteboard",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "List menuUrgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board pol",
+    "x": 12,
+    "y": 124,
+    "w": 378,
+    "h": 672
+   },
+   {
+    "label": "List menuUrgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board pol",
+    "x": 12,
+    "y": 124,
+    "w": 378,
+    "h": 672
+   },
+   {
+    "label": "To Do",
+    "x": 12,
+    "y": 124,
+    "w": 321,
+    "h": 672
+   },
+   {
+    "label": "List menu",
+    "x": 281,
+    "y": 138,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board polish pass",
+    "x": 20,
+    "y": 182,
+    "w": 305,
+    "h": 562
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 AFix the empty state 2/2 SShip the board polish pass",
+    "x": 20,
+    "y": 182,
+    "w": 305,
+    "h": 562
+   },
+   {
+    "label": "Urgent Ship Plan the beta 11/6 1/3 1 A",
+    "x": 28,
+    "y": 182,
+    "w": 289,
+    "h": 100
+   },
+   {
+    "label": "Fix the empty state 2/2 S",
+    "x": 28,
+    "y": 282,
+    "w": 289,
+    "h": 76
+   },
+   {
+    "label": "Ship the board polish pass",
+    "x": 28,
+    "y": 358,
+    "w": 289,
+    "h": 64
+   },
+   {
+    "label": "+ Add a card",
+    "x": 28,
+    "y": 744,
+    "w": 289,
+    "h": 36
+   },
+   {
+    "label": "Doing",
+    "x": 333,
+    "y": 124,
+    "w": 57,
+    "h": 672
+   },
+   {
+    "label": "Design Write the launch notes 11/7Design Book the design review 00:19:04 1",
+    "x": 341,
+    "y": 182,
+    "w": 49,
+    "h": 562
+   },
+   {
+    "label": "Design Write the launch notes 11/7Design Book the design review 00:19:04 1",
+    "x": 341,
+    "y": 182,
+    "w": 49,
+    "h": 562
+   },
+   {
+    "label": "Design Write the launch notes 11/7",
+    "x": 349,
+    "y": 182,
+    "w": 41,
+    "h": 100
+   },
+   {
+    "label": "Design Book the design review 00:19:04 1",
+    "x": 349,
+    "y": 282,
+    "w": 41,
+    "h": 102
+   },
+   {
+    "label": "+ Add a card",
+    "x": 349,
+    "y": 744,
+    "w": 41,
+    "h": 36
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ },
+ {
+  "stop": "sg_canvas",
+  "surface": "canvas",
+  "patch": "OK:Launch Plan:5",
+  "labels": [
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "BoardsStar boardAlign to gridBoard menuSettings SettingsApps Apps",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Add a canvas from the board menu",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 874
+   },
+   {
+    "label": "Boards Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Boards",
+    "x": 210,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Star board",
+    "x": 254,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Align to grid",
+    "x": 298,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Kanban",
+    "x": 20,
+    "y": 56,
+    "w": 70,
+    "h": 40
+   },
+   {
+    "label": "Calendar",
+    "x": 94,
+    "y": 56,
+    "w": 78,
+    "h": 40
+   },
+   {
+    "label": "Notebook",
+    "x": 176,
+    "y": 56,
+    "w": 82,
+    "h": 40
+   },
+   {
+    "label": "Photo album",
+    "x": 262,
+    "y": 56,
+    "w": 97,
+    "h": 40
+   },
+   {
+    "label": "Storyboard",
+    "x": 363,
+    "y": 56,
+    "w": 27,
+    "h": 40
+   },
+   {
+    "label": "Vision board",
+    "x": 456,
+    "y": 56,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "label": "Swimlane",
+    "x": 556,
+    "y": 56,
+    "w": 80,
+    "h": 40
+   },
+   {
+    "label": "Board menu Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Board menu",
+    "x": 342,
+    "y": 12,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Settings Settings",
+    "x": 151,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Apps Apps",
+    "x": 207,
+    "y": 812,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "errors": [
+   "Error",
+   "Error"
+  ]
+ }
+]

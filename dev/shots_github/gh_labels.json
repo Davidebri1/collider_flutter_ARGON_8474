@@ -1,0 +1,250 @@
+[
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "flt-semantics",
+  "x": 0,
+  "y": 0,
+  "w": 402,
+  "h": 874
+ },
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "flt-semantics",
+  "x": 70,
+  "y": 376,
+  "w": 262,
+  "h": 332
+ },
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "flt-semantics",
+  "x": 70,
+  "y": 376,
+  "w": 262,
+  "h": 332
+ },
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "flt-semantics",
+  "x": 70,
+  "y": 376,
+  "w": 262,
+  "h": 332
+ },
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "flt-semantics",
+  "x": 70,
+  "y": 376,
+  "w": 262,
+  "h": 332
+ },
+ {
+  "label": "GLM 5.3 FlashLaguna S 2.1Laguna XS 2.1Ling 3.1 FlashNemotron 3.5 Light",
+  "role": "group",
+  "x": 70,
+  "y": 376,
+  "w": 262,
+  "h": 332
+ },
+ {
+  "label": "GLM 5.3 Flash",
+  "role": "button",
+  "x": 70,
+  "y": 376,
+  "w": 262,
+  "h": 33
+ },
+ {
+  "label": "Laguna S 2.1",
+  "role": "button",
+  "x": 70,
+  "y": 415,
+  "w": 262,
+  "h": 33
+ },
+ {
+  "label": "Laguna XS 2.1",
+  "role": "button",
+  "x": 70,
+  "y": 454,
+  "w": 262,
+  "h": 33
+ },
+ {
+  "label": "Ling 3.1 Flash",
+  "role": "button",
+  "x": 70,
+  "y": 493,
+  "w": 262,
+  "h": 33
+ },
+ {
+  "label": "Nemotron 3.5 Lightning",
+  "role": "button",
+  "x": 70,
+  "y": 532,
+  "w": 262,
+  "h": 42
+ },
+ {
+  "label": "GLM 5.3",
+  "role": "button",
+  "x": 70,
+  "y": 580,
+  "w": 262,
+  "h": 33
+ },
+ {
+  "label": "DeepSeek V4.1 Flash",
+  "role": "button",
+  "x": 70,
+  "y": 619,
+  "w": 262,
+  "h": 42
+ },
+ {
+  "label": "MiniMax M3",
+  "role": "button",
+  "x": 70,
+  "y": 667,
+  "w": 262,
+  "h": 33
+ },
+ {
+  "label": "MiMo V2.6 Flash",
+  "role": "button",
+  "x": 70,
+  "y": 706,
+  "w": 262,
+  "h": 2
+ },
+ {
+  "label": "Nemotron 3 Ultra",
+  "role": "button",
+  "x": 70,
+  "y": 754,
+  "w": 262,
+  "h": 42
+ },
+ {
+  "label": "Kimi K3",
+  "role": "button",
+  "x": 70,
+  "y": 802,
+  "w": 262,
+  "h": 33
+ },
+ {
+  "label": "New\nNew",
+  "role": "button",
+  "x": 20,
+  "y": 428,
+  "w": 28,
+  "h": 47
+ },
+ {
+  "label": "Local\nLocal",
+  "role": "button",
+  "x": 20,
+  "y": 475,
+  "w": 28,
+  "h": 47
+ },
+ {
+  "label": "Global\nGlobal",
+  "role": "button",
+  "x": 20,
+  "y": 523,
+  "w": 28,
+  "h": 47
+ },
+ {
+  "label": "Roundup\nRoundup",
+  "role": "button",
+  "x": 15,
+  "y": 570,
+  "w": 38,
+  "h": 47
+ },
+ {
+  "label": "MoreSend",
+  "role": "flt-semantics",
+  "x": 16,
+  "y": 730,
+  "w": 370,
+  "h": 56
+ },
+ {
+  "label": "More",
+  "role": "button",
+  "x": 35,
+  "y": 737,
+  "w": 29,
+  "h": 29
+ },
+ {
+  "label": "Send",
+  "role": "button",
+  "x": 341,
+  "y": 742,
+  "w": 23,
+  "h": 23
+ },
+ {
+  "label": "Settings\nSettingsApps\nApps",
+  "role": "flt-semantics",
+  "x": 145,
+  "y": 806,
+  "w": 112,
+  "h": 56
+ },
+ {
+  "label": "Settings\nSettings",
+  "role": "button",
+  "x": 151,
+  "y": 812,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "label": "Apps\nApps",
+  "role": "button",
+  "x": 207,
+  "y": 812,
+  "w": 44,
+  "h": 44
+ }
+]

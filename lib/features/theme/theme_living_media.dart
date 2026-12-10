@@ -215,8 +215,8 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
         // the blurred ambient backdrop at 1440 (blur destroys detail by design, so a
         // larger blur input changes nothing on screen). Native below the ceiling —
         // never downscaled, never upscaled.
-        width: widget.builderAmbient ? 1440 : 2560,
-        fps: widget.builderAmbient ? 18 : 24,
+        width: 0,
+        fps: 0,
         wantAmbient: widget.builderAmbient,
       );
       _follow();

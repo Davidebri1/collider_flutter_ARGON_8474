@@ -1,0 +1,2968 @@
+{
+ "20_options_menu": [
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "what are  the typical methds of doing spors projections for DFS? the calculations used",
+   "role": "button",
+   "x": 59,
+   "y": 333,
+   "w": 284,
+   "h": 29
+  },
+  {
+   "label": "New",
+   "role": "button",
+   "x": 13,
+   "y": 397,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "History",
+   "role": "button",
+   "x": 13,
+   "y": 441,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "General\n3/4\nBuild DFS projections from weighted historical averages and usage/volume, adju",
+   "role": "group",
+   "x": 59,
+   "y": 370,
+   "w": 284,
+   "h": 368
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "group",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 269
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "button",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Ultra\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "button",
+   "x": 69,
+   "y": 525,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3.5 Lightning\n3d ago\nBuild DFS projections from weighted historical averages and ",
+   "role": "button",
+   "x": 69,
+   "y": 591,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "GLM 5.3\n3d ago\nHere are the main approaches, roughly in order of how common they are:",
+   "role": "button",
+   "x": 69,
+   "y": 657,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Super\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 732,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GLM 5.3 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 765,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Gemma 4 31B\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 798,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GPT OSS 20B\nTap to enable\nOpenAI",
+   "role": "button",
+   "x": 69,
+   "y": 831,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "DeepSeek V4.1 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 882,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Llama 3.2 90B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 915,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Llama 3.2 11B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 966,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Attach",
+   "role": "button",
+   "x": 67,
+   "y": 756,
+   "w": 268,
+   "h": 34
+  },
+  {
+   "label": "Internet",
+   "role": "button",
+   "x": 67,
+   "y": 790,
+   "w": 268,
+   "h": 4
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  }
+ ],
+ "21_home": [
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "what are  the typical methds of doing spors projections for DFS? the calculations used",
+   "role": "button",
+   "x": 59,
+   "y": 333,
+   "w": 284,
+   "h": 29
+  },
+  {
+   "label": "New",
+   "role": "button",
+   "x": 13,
+   "y": 397,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "History",
+   "role": "button",
+   "x": 13,
+   "y": 441,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "General\n3/4\nBuild DFS projections from weighted historical averages and usage/volume, adju",
+   "role": "group",
+   "x": 59,
+   "y": 370,
+   "w": 284,
+   "h": 368
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "group",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 269
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "button",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Ultra\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "button",
+   "x": 69,
+   "y": 525,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3.5 Lightning\n3d ago\nBuild DFS projections from weighted historical averages and ",
+   "role": "button",
+   "x": 69,
+   "y": 591,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "GLM 5.3\n3d ago\nHere are the main approaches, roughly in order of how common they are:",
+   "role": "button",
+   "x": 69,
+   "y": 657,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Super\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 732,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GLM 5.3 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 765,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Gemma 4 31B\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 798,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GPT OSS 20B\nTap to enable\nOpenAI",
+   "role": "button",
+   "x": 69,
+   "y": 831,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "DeepSeek V4.1 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 882,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Llama 3.2 90B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 915,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Llama 3.2 11B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 966,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Attach",
+   "role": "button",
+   "x": 67,
+   "y": 756,
+   "w": 268,
+   "h": 34
+  },
+  {
+   "label": "Internet",
+   "role": "button",
+   "x": 67,
+   "y": 790,
+   "w": 268,
+   "h": 4
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Home / Compose",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Home / Compose",
+   "role": "",
+   "x": 69,
+   "y": 792,
+   "w": 84,
+   "h": 14
+  }
+ ],
+ "22_history": [
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "what are  the typical methds of doing spors projections for DFS? the calculations used",
+   "role": "",
+   "x": 59,
+   "y": 333,
+   "w": 284,
+   "h": 29
+  },
+  {
+   "label": "General\n3/4\nBuild DFS projections from weighted historical averages and usage/volume, adju",
+   "role": "group",
+   "x": 59,
+   "y": 370,
+   "w": 284,
+   "h": 368
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "group",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 269
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Ultra\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "",
+   "x": 69,
+   "y": 525,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3.5 Lightning\n3d ago\nBuild DFS projections from weighted historical averages and ",
+   "role": "",
+   "x": 69,
+   "y": 591,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "GLM 5.3\n3d ago\nHere are the main approaches, roughly in order of how common they are:",
+   "role": "",
+   "x": 69,
+   "y": 657,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Super\nTap to enable",
+   "role": "",
+   "x": 69,
+   "y": 732,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GLM 5.3 Flash\nTap to enable",
+   "role": "",
+   "x": 69,
+   "y": 765,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Gemma 4 31B\nTap to enable",
+   "role": "",
+   "x": 69,
+   "y": 798,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GPT OSS 20B\nTap to enable\nOpenAI",
+   "role": "",
+   "x": 69,
+   "y": 831,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "DeepSeek V4.1 Flash\nTap to enable",
+   "role": "",
+   "x": 69,
+   "y": 882,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Llama 3.2 90B Vision\nTap to enable\nMeta",
+   "role": "",
+   "x": 69,
+   "y": 915,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Llama 3.2 11B Vision\nTap to enable\nMeta",
+   "role": "",
+   "x": 69,
+   "y": 966,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "New",
+   "role": "button",
+   "x": 13,
+   "y": 397,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "History",
+   "role": "group",
+   "x": 68,
+   "y": 397,
+   "w": 300,
+   "h": 385
+  },
+  {
+   "label": "Close",
+   "role": "button",
+   "x": 330,
+   "y": 407,
+   "w": 30,
+   "h": 30
+  },
+  {
+   "label": "Previous 7 Dayswhat are  the typical methds of doing spors projections for DFS? the calcul",
+   "role": "group",
+   "x": 68,
+   "y": 489,
+   "w": 300,
+   "h": 293
+  },
+  {
+   "label": "Previous 7 Days",
+   "role": "",
+   "x": 82,
+   "y": 491,
+   "w": 272,
+   "h": 14
+  },
+  {
+   "label": "what are  the typical methds of doing spors projections for DFS? the calculations used",
+   "role": "button",
+   "x": 76,
+   "y": 507,
+   "w": 284,
+   "h": 31
+  },
+  {
+   "label": "Older",
+   "role": "",
+   "x": 82,
+   "y": 550,
+   "w": 272,
+   "h": 14
+  },
+  {
+   "label": "What is the difference between a metaphor and a simile?",
+   "role": "button",
+   "x": 76,
+   "y": 566,
+   "w": 284,
+   "h": 31
+  },
+  {
+   "label": "Are weights measure or meaningful? or even a real variable of meaning in AI?",
+   "role": "button",
+   "x": 76,
+   "y": 597,
+   "w": 284,
+   "h": 31
+  },
+  {
+   "label": "What are the best ways to lower a winter heating bill?",
+   "role": "button",
+   "x": 76,
+   "y": 628,
+   "w": 284,
+   "h": 31
+  },
+  {
+   "label": "Is a heat pump worth it in a cold climate like Minnesota?",
+   "role": "button",
+   "x": 76,
+   "y": 659,
+   "w": 284,
+   "h": 31
+  },
+  {
+   "label": "Is a heat pump worth it in a cold climate like Minnesota?",
+   "role": "button",
+   "x": 76,
+   "y": 690,
+   "w": 284,
+   "h": 31
+  },
+  {
+   "label": "Compare whole life vs term life insurance for a young family.",
+   "role": "button",
+   "x": 76,
+   "y": 721,
+   "w": 284,
+   "h": 31
+  },
+  {
+   "label": "History",
+   "role": "button",
+   "x": 13,
+   "y": 441,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Attach",
+   "role": "",
+   "x": 67,
+   "y": 756,
+   "w": 268,
+   "h": 34
+  },
+  {
+   "label": "Internet",
+   "role": "",
+   "x": 67,
+   "y": 790,
+   "w": 268,
+   "h": 4
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "History",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "History",
+   "role": "",
+   "x": 21,
+   "y": 489,
+   "w": 34,
+   "h": 14
+  }
+ ],
+ "23_home": [
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "what are  the typical methds of doing spors projections for DFS? the calculations used",
+   "role": "button",
+   "x": 59,
+   "y": 333,
+   "w": 284,
+   "h": 29
+  },
+  {
+   "label": "New",
+   "role": "button",
+   "x": 13,
+   "y": 397,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "History",
+   "role": "button",
+   "x": 13,
+   "y": 441,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "General\n3/4\nBuild DFS projections from weighted historical averages and usage/volume, adju",
+   "role": "group",
+   "x": 59,
+   "y": 370,
+   "w": 284,
+   "h": 368
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "group",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 269
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "button",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Ultra\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "button",
+   "x": 69,
+   "y": 525,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3.5 Lightning\n3d ago\nBuild DFS projections from weighted historical averages and ",
+   "role": "button",
+   "x": 69,
+   "y": 591,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "GLM 5.3\n3d ago\nHere are the main approaches, roughly in order of how common they are:",
+   "role": "button",
+   "x": 69,
+   "y": 657,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Super\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 732,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GLM 5.3 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 765,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Gemma 4 31B\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 798,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GPT OSS 20B\nTap to enable\nOpenAI",
+   "role": "button",
+   "x": 69,
+   "y": 831,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "DeepSeek V4.1 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 882,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Llama 3.2 90B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 915,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Llama 3.2 11B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 966,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Attach",
+   "role": "button",
+   "x": 67,
+   "y": 756,
+   "w": 268,
+   "h": 34
+  },
+  {
+   "label": "Internet",
+   "role": "button",
+   "x": 67,
+   "y": 790,
+   "w": 268,
+   "h": 4
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Home / Compose",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Home / Compose",
+   "role": "",
+   "x": 69,
+   "y": 792,
+   "w": 84,
+   "h": 14
+  }
+ ],
+ "24_model_card": [
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "what are  the typical methds of doing spors projections for DFS? the calculations used",
+   "role": "button",
+   "x": 59,
+   "y": 333,
+   "w": 284,
+   "h": 29
+  },
+  {
+   "label": "New",
+   "role": "button",
+   "x": 13,
+   "y": 397,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "History",
+   "role": "button",
+   "x": 13,
+   "y": 441,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "General\n3/4\nBuild DFS projections from weighted historical averages and usage/volume, adju",
+   "role": "group",
+   "x": 59,
+   "y": 370,
+   "w": 284,
+   "h": 368
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "group",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 269
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "button",
+   "x": 69,
+   "y": 393,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Ultra\n3d ago\nNemotron 3 Ultra",
+   "role": "group",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 269
+  },
+  {
+   "label": "More",
+   "role": "button",
+   "x": 268,
+   "y": 491,
+   "w": 26,
+   "h": 26
+  },
+  {
+   "label": "Fold",
+   "role": "button",
+   "x": 296,
+   "y": 491,
+   "w": 26,
+   "h": 26
+  },
+  {
+   "label": "Nemotron 3 Ultra\n02:46\nHere are the standard methods used to build DFS projections, ranked",
+   "role": "",
+   "x": 80,
+   "y": 522,
+   "w": 243,
+   "h": 190
+  },
+  {
+   "label": "Nemotron 3 Ultra\n02:46\nHere are the standard methods used to build DFS projections, ranked",
+   "role": "group",
+   "x": 80,
+   "y": 522,
+   "w": 243,
+   "h": 190
+  },
+  {
+   "label": "Nemotron 3 Ultra\n02:46\nHere are the standard methods used to build DFS projections, ranked",
+   "role": "",
+   "x": 80,
+   "y": 522,
+   "w": 243,
+   "h": 190
+  },
+  {
+   "label": "Nemotron 3 Ultra\n02:46\nHere are the standard methods used to build DFS projections, ranked",
+   "role": "button",
+   "x": 80,
+   "y": 522,
+   "w": 230,
+   "h": 190
+  },
+  {
+   "label": "Send",
+   "role": "button",
+   "x": 286,
+   "y": 724,
+   "w": 32,
+   "h": 4
+  },
+  {
+   "label": "Nemotron 3.5 Lightning\n3d ago\nBuild DFS projections from weighted historical averages and ",
+   "role": "button",
+   "x": 69,
+   "y": 771,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "GLM 5.3\n3d ago\nHere are the main approaches, roughly in order of how common they are:",
+   "role": "button",
+   "x": 69,
+   "y": 837,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Super\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 912,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GLM 5.3 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 945,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Gemma 4 31B\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 978,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GPT OSS 20B\nTap to enable\nOpenAI",
+   "role": "button",
+   "x": 69,
+   "y": 1011,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "DeepSeek V4.1 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 1062,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Llama 3.2 90B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 1095,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Llama 3.2 11B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 1146,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  }
+ ],
+ "25_home": [
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "what are  the typical methds of doing spors projections for DFS? the calculations used",
+   "role": "button",
+   "x": 59,
+   "y": 333,
+   "w": 284,
+   "h": 29
+  },
+  {
+   "label": "New",
+   "role": "button",
+   "x": 13,
+   "y": 397,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "History",
+   "role": "button",
+   "x": 13,
+   "y": 441,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "General\n3/4\nBuild DFS projections from weighted historical averages and usage/volume, adju",
+   "role": "group",
+   "x": 59,
+   "y": 370,
+   "w": 284,
+   "h": 368
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "group",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 269
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "button",
+   "x": 69,
+   "y": 393,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Ultra\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "button",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3.5 Lightning\n3d ago\nBuild DFS projections from weighted historical averages and ",
+   "role": "button",
+   "x": 69,
+   "y": 525,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "GLM 5.3\n3d ago\nHere are the main approaches, roughly in order of how common they are:",
+   "role": "button",
+   "x": 69,
+   "y": 591,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Super\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 666,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GLM 5.3 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 699,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Gemma 4 31B\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 732,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GPT OSS 20B\nTap to enable\nOpenAI",
+   "role": "button",
+   "x": 69,
+   "y": 765,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "DeepSeek V4.1 Flash\nTap to enable",
+   "role": "button",
+   "x": 69,
+   "y": 816,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Llama 3.2 90B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 849,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Llama 3.2 11B Vision\nTap to enable\nMeta",
+   "role": "button",
+   "x": 69,
+   "y": 900,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Options",
+   "role": "button",
+   "x": 67,
+   "y": 756,
+   "w": 34,
+   "h": 34
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Home / Compose",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Home / Compose",
+   "role": "",
+   "x": 69,
+   "y": 792,
+   "w": 84,
+   "h": 14
+  }
+ ],
+ "26_sg_boards": [
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Trackwhat are  the typical methds of doing spors projections for DFS? the calculations ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "what are  the typical methds of doing spors projections for DFS? the calculations used",
+   "role": "",
+   "x": 59,
+   "y": 333,
+   "w": 284,
+   "h": 29
+  },
+  {
+   "label": "Smart Gen",
+   "role": "button",
+   "x": 37,
+   "y": 335,
+   "w": 82,
+   "h": 95
+  },
+  {
+   "label": "Discover Market",
+   "role": "button",
+   "x": 119,
+   "y": 335,
+   "w": 82,
+   "h": 95
+  },
+  {
+   "label": "Theme Gallery",
+   "role": "button",
+   "x": 201,
+   "y": 335,
+   "w": 82,
+   "h": 95
+  },
+  {
+   "label": "Premium Theme Market",
+   "role": "button",
+   "x": 283,
+   "y": 335,
+   "w": 82,
+   "h": 95
+  },
+  {
+   "label": "General\n3/4\nBuild DFS projections from weighted historical averages and usage/volume, adju",
+   "role": "group",
+   "x": 59,
+   "y": 370,
+   "w": 284,
+   "h": 368
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "group",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 269
+  },
+  {
+   "label": "Muse Glimmer 30B\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "",
+   "x": 69,
+   "y": 459,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Ultra\n3d ago\nBuild DFS projections from weighted historical averages and usage/",
+   "role": "",
+   "x": 69,
+   "y": 525,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3.5 Lightning\n3d ago\nBuild DFS projections from weighted historical averages and ",
+   "role": "",
+   "x": 69,
+   "y": 591,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "GLM 5.3\n3d ago\nHere are the main approaches, roughly in order of how common they are:",
+   "role": "",
+   "x": 69,
+   "y": 657,
+   "w": 264,
+   "h": 62
+  },
+  {
+   "label": "Nemotron 3 Super\nTap to enable",
+   "role": "",
+   "x": 69,
+   "y": 732,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GLM 5.3 Flash\nTap to enable",
+   "role": "",
+   "x": 69,
+   "y": 765,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Gemma 4 31B\nTap to enable",
+   "role": "",
+   "x": 69,
+   "y": 798,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "GPT OSS 20B\nTap to enable\nOpenAI",
+   "role": "",
+   "x": 69,
+   "y": 831,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "DeepSeek V4.1 Flash\nTap to enable",
+   "role": "",
+   "x": 69,
+   "y": 882,
+   "w": 264,
+   "h": 29
+  },
+  {
+   "label": "Llama 3.2 90B Vision\nTap to enable\nMeta",
+   "role": "",
+   "x": 69,
+   "y": 915,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "Llama 3.2 11B Vision\nTap to enable\nMeta",
+   "role": "",
+   "x": 69,
+   "y": 966,
+   "w": 264,
+   "h": 47
+  },
+  {
+   "label": "New",
+   "role": "button",
+   "x": 13,
+   "y": 397,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "History",
+   "role": "button",
+   "x": 13,
+   "y": 441,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Files",
+   "role": "button",
+   "x": 78,
+   "y": 444,
+   "w": 82,
+   "h": 95
+  },
+  {
+   "label": "Music Player",
+   "role": "button",
+   "x": 160,
+   "y": 444,
+   "w": 82,
+   "h": 95
+  },
+  {
+   "label": "Close",
+   "role": "button",
+   "x": 357,
+   "y": 317,
+   "w": 28,
+   "h": 28
+  },
+  {
+   "label": "Browser",
+   "role": "button",
+   "x": 242,
+   "y": 444,
+   "w": 82,
+   "h": 95
+  },
+  {
+   "label": "Options",
+   "role": "button",
+   "x": 67,
+   "y": 756,
+   "w": 34,
+   "h": 34
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Apps",
+   "role": "",
+   "x": 279,
+   "y": 792,
+   "w": 24,
+   "h": 14
+  }
+ ],
+ "26b_sg_boards": [
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseKanban BoardMonday PulseNotebookCalendarCardsBoardsCanv",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseKanban BoardMonday PulseNotebookCalendarCardsBoardsCanv",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseKanban BoardMonday PulseNotebookCalendarCardsBoardsCanv",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseKanban BoardMonday PulseNotebookCalendarCardsBoardsCanv",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseKanban BoardMonday PulseNotebookCalendarCardsBoardsCanv",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "BoardsCardsCanvasGenie",
+   "role": "group",
+   "x": 68,
+   "y": 73,
+   "w": 285,
+   "h": 24
+  },
+  {
+   "label": "Boards",
+   "role": "button",
+   "x": 68,
+   "y": 73,
+   "w": 68,
+   "h": 24
+  },
+  {
+   "label": "Cards",
+   "role": "button",
+   "x": 140,
+   "y": 73,
+   "w": 62,
+   "h": 24
+  },
+  {
+   "label": "Canvas",
+   "role": "button",
+   "x": 205,
+   "y": 73,
+   "w": 69,
+   "h": 24
+  },
+  {
+   "label": "Genie",
+   "role": "button",
+   "x": 278,
+   "y": 73,
+   "w": 61,
+   "h": 24
+  },
+  {
+   "label": "Close",
+   "role": "button",
+   "x": 357,
+   "y": 71,
+   "w": 28,
+   "h": 28
+  },
+  {
+   "label": "Kanban BoardMonday PulseNotebookCalendar",
+   "role": "group",
+   "x": 58,
+   "y": 110,
+   "w": 332,
+   "h": 40
+  },
+  {
+   "label": "Kanban Board",
+   "role": "button",
+   "x": 70,
+   "y": 110,
+   "w": 85,
+   "h": 40
+  },
+  {
+   "label": "Monday Pulse",
+   "role": "button",
+   "x": 155,
+   "y": 110,
+   "w": 86,
+   "h": 40
+  },
+  {
+   "label": "Notebook",
+   "role": "button",
+   "x": 241,
+   "y": 110,
+   "w": 64,
+   "h": 40
+  },
+  {
+   "label": "Calendar",
+   "role": "button",
+   "x": 305,
+   "y": 110,
+   "w": 45,
+   "h": 40
+  },
+  {
+   "label": "Cards",
+   "role": "button",
+   "x": 13,
+   "y": 331,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Boards",
+   "role": "button",
+   "x": 13,
+   "y": 375,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Canvas",
+   "role": "button",
+   "x": 13,
+   "y": 419,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Genie",
+   "role": "button",
+   "x": 13,
+   "y": 463,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "New Card",
+   "role": "button",
+   "x": 13,
+   "y": 507,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "To DoDoingDoneAdd a cardAdd a cardAdd a card",
+   "role": "group",
+   "x": 58,
+   "y": 150,
+   "w": 332,
+   "h": 474
+  },
+  {
+   "label": "To Do",
+   "role": "",
+   "x": 94,
+   "y": 164,
+   "w": 93,
+   "h": 15
+  },
+  {
+   "label": "Doing",
+   "role": "",
+   "x": 248,
+   "y": 164,
+   "w": 93,
+   "h": 15
+  },
+  {
+   "label": "Done",
+   "role": "",
+   "x": 402,
+   "y": 164,
+   "w": 93,
+   "h": 15
+  },
+  {
+   "label": "Theme Studio\nSpatial Audio & 5-Track Playlist\nVerify per-track toggles and ambient crossfa",
+   "role": "group",
+   "x": 76,
+   "y": 186,
+   "w": 131,
+   "h": 182
+  },
+  {
+   "label": "AI Engine\nMulti-Model Consensus Synthesis\nCompare GLM 5.3, Nemotron Ultra & Gemma 4 agreem",
+   "role": "group",
+   "x": 76,
+   "y": 376,
+   "w": 131,
+   "h": 182
+  },
+  {
+   "label": "Workspace\nLower the thermostat, seal leaks, upgrade windows/insulation\nLower the thermosta",
+   "role": "group",
+   "x": 76,
+   "y": 566,
+   "w": 131,
+   "h": 15
+  },
+  {
+   "label": "Workspace\nFor a young family, term life is generally preferable due to its\nFor a young fam",
+   "role": "group",
+   "x": 76,
+   "y": 756,
+   "w": 131,
+   "h": 75
+  },
+  {
+   "label": "Spatial UI\nBottom-Pinned 9:16 Ticker\nKeep upper 60% of the living wallpaper room open.\nDoi",
+   "role": "group",
+   "x": 230,
+   "y": 186,
+   "w": 131,
+   "h": 182
+  },
+  {
+   "label": "Discover\nImagine Discover Remix Flow\nOne-tap remix attaches style reference into Image mod",
+   "role": "group",
+   "x": 230,
+   "y": 376,
+   "w": 131,
+   "h": 182
+  },
+  {
+   "label": "Workspace\nWeights are real numerical variables but not inherently\nWeights are real numeric",
+   "role": "group",
+   "x": 230,
+   "y": 566,
+   "w": 131,
+   "h": 15
+  },
+  {
+   "label": "Workspace\nYes, a cold-climate heat pump is worth it in Minnesota\nYes, a cold-climate heat ",
+   "role": "group",
+   "x": 230,
+   "y": 756,
+   "w": 131,
+   "h": 75
+  },
+  {
+   "label": "Workspace\nHologram Account Persistence\nSync active models, theme, and boards across launch",
+   "role": "group",
+   "x": 384,
+   "y": 186,
+   "w": 6,
+   "h": 182
+  },
+  {
+   "label": "Workspace\nSimiles use \"like\" or \"as\"; metaphors\nSimiles use 'like' or 'as' to compare, whi",
+   "role": "group",
+   "x": 384,
+   "y": 376,
+   "w": 6,
+   "h": 182
+  },
+  {
+   "label": "Workspace\nModern cold-climate heat pumps are a worthwhile investment\nModern cold-climate h",
+   "role": "group",
+   "x": 384,
+   "y": 566,
+   "w": 6,
+   "h": 15
+  },
+  {
+   "label": "Add a card",
+   "role": "button",
+   "x": 76,
+   "y": 586,
+   "w": 131,
+   "h": 26
+  },
+  {
+   "label": "Add a card",
+   "role": "button",
+   "x": 230,
+   "y": 586,
+   "w": 131,
+   "h": 26
+  },
+  {
+   "label": "Add a card",
+   "role": "button",
+   "x": 384,
+   "y": 586,
+   "w": 6,
+   "h": 26
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  }
+ ],
+ "27_sg_cards": [
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "BoardsCardsCanvasGenie",
+   "role": "group",
+   "x": 68,
+   "y": 73,
+   "w": 285,
+   "h": 24
+  },
+  {
+   "label": "Boards",
+   "role": "button",
+   "x": 68,
+   "y": 73,
+   "w": 68,
+   "h": 24
+  },
+  {
+   "label": "Cards",
+   "role": "button",
+   "x": 140,
+   "y": 73,
+   "w": 62,
+   "h": 24
+  },
+  {
+   "label": "Canvas",
+   "role": "button",
+   "x": 205,
+   "y": 73,
+   "w": 69,
+   "h": 24
+  },
+  {
+   "label": "Genie",
+   "role": "button",
+   "x": 278,
+   "y": 73,
+   "w": 61,
+   "h": 24
+  },
+  {
+   "label": "Close",
+   "role": "button",
+   "x": 357,
+   "y": 71,
+   "w": 28,
+   "h": 28
+  },
+  {
+   "label": "Cards",
+   "role": "button",
+   "x": 13,
+   "y": 331,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Boards",
+   "role": "button",
+   "x": 13,
+   "y": 375,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Canvas",
+   "role": "button",
+   "x": 13,
+   "y": 419,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Genie",
+   "role": "button",
+   "x": 13,
+   "y": 463,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "New Card",
+   "role": "button",
+   "x": 13,
+   "y": 507,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Theme Studio\nSpatial Audio & 5-Track Playlist\nVerify per-track toggles and ambient crossfa",
+   "role": "group",
+   "x": 70,
+   "y": 118,
+   "w": 149,
+   "h": 207
+  },
+  {
+   "label": "AI Engine\nMulti-Model Consensus Synthesis\nCompare GLM 5.3, Nemotron Ultra & Gemma 4 agreem",
+   "role": "group",
+   "x": 229,
+   "y": 118,
+   "w": 149,
+   "h": 207
+  },
+  {
+   "label": "Workspace\nLower the thermostat, seal leaks, upgrade windows/insulation\nLower the thermosta",
+   "role": "group",
+   "x": 70,
+   "y": 335,
+   "w": 149,
+   "h": 207
+  },
+  {
+   "label": "Workspace\nFor a young family, term life is generally preferable due to its\nFor a young fam",
+   "role": "group",
+   "x": 229,
+   "y": 335,
+   "w": 149,
+   "h": 207
+  },
+  {
+   "label": "Spatial UI\nBottom-Pinned 9:16 Ticker\nKeep upper 60% of the living wallpaper room open.\nDoi",
+   "role": "group",
+   "x": 70,
+   "y": 552,
+   "w": 149,
+   "h": 66
+  },
+  {
+   "label": "Discover\nImagine Discover Remix Flow\nOne-tap remix attaches style reference into Image mod",
+   "role": "group",
+   "x": 229,
+   "y": 552,
+   "w": 149,
+   "h": 66
+  },
+  {
+   "label": "Workspace\nWeights are real numerical variables but not inherently\nWeights are real numeric",
+   "role": "group",
+   "x": 70,
+   "y": 769,
+   "w": 149,
+   "h": 99
+  },
+  {
+   "label": "Workspace\nYes, a cold-climate heat pump is worth it in Minnesota\nYes, a cold-climate heat ",
+   "role": "group",
+   "x": 229,
+   "y": 769,
+   "w": 149,
+   "h": 99
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Cards",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Cards",
+   "role": "",
+   "x": 21,
+   "y": 379,
+   "w": 28,
+   "h": 14
+  }
+ ],
+ "28_sg_canvas": [
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseCardsBoardsCanvasGenieNew CardHome / ComposeSettings & ",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "BoardsCardsCanvasGenie",
+   "role": "group",
+   "x": 68,
+   "y": 73,
+   "w": 285,
+   "h": 24
+  },
+  {
+   "label": "Boards",
+   "role": "button",
+   "x": 68,
+   "y": 73,
+   "w": 68,
+   "h": 24
+  },
+  {
+   "label": "Cards",
+   "role": "button",
+   "x": 140,
+   "y": 73,
+   "w": 62,
+   "h": 24
+  },
+  {
+   "label": "Canvas",
+   "role": "button",
+   "x": 205,
+   "y": 73,
+   "w": 69,
+   "h": 24
+  },
+  {
+   "label": "Genie",
+   "role": "button",
+   "x": 278,
+   "y": 73,
+   "w": 61,
+   "h": 24
+  },
+  {
+   "label": "Close",
+   "role": "button",
+   "x": 357,
+   "y": 71,
+   "w": 28,
+   "h": 28
+  },
+  {
+   "label": "Cards",
+   "role": "button",
+   "x": 13,
+   "y": 331,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Boards",
+   "role": "button",
+   "x": 13,
+   "y": 375,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Canvas",
+   "role": "button",
+   "x": 13,
+   "y": 419,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Genie",
+   "role": "button",
+   "x": 13,
+   "y": 463,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "New Card",
+   "role": "button",
+   "x": 13,
+   "y": 507,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Theme Studio\nSpatial Audio & 5-Track Playlist\nVerify per-track toggles and ambient crossfa",
+   "role": "group",
+   "x": 79,
+   "y": 127,
+   "w": 139,
+   "h": 194
+  },
+  {
+   "label": "AI Engine\nMulti-Model Consensus Synthesis\nCompare GLM 5.3, Nemotron Ultra & Gemma 4 agreem",
+   "role": "group",
+   "x": 230,
+   "y": 127,
+   "w": 139,
+   "h": 194
+  },
+  {
+   "label": "Workspace\nLower the thermostat, seal leaks, upgrade windows/insulation\nLower the thermosta",
+   "role": "group",
+   "x": 79,
+   "y": 332,
+   "w": 139,
+   "h": 194
+  },
+  {
+   "label": "Workspace\nFor a young family, term life is generally preferable due to its\nFor a young fam",
+   "role": "group",
+   "x": 230,
+   "y": 332,
+   "w": 139,
+   "h": 194
+  },
+  {
+   "label": "Spatial UI\nBottom-Pinned 9:16 Ticker\nKeep upper 60% of the living wallpaper room open.\nDoi",
+   "role": "group",
+   "x": 79,
+   "y": 538,
+   "w": 139,
+   "h": 82
+  },
+  {
+   "label": "Discover\nImagine Discover Remix Flow\nOne-tap remix attaches style reference into Image mod",
+   "role": "group",
+   "x": 230,
+   "y": 538,
+   "w": 139,
+   "h": 82
+  },
+  {
+   "label": "Workspace\nWeights are real numerical variables but not inherently\nWeights are real numeric",
+   "role": "group",
+   "x": 79,
+   "y": 743,
+   "w": 139,
+   "h": 126
+  },
+  {
+   "label": "Workspace\nYes, a cold-climate heat pump is worth it in Minnesota\nYes, a cold-climate heat ",
+   "role": "group",
+   "x": 230,
+   "y": 743,
+   "w": 139,
+   "h": 126
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Canvas",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Canvas",
+   "role": "",
+   "x": 21,
+   "y": 467,
+   "w": 35,
+   "h": 14
+  }
+ ],
+ "29_sg_genie": [
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseGenie Autonomous Synthesis \u00b7 Distilled from ConsensusRe",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseGenie Autonomous Synthesis \u00b7 Distilled from ConsensusRe",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseGenie Autonomous Synthesis \u00b7 Distilled from ConsensusRe",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseGenie Autonomous Synthesis \u00b7 Distilled from ConsensusRe",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No TrackBoardsCardsCanvasGenieCloseGenie Autonomous Synthesis \u00b7 Distilled from ConsensusRe",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "No Track",
+   "role": "",
+   "x": 47,
+   "y": 16,
+   "w": 203,
+   "h": 28
+  },
+  {
+   "label": "No Track",
+   "role": "button",
+   "x": 113,
+   "y": 19,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "label": "BoardsCardsCanvasGenie",
+   "role": "group",
+   "x": 68,
+   "y": 73,
+   "w": 285,
+   "h": 24
+  },
+  {
+   "label": "Boards",
+   "role": "button",
+   "x": 68,
+   "y": 73,
+   "w": 68,
+   "h": 24
+  },
+  {
+   "label": "Cards",
+   "role": "button",
+   "x": 140,
+   "y": 73,
+   "w": 62,
+   "h": 24
+  },
+  {
+   "label": "Canvas",
+   "role": "button",
+   "x": 205,
+   "y": 73,
+   "w": 69,
+   "h": 24
+  },
+  {
+   "label": "Genie",
+   "role": "button",
+   "x": 278,
+   "y": 73,
+   "w": 61,
+   "h": 24
+  },
+  {
+   "label": "Close",
+   "role": "button",
+   "x": 357,
+   "y": 71,
+   "w": 28,
+   "h": 28
+  },
+  {
+   "label": "Genie Autonomous Synthesis \u00b7 Distilled from Consensus",
+   "role": "",
+   "x": 107,
+   "y": 127,
+   "w": 206,
+   "h": 15
+  },
+  {
+   "label": "Refresh",
+   "role": "button",
+   "x": 313,
+   "y": 125,
+   "w": 52,
+   "h": 20
+  },
+  {
+   "label": "Cards",
+   "role": "button",
+   "x": 13,
+   "y": 331,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Boards",
+   "role": "button",
+   "x": 13,
+   "y": 375,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Canvas",
+   "role": "button",
+   "x": 13,
+   "y": 419,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Genie",
+   "role": "button",
+   "x": 13,
+   "y": 463,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "New Card",
+   "role": "button",
+   "x": 13,
+   "y": 507,
+   "w": 36,
+   "h": 36
+  },
+  {
+   "label": "Theme Studio\nSpatial Audio & 5-Track Playlist\nVerify per-track toggles and ambient crossfa",
+   "role": "group",
+   "x": 70,
+   "y": 161,
+   "w": 149,
+   "h": 207
+  },
+  {
+   "label": "AI Engine\nMulti-Model Consensus Synthesis\nCompare GLM 5.3, Nemotron Ultra & Gemma 4 agreem",
+   "role": "group",
+   "x": 229,
+   "y": 161,
+   "w": 149,
+   "h": 207
+  },
+  {
+   "label": "Workspace\nLower the thermostat, seal leaks, upgrade windows/insulation\nLower the thermosta",
+   "role": "group",
+   "x": 70,
+   "y": 378,
+   "w": 149,
+   "h": 207
+  },
+  {
+   "label": "Workspace\nFor a young family, term life is generally preferable due to its\nFor a young fam",
+   "role": "group",
+   "x": 229,
+   "y": 378,
+   "w": 149,
+   "h": 207
+  },
+  {
+   "label": "Spatial UI\nBottom-Pinned 9:16 Ticker\nKeep upper 60% of the living wallpaper room open.\nDoi",
+   "role": "group",
+   "x": 70,
+   "y": 595,
+   "w": 149,
+   "h": 23
+  },
+  {
+   "label": "Discover\nImagine Discover Remix Flow\nOne-tap remix attaches style reference into Image mod",
+   "role": "group",
+   "x": 229,
+   "y": 595,
+   "w": 149,
+   "h": 23
+  },
+  {
+   "label": "Workspace\nWeights are real numerical variables but not inherently\nWeights are real numeric",
+   "role": "group",
+   "x": 70,
+   "y": 812,
+   "w": 149,
+   "h": 56
+  },
+  {
+   "label": "Workspace\nYes, a cold-climate heat pump is worth it in Minnesota\nYes, a cold-climate heat ",
+   "role": "group",
+   "x": 229,
+   "y": 812,
+   "w": 149,
+   "h": 56
+  },
+  {
+   "label": "Home / Compose",
+   "role": "button",
+   "x": 89,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Settings & Account",
+   "role": "button",
+   "x": 179,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Apps",
+   "role": "button",
+   "x": 269,
+   "y": 816,
+   "w": 44,
+   "h": 40
+  },
+  {
+   "label": "Genie",
+   "role": "",
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874
+  },
+  {
+   "label": "Genie",
+   "role": "",
+   "x": 21,
+   "y": 511,
+   "w": 27,
+   "h": 14
+  }
+ ]
+}

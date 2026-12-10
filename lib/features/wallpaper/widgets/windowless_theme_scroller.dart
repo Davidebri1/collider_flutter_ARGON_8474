@@ -94,7 +94,7 @@ class _WindowlessThemeScrollerState extends State<WindowlessThemeScroller> {
   void _bindFrames() {
     _frames?.dispose();
     final v = _previewed.videoPath;
-    _frames = v == null ? null : LiveFrames(themeMediaUrl(v), fps: 24);
+    _frames = v == null ? null : LiveFrames(themeMediaUrl(v), fps: 0);
   }
 
   void _select(WallpaperTheme t) {

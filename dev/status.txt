@@ -1,0 +1,12 @@
+[21:27:42] Fixing 4 analyzer items
+[21:27:47] dart analyze errors=2
+[21:27:47]     error - features\ticker\widgets\consensus_row.dart:34:9 - The named parameter 'active' isn't defined. Try correcting the name to an existing named parameter's name, or defining a named parameter with the name 'active'. - undefined_named_parameter
+[21:27:47]     error - features\ticker\widgets\model_pill.dart:102:21 - The named parameter 'active' isn't defined. Try correcting the name to an existing named parameter's name, or defining a named parameter with the name 'active'. - undefined_named_parameter
+[21:28:49] dart analyze errors=0
+[21:28:49] Starting flutter build web on clean session-37418-argon
+[21:29:34] Build & web sync OK in 44.9s
+[21:29:34] git commit rc=0: [session-37418-argon dac1394] Session 37418 (Gemini 4 Argon): Compact MusicWidget & attached Song List dropdown, icon-only SideNavRail, fixed-height Ticker & Settings, zoomed-out CoverFlow with Set Wallpaper button, 24fps 2D-canvas RGBA LiveFrames
+ 13 files changed, 909 insertions(+), 821 deletions(-) 
+[21:29:36] git push rc=0:  To https://github.com/Davidebri1/collider-flutter-claude.git
+   f46e64d..dac1394  session-37418-argon -> session-37418-argon
+[21:29:36] ALL_DONE_AND_PUSHED_OK

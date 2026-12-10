@@ -1,0 +1,7 @@
+[
+  {"shot": "argon_p01_apps",   "tap": "^Apps$",           "wait": 3200},
+  {"shot": "argon_p02_back",   "tap": "^Home / Compose$", "wait": 3000},
+  {"shot": "argon_p03_history","tap": "^History$",        "wait": 3000},
+  {"shot": "argon_p04_home",   "tap": "^Home / Compose$", "wait": 3000},
+  {"shot": "argon_p05_settings","tap": "^Settings & Account$", "wait": 3200}
+]

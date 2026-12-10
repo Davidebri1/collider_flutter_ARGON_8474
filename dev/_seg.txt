@@ -1,0 +1,6 @@
+s="body">
+        <div class="top"><div class="nm"><span class="pill p0">P0</span>Home — cold open</div><div class="fn">01_home</div></div>
+    <figure class="shot">
+      <img src="assets/j_02_apps.jpg" alt="Apps drawer — Collider surface" />
+      <figcaption class="body">
+        <div class="top"><div class="nm"><span class="pill p2">P2</span>Apps drawer</div><div class="fn"

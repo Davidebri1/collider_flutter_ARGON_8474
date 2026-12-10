@@ -255,7 +255,7 @@ class _PremiumThemeMarketViewState extends State<PremiumThemeMarketView> with Si
 
   ValueNotifier<ui.Image?>? _framesFor(int i, WallpaperTheme t) {
     if (i != _index || t.videoPath == null) return null;
-    return (_live[i] ??= LiveFrames(themeMediaUrl(t.videoPath!), width: 720, fps: 24)).frame;
+    return (_live[i] ??= LiveFrames(themeMediaUrl(t.videoPath!), width: 0, fps: 0)).frame;
   }
 
   void _dropFrames() {
