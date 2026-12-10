@@ -1,0 +1,539 @@
+﻿{
+    "floor_short_side":  1440,
+    "made_at":  "2026-12-09T23:57:56",
+    "themes":  [
+                   {
+                       "slug":  "alpenglow-mirror",
+                       "video_key":  "tier-2/videos/alpenglow-mirror.mp4",
+                       "image_key":  "tier-2/images/alpenglow-mirror.jpg",
+                       "published_tags":  [
+                                              "1440p",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Alpenglow Mirror"
+                                          ],
+                       "video_bytes":  16838447,
+                       "video_px":  [
+                                        2560,
+                                        1440
+                                    ],
+                       "video_fps":  "60000/1001",
+                       "video_duration_s":  12.329,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  87887,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  43.6,
+                       "restored_px":  [
+                                           2560,
+                                           1440
+                                       ],
+                       "restored_bytes":  476831,
+                       "restored_short_side":  1440,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-2\\images\\alpenglow-mirror.jpg"
+                   },
+                   {
+                       "slug":  "cat-on-the-windowsill",
+                       "video_key":  "tier-4/videos/cat-on-the-windowsill.mp4",
+                       "image_key":  "tier-4/images/cat-on-the-windowsill.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Cat on the Windowsill"
+                                          ],
+                       "video_bytes":  52709763,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  17.55,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  87983,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  46.72,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  679317,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-4\\images\\cat-on-the-windowsill.jpg"
+                   },
+                   {
+                       "slug":  "drifting-through-the-pine-valley",
+                       "video_key":  "tier-2/videos/drifting-through-the-pine-valley.mp4",
+                       "image_key":  "tier-2/images/drifting-through-the-pine-valley.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Drifting through the Pine Valley"
+                                          ],
+                       "video_bytes":  76476504,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  15.103,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  59208,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  46.69,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  449169,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-2\\images\\drifting-through-the-pine-valley.jpg"
+                   },
+                   {
+                       "slug":  "flaring-in-blue-flame",
+                       "video_key":  "tier-4/videos/flaring-in-blue-flame.mp4",
+                       "image_key":  "tier-4/images/flaring-in-blue-flame.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Flaring in Blue Flame"
+                                          ],
+                       "video_bytes":  65153208,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  25.131,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  65667,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  46.06,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  442050,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-4\\images\\flaring-in-blue-flame.jpg"
+                   },
+                   {
+                       "slug":  "gokus-ultra-instinct",
+                       "video_key":  "tier-3/videos/gokus-ultra-instinct.mp4",
+                       "image_key":  "tier-3/images/gokus-ultra-instinct.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Goku\u0027s Ultra Instinct"
+                                          ],
+                       "video_bytes":  66189047,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  25.195,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  134274,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  41.89,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  922219,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-3\\images\\gokus-ultra-instinct.jpg"
+                   },
+                   {
+                       "slug":  "moonrise-over-the-milky-way",
+                       "video_key":  "tier-4/videos/moonrise-over-the-milky-way.mp4",
+                       "image_key":  "tier-4/images/moonrise-over-the-milky-way.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Moonrise over the Milky Way"
+                                          ],
+                       "video_bytes":  35859239,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  7.0,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  144008,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  40.62,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  1070821,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-4\\images\\moonrise-over-the-milky-way.jpg"
+                   },
+                   {
+                       "slug":  "neon-megalopolis-dusk",
+                       "video_key":  "tier-2/videos/neon-megalopolis-dusk.mp4",
+                       "image_key":  "tier-2/images/neon-megalopolis-dusk.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Neon Megalopolis Dusk"
+                                          ],
+                       "video_bytes":  45087562,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  9.067,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  139478,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  40.35,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  1161903,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-2\\images\\neon-megalopolis-dusk.jpg"
+                   },
+                   {
+                       "slug":  "nightfall-in-the-gorge",
+                       "video_key":  "tier-3/videos/nightfall-in-the-gorge.mp4",
+                       "image_key":  "tier-3/images/nightfall-in-the-gorge.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Nightfall in the Gorge"
+                                          ],
+                       "video_bytes":  78795426,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  15.717,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  55413,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  46.59,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  445985,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-3\\images\\nightfall-in-the-gorge.jpg"
+                   },
+                   {
+                       "slug":  "one-lit-window",
+                       "video_key":  "tier-3/videos/one-lit-window.mp4",
+                       "image_key":  "tier-3/images/one-lit-window.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:One Lit Window"
+                                          ],
+                       "video_bytes":  84061990,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  16.717,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  57731,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  45.87,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  393225,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-3\\images\\one-lit-window.jpg"
+                   },
+                   {
+                       "slug":  "striding-down-the-red-alley",
+                       "video_key":  "tier-4/videos/striding-down-the-red-alley.mp4",
+                       "image_key":  "tier-4/images/striding-down-the-red-alley.jpg",
+                       "published_tags":  [
+                                              "1440p",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Striding down the Red Alley"
+                                          ],
+                       "video_bytes":  38772515,
+                       "video_px":  [
+                                        2560,
+                                        1440
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  15.55,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  77092,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  44.65,
+                       "restored_px":  [
+                                           2560,
+                                           1440
+                                       ],
+                       "restored_bytes":  392205,
+                       "restored_short_side":  1440,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-4\\images\\striding-down-the-red-alley.jpg"
+                   },
+                   {
+                       "slug":  "sunbeams-through-the-pines",
+                       "video_key":  "tier-3/videos/sunbeams-through-the-pines.mp4",
+                       "image_key":  "tier-3/images/sunbeams-through-the-pines.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Sunbeams through the Pines"
+                                          ],
+                       "video_bytes":  78117860,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  15.65,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  85008,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  44.1,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  629379,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-3\\images\\sunbeams-through-the-pines.jpg"
+                   },
+                   {
+                       "slug":  "waiting-for-the-comet",
+                       "video_key":  "tier-3/videos/waiting-for-the-comet.mp4",
+                       "image_key":  "tier-3/images/waiting-for-the-comet.jpg",
+                       "published_tags":  [
+                                              "1440p",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Waiting for the Comet"
+                                          ],
+                       "video_bytes":  23100586,
+                       "video_px":  [
+                                        2560,
+                                        1440
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  15.133,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  111779,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  42.14,
+                       "restored_px":  [
+                                           2560,
+                                           1440
+                                       ],
+                       "restored_bytes":  567060,
+                       "restored_short_side":  1440,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-3\\images\\waiting-for-the-comet.jpg"
+                   },
+                   {
+                       "slug":  "walking-through-the-bamboo",
+                       "video_key":  "tier-3/videos/walking-through-the-bamboo.mp4",
+                       "image_key":  "tier-3/images/walking-through-the-bamboo.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Walking through the Bamboo"
+                                          ],
+                       "video_bytes":  70119431,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  14.0,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  201734,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  39.6,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  1545733,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-3\\images\\walking-through-the-bamboo.jpg"
+                   },
+                   {
+                       "slug":  "windows-on-a-winter-night",
+                       "video_key":  "tier-3/videos/windows-on-a-winter-night.mp4",
+                       "image_key":  "tier-3/images/windows-on-a-winter-night.jpg",
+                       "published_tags":  [
+                                              "4K",
+                                              "live wallpaper",
+                                              "mp4",
+                                              "title:Windows on a Winter Night"
+                                          ],
+                       "video_bytes":  73299976,
+                       "video_px":  [
+                                        3840,
+                                        2160
+                                    ],
+                       "video_fps":  "60/1",
+                       "video_duration_s":  15.0,
+                       "published_px":  [
+                                            1280,
+                                            720
+                                        ],
+                       "published_bytes":  70200,
+                       "published_short_side":  720,
+                       "published_short_side_ok":  false,
+                       "matched_frame_s":  1.0,
+                       "match_psnr_db":  44.85,
+                       "restored_px":  [
+                                           3840,
+                                           2160
+                                       ],
+                       "restored_bytes":  572209,
+                       "restored_short_side":  2160,
+                       "restored_short_side_ok":  true,
+                       "restored_matches_video_px":  true,
+                       "restored_path":  "C:\\Users\\D\\documents\\collider_flutter_argon_8474\\dev\\mavis-market-poster-restore\\posters\\tier-3\\images\\windows-on-a-winter-night.jpg"
+                   }
+               ],
+    "originals_still_in_bucket":  [
+                                      {
+                                          "key":  "tier-2/images/cathedral-of-moss.jpg",
+                                          "px":  [
+                                                     1440,
+                                                     2560
+                                                 ],
+                                          "bytes":  1242362,
+                                          "short_side":  1440
+                                      },
+                                      {
+                                          "key":  "tier-2/images/menorca-cove.jpg",
+                                          "px":  [
+                                                     1440,
+                                                     2560
+                                                 ],
+                                          "bytes":  1403232,
+                                          "short_side":  1440
+                                      },
+                                      {
+                                          "key":  "tier-3/images/milford-sound-in-rain.jpg",
+                                          "px":  [
+                                                     1440,
+                                                     2560
+                                                 ],
+                                          "bytes":  636172,
+                                          "short_side":  1440
+                                      }
+                                  ]
+}
