@@ -10,6 +10,14 @@ import 'live_frames.dart';
 /// Plays at 100% native resolution and native frame cadence directly inside Chromium's
 /// GPU video compositor (zero canvas 2D readback, zero WASM `createImageFromTextureSource` copies).
 /// Supports immediate hardware pause, compositor-level blur-on-pause, and seamless resume.
+///
+/// The browser owns the element and takes playback away on its own: it pauses a media
+/// element when the tab is hidden, it resets an element that was moved in the document, and
+/// it refuses the first autoplay when the page has not had a gesture yet. Flutter never
+/// re-asserts playback for a raw `<video>`, so this surface does it: every event that means
+/// "not playing right now" asks for playback again, and the page's own visibility, focus and
+/// first-gesture events do the same. Without that the clip plays once and then stops for the
+/// rest of the session.
 class NativeVideoSurface extends StatefulWidget {
   final String url;
   final bool playing;
@@ -33,6 +41,13 @@ class _NativeVideoSurfaceState extends State<NativeVideoSurface> {
   late final String _viewType;
   late final web.HTMLVideoElement _video;
   bool _ready = false;
+  bool _gone = false;
+
+  // The same JS function objects, so every listener can be taken off again.
+  late final JSFunction _onVisibilityJs = _onVisibility.toJS;
+  late final JSFunction _onWindowJs = _onWindow.toJS;
+  late final JSFunction _onGestureJs = _onGesture.toJS;
+  late final JSFunction _onMediaJs = _onMedia.toJS;
 
   @override
   void initState() {
@@ -63,6 +78,13 @@ class _NativeVideoSurfaceState extends State<NativeVideoSurface> {
 
     _video.addEventListener('loadeddata', onReady.toJS);
     _video.addEventListener('canplay', onReady.toJS);
+    // The browser paused or reset the element. Each of these means "not
+    // playing right now", so playback is asked for again.
+    _video.addEventListener('emptied', _onMediaJs);
+    _video.addEventListener('abort', _onMediaJs);
+    _video.addEventListener('pause', _onMediaJs);
+    _video.addEventListener('stalled', _onMediaJs);
+    _video.addEventListener('waiting', _onMediaJs);
 
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int _) {
       Future.delayed(const Duration(milliseconds: 80), () {
@@ -75,6 +97,14 @@ class _NativeVideoSurfaceState extends State<NativeVideoSurface> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _syncPlayback();
     });
+
+    // The page's own state: a tab that comes back, a window that regains
+    // focus, and the first touch (autoplay may have been refused before it).
+    web.document.addEventListener('visibilitychange', _onVisibilityJs);
+    web.window.addEventListener('focus', _onWindowJs);
+    web.window.addEventListener('pageshow', _onWindowJs);
+    web.window.addEventListener('pointerdown', _onGestureJs, true.toJS);
+    web.window.addEventListener('touchstart', _onGestureJs, true.toJS);
   }
 
   String get _cssFit => switch (widget.fit) {
@@ -98,13 +128,34 @@ class _NativeVideoSurfaceState extends State<NativeVideoSurface> {
   }
 
   void _syncPlayback() {
+    if (_gone) return;
     _applyStyle();
     if (widget.playing) {
-      _video.play().toDart.catchError((_) => null);
+      if (_video.paused) _video.play().toDart.catchError((_) => null);
     } else {
       _video.pause();
     }
   }
+
+  /// The browser paused or reset the element. A clip held on purpose stays
+  /// held, and a hidden tab resumes when it comes back.
+  void _onMedia(web.Event _) {
+    if (_gone || !widget.playing) return;
+    if (web.document.hidden) return;
+    _syncPlayback();
+  }
+
+  /// The tab came back.
+  void _onVisibility(web.Event _) {
+    if (web.document.hidden) return;
+    _syncPlayback();
+  }
+
+  /// The window came back.
+  void _onWindow(web.Event _) => _syncPlayback();
+
+  /// The first touch: autoplay may have been refused before it.
+  void _onGesture(web.Event _) => _syncPlayback();
 
   @override
   void didUpdateWidget(covariant NativeVideoSurface oldWidget) {
@@ -124,6 +175,12 @@ class _NativeVideoSurfaceState extends State<NativeVideoSurface> {
 
   @override
   void dispose() {
+    _gone = true;
+    web.document.removeEventListener('visibilitychange', _onVisibilityJs);
+    web.window.removeEventListener('focus', _onWindowJs);
+    web.window.removeEventListener('pageshow', _onWindowJs);
+    web.window.removeEventListener('pointerdown', _onGestureJs, true.toJS);
+    web.window.removeEventListener('touchstart', _onGestureJs, true.toJS);
     _video.pause();
     _video.removeAttribute('src');
     _video.load();
