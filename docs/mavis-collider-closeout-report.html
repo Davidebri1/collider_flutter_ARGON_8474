@@ -1,0 +1,145 @@
+<!doctype html><html><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Collider closeout - ARGON 8474</title>
+<style>
+body{background:#0b0d12;color:#e8eaef;font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:32px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:34px 0 10px;color:#cfd4dd}
+.sub{color:#8b93a3;margin-bottom:18px}
+table{border-collapse:collapse;width:100%;margin:10px 0 6px;font-size:13.5px}
+th,td{border-bottom:1px solid #1e232c;padding:7px 10px;text-align:left;vertical-align:top}
+th{color:#9aa3b2;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.good{color:#6ee7a8}.bad{color:#ff7b72}.warn{color:#ffcf6e}.dim{color:#8b93a3}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:10px 0}
+.card{background:#11151c;border:1px solid #1e232c;border-radius:12px;padding:14px}
+.card b{display:block;font-size:13px;color:#9aa3b2;font-weight:600;margin-bottom:8px}
+.shots{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 4px}
+.shot{background:#11151c;border:1px solid #1e232c;border-radius:12px;padding:8px}
+.shot img{display:block;height:340px;width:auto;border-radius:8px}
+.shot span{display:block;font-size:12px;color:#9aa3b2;margin-top:6px}
+.bar{height:8px;background:#1e232c;border-radius:4px;overflow:hidden;display:inline-block;width:120px;vertical-align:middle;margin-left:8px}
+.bar i{display:block;height:100%;background:#4f8cff}
+code{background:#11151c;padding:1px 5px;border-radius:4px;color:#9ecbff;font-size:12.5px}
+.note{background:#11151c;border-left:3px solid #4f8cff;padding:10px 14px;border-radius:6px;margin:10px 0}
+
+</style></head><body>
+<h1>Collider closeout - ARGON 8474</h1>
+<div class='sub'>Branch <code>feat/auto-20261207-ced20dda</code> - base <code>1324a0a</code> - uncommitted in the worktree - nothing pushed, deployed, rotated or deleted</div>
+<h2>Suite numbers</h2>
+<div class='cards'>
+<div class='card'><b>Before - pristine 1324a0a</b><span class='bad'>597 passed</span> &nbsp; <span class='bad'>18 failed</span> &nbsp; <span class='bad'>3 hung</span><br><span class='dim'>19 files, one at a time, 600s watchdog</span></div>
+<div class='card'><b>After - this closeout</b><span class='good'>721 passed</span> &nbsp; <span class='good'>0 failed</span> &nbsp; <span class='good'>0 hung</span><br><span class='dim'>19 files, same method</span></div>
+</div>
+<table><tr><th>Test file</th><th>Before</th><th>After</th><th>Result</th></tr>
+<tr><td><code>test/audit_m3_forensics_test.dart</code></td><td class='num'>15 passed</td><td class='num'>15 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/challenge_m1_baseline_test.dart</code></td><td class='num'>4 passed, <span class='bad'>1 failed</span></td><td class='num'>5 passed</td><td><span class='good'>fixed</span></td></tr>
+<tr><td><code>test/challenger_m2_empirical_test.dart</code></td><td class='num'>16 passed</td><td class='num'>16 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/challenger_m3_browser_files_test.dart</code></td><td class='num'>41 passed</td><td class='num'>41 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/challenger_m3_motion_split_test.dart</code></td><td class='num'>11 passed, <span class='bad'>3 failed</span></td><td class='num'>14 passed</td><td><span class='good'>fixed</span></td></tr>
+<tr><td><code>test/challenger_m3_stress_harness_test.dart</code></td><td class='num'>13 passed</td><td class='num'>13 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/challenger_m4_escape_hierarchy_test.dart</code></td><td class='num'>13 passed, <span class='bad'>1 failed</span></td><td class='num'>14 passed</td><td><span class='good'>fixed</span></td></tr>
+<tr><td><code>test/challenger_m4_optical_windowing_test.dart</code></td><td class='num'>56 passed</td><td class='num'>56 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/challenger_m5_deployment_server_test.dart</code></td><td class='num'>5 passed, <span class='bad'>10 failed</span></td><td class='num'>15 passed</td><td><span class='good'>fixed</span></td></tr>
+<tr><td><code>test/challenger_m5_media_playback_test.dart</code></td><td class='num'>23 passed</td><td class='num'>23 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/challenger_m6_interleaved_runner_test.dart</code></td><td class='num'>361 passed</td><td class='num'>361 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/challenger_m6_state_isolation_test.dart</code></td><td class='num'>0 passed, <span class='bad'>1 failed</span>, <span class='bad'>HUNG</span></td><td class='num'>8 passed</td><td><span class='good'>hang cleared</span></td></tr>
+<tr><td><code>test/e2e/tier1_feature_test.dart</code></td><td class='num'>0 passed, <span class='bad'>1 failed</span>, <span class='bad'>HUNG</span></td><td class='num'>80 passed</td><td><span class='good'>hang cleared</span></td></tr>
+<tr><td><code>test/e2e/tier2_boundary_test.dart</code></td><td class='num'>0 passed, <span class='bad'>1 failed</span>, <span class='bad'>HUNG</span></td><td class='num'>21 passed</td><td><span class='good'>hang cleared</span></td></tr>
+<tr><td><code>test/e2e/tier3_pairwise_test.dart</code></td><td class='num'>8 passed</td><td class='num'>8 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/e2e/tier4_workload_test.dart</code></td><td class='num'>10 passed</td><td class='num'>10 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/premium_theme_market_test.dart</code></td><td class='num'>9 passed</td><td class='num'>9 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/smartgen_integration_test.dart</code></td><td class='num'>8 passed</td><td class='num'>8 passed</td><td><span class='dim'>held</span></td></tr>
+<tr><td><code>test/widget_test.dart</code></td><td class='num'>4 passed</td><td class='num'>4 passed</td><td><span class='dim'>held</span></td></tr>
+</table>
+<h2>What changed, with the frame that proves it</h2>
+<h2 style='font-size:16px;margin:22px 0 4px'>Thinking is a real mode, defaulting to high for every model</h2>
+<div class='note'><b>Symptom</b> There was no reasoning control at all, so a model could not be told to think harder.<br><b>Cause</b> The composer had no thinking affordance and the request carried no reasoning field.<br><b>Change</b> New ThinkingSettings store (off/low/medium/high, per model, default high), a composer chip with a four-level menu, the reasoning field on every ask/reply/replyStream call, and server-side THINK_LEVELS with a budget that scales the token ceiling.</div>
+<div class='shots'>
+<div class='shot'><img src='shots/mavis-thinking-composer.png' alt='Composer'><span>Composer</span></div>
+<div class='shot'><img src='shots/mavis-thinking-levels.png' alt='Levels'><span>Levels</span></div>
+<div class='shot'><img src='shots/mavis-closeout-web-home-405.png' alt='Shipped bundle'><span>Shipped bundle</span></div>
+</div>
+<div class='dim' style='font-size:12.5px'><code>lib/core/thinking/thinking_settings.dart</code>, <code>lib/features/prompt/floating_prompt.dart</code>, <code>lib/core/api/collider_api.dart</code>, <code>tools/collider_server.py</code></div>
+<h2 style='font-size:16px;margin:22px 0 4px'>Internet, Research and Deep Research each get their own modal</h2>
+<div class='note'><b>Symptom</b> The three research modes returned the same undifferentiated answer surface.<br><b>Cause</b> One widget rendered every mode, so the output told the user nothing about which mode produced it.<br><b>Change</b> Three distinct outputs behind one dispatcher: Internet (teal, sources first), Research brief (blue, question / findings / sources) and Deep Research dossier (purple, metrics header, sections split at headings, sources as an appendix).</div>
+<div class='shots'>
+<div class='shot'><img src='shots/mavis-research-internet.png' alt='Internet'><span>Internet</span></div>
+<div class='shot'><img src='shots/mavis-research-brief.png' alt='Brief'><span>Brief</span></div>
+<div class='shot'><img src='shots/mavis-research-dossier.png' alt='Dossier'><span>Dossier</span></div>
+</div>
+<div class='dim' style='font-size:12.5px'><code>lib/features/ticker/widgets/research_outputs.dart</code>, <code>lib/main.dart</code></div>
+<h2 style='font-size:16px;margin:22px 0 4px'>The Upgrade path is real</h2>
+<div class='note'><b>Symptom</b> The upgrade screen was a stub and the settings drawer flipped a tier flag by hand.<br><b>Cause</b> Nothing purchased anything; the tier was a local boolean the drawer could set.<br><b>Change</b> An entitlement store that performs a real in-app purchase, restores purchases, reads the server entitlement, and grants a tier only from a confirmed purchase. The drawer now opens the purchase surface.</div>
+<div class='shots'>
+<div class='shot'><img src='shots/mavis-upgrade-plans.png' alt='Plans'><span>Plans</span></div>
+</div>
+<div class='dim' style='font-size:12.5px'><code>lib/features/upgrade/entitlement_store.dart</code>, <code>lib/features/upgrade/screens/upgrade_screen.dart</code>, <code>lib/features/drawers/settings_drawer.dart</code></div>
+<h2 style='font-size:16px;margin:22px 0 4px'>The three failing Smart Gen deadline tests</h2>
+<div class='note'><b>Symptom</b> challenger_m3_motion_split_test.dart ran +11 -3 and the deadline alerts never arrived.<br><b>Cause</b> The toast was scheduled on a post-frame callback that never ran, and there was no toaster in the tree to receive it.<br><b>Change</b> The post-frame check is always scheduled, the toast is delivered before it is marked, a ShadToaster is used when one is present, and an in-surface failure notice with Retry is shown when it is not.</div>
+<div class='shots'>
+<div class='shot'><img src='shots/mavis-deadline-alert.png' alt='Deadline alert'><span>Deadline alert</span></div>
+</div>
+<div class='dim' style='font-size:12.5px'><code>lib/features/smartgen/screens/smartgen_screen.dart</code></div>
+<h2 style='font-size:16px;margin:22px 0 4px'>The split-view escape failure</h2>
+<div class='note'><b>Symptom</b> challenger_m4_escape_hierarchy_test.dart ran +13 -1.<br><b>Cause</b> The split view had no label for its workspace, so the hierarchy could not be asserted.<br><b>Change</b> A derived workspace label, so the split view names the pair of surfaces it holds.</div>
+<div class='dim' style='font-size:12.5px'><code>lib/features/split_view/screens/synced_split_control_room.dart</code></div>
+<h2 style='font-size:16px;margin:22px 0 4px'>Empty catch blocks now surface as recoverable failures</h2>
+<div class='note'><b>Symptom</b> 22 catches swallowed the error and the surface looked fine while nothing worked.<br><b>Cause</b> Each catch discarded its error, so a failure was invisible to the user.<br><b>Change</b> A failure bus and a failure notice: every catch reports an error or warning, repeatable work carries a Retry, and a strip shows the failures on the resting canvas.</div>
+<div class='dim' style='font-size:12.5px'><code>lib/core/ui/failure_bus.dart</code>, <code>lib/core/ui/failure_notice.dart</code>, <code>lib/main.dart</code></div>
+<h2 style='font-size:16px;margin:22px 0 4px'>Shared-element motion on surface hand-offs</h2>
+<div class='note'><b>Symptom</b> A hand-off between surfaces had no motion, and a closed surface left a timer pending.<br><b>Cause</b> The flight was a plain animation that never completed, so the test run hung for 63 cases.<br><b>Change</b> A real spring flight between surfaces, a landing scale, and a dispose that completes the flight so a closed surface leaves nothing pending.</div>
+<div class='shots'>
+<div class='shot'><img src='shots/mavis-shared-element-flight.png' alt='In flight'><span>In flight</span></div>
+</div>
+<div class='dim' style='font-size:12.5px'><code>lib/core/animation/shared_element.dart</code>, <code>lib/features/apps/apps_popup_pane.dart</code></div>
+<h2>Judged against the reference build</h2>
+<div class='cards'>
+<div class='card'><b>OCT25_HIGHLIGHT_41923 (reference)</b><span class='warn'>53.3</span></div>
+<div class='card'><b>ARGON 8474 at 1324a0a</b><span class='warn'>58.7</span></div>
+<div class='card'><b>ARGON 8474 this closeout</b><span class='good'>59.9</span></div>
+</div>
+<table><tr><th>Rule</th><th>w</th><th>Reference</th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><td>HIG-02 Materials &amp; Translucent Glass</td><td class='num dim'>10</td><td class='num'>58</td><td class='num'>80</td><td class='num'>80</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-03 Layout &amp; Adaptive Boundaries</td><td class='num dim'>10</td><td class='num'>10</td><td class='num'>20</td><td class='num'>20</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-04 Spatial Layout &amp; Depth Hierarchy</td><td class='num dim'>10</td><td class='num'>52</td><td class='num'>100</td><td class='num'>100</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-05 Typography &amp; Dynamic Type</td><td class='num dim'>8</td><td class='num'>100</td><td class='num'>100</td><td class='num'>100</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-06 Color &amp; Contrast Compliance</td><td class='num dim'>10</td><td class='num'>100</td><td class='num'>100</td><td class='num'>100</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-07 Navigation &amp; Capsule Hierarchy</td><td class='num dim'>10</td><td class='num'>100</td><td class='num'>100</td><td class='num'>100</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-08 Modality &amp; Dual Escape Laws</td><td class='num dim'>10</td><td class='num'>90</td><td class='num'>90</td><td class='num'>90</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-09 Search, Filters &amp; Instant Feedback</td><td class='num dim'>8</td><td class='num'>90</td><td class='num'>60</td><td class='num'>60</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-10 Windows, Ornaments &amp; Overlays</td><td class='num dim'>10</td><td class='num'>63</td><td class='num'>63</td><td class='num'>63</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-11 Menus, Drawers &amp; Expanding Sheets</td><td class='num dim'>10</td><td class='num'>43</td><td class='num'>65</td><td class='num'>65</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-12 Cards &amp; Collection Grids</td><td class='num dim'>8</td><td class='num'>90</td><td class='num'>90</td><td class='num'>90</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-13 Media Controls &amp; Audio Capsules</td><td class='num dim'>8</td><td class='num'>75</td><td class='num'>90</td><td class='num'>90</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-14 Gestures, Physics &amp; Spring Curves</td><td class='num dim'>10</td><td class='num'>45</td><td class='num'>20</td><td class='num'>32</td><td class='num good'>+12</td></tr>
+<tr><td>HIG-15 Dictation, Voice Nodes &amp; Keyboards</td><td class='num dim'>8</td><td class='num'>85</td><td class='num'>85</td><td class='num'>85</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-16 visionOS Spatial Computing</td><td class='num dim'>10</td><td class='num'>25</td><td class='num'>35</td><td class='num'>35</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-17 Live Activities &amp; Audio Backgrounding</td><td class='num dim'>8</td><td class='num'>15</td><td class='num'>20</td><td class='num'>20</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-18 Flutter 3.47 Release Portal</td><td class='num dim'>5</td><td class='num'>30</td><td class='num'>30</td><td class='num'>30</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-19 Flutter Engineering Docs / Reactive State</td><td class='num dim'>8</td><td class='num'>33</td><td class='num'>40</td><td class='num'>40</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-20 Impeller Rendering Engine</td><td class='num dim'>8</td><td class='num'>40</td><td class='num'>70</td><td class='num'>70</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-21 Modular UI &amp; Standalone Packages</td><td class='num dim'>8</td><td class='num'>76</td><td class='num'>47</td><td class='num'>47</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-22 iOS Platform Lifecycle &amp; Native Plugins</td><td class='num dim'>8</td><td class='num'>0</td><td class='num'>20</td><td class='num'>20</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-23 Streaming Concurrency &amp; Isolate Mgmt</td><td class='num dim'>10</td><td class='num'>45</td><td class='num'>64</td><td class='num'>81</td><td class='num good'>+17</td></tr>
+<tr><td>HIG-24 Custom Shaders &amp; Media Canvas</td><td class='num dim'>8</td><td class='num'>85</td><td class='num'>85</td><td class='num'>85</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-25 visionOS Liquid Glass Layer Separation</td><td class='num dim'>10</td><td class='num'>30</td><td class='num'>40</td><td class='num'>40</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-26 Baker Blur Tiers</td><td class='num dim'>10</td><td class='num'>0</td><td class='num'>20</td><td class='num'>20</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-27 Adaptive Dimming &amp; Clear Glass</td><td class='num dim'>8</td><td class='num'>31</td><td class='num'>31</td><td class='num'>31</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-28 Progressive Immersion Boundaries</td><td class='num dim'>8</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-29 Environment Crafting &amp; Audio Coexistence</td><td class='num dim'>8</td><td class='num'>16</td><td class='num'>41</td><td class='num'>44</td><td class='num good'>+3</td></tr>
+<tr><td>HIG-30 Scroll Edge Effects (single fade)</td><td class='num dim'>8</td><td class='num'>100</td><td class='num'>100</td><td class='num'>100</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-31 Button States &amp; Look-Glow Bloom</td><td class='num dim'>8</td><td class='num'>40</td><td class='num'>40</td><td class='num'>40</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-32 Pause-Menu Modality</td><td class='num dim'>8</td><td class='num'>85</td><td class='num'>65</td><td class='num'>65</td><td class='num dim'>0</td></tr>
+<tr><td>HIG-33 Window Sizing &amp; Edge-to-Edge</td><td class='num dim'>10</td><td class='num'>45</td><td class='num'>42</td><td class='num'>45</td><td class='num good'>+3</td></tr>
+<tr><td>HIG-34 Spatial Target Spacing</td><td class='num dim'>8</td><td class='num'>65</td><td class='num'>68</td><td class='num'>68</td><td class='num dim'>0</td></tr>
+</table>
+<div class='dim' style='font-size:12.5px'>Scored with the reference build's own <code>scripts/hig_audit.py</code> over 34 rules. Raw result: <code>docs/hig_audit_mavis.json</code></div>
+<h2>Not fixed</h2>
+<ul style='font-size:14px;color:#c4cad4'>
+<li>Four rules still sit below the reference build: HIG-21 Modular UI &amp; Standalone Packages (47 against 76), HIG-32 Pause-Menu Modality (65 against 85), HIG-09 Search, Filters &amp; Instant Feedback (60 against 90) and HIG-14 Gestures, Physics &amp; Spring Curves (32 against 45). The rubric scans the source for patterns, so closing these means changing how the app is built. Out of scope.</li>
+<li>HIG-28 (Progressive Immersion Boundaries) scores zero in every tree, the reference included.</li>
+<li>Glass and blur are above the reference, not below: HIG-25 scores 40 against 30 and HIG-26 scores 20 against 0.</li>
+<li>The shad package typeface resolves as <code>packages/shadcn_ui/Geist</code> at runtime; the app's surfaces were moved to the app typeface instead, and the capture harness registers both fonts by hand.</li>
+<li>No new test files were written for the research modals, the entitlement store or the thinking store. They are verified by capture and by the existing suite.</li>
+</ul>
+</body></html>

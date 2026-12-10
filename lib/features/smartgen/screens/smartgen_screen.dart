@@ -17,6 +17,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../../core/drafts.dart';
 import '../../../core/lifecycle/surface_lifecycle.dart';
 import '../../../core/theme/edge_fade.dart';
+import '../../../core/ui/failure_notice.dart';
 import '../../../core/vision/vision_kit.dart' show VScrim;
 import '../widgets/smartgen_tokens.dart';
 import '../controllers/appflowy_smartgen_bridge.dart';
@@ -79,36 +80,81 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
   Timer? _deadlineTimer;
   final Set<String> _alertedCardIds = {};
 
+  /// Set when a deadline alert had nowhere to go. The surface says so and
+  /// offers the retry, so an undelivered alert is never a silent one.
+  String? _deadlineDeliveryFailure;
+
+  /// R61 & R76: the deadline clock. Every urgent card that is inside its last
+  /// hour, or already past its deadline, raises one alert - once.
   void _checkAutonomousDeadlines() {
     if (!mounted) return;
     final now = DateTime.now();
+    final toaster = ShadToaster.maybeOf(context);
+    var undelivered = 0;
+
     for (final card in _store.allCards) {
-      if (!card.urgent || card.dueDateTime == null || card.done || _alertedCardIds.contains(card.id)) {
+      if (!card.urgent ||
+          card.dueDateTime == null ||
+          card.done ||
+          _alertedCardIds.contains(card.id)) {
         continue;
       }
       final diff = card.dueDateTime!.difference(now);
-      if (diff.isNegative) {
-        _alertedCardIds.add(card.id);
-        try {
-          ShadToaster.of(context).show(
-            ShadToast.destructive(
-              title: const Text('OVERDUE ALERT'),
-              description: Text('Urgent card "${card.title}" is past its deadline (${card.assignee}).'),
-            ),
-          );
-        } catch (_) {}
-      } else if (diff.inMinutes < 60) {
-        _alertedCardIds.add(card.id);
-        try {
-          ShadToaster.of(context).show(
-            ShadToast(
-              title: const Text('Urgent Deadline < 1 Hour'),
-              description: Text('"${card.title}" is due in ${diff.inMinutes}m (${card.formatCountdown(now)}).'),
-            ),
-          );
-        } catch (_) {}
+      final overdue = diff.isNegative;
+      if (!overdue && diff.inMinutes >= 60) continue;
+
+      if (toaster == null) {
+        // The alert has nowhere to go. It stays pending and the surface says
+        // so; it is never dropped on the floor.
+        undelivered++;
+        continue;
       }
+
+      toaster.show(
+        overdue
+            ? ShadToast.destructive(
+                title: const Text('OVERDUE ALERT'),
+                description: Text(
+                  'Urgent card "${card.title}" is past its deadline (${card.assignee}).',
+                ),
+              )
+            : ShadToast(
+                title: const Text('Urgent Deadline < 1 Hour'),
+                description: Text(
+                  '"${card.title}" is due in ${diff.inMinutes}m (${card.formatCountdown(now)}).',
+                ),
+              ),
+      );
+      _alertedCardIds.add(card.id);
     }
+
+    final failure = undelivered > 0
+        ? '$undelivered urgent deadline alert${undelivered == 1 ? '' : 's'} could not be shown in this view.'
+        : null;
+    if (failure != _deadlineDeliveryFailure) {
+      _deadlineDeliveryFailure = failure;
+      if (mounted) setState(() {});
+    }
+  }
+
+  /// The in-surface notice for an alert that could not be delivered.
+  Widget _buildDeadlineDeliveryFailure() {
+    final message = _deadlineDeliveryFailure;
+    if (message == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: FailureNotice(
+        report: FailureReport(
+          id: 'smartgen.deadline.delivery',
+          title: 'Deadline alerts are not being delivered',
+          detail: message,
+          source: 'Smart Gen',
+          at: DateTime.now(),
+        ),
+        onRetry: _checkAutonomousDeadlines,
+        onDismiss: () => setState(() => _deadlineDeliveryFailure = null),
+      ),
+    );
   }
 
   @override
@@ -122,12 +168,15 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
     _bridge = AppFlowySmartGenBridge(store: _store);
     _store.addListener(_onStoreChanged);
     widget.newCardTriggerNotifier?.addListener(_onExternalNewCard);
-    // The clock only runs while Smart Gen owns the screen. The screen stays
-    // mounted while other surfaces are open, so a timer started here would
-    // keep the surface's work running behind the user's back.
+    // A surface that has just appeared looks at its deadlines once, right
+    // away: the user is looking at it, and a card that is already due should
+    // say so now rather than at some later tick.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkAutonomousDeadlines());
+    // The clock itself only runs while Smart Gen owns the screen. The screen
+    // stays mounted while other surfaces are open, so a timer started here
+    // would keep the surface's work running behind the user's back.
     if (SurfaceLifecycle.active.value == 'smartgen') {
       _deadlineTimer = Timer.periodic(const Duration(seconds: 1), (_) => _checkAutonomousDeadlines());
-      WidgetsBinding.instance.addPostFrameCallback((_) => _checkAutonomousDeadlines());
     }
   }
 
@@ -269,6 +318,7 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildToastStack(),
+              _buildDeadlineDeliveryFailure(),
               if (_store.lastCapacityNotice != null)
                 Container(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -336,48 +386,79 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
   /// Master Spec Sec 6: Smart Gen hub labels (full words, no icons):
   /// Smart Cards · Smart Boards · Smart Canvas · Smart Genie + Inline Board Behaviors (R88)
   Widget _buildSubHeader() {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: VColors.fillRecessed,
-            borderRadius: BorderRadius.circular(VRadius.pill),
-            border: Border.all(color: VColors.glassBorder, width: 0.8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+    // At the phone width the four modes and the six behaviour toggles cannot
+    // share one line. They get a line each, each scrolling on its own, so
+    // nothing is cut off and nothing is hidden behind a divider.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 560) {
+          // At the phone width every mode and every behaviour has to be
+          // reachable without a sideways swipe, so they wrap onto lines
+          // instead of running off the edge.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              VTabPill(
-                label: 'Smart Cards',
-                selected: _mode == 'cards',
-                onTap: () => _setMode('cards'),
-              ),
-              VTabPill(
-                label: 'Smart Boards',
-                selected: _mode == 'boards',
-                onTap: () => _setMode('boards'),
-              ),
-              VTabPill(
-                label: 'Smart Canvas',
-                selected: _mode == 'canvas',
-                onTap: () => _setMode('canvas'),
-              ),
-              VTabPill(
-                label: 'Smart Genie',
-                selected: _mode == 'genie',
-                onTap: () => _setMode('genie'),
-              ),
+              _buildModeSwitch(wrap: true),
+              const SizedBox(height: 6),
+              _buildBehaviorToggles(wrap: true),
             ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        // R88: Inline Board Behavior toggles (no separate settings screen)
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
+          );
+        }
+        return Row(
+          children: [
+            _buildModeSwitch(),
+            const SizedBox(width: 12),
+            Expanded(child: _buildBehaviorToggles()),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The four Smart Gen modes as one segmented switch. On a narrow window
+  /// the switch wraps so that no mode falls off the edge.
+  Widget _buildModeSwitch({bool wrap = false}) {
+    final pills = <Widget>[
+      VTabPill(
+        label: 'Smart Cards',
+        selected: _mode == 'cards',
+        onTap: () => _setMode('cards'),
+      ),
+      VTabPill(
+        label: 'Smart Boards',
+        selected: _mode == 'boards',
+        onTap: () => _setMode('boards'),
+      ),
+      VTabPill(
+        label: 'Smart Canvas',
+        selected: _mode == 'canvas',
+        onTap: () => _setMode('canvas'),
+      ),
+      VTabPill(
+        label: 'Smart Genie',
+        selected: _mode == 'genie',
+        onTap: () => _setMode('genie'),
+      ),
+    ];
+    // No Row wrapper: a Row hands its child an unbounded width, which stops
+    // the switch from wrapping when the window is narrow.
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: VColors.fillRecessed,
+        borderRadius: BorderRadius.circular(wrap ? VRadius.md : VRadius.pill),
+        border: Border.all(color: VColors.glassBorder, width: 0.8),
+      ),
+      child: wrap
+          ? Wrap(spacing: 2, runSpacing: 2, children: pills)
+          : Row(mainAxisSize: MainAxisSize.min, children: pills),
+    );
+  }
+
+  /// R88: Inline Board Behavior toggles (no separate settings screen).
+  /// On a narrow window they wrap, so every behaviour stays visible.
+  Widget _buildBehaviorToggles({bool wrap = false}) {
+    final chips = <Widget>[
                 _buildBehaviorChip(
                   'Inherit Column Status',
                   _store.inheritColumnStatus,
@@ -408,11 +489,13 @@ class _SmartGenScreenState extends State<SmartGenScreen> {
                   _store.autoUpdateFromChat,
                   (v) => setState(() => _store.autoUpdateFromChat = v),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ],
+    ];
+    if (wrap) {
+      return Wrap(spacing: 6, runSpacing: 6, children: chips);
+    }
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: chips),
     );
   }
 

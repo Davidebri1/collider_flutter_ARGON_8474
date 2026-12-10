@@ -330,7 +330,7 @@ class VSearchCapsule extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: VColors.fillRecessed,
         borderRadius: BorderRadius.circular(VRadius.pill),
@@ -339,7 +339,7 @@ class VSearchCapsule extends StatelessWidget {
       child: Row(
         children: [
           const Icon(Icons.search_rounded, size: 16, color: VColors.textSecondary),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
           Expanded(
             child: Material(
               type: MaterialType.transparency,
@@ -349,6 +349,8 @@ class VSearchCapsule extends StatelessWidget {
                 style: VType.callout,
                 decoration: InputDecoration(
                   isDense: true,
+                  isCollapsed: true,
+                  contentPadding: EdgeInsets.zero,
                   border: InputBorder.none,
                   hintText: hintText,
                   hintStyle: VType.caption.copyWith(fontSize: 13),
@@ -531,24 +533,62 @@ class VWorkSurface extends StatelessWidget {
   }
 
   Widget _buildWindowHeader() {
-    return Row(
-      children: [
-        VCloseButton(onTap: onClose, tooltip: 'Close $title'),
-        const SizedBox(width: VSpacing.md),
-        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.heading),
-        if (search != null) ...[
-          const SizedBox(width: VSpacing.md),
-          Expanded(child: search!),
-        ] else
-          const Spacer(),
-        if (toolbarActions.isNotEmpty) ...[
-          const SizedBox(width: VSpacing.sm),
-          Row(
+    final titleText = Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: VType.heading,
+    );
+    final actions = toolbarActions.isEmpty
+        ? null
+        : Row(
             mainAxisSize: MainAxisSize.min,
             children: toolbarActions,
-          ),
-        ],
-      ],
+          );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // At the phone width the title, the search capsule and the toolbar
+        // cannot share one line. The search moves onto its own line, so the
+        // title keeps its full name and no control is squeezed to a circle.
+        if (constraints.maxWidth < 560) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  VCloseButton(onTap: onClose, tooltip: 'Close $title'),
+                  const SizedBox(width: VSpacing.md),
+                  Expanded(child: titleText),
+                  if (actions != null) ...[
+                    const SizedBox(width: VSpacing.sm),
+                    actions,
+                  ],
+                ],
+              ),
+              if (search != null) ...[
+                const SizedBox(height: VSpacing.sm),
+                search!,
+              ],
+            ],
+          );
+        }
+        return Row(
+          children: [
+            VCloseButton(onTap: onClose, tooltip: 'Close $title'),
+            const SizedBox(width: VSpacing.md),
+            if (search != null) ...[
+              Flexible(child: titleText),
+              const SizedBox(width: VSpacing.md),
+              Expanded(child: search!),
+            ] else
+              Expanded(child: titleText),
+            if (actions != null) ...[
+              const SizedBox(width: VSpacing.sm),
+              actions,
+            ],
+          ],
+        );
+      },
     );
   }
 }

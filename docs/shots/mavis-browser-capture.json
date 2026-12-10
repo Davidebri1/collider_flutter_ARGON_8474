@@ -1,0 +1,32 @@
+[
+ {
+  "vp": "390x844",
+  "loadMs": 14771,
+  "title": "Convene",
+  "canvases": 0,
+  "bodyLen": 0,
+  "text": "",
+  "flt": true,
+  "consoleCount": 3,
+  "consoleIssues": [
+   "warning: [.WebGL-0x684c01061200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "warning: [.WebGL-0x684c01061200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "warning: [.WebGL-0x684c01061200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ],
+  "shot": "C:\\Users\\D\\Documents\\collider_flutter_ARGON_8474\\.worktrees\\feat-auto-20261207-ced20dda\\docs\\shots\\mavis-home-390x844.png"
+ },
+ {
+  "vp": "405x864",
+  "loadMs": 15302,
+  "title": "Convene",
+  "canvases": 0,
+  "bodyLen": 0,
+  "text": "",
+  "flt": true,
+  "consoleCount": 1,
+  "consoleIssues": [
+   "warning: [.WebGL-0x5a9401098600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "shot": "C:\\Users\\D\\Documents\\collider_flutter_ARGON_8474\\.worktrees\\feat-auto-20261207-ced20dda\\docs\\shots\\mavis-home-405x864.png"
+ }
+]

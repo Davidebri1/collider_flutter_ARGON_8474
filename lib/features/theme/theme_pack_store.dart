@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/ui/failure_bus.dart';
 import '../../models/theme_def.dart';
 import 'package:flutter/foundation.dart';
 
@@ -54,16 +55,51 @@ class ThemePackStore extends ChangeNotifier {
       ..clear()
       ..addAll(prefs.getStringList(_prefsKey) ?? const <String>[]);
     if (kIsWeb) {
-      try {
-        final r = await Dio().get<Map<String, dynamic>>('${ColliderApi.base}/api/store');
-        _bypass = r.data?['bypass'] == true;
-      } catch (_) {}
+      await _loadBypassFlag();
     }
     if (_hasStore) {
-      _sub = InAppPurchase.instance.purchaseStream.listen(_onPurchases, onError: (_) {});
+      _listenToStore();
     }
     _ready = true;
     notifyListeners();
+  }
+
+  /// Reads the web store's bypass flag. When the store cannot be reached the app keeps the
+  /// normal (paid) purchase path and says so, instead of failing silently.
+  Future<void> _loadBypassFlag() async {
+    try {
+      final r = await Dio().get<Map<String, dynamic>>('${ColliderApi.base}/api/store');
+      _bypass = r.data?['bypass'] == true;
+    } catch (e) {
+      _bypass = false;
+      FailureBus.instance.report(
+        id: 'theme_pack.store_settings',
+        title: 'Store settings could not be loaded',
+        detail: _shortDetail(e),
+        source: 'Theme pack store',
+        onRetry: () {
+          _loadBypassFlag();
+        },
+      );
+    }
+  }
+
+  /// Watches the store's purchase stream. A stream error is reported rather than dropped,
+  /// because a dead stream means purchases never arrive.
+  void _listenToStore() {
+    _sub?.cancel();
+    _sub = InAppPurchase.instance.purchaseStream.listen(
+      _onPurchases,
+      onError: (Object e) {
+        FailureBus.instance.report(
+          id: 'theme_pack.stream',
+          title: 'Store purchase updates could not be received',
+          detail: _shortDetail(e),
+          source: 'Theme pack store',
+          onRetry: _listenToStore,
+        );
+      },
+    );
   }
 
   bool isUnlocked(String id) => _unlocked.contains(id);
@@ -80,7 +116,8 @@ class ThemePackStore extends ChangeNotifier {
   Future<void> loadPrices(Iterable<WallpaperTheme> packs) async {
     await init();
     if (!_hasStore) return;
-    final ids = {for (final t in packs) productIdFor(t)}..removeAll(_products.keys);
+    final packList = packs.toList();
+    final ids = {for (final t in packList) productIdFor(t)}..removeAll(_products.keys);
     if (ids.isEmpty) return;
     try {
       if (!await InAppPurchase.instance.isAvailable()) return;
@@ -89,7 +126,18 @@ class ThemePackStore extends ChangeNotifier {
         _products[p.id] = p;
       }
       notifyListeners();
-    } catch (_) {}
+    } catch (e) {
+      // The catalog price stays on screen; the store's local price is simply missing.
+      FailureBus.instance.report(
+        id: 'theme_pack.prices',
+        title: 'Store prices could not be loaded',
+        detail: _shortDetail(e),
+        source: 'Theme pack store',
+        onRetry: () {
+          loadPrices(packList);
+        },
+      );
+    }
   }
 
   Future<PurchaseOutcome> buy(WallpaperTheme t) async {
@@ -118,8 +166,17 @@ class ThemePackStore extends ChangeNotifier {
         return PurchaseOutcome.failed;
       }
       return await done.future;
-    } catch (_) {
+    } catch (e) {
       _waiting.remove(pid);
+      FailureBus.instance.report(
+        id: 'theme_pack.purchase',
+        title: 'Theme pack purchase could not be completed',
+        detail: '${t.name}: ${_shortDetail(e)}',
+        source: 'Theme pack store',
+        onRetry: () {
+          buy(t);
+        },
+      );
       return PurchaseOutcome.failed;
     }
   }
@@ -130,7 +187,17 @@ class ThemePackStore extends ChangeNotifier {
     if (_hasStore) {
       try {
         await InAppPurchase.instance.restorePurchases();
-      } catch (_) {}
+      } catch (e) {
+        FailureBus.instance.report(
+          id: 'theme_pack.restore',
+          title: 'Purchased themes could not be restored',
+          detail: _shortDetail(e),
+          source: 'Theme pack store',
+          onRetry: () {
+            restorePurchases();
+          },
+        );
+      }
     }
   }
 
@@ -148,7 +215,17 @@ class ThemePackStore extends ChangeNotifier {
       if (p.pendingCompletePurchase) {
         try {
           await InAppPurchase.instance.completePurchase(p);
-        } catch (_) {}
+        } catch (e) {
+          FailureBus.instance.report(
+            id: 'theme_pack.complete',
+            title: 'Store purchase could not be confirmed',
+            detail: '${p.productID}: ${_shortDetail(e)}',
+            source: 'Theme pack store',
+            onRetry: () {
+              InAppPurchase.instance.completePurchase(p);
+            },
+          );
+        }
       }
       final waiting = _waiting[p.productID];
       if (waiting != null && !waiting.isCompleted) {
@@ -170,6 +247,12 @@ class ThemePackStore extends ChangeNotifier {
     _sub?.cancel();
     super.dispose();
   }
+}
+
+/// The exception message, trimmed to a readable length for a failure notice.
+String _shortDetail(Object e) {
+  final s = e.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+  return s.length <= 200 ? s : '${s.substring(0, 197)}...';
 }
 
 /// What the app says after a purchase, in the platform's own words and look: an alert on Apple devices, a snackbar on

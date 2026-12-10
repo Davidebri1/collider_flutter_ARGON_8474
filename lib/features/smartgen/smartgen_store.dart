@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/api/collider_api.dart';
+import '../../core/ui/failure_bus.dart';
 
 /// R92: ComponentKind is mandatory and cannot be cleared.
 enum ComponentKind { card, canvas, board }
@@ -501,6 +502,27 @@ class SmartGenStore extends ChangeNotifier {
   Future<void> init() async {
     if (_loaded) return;
     _now = DateTime.now();
+    await _loadFromPrefs();
+
+    if (_lists.isEmpty) {
+      _seedDefaults();
+    }
+    if (_canvases.isEmpty) {
+      _seedCanvases();
+    }
+    if (_genieMessages.isEmpty) {
+      _seedGenie();
+    }
+
+    _loaded = true;
+    checkDeadlines(); // R61/R76 check on data load
+    _startSecondTicker();
+    notifyListeners();
+  }
+
+  /// Reads the saved boards from disk. A read failure leaves the app on its seeded
+  /// defaults and is reported so the loss of saved work is visible.
+  Future<void> _loadFromPrefs() async {
     try {
       final pref = await SharedPreferences.getInstance();
       final rawDismissed = pref.getStringList(_dismissedKey) ?? const [];
@@ -535,22 +557,18 @@ class SmartGenStore extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('SmartGenStore init warning: $e');
+      // The app still starts on seeded defaults, but the saved cards are missing and the
+      // user has to be told so - otherwise the board just looks empty.
+      FailureBus.instance.report(
+        id: 'smartgen_store.load',
+        title: 'Saved cards could not be loaded',
+        detail: _shortDetail(e),
+        source: 'Smart Gen store',
+        onRetry: () {
+          _loadFromPrefs();
+        },
+      );
     }
-
-    if (_lists.isEmpty) {
-      _seedDefaults();
-    }
-    if (_canvases.isEmpty) {
-      _seedCanvases();
-    }
-    if (_genieMessages.isEmpty) {
-      _seedGenie();
-    }
-
-    _loaded = true;
-    checkDeadlines(); // R61/R76 check on data load
-    _startSecondTicker();
-    notifyListeners();
   }
 
   /// Backward-compatibility alias for main.dart
@@ -1283,6 +1301,17 @@ class SmartGenStore extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('syncFromConsensus error: $e');
+      // Nothing was synced. The board stays as it was, but the reason it did not
+      // fill up is now visible instead of looking like an empty result.
+      FailureBus.instance.report(
+        id: 'smartgen_store.sync_consensus',
+        title: 'Consensus results could not be synced',
+        detail: _shortDetail(e),
+        source: 'Smart Gen store',
+        onRetry: () {
+          syncFromConsensus(api);
+        },
+      );
     }
   }
 
@@ -1304,7 +1333,7 @@ class SmartGenStore extends ChangeNotifier {
         t.contains('2+2');
   }
 
-  /// Syncs autonomous cards extracted from real Convene conversation history (/api/smartgen).
+    /// Syncs autonomous cards extracted from real Convene conversation history (/api/smartgen).
   Future<void> syncAutonomousCards() async {
     try {
       final remote = await ColliderApi.instance.smartgenCards();
@@ -1362,6 +1391,16 @@ class SmartGenStore extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('syncAutonomousCards warning: $e');
+      // The sync failed, so no cards arrived. Reported so the empty board has a reason.
+      FailureBus.instance.report(
+        id: 'smartgen_store.sync_cards',
+        title: 'Synced cards could not be loaded',
+        detail: _shortDetail(e),
+        source: 'Smart Gen store',
+        onRetry: () {
+          syncAutonomousCards();
+        },
+      );
     }
   }
 
@@ -1379,6 +1418,24 @@ class SmartGenStore extends ChangeNotifier {
         'genie': _genieMessages.map((m) => m.toJson()).toList(),
       };
       await pref.setString(_key, jsonEncode(payload));
-    } catch (_) {}
+    } catch (e) {
+      // The in-memory board is still correct and usable; what failed is writing it
+      // to disk, so the work is lost on the next launch. Say so.
+      FailureBus.instance.report(
+        id: 'smartgen_store.save',
+        title: 'Saved cards could not be written',
+        detail: _shortDetail(e),
+        source: 'Smart Gen store',
+        onRetry: () {
+          _save();
+        },
+      );
+    }
   }
+}
+
+/// The exception message, trimmed to a readable length for a failure notice.
+String _shortDetail(Object e) {
+  final s = e.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+  return s.length <= 200 ? s : '${s.substring(0, 197)}...';
 }

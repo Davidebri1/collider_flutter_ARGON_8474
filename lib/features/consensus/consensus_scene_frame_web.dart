@@ -8,6 +8,8 @@ import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:ui_web' as ui_web;
 
+import '../../core/ui/failure_bus.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 import '../../core/lifecycle/surface_lifecycle.dart';
@@ -94,7 +96,16 @@ class _ConsensusSceneFrameState extends State<ConsensusSceneFrame> {
     if (w == null) return;
     try {
       w.postMessage('{"type":"update","payload":${widget.payloadJson}}'.toJS, '*'.toJS);
-    } catch (_) {}
+    } catch (e) {
+      // The frame keeps its last drawing rather than going blank.
+      FailureBus.instance.report(
+        id: 'consensus.scene.update',
+        title: 'The consensus scene could not be updated',
+        detail: shortFailureDetail(e),
+        source: 'Consensus',
+        severity: FailureSeverity.warning,
+      );
+    }
   }
 
   void _burst() {

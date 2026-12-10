@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../vision/app_fonts.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../vision/vision_tokens.dart';
 
@@ -155,6 +155,9 @@ extension SpatialShadTheme on SpatialTheme {
         ring: VColors.accentBlue,
       ),
       radius: BorderRadius.circular(VRadius.md),
+      // The toasts, menus and buttons are the app's own surfaces, so they
+      // carry the app's own typeface.
+      textTheme: ShadTextTheme(family: AppFonts.instrumentSans),
     );
   }
 }
@@ -169,7 +172,7 @@ class SpatialTypography {
     Color color = Colors.white,
     double letterSpacing = 0.4,
   }) {
-    return GoogleFonts.cormorantGaramond(
+    return AppFonts.display(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
@@ -184,7 +187,7 @@ class SpatialTypography {
     Color color = Colors.white,
     double letterSpacing = -0.2,
   }) {
-    return GoogleFonts.instrumentSans(
+    return AppFonts.sans(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
@@ -199,7 +202,7 @@ class SpatialTypography {
     Color? color,
     double height = 1.40,
   }) {
-    return GoogleFonts.instrumentSans(
+    return AppFonts.sans(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color ?? Colors.white.withOpacity(0.92),
@@ -214,7 +217,7 @@ class SpatialTypography {
     FontWeight fontWeight = FontWeight.w400,
     Color? color,
   }) {
-    return GoogleFonts.instrumentSans(
+    return AppFonts.sans(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color ?? Colors.white.withOpacity(0.55),

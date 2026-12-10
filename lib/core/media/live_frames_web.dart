@@ -7,6 +7,8 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/foundation.dart';
 import 'package:web/web.dart' as web;
 
+import '../ui/failure_bus.dart';
+
 /// High-efficiency, reference-counted live video frame extractor.
 ///
 /// Native Media Fidelity & Leak-Free Architecture (Zero Throttling / Zero Tampering):
@@ -311,7 +313,15 @@ class LiveFrames {
       final old = frame.value;
       frame.value = img;
       old?.dispose();
-    } catch (_) {
+    } catch (e) {
+      // A frame that could not be drawn leaves the previous one on screen.
+      FailureBus.instance.report(
+        id: 'media.live_frame',
+        title: 'A live frame could not be drawn',
+        detail: shortFailureDetail(e),
+        source: 'Live wallpaper',
+        severity: FailureSeverity.warning,
+      );
     } finally {
       _busy = false;
     }

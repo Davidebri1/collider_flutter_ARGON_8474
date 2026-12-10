@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'app_fonts.dart';
 
 /// Convene Vision design tokens (Unified VisionOS Optical Glass, Light Emittance & Crisp Body Hierarchy).
 class VColors {
@@ -158,7 +158,7 @@ class VType {
   ];
 
   static TextStyle _t(double size, FontWeight w, Color c, double h, {double spacing = -0.1}) =>
-      GoogleFonts.instrumentSans(
+      AppFonts.sans(
         fontSize: size,
         fontWeight: w,
         color: c,
@@ -232,7 +232,7 @@ class VOverlay {
 
   static bool _phone(BuildContext c) => MediaQuery.sizeOf(c).width < 768;
 
-  /// Menus: settings, history, models, skills, tiers, zoom, alert (Snap Popovers <= 1/4 screen height).
+  /// Menus: settings, history, models, tiers, zoom, alert (Snap Popovers <= 1/4 screen height).
   static double menuWidth(BuildContext c) {
     final w = MediaQuery.sizeOf(c).width;
     return _phone(c) ? (w * 0.60).clamp(220.0, 246.0) : 268.0;

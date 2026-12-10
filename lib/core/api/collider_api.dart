@@ -6,6 +6,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import '../../models/model_def.dart';
+import '../thinking/thinking_settings.dart';
+import '../ui/failure_bus.dart';
 import 'sse.dart';
 
 /// Server values read as text whatever type they came in as, so one odd field never stops a whole answer.
@@ -246,7 +248,16 @@ class ColliderApi {
       var pictures = const <Map>[];
       try {
         pictures = ((await _dio.get('$_base/api/imagine')).data['models'] as List? ?? const []).cast<Map>();
-      } catch (_) {}
+      } catch (e) {
+        // The text models are still here; only the picture models are missing.
+        FailureBus.instance.report(
+          id: 'api.roster.image_models',
+          title: 'Image models could not be loaded',
+          detail: shortFailureDetail(e),
+          source: 'Model roster',
+          severity: FailureSeverity.warning,
+        );
+      }
       ModelRoster.setLive([
         for (final m in list)
           ModelDef(
@@ -275,8 +286,15 @@ class ColliderApi {
           ),
       ]);
       online = true;
-    } catch (_) {
+    } catch (e) {
       online = false;
+      FailureBus.instance.report(
+        id: 'api.roster',
+        title: 'The local service is not answering',
+        detail: shortFailureDetail(e),
+        source: 'Model roster',
+        onRetry: loadRoster,
+      );
     }
     return online;
   }
@@ -291,7 +309,14 @@ class ColliderApi {
           '${e.key}': [for (final f in e.value as List) ColliderFile.fromJson(Map<String, dynamic>.from(f as Map))],
       };
       return cachedFiles!;
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.files.list',
+        title: 'Files could not be listed',
+        detail: shortFailureDetail(e),
+        source: 'Files',
+        onRetry: () => files(forceRefresh: true),
+      );
       return cachedFiles ?? const {};
     }
   }
@@ -305,7 +330,14 @@ class ColliderApi {
     try {
       final r = await _dio.get('$_base/api/imagine');
       return [for (final j in (r.data['items'] as List? ?? const [])) Creation.fromJson(Map<String, dynamic>.from(j as Map))];
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.creations',
+        title: 'Creations could not be listed',
+        detail: shortFailureDetail(e),
+        source: 'Discover Market',
+        onRetry: creations,
+      );
       return const [];
     }
   }
@@ -325,14 +357,28 @@ class ColliderApi {
         if (count != null) 'count': count,
       });
       cachedFiles = null;
-    } catch (_) {}
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.imagine.make',
+        title: 'The picture could not be made',
+        detail: shortFailureDetail(e),
+        source: 'Discover Market',
+      );
+    }
   }
 
   /// Windows' own app picker for [f], on the computer that serves the app (Claude, 2026-10-21).
   Future<void> openWith(ColliderFile f) async {
     try {
       await _dio.post('$_base/api/files/openwith', data: {'source': f.source, 'name': f.name});
-    } catch (_) {}
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.files.openwith',
+        title: 'The file could not be opened',
+        detail: shortFailureDetail(e),
+        source: 'Files',
+      );
+    }
   }
 
   /// The file's bytes, for handing it to the phone's share sheet.
@@ -340,7 +386,13 @@ class ColliderApi {
     try {
       final r = await _dio.get<List<int>>(fileUrl(f), options: Options(responseType: ResponseType.bytes));
       return r.data;
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.files.bytes',
+        title: 'The file could not be read',
+        detail: shortFailureDetail(e),
+        source: 'Files',
+      );
       return null;
     }
   }
@@ -350,7 +402,14 @@ class ColliderApi {
     try {
       final r = await _dio.get('$_base/api/phone');
       return ('${r.data['link'] ?? ''}', '${r.data['qr'] ?? ''}');
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.phone',
+        title: 'Phone pairing could not be started',
+        detail: shortFailureDetail(e),
+        source: 'Settings',
+        onRetry: phone,
+      );
       return ('', '');
     }
   }
@@ -372,7 +431,13 @@ class ColliderApi {
       final r = await _dio.post('$_base/api/files/upload', data: {'name': name, 'b64': base64Encode(bytes)});
       cachedFiles = null;
       return r.data['name'] as String?;
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.files.upload',
+        title: 'A file could not be uploaded',
+        detail: shortFailureDetail(e),
+        source: 'Files',
+      );
       return null;
     }
   }
@@ -383,7 +448,13 @@ class ColliderApi {
       final r = await _dio.post('$_base/api/transcribe', data: {'b64': base64Encode(bytes), 'mime': mime});
       final t = r.data['text'];
       return t is String ? t.trim() : null;
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.transcribe',
+        title: 'The recording could not be transcribed',
+        detail: shortFailureDetail(e),
+        source: 'Voice chat',
+      );
       return null;
     }
   }
@@ -394,7 +465,13 @@ class ColliderApi {
       final r = await _dio.post('$_base/api/files/generated', data: {'name': name, 'text': text, 'model': model});
       cachedFiles = null;
       return r.data['name'] as String?;
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.files.generated',
+        title: 'The answer could not be saved',
+        detail: shortFailureDetail(e),
+        source: 'Files',
+      );
       return null;
     }
   }
@@ -405,7 +482,13 @@ class ColliderApi {
       final r = await _dio.post('$_base/api/files/download', data: {'url': url});
       cachedFiles = null;
       return r.data['name'] as String?;
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.files.download',
+        title: 'The download could not be saved',
+        detail: shortFailureDetail(e),
+        source: 'Files',
+      );
       return null;
     }
   }
@@ -426,6 +509,7 @@ class ColliderApi {
       'mode': mode.wire,
       'autosave': autosave,
       'incognito': incognito,
+      'thinking': ThinkingSettings.instance.payloadFor(models),
       if (sessionId != null && sessionId.isNotEmpty) 'session_id': sessionId,
     });
     return r.data['id'] as String;
@@ -439,7 +523,18 @@ class ColliderApi {
         yield s;
         if (s.done) return;
       }
-    } catch (_) {}
+    } catch (e) {
+      // The live stream is not available on this transport; polling below
+      // takes over, so the answer still arrives. The handover is said out
+      // loud rather than passing for a live update.
+      FailureBus.instance.report(
+        id: 'api.stream.job',
+        title: 'Live updates are not arriving',
+        detail: '${shortFailureDetail(e)} Polling is being used instead.',
+        source: 'Answer stream',
+        severity: FailureSeverity.warning,
+      );
+    }
     while (true) {
       final r = await _dio.get('$_base/api/job/$id');
       final s = JobState.fromJson(Map<String, dynamic>.from(r.data as Map));
@@ -462,6 +557,7 @@ class ColliderApi {
       'messages': messages,
       'mode': mode.wire,
       'attachments': attachments,
+      'thinking': ThinkingSettings.instance.payloadFor([model]),
       if (jobId != null && jobId.isNotEmpty) 'job_id': jobId,
     });
     final id = _s(r.data['id']);
@@ -478,7 +574,16 @@ class ColliderApi {
       }
     } on StateError catch (e) {
       if (e.message != 'stream closed' && e.message != 'not found') rethrow;
-    } on UnsupportedError catch (_) {}
+    } on UnsupportedError catch (e) {
+      // Polling takes over below, so the reply still arrives.
+      FailureBus.instance.report(
+        id: 'api.stream.reply',
+        title: 'Live updates are not arriving',
+        detail: '${shortFailureDetail(e)} Polling is being used instead.',
+        source: 'Answer stream',
+        severity: FailureSeverity.warning,
+      );
+    }
     while (true) {
       final d = read((await _dio.get('$_base/api/reply/$id')).data as Map);
       yield d;
@@ -499,6 +604,7 @@ class ColliderApi {
       'messages': messages,
       'mode': mode.wire,
       'attachments': attachments,
+      'thinking': ThinkingSettings.instance.payloadFor([model]),
       if (jobId != null && jobId.isNotEmpty) 'job_id': jobId,
     });
     final rawMsgs = r.data['messages'] as List?;
@@ -527,7 +633,14 @@ class ColliderApi {
         for (final s in (r.data['sessions'] as List)) JobState.fromJson({...Map<String, dynamic>.from(s as Map), 'status': 'done'}),
       ];
       return cachedHistory!;
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.history',
+        title: 'Conversation history could not be loaded',
+        detail: shortFailureDetail(e),
+        source: 'Conversations',
+        onRetry: () => history(forceRefresh: true),
+      );
       return cachedHistory ?? const [];
     }
   }
@@ -537,7 +650,13 @@ class ColliderApi {
       final r = await _dio.get('$_base/api/smartgen');
       final list = (r.data['cards'] as List?) ?? const [];
       return [for (final c in list) Map<String, dynamic>.from(c as Map)];
-    } catch (_) {
+    } catch (e) {
+      FailureBus.instance.report(
+        id: 'api.smartgen',
+        title: 'Cards could not be loaded',
+        detail: shortFailureDetail(e),
+        source: 'Smart Gen',
+      );
       return const [];
     }
   }

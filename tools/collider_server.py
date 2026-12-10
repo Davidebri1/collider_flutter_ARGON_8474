@@ -490,7 +490,38 @@ def web_search(query, mode, job=None):
     return out
 
 
-THINK = {"enable_thinking": False, "thinking": False}
+# Reasoning effort, held per model. Every model thinks at "high" unless the
+# reader has chosen otherwise, so a question is never quietly answered
+# shallowly.
+THINK_OFF = {"enable_thinking": False, "thinking": False}
+THINK_ON = {"enable_thinking": True, "thinking": True}
+THINK_LEVELS = ("off", "low", "medium", "high")
+# Extra answer room each level may spend on reasoning.
+THINK_BUDGET = {"off": 0.0, "low": 0.25, "medium": 0.6, "high": 1.2}
+
+
+def _think_level(level):
+    """The reasoning level for a request. Anything unknown reads as high."""
+    lvl = str(level or "high").strip().lower()
+    return lvl if lvl in THINK_LEVELS else "high"
+
+
+def think_kwargs(level):
+    """The chat-template switches a level asks for."""
+    return THINK_OFF if _think_level(level) == "off" else THINK_ON
+
+
+def think_budget(level):
+    """The extra answer room a level is allowed to spend thinking."""
+    return THINK_BUDGET[_think_level(level)]
+
+
+def think_level_for(body, model):
+    """The level a request asks of one model. Accepts a map or a single value."""
+    raw = (body or {}).get("thinking")
+    if isinstance(raw, dict):
+        return _think_level(raw.get(model))
+    return _think_level(raw)
 
 MODEL_ALIAS = {
     "nvidia/nemotron-3-super-120b-a12b": "nvidia/nemotron-3.5-super-vl-120b-a12b",
@@ -509,7 +540,7 @@ def _resolve_nim_model(model):
     return MODEL_ALIAS.get(model, model)
 
 
-def call_model(model, messages, max_tokens, timeout=None):
+def call_model(model, messages, max_tokens, timeout=None, thinking=None):
     timeout = min(timeout or TUNING["answer_timeout"], 35)
     via = next((m.get("via") for m in ROSTER if m["id"] == model), "NVIDIA")
     api_model = _resolve_nim_model(model)
@@ -521,7 +552,8 @@ def call_model(model, messages, max_tokens, timeout=None):
             raise RuntimeError(f"no key for {via}")
         try:
             r = post_json(row["api_endpoint_url"], {"model": api_model, "messages": clean_msgs, "max_tokens": max_tokens,
-                                                    "temperature": temperature_of(model), "chat_template_kwargs": THINK},
+                                                    "temperature": temperature_of(model),
+                                                    "chat_template_kwargs": thinking or THINK_OFF},
                           {"Authorization": "Bearer " + row["api_key"].strip()}, timeout)
             msg = r["choices"][0]["message"]
             raw_txt = msg.get("content") or msg.get("reasoning_content") or ""
@@ -545,7 +577,7 @@ def draft_clean(s):
     return (s[:i] if i >= 0 else s).lstrip()
 
 
-def stream_model(model, messages, max_tokens, on_text=None, timeout=None):
+def stream_model(model, messages, max_tokens, on_text=None, timeout=None, thinking=None):
     timeout = min(timeout or SILENCE, 28)
     via = next((m.get("via") for m in ROSTER if m["id"] == model), "NVIDIA")
     api_model = _resolve_nim_model(model)
@@ -553,7 +585,7 @@ def stream_model(model, messages, max_tokens, on_text=None, timeout=None):
     if not row:
         raise RuntimeError(f"no key for {via}")
     payload = {"model": api_model, "messages": _sanitize_messages(messages), "max_tokens": max_tokens,
-               "temperature": temperature_of(model), "stream": True, "chat_template_kwargs": THINK}
+               "temperature": temperature_of(model), "stream": True, "chat_template_kwargs": thinking or THINK_OFF}
     req = urllib.request.Request(row["api_endpoint_url"], data=json.dumps(payload).encode(), headers={
         "Content-Type": "application/json", "Accept": "text/event-stream", "Authorization": "Bearer " + row["api_key"].strip()})
     parts = []
@@ -581,15 +613,15 @@ def stream_model(model, messages, max_tokens, on_text=None, timeout=None):
                     reasoning_parts.append(r_delta)
     except Exception as e:
         if "timed out" in str(e) and not parts and not reasoning_parts:
-            return call_model(model, messages, max_tokens, 20)
+            return call_model(model, messages, max_tokens, 20, thinking=thinking)
         if isinstance(e, urllib.error.HTTPError) and e.code == 410:
             raise RuntimeError("retired by the provider")
         if not parts and not reasoning_parts:
             print("stream failed, asking without streaming", model, str(e)[:80])
-            return call_model(model, messages, max_tokens, timeout)
+            return call_model(model, messages, max_tokens, timeout, thinking=thinking)
     combined = "".join(parts) or "".join(reasoning_parts)
     text = sanitize_model_output(combined)
-    return text or call_model(model, messages, max_tokens, timeout)
+    return text or call_model(model, messages, max_tokens, timeout, thinking=thinking)
 
 
 def sources_block(sources):
@@ -801,8 +833,11 @@ def run_job(job, prior_threads=None):
             if job["results"][mid]["status"] == "pending":
                 job["results"][mid].update(text=draft_clean(s).strip())
 
+        level = _think_level((job.get("thinking") or {}).get(mid, "high"))
+        budget = int(MAX_TOKENS.get(mode, 1200) * think_budget(level))
         try:
-            text = stream_model(mid, msgs, MAX_TOKENS.get(mode, 1200), drafted).strip()
+            text = stream_model(mid, msgs, MAX_TOKENS.get(mode, 1200) + budget, drafted,
+                                thinking=think_kwargs(level)).strip()
             line = clean_line(self_essence_fallback(text))
             updated_thread = _sanitize_messages(history_msgs + [
                 {"role": "user", "content": prompt},
@@ -884,6 +919,41 @@ def _normalize_roster_id(mid):
     return None
 
 
+# ---------------- Entitlements ----------------
+ENTITLEMENTS_FILE = os.path.join(DATA, "entitlements.json")
+
+
+def entitlements_read():
+    """The plan this device holds, and whether the development bypass is on."""
+    try:
+        data = json.load(open(ENTITLEMENTS_FILE, encoding="utf-8")) if os.path.isfile(ENTITLEMENTS_FILE) else {}
+    except Exception:
+        data = {}
+    tier = str(data.get("tier") or "Free")
+    return {"tier": tier if tier in ("Free", "Pro", "Elite") else "Free", "bypass": bool(STORE_BYPASS)}
+
+
+def entitlements_purchase(body):
+    """Records a plan that has been paid for.
+
+    The paid path is the store; the server records the entitlement the store
+    confirmed. The development bypass completes the purchase here instead,
+    which is what the launch window's switch turns on.
+    """
+    tier = str((body or {}).get("tier") or "").strip().title()
+    if tier not in ("Pro", "Elite"):
+        return {"ok": False, "error": "That plan does not exist.", "tier": entitlements_read()["tier"]}
+    if not STORE_BYPASS:
+        return {"ok": False, "error": "This plan is bought in the store.", "tier": entitlements_read()["tier"]}
+    try:
+        os.makedirs(DATA, exist_ok=True)
+        with open(ENTITLEMENTS_FILE, "w", encoding="utf-8") as f:
+            json.dump({"tier": tier, "at": time.time()}, f)
+    except Exception as e:
+        return {"ok": False, "error": str(e)[:200], "tier": entitlements_read()["tier"]}
+    return {"ok": True, "tier": tier}
+
+
 def new_job(body):
     raw_models = body.get("models", [])
     models = []
@@ -893,6 +963,19 @@ def new_job(body):
             models.append(nm)
     if not models:
         models = [ROSTER[0]["id"]]
+    # The reasoning level each model is asked to use. A model that was not
+    # named thinks at high.
+    raw_think = body.get("thinking")
+    think_map = {}
+    if isinstance(raw_think, dict):
+        for k, v in raw_think.items():
+            nk = _normalize_roster_id(k) or k
+            think_map[nk] = _think_level(v)
+    elif isinstance(raw_think, str):
+        for m in models:
+            think_map[m] = _think_level(raw_think)
+    for m in models:
+        think_map.setdefault(m, "high")
     session_id = (body.get("session_id") or "").strip()
     prior_sess = None
     if session_id:
@@ -934,6 +1017,7 @@ def new_job(body):
         "consensus": {"summary": "", "score": "", "dissent": []},
         "save": body.get("autosave", True),
         "incognito": body.get("incognito", False),
+        "thinking": think_map,
         "attachments": [str(a) for a in body.get("attachments", [])][:TUNING["attachments_max"]],
     }
     JOBS[job["id"]] = job
@@ -968,7 +1052,10 @@ def reply(body, on_draft=None):
     if attached and msgs and msgs[-1].get("role") == "user":
         msgs[-1] = {"role": "user", "content": msgs[-1]["content"] + "\n\n" + attached}
     drafted = (lambda s: on_draft("", draft_clean(s).strip())) if on_draft else None
-    text = stream_model(mid, msgs, TUNING["reply_tokens"], drafted).strip()
+    level = think_level_for(body, mid)
+    budget = int(TUNING["reply_tokens"] * think_budget(level))
+    text = stream_model(mid, msgs, TUNING["reply_tokens"] + budget, drafted,
+                        thinking=think_kwargs(level)).strip()
     asked = next((m["content"] for m in reversed(raw_messages) if m.get("role") == "user"), "")
     c = run_consensus(asked, {mid: text}) if text else None
     line = ((c or {}).get("lines") or {}).get(mid, "") or self_essence_fallback(text)
@@ -1519,6 +1606,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json({"error": str(e)}, 502)
         if p == "/api/store":
             return self._json({"bypass": bool(STORE_BYPASS)})
+        if p == "/api/entitlements":
+            return self._json(entitlements_read())
         if p.startswith("/api/stream/r/"):
             return self._sse(lambda: REPLIES.get(p.rsplit("/", 1)[-1]))
         if p.startswith("/api/stream/"):
@@ -1703,6 +1792,8 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if p == "/api/config":
                 return self._json(self._config_save(self._body()))
+            if p == "/api/entitlements":
+                return self._json(entitlements_purchase(self._body()))
             if p == "/api/ask":
                 job = new_job(self._body())
                 return self._json({"id": job["id"]})
