@@ -73,13 +73,17 @@ class ColliderApp extends StatelessWidget {
     return MaterialApp(
       title: 'Collider',
       debugShowCheckedModeBanner: false,
-      scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
+      scrollBehavior:
+          const MaterialScrollBehavior().copyWith(scrollbars: false),
       theme: ThemeData.dark(useMaterial3: true).copyWith(
         scaffoldBackgroundColor: const Color(0xFF07080B),
-        textTheme: ThemeData.dark().textTheme.apply(fontFamily: GoogleFonts.instrumentSans().fontFamily),
+        textTheme: ThemeData.dark()
+            .textTheme
+            .apply(fontFamily: GoogleFonts.instrumentSans().fontFamily),
       ),
-      builder: (context, child) =>
-          MaterialUiCompatibilityBridge(child: DefaultAssetBundle(bundle: ThemeMediaAssetBundle.instance, child: child!)),
+      builder: (context, child) => MaterialUiCompatibilityBridge(
+          child: DefaultAssetBundle(
+              bundle: ThemeMediaAssetBundle.instance, child: child!)),
       home: const ColliderHomeScreen(),
     );
   }
@@ -96,9 +100,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   WallpaperTheme _currentTheme = WallpaperCatalog.defaultTheme;
   WallpaperTheme _savedThemeBeforePreview = WallpaperCatalog.defaultTheme;
 
-  /// Premium market: the currently selected store card. Drives ONLY the temporary
-  /// dimmed full-size preview (R31/R63); the committed wallpaper is [_currentTheme]
-  /// and is never mutated by browsing. Cleared on exit/apply, restoring the room.
+  /// Premium market: browsing a card switches [_currentTheme] to it so the live wallpaper
+  /// plays that theme's video. While the theme is locked the backdrop renders ambient
+  /// (dimmed/blurred/artifacted) — the tease (R31/R63). The store's preview pane shows the
+  /// clean still. On close/cancel a locked peek is rolled back to [_savedThemeBeforePreview].
   WallpaperTheme? _premiumPreview;
 
   final List<String> _selectedModelIds = [
@@ -172,16 +177,25 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   /// The rail ornament shows on the resting canvas and durable work surfaces.
   bool get _railVisible {
-    if (_localHistoryModel != null || _zoomedMessage != null || _browserOpen) return false;
+    if (_localHistoryModel != null || _zoomedMessage != null || _browserOpen)
+      return false;
     if (_focusModelId != null) return false;
-    const surfaces = {null, 'smartgen', 'market', 'themes', 'premium', 'history'};
+    const surfaces = {
+      null,
+      'smartgen',
+      'market',
+      'themes',
+      'premium',
+      'history'
+    };
     return surfaces.contains(_activeDrawer);
   }
 
   ActiveWorkSurface get _currentActiveSurface {
     if (_activeDrawer == 'smartgen') return ActiveWorkSurface.smartgen;
     if (_activeDrawer == 'market') return ActiveWorkSurface.market;
-    if (_activeDrawer == 'themes' || _activeDrawer == 'premium') return ActiveWorkSurface.themes;
+    if (_activeDrawer == 'themes' || _activeDrawer == 'premium')
+      return ActiveWorkSurface.themes;
     if (_activeDrawer == 'files') return ActiveWorkSurface.files;
     return ActiveWorkSurface.chat;
   }
@@ -191,7 +205,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     super.initState();
     ThemeBlurCache.instance.setActiveTheme(_currentTheme);
     if (Uri.base.queryParameters['drawer'] == 'premium' ||
-        (Uri.base.queryParameters['drawer'] == 'market' && Uri.base.queryParameters['sub'] == 'themes')) {
+        (Uri.base.queryParameters['drawer'] == 'market' &&
+            Uri.base.queryParameters['sub'] == 'themes')) {
       _activeDrawer = 'premium';
       _mountedSurfaces.add('premium');
     } else if (Uri.base.queryParameters['drawer'] == 'music') {
@@ -209,7 +224,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     }
     if (Uri.base.queryParameters['composer'] == '1') _isComposerSummoned = true;
     if (Uri.base.queryParameters['rail'] == '1') _isMobileSideNavOpen = true;
-    if (Uri.base.queryParameters['view'] != null) _smartGenView = Uri.base.queryParameters['view']!;
+    if (Uri.base.queryParameters['view'] != null)
+      _smartGenView = Uri.base.queryParameters['view']!;
     _initializeTickerItems();
     _initializeHistorySessions();
     _initializeBrowserTabs();
@@ -223,10 +239,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       _localHistoryModel = _tickerItems.first.modelDef;
     }
     if (qp['expand'] == '1') {
-      if (_tickerItems.isNotEmpty) _focusModelId = _tickerItems.first.modelDef.id;
+      if (_tickerItems.isNotEmpty)
+        _focusModelId = _tickerItems.first.modelDef.id;
     }
     if (qp['browser'] == '1') {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _openBrowserForTab('user_default'));
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _openBrowserForTab('user_default'));
     }
   }
 
@@ -260,7 +278,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     final savedThemeId = prefs.getString(_kThemeId);
     if (savedThemeId != null) {
-      final found = WallpaperCatalog.allThemes.where((t) => t.id == savedThemeId).firstOrNull;
+      final found = WallpaperCatalog.allThemes
+          .where((t) => t.id == savedThemeId)
+          .firstOrNull;
       if (found != null && mounted) {
         setState(() {
           _currentTheme = found;
@@ -270,11 +290,13 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     }
     final savedCat = prefs.getString(_kActiveCat);
     if (savedCat != null) {
-      final cat = ModelCategory.values.where((c) => c.name == savedCat).firstOrNull;
+      final cat =
+          ModelCategory.values.where((c) => c.name == savedCat).firstOrNull;
       if (cat != null && mounted) setState(() => _activeCategory = cat);
     }
     final savedAutosave = prefs.getBool(_kAutosave);
-    if (savedAutosave != null && mounted) setState(() => _autosave = savedAutosave);
+    if (savedAutosave != null && mounted)
+      setState(() => _autosave = savedAutosave);
 
     final ok = await ColliderApi.instance.loadRoster();
     if (!mounted || !ok) return;
@@ -295,22 +317,27 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         _selectedModelIds
           ..clear()
           ..addAll(live.take(5))
-          ..addAll(ModelRoster.forCategory(ModelCategory.image).take(1).map((m) => m.id));
+          ..addAll(ModelRoster.forCategory(ModelCategory.image)
+              .take(1)
+              .map((m) => m.id));
       }
     });
     await _reloadHistory(restoreLatest: true);
     final qp = Uri.base.queryParameters;
     if (qp['mode'] != null) {
-      _mode = AskMode.values.firstWhere((m) => m.wire == qp['mode'], orElse: () => AskMode.chat);
+      _mode = AskMode.values
+          .firstWhere((m) => m.wire == qp['mode'], orElse: () => AskMode.chat);
     }
-    if (qp['ask'] != null && qp['ask']!.trim().isNotEmpty) _onSendPrompt(qp['ask']!);
+    if (qp['ask'] != null && qp['ask']!.trim().isNotEmpty)
+      _onSendPrompt(qp['ask']!);
     if (qp['music'] == '1') {
       _ensureMusicQueue();
     }
     if (_tickerItems.isNotEmpty) {
       setState(() {
         if (qp['expand'] == '1') _focusModelId = _tickerItems.first.modelDef.id;
-        if (qp['local'] == '1') _localHistoryModel = _tickerItems.first.modelDef;
+        if (qp['local'] == '1')
+          _localHistoryModel = _tickerItems.first.modelDef;
         if (qp['zoom'] == '1') {
           _zoomedMessage = _tickerItems.first.conversation.last;
           _zoomedModelDef = _tickerItems.first.modelDef;
@@ -319,13 +346,15 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     }
   }
 
-  List<TickerMessage> _messagesFromResult(JobState j, String mid, ModelResult r) {
+  List<TickerMessage> _messagesFromResult(
+      JobState j, String mid, ModelResult r) {
     if (r.messages.isNotEmpty) {
       final list = [
         for (var i = 0; i < r.messages.length; i++)
           TickerMessage(
             id: '${j.id}_${mid}_$i',
-            sender: (r.messages[i]['role'] ?? 'user') == 'user' ? 'user' : 'model',
+            sender:
+                (r.messages[i]['role'] ?? 'user') == 'user' ? 'user' : 'model',
             text: r.messages[i]['content'] ?? '',
             timestamp: j.created.add(Duration(seconds: i)),
           ),
@@ -341,8 +370,17 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       return list;
     }
     return [
-      TickerMessage(id: '${j.id}_u', sender: 'user', text: j.prompt, timestamp: j.created),
-      if (r.text.isNotEmpty) TickerMessage(id: '${j.id}_$mid', sender: 'model', text: r.text, timestamp: j.created),
+      TickerMessage(
+          id: '${j.id}_u',
+          sender: 'user',
+          text: j.prompt,
+          timestamp: j.created),
+      if (r.text.isNotEmpty)
+        TickerMessage(
+            id: '${j.id}_$mid',
+            sender: 'model',
+            text: r.text,
+            timestamp: j.created),
     ];
   }
 
@@ -357,7 +395,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         t.contains('2+2');
   }
 
-  Future<void> _reloadHistory({bool restoreLatest = false, bool forceRefresh = false}) async {
+  Future<void> _reloadHistory(
+      {bool restoreLatest = false, bool forceRefresh = false}) async {
     final hist = await ColliderApi.instance.history(forceRefresh: forceRefresh);
     if (!mounted) return;
     setState(() {
@@ -379,34 +418,53 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             targetModelId: mid,
             relativeTime: _ago(j.created),
             timestamp: j.created,
-            summary: r.line.isNotEmpty ? r.line : _firstSentence(r.essence.isNotEmpty ? r.essence : r.text),
+            summary: r.line.isNotEmpty
+                ? r.line
+                : _firstSentence(r.essence.isNotEmpty ? r.essence : r.text),
             messages: _messagesFromResult(j, mid, r),
           ));
         });
       }
       _localHistorySessions = local;
       if (restoreLatest && hist.isNotEmpty && _tickerItems.isEmpty) {
-        final meaningful = hist.where((j) => !_isTrivialPrompt(j.prompt)).firstOrNull;
+        final meaningful =
+            hist.where((j) => !_isTrivialPrompt(j.prompt)).firstOrNull;
         if (meaningful != null) _applyJob(meaningful, restored: true);
       }
     });
   }
 
   ConversationHistorySession _sessionFromJob(JobState j) {
-    final firstEssence = j.results.values.map((r) => r.essence).firstWhere((e) => e.isNotEmpty, orElse: () => '');
-    final firstWithMsgs = j.results.entries.where((e) => e.value.messages.isNotEmpty).firstOrNull;
+    final firstEssence = j.results.values
+        .map((r) => r.essence)
+        .firstWhere((e) => e.isNotEmpty, orElse: () => '');
+    final firstWithMsgs =
+        j.results.entries.where((e) => e.value.messages.isNotEmpty).firstOrNull;
     return ConversationHistorySession(
       id: j.id,
       title: j.prompt,
       relativeTime: _ago(j.created),
       timestamp: j.created,
-      summary: j.consensus.line.isNotEmpty ? j.consensus.line : (j.consensus.summary.isNotEmpty ? j.consensus.summary : firstEssence),
+      summary: j.consensus.line.isNotEmpty
+          ? j.consensus.line
+          : (j.consensus.summary.isNotEmpty
+              ? j.consensus.summary
+              : firstEssence),
       modelIds: j.results.keys.toList(),
       messages: firstWithMsgs != null
           ? _messagesFromResult(j, firstWithMsgs.key, firstWithMsgs.value)
           : [
-              TickerMessage(id: '${j.id}_u', sender: 'user', text: j.prompt, timestamp: j.created),
-              if (j.consensus.summary.isNotEmpty) TickerMessage(id: '${j.id}_c', sender: 'model', text: j.consensus.summary, timestamp: j.created),
+              TickerMessage(
+                  id: '${j.id}_u',
+                  sender: 'user',
+                  text: j.prompt,
+                  timestamp: j.created),
+              if (j.consensus.summary.isNotEmpty)
+                TickerMessage(
+                    id: '${j.id}_c',
+                    sender: 'model',
+                    text: j.consensus.summary,
+                    timestamp: j.created),
             ],
     );
   }
@@ -423,12 +481,21 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       final prev = _tickerItems.where((t) => t.modelDef.id == mid).toList();
       final waiting = r.status == 'pending';
       final serverConv = _messagesFromResult(j, mid, r);
-      final usePrevConv = !restored && prev.isNotEmpty && prev.first.conversation.length > serverConv.length;
+      final usePrevConv = !restored &&
+          prev.isNotEmpty &&
+          prev.first.conversation.length > serverConv.length;
       final conv = usePrevConv
           ? [
-              ...prev.first.conversation.where((m) => !m.id.startsWith('${j.id}_draft_')),
-              if (r.text.isNotEmpty && (prev.first.conversation.isEmpty || prev.first.conversation.last.sender == 'user'))
-                TickerMessage(id: '${j.id}_draft_$mid', sender: 'model', text: r.text, timestamp: j.created),
+              ...prev.first.conversation
+                  .where((m) => !m.id.startsWith('${j.id}_draft_')),
+              if (r.text.isNotEmpty &&
+                  (prev.first.conversation.isEmpty ||
+                      prev.first.conversation.last.sender == 'user'))
+                TickerMessage(
+                    id: '${j.id}_draft_$mid',
+                    sender: 'model',
+                    text: r.text,
+                    timestamp: j.created),
             ]
           : serverConv;
       final summaryText = r.status == 'error'
@@ -437,7 +504,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ? r.line
               // A summary is one line: when the model gave no one-liner, the
               // essence's first sentence is the closest thing to it.
-              : (r.essence.isNotEmpty ? _firstSentence(r.essence) : _firstSentence(r.text)));
+              : (r.essence.isNotEmpty
+                  ? _firstSentence(r.essence)
+                  : _firstSentence(r.text)));
       items.add(TickerItem(
         modelDef: def,
         relativeTime: restored ? _ago(j.created) : 'just now',
@@ -463,11 +532,16 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     }
     if (restored) {
       final answeredIds = j.results.entries
-          .where((e) => e.value.status == 'done' && e.value.text.isNotEmpty && ModelRoster.byId(e.key) != null)
+          .where((e) =>
+              e.value.status == 'done' &&
+              e.value.text.isNotEmpty &&
+              ModelRoster.byId(e.key) != null)
           .map((e) => e.key)
           .toList();
       if (answeredIds.isNotEmpty) {
-        final mediaIds = _selectedModelIds.where((id) => ModelRoster.byId(id)?.isMedia ?? false).toList();
+        final mediaIds = _selectedModelIds
+            .where((id) => ModelRoster.byId(id)?.isMedia ?? false)
+            .toList();
         _selectedModelIds
           ..clear()
           ..addAll(answeredIds)
@@ -493,13 +567,26 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
   void _initializeBrowserTabs() {
     _browserTabs = [
-      BrowserTab(id: 'user_default', title: 'Search', url: 'https://www.google.com/?igu=1', isUserControlling: true),
+      BrowserTab(
+          id: 'user_default',
+          title: 'Search',
+          url: 'https://www.google.com/?igu=1',
+          isUserControlling: true),
     ];
   }
 
-  static String _plain(String s) => s.replaceAll(RegExp(r'\*\*|__|`'), '').replaceFirst(RegExp(r'^\s*(#+|[-*>])\s+'), '').trim();
+  static String _plain(String s) => s
+      .replaceAll(RegExp(r'\*\*|__|`'), '')
+      .replaceFirst(RegExp(r'^\s*(#+|[-*>])\s+'), '')
+      .trim();
 
-  static const _kLightweightOverlays = {'apps', 'settings', 'history', 'upgrade', 'skills'};
+  static const _kLightweightOverlays = {
+    'apps',
+    'settings',
+    'history',
+    'upgrade',
+    'skills'
+  };
 
   void _closeAllPanes() {
     _activeDrawer = null;
@@ -526,7 +613,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   /// Closes the top overlay and restores the one underneath it.
   void _popOverlay() {
     setState(() {
-      _activeOverlay = _overlayStack.isEmpty ? null : _overlayStack.removeLast();
+      _activeOverlay =
+          _overlayStack.isEmpty ? null : _overlayStack.removeLast();
     });
   }
 
@@ -662,7 +750,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     await _onSendPrompt(said);
     if (!mounted || !_voiceChat) return;
     final j = _currentJobId == null ? null : _jobsById[_currentJobId];
-    final answer = (j?.consensus.summary.isNotEmpty ?? false) ? j!.consensus.summary : _consensusSummary;
+    final answer = (j?.consensus.summary.isNotEmpty ?? false)
+        ? j!.consensus.summary
+        : _consensusSummary;
     if (answer.isNotEmpty) {
       setState(() => _voicePhase = 'speaking');
       await Voice.instance.speak(answer);
@@ -688,7 +778,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (p.queue.isNotEmpty) return;
     WallpaperTheme target = _currentTheme;
     if (target.tracks.isEmpty) {
-      final withTracks = ThemeCloud.instance.themes.where((t) => t.tracks.isNotEmpty).firstOrNull;
+      final withTracks = ThemeCloud.instance.themes
+          .where((t) => t.tracks.isNotEmpty)
+          .firstOrNull;
       if (withTracks != null) target = withTracks;
     }
     final songs = MusicPlayer.forTheme(target);
@@ -747,7 +839,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   }
 
   /// A quiet glyph with a full-size touch target, for the focused card's footer.
-  Widget _cardGlyph(IconData icon, String tooltip, VoidCallback onTap) => VPress(
+  Widget _cardGlyph(IconData icon, String tooltip, VoidCallback onTap) =>
+      VPress(
         onTap: onTap,
         tooltip: tooltip,
         minHitSize: 44,
@@ -759,19 +852,30 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       );
 
   String _conversationText(TickerItem it) => [
-        for (final m in it.conversation) '${m.sender == 'user' ? 'You' : it.modelDef.label}:\n${m.text}',
+        for (final m in it.conversation)
+          '${m.sender == 'user' ? 'You' : it.modelDef.label}:\n${m.text}',
       ].join('\n\n');
 
   Future<void> _sendText(String text) async {
-    if (!await shareText(text)) await Clipboard.setData(ClipboardData(text: text));
+    if (!await shareText(text))
+      await Clipboard.setData(ClipboardData(text: text));
   }
 
-  Future<void> _openTextAsDocument(String title, String text, String model) async {
-    final words = text.replaceAll(RegExp(r'[#*_`>\[\]\n]'), ' ').trim().split(RegExp(r'\s+')).take(6).join(' ');
-    final name = await ColliderApi.instance.saveGenerated('$title - $words.md', text, model: model);
+  Future<void> _openTextAsDocument(
+      String title, String text, String model) async {
+    final words = text
+        .replaceAll(RegExp(r'[#*_`>\[\]\n]'), ' ')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .take(6)
+        .join(' ');
+    final name = await ColliderApi.instance
+        .saveGenerated('$title - $words.md', text, model: model);
     if (name == null || !mounted) return;
     final all = await ColliderApi.instance.files(forceRefresh: true);
-    final f = (all['generated'] ?? const <ColliderFile>[]).where((f) => f.name == name).firstOrNull;
+    final f = (all['generated'] ?? const <ColliderFile>[])
+        .where((f) => f.name == name)
+        .firstOrNull;
     if (f == null || !mounted) return;
     setState(() {
       _zoomedMessage = null;
@@ -780,7 +884,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     _openDocument(f.url, f.name);
   }
 
-  Future<void> _onSendInlineReply(String modelId, String text, [List<String> files = const []]) async {
+  Future<void> _onSendInlineReply(String modelId, String text,
+      [List<String> files = const []]) async {
     final idx = _tickerItems.indexWhere((it) => it.modelDef.id == modelId);
     if (idx == -1 || text.trim().isEmpty) return;
     final now = DateTime.now();
@@ -790,7 +895,14 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       _tickerItems[idx] = cur.copyWith(
         isIsolated: true,
         isStreaming: true,
-        conversation: [...cur.conversation, TickerMessage(id: 'u${now.microsecondsSinceEpoch}', sender: 'user', text: text, timestamp: now)],
+        conversation: [
+          ...cur.conversation,
+          TickerMessage(
+              id: 'u${now.microsecondsSinceEpoch}',
+              sender: 'user',
+              text: text,
+              timestamp: now)
+        ],
       );
     });
     final conv = _tickerItems[idx].conversation;
@@ -801,7 +913,13 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         mode: _mode,
         attachments: files,
         jobId: activeJobId,
-        messages: [for (final m in conv) {'role': m.sender == 'user' ? 'user' : 'assistant', 'content': m.text}],
+        messages: [
+          for (final m in conv)
+            {
+              'role': m.sender == 'user' ? 'user' : 'assistant',
+              'content': m.text
+            }
+        ],
       )) {
         if (!mounted) return;
         setState(() {
@@ -815,14 +933,22 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             conversation: [
               for (final m in cur.conversation)
                 if (m.id != draftId) m,
-              if (d.text.isNotEmpty) TickerMessage(id: draftId, sender: 'model', text: d.text, timestamp: DateTime.now()),
+              if (d.text.isNotEmpty)
+                TickerMessage(
+                    id: draftId,
+                    sender: 'model',
+                    text: d.text,
+                    timestamp: DateTime.now()),
             ],
           );
-          if (d.done && activeJobId != null && _jobsById.containsKey(activeJobId)) {
+          if (d.done &&
+              activeJobId != null &&
+              _jobsById.containsKey(activeJobId)) {
             final oldJob = _jobsById[activeJobId]!;
             final oldRes = oldJob.results[modelId];
             if (oldRes != null) {
-              final updatedResults = Map<String, ModelResult>.from(oldJob.results);
+              final updatedResults =
+                  Map<String, ModelResult>.from(oldJob.results);
               updatedResults[modelId] = ModelResult(
                 'done',
                 d.text,
@@ -831,7 +957,13 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 d.line.isNotEmpty ? d.line : oldRes.line,
                 d.messages.isNotEmpty
                     ? d.messages
-                    : [for (final m in _tickerItems[i].conversation) {'role': m.sender == 'user' ? 'user' : 'assistant', 'content': m.text}],
+                    : [
+                        for (final m in _tickerItems[i].conversation)
+                          {
+                            'role': m.sender == 'user' ? 'user' : 'assistant',
+                            'content': m.text
+                          }
+                      ],
               );
               _jobsById[activeJobId] = JobState(
                 oldJob.id,
@@ -856,19 +988,31 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       if (!mounted) return;
       setState(() {
         final i = _tickerItems.indexWhere((it) => it.modelDef.id == modelId);
-        if (i != -1) _tickerItems[i] = _tickerItems[i].copyWith(isStreaming: false, summary: '');
+        if (i != -1)
+          _tickerItems[i] =
+              _tickerItems[i].copyWith(isStreaming: false, summary: '');
       });
     }
   }
 
-  Future<void> _onSendImage(String prompt, [List<String> files = const []]) async {
-    var models = _selectedModelIds.where((id) => ModelRoster.byId(id)?.categories.contains(ModelCategory.image) ?? false).toList();
-    if (models.isEmpty) models = ModelRoster.forCategory(ModelCategory.image).take(1).map((m) => m.id).toList();
+  Future<void> _onSendImage(String prompt,
+      [List<String> files = const []]) async {
+    var models = _selectedModelIds
+        .where((id) =>
+            ModelRoster.byId(id)?.categories.contains(ModelCategory.image) ??
+            false)
+        .toList();
+    if (models.isEmpty)
+      models = ModelRoster.forCategory(ModelCategory.image)
+          .take(1)
+          .map((m) => m.id)
+          .toList();
     if (models.isEmpty) return;
     final refs = [for (final f in files) f.contains('/') ? f : 'uploaded/$f'];
     setState(() => _isComposerSummoned = false);
     for (final m in models) {
-      await ColliderApi.instance.make(prompt, 'image', model: m, references: refs, aspect: _aspect, count: _count);
+      await ColliderApi.instance.make(prompt, 'image',
+          model: m, references: refs, aspect: _aspect, count: _count);
     }
     if (mounted) setState(() => _mediaRefresh++);
   }
@@ -883,17 +1027,23 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (text != null) _onSendImage(text);
   }
 
-  Future<void> _onSendPrompt(String prompt, [List<String> files = const []]) async {
-    if (_activeCategory == ModelCategory.image) return _onSendImage(prompt, files);
+  Future<void> _onSendPrompt(String prompt,
+      [List<String> files = const []]) async {
+    if (_activeCategory == ModelCategory.image)
+      return _onSendImage(prompt, files);
     final models = _selectedModelIds.where((id) {
       final d = ModelRoster.byId(id);
       return d != null && !d.isMedia;
     }).toList();
     if (models.isEmpty) return;
     final now = DateTime.now();
-    final continuingSessionId = (_tickerItems.isNotEmpty && _currentJobId != null) ? _currentJobId : null;
+    final continuingSessionId =
+        (_tickerItems.isNotEmpty && _currentJobId != null)
+            ? _currentJobId
+            : null;
     final prevConvByModel = <String, List<TickerMessage>>{
-      for (final t in _tickerItems) t.modelDef.id: List<TickerMessage>.from(t.conversation),
+      for (final t in _tickerItems)
+        t.modelDef.id: List<TickerMessage>.from(t.conversation),
     };
     setState(() {
       _busy = true;
@@ -912,8 +1062,14 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             summary: '',
             isStreaming: true,
             conversation: [
-              if (continuingSessionId != null && prevConvByModel.containsKey(id)) ...prevConvByModel[id]!,
-              TickerMessage(id: 'u_${now.microsecondsSinceEpoch}_$id', sender: 'user', text: prompt, timestamp: now),
+              if (continuingSessionId != null &&
+                  prevConvByModel.containsKey(id))
+                ...prevConvByModel[id]!,
+              TickerMessage(
+                  id: 'u_${now.microsecondsSinceEpoch}_$id',
+                  sender: 'user',
+                  text: prompt,
+                  timestamp: now),
             ],
           ),
       ];
@@ -940,7 +1096,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       setState(() {
         _isConsensusGenerating = false;
         _consensusSummary = '';
-        _tickerItems = [for (final t in _tickerItems) t.copyWith(isStreaming: false, summary: '')];
+        _tickerItems = [
+          for (final t in _tickerItems)
+            t.copyWith(isStreaming: false, summary: '')
+        ];
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -955,10 +1114,13 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
         _tickerItems = [];
         _applyJob(_jobsById[jobId]!, restored: true);
         _focusModelId = null;
-        final targetId = session.targetModelId ?? (_tickerItems.isNotEmpty ? _tickerItems.first.modelDef.id : null);
+        final targetId = session.targetModelId ??
+            (_tickerItems.isNotEmpty ? _tickerItems.first.modelDef.id : null);
         if (targetId != null) {
           final targetDef = ModelRoster.byId(targetId);
-          if (targetDef != null && !targetDef.categories.contains(_activeCategory) && targetDef.categories.isNotEmpty) {
+          if (targetDef != null &&
+              !targetDef.categories.contains(_activeCategory) &&
+              targetDef.categories.isNotEmpty) {
             _activeCategory = targetDef.categories.first;
           }
           _focusModelId = targetId;
@@ -972,13 +1134,18 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       _zoomedMessage = null;
       _isMobileSideNavOpen = false;
 
-      final targetId = session.targetModelId ?? (session.modelIds.isNotEmpty ? session.modelIds.first : _selectedModelIds.first);
+      final targetId = session.targetModelId ??
+          (session.modelIds.isNotEmpty
+              ? session.modelIds.first
+              : _selectedModelIds.first);
       if (!_selectedModelIds.contains(targetId)) {
         _selectedModelIds.insert(0, targetId);
       }
 
       final targetDef = ModelRoster.byId(targetId);
-      if (targetDef != null && !targetDef.categories.contains(_activeCategory) && targetDef.categories.isNotEmpty) {
+      if (targetDef != null &&
+          !targetDef.categories.contains(_activeCategory) &&
+          targetDef.categories.isNotEmpty) {
         _activeCategory = targetDef.categories.first;
       }
 
@@ -999,7 +1166,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   bool _browserEverOpened = false;
   String _browserInitialTabId = 'user_default';
 
-  List<Map<String, dynamic>> get _currentSources => _jobsById[_currentJobId]?.sources ?? const [];
+  List<Map<String, dynamic>> get _currentSources =>
+      _jobsById[_currentJobId]?.sources ?? const [];
 
   void _openBrowserForTab(String tabId) {
     setState(() {
@@ -1011,15 +1179,20 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     });
   }
 
-  bool _locked(WallpaperTheme t) => ThemePackStore.instance.priceFor(t) != null && !ThemePackStore.instance.isUnlocked(t.id);
+  bool _locked(WallpaperTheme t) =>
+      ThemePackStore.instance.priceFor(t) != null &&
+      !ThemePackStore.instance.isUnlocked(t.id);
 
   Widget _buildSideNav({required bool isMobile}) {
     final surface = _currentActiveSurface;
     final String? railKey = switch (surface) {
-      ActiveWorkSurface.chat => _activeOverlay == 'history' ? 'history' : (_isMobileSideNavOpen ? _chatSection : null),
+      ActiveWorkSurface.chat => _activeOverlay == 'history'
+          ? 'history'
+          : (_isMobileSideNavOpen ? _chatSection : null),
       ActiveWorkSurface.smartgen => _smartGenView,
       ActiveWorkSurface.market => _marketCategory,
-      ActiveWorkSurface.themes => _activeDrawer == 'premium' ? 'premium' : 'gallery',
+      ActiveWorkSurface.themes =>
+        _activeDrawer == 'premium' ? 'premium' : 'gallery',
       ActiveWorkSurface.browser => null,
       ActiveWorkSurface.files => _filesCategory,
     };
@@ -1079,7 +1252,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             }
           },
         ),
-        if (_isMobileSideNavOpen && (surface == ActiveWorkSurface.chat || surface == ActiveWorkSurface.market)) ...[
+        if (_isMobileSideNavOpen &&
+            (surface == ActiveWorkSurface.chat ||
+                surface == ActiveWorkSurface.market)) ...[
           const SizedBox(width: 10),
           ContextualSideNav(
             activeSurface: _currentActiveSurface,
@@ -1100,7 +1275,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             activeSmartGenView: _smartGenView,
             activeSmartGenBoardType: _smartGenBoardType,
             onSelectSmartGenView: (v) => setState(() => _smartGenView = v),
-            onSelectSmartGenBoardType: (b) => setState(() => _smartGenBoardType = b),
+            onSelectSmartGenBoardType: (b) =>
+                setState(() => _smartGenBoardType = b),
             activeMarketCategory: _marketCategory,
             onSelectMarketCategory: (c) => setState(() => _marketCategory = c),
             activeThemeSection: _themeSection,
@@ -1116,7 +1292,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             },
             browserTabs: _browserTabs,
             activeBrowserTabId: 'user_default',
-            onCloseBrowserTab: (id) => setState(() => _browserTabs.removeWhere((t) => t.id == id)),
+            onCloseBrowserTab: (id) =>
+                setState(() => _browserTabs.removeWhere((t) => t.id == id)),
             activeFilesCategory: _filesCategory,
             onSelectFilesCategory: (c) => setState(() => _filesCategory = c),
             onRequestSwitchSurface: (surface) {
@@ -1159,9 +1336,11 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       };
 
   void _cycleCategory(int delta) {
-    final cats = ModelCategory.values.where((c) => c != ModelCategory.coding).toList();
+    final cats =
+        ModelCategory.values.where((c) => c != ModelCategory.coding).toList();
     final idx = cats.indexOf(_activeCategory);
-    final next = cats[((idx < 0 ? 0 : idx) + delta + cats.length) % cats.length];
+    final next =
+        cats[((idx < 0 ? 0 : idx) + delta + cats.length) % cats.length];
     setState(() {
       _activeCategory = next;
       _focusModelId = null;
@@ -1173,11 +1352,16 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
   Widget build(BuildContext context) {
     TickerItem rowFor(ModelDef d) =>
         _tickerItems.where((t) => t.modelDef.id == d.id).firstOrNull ??
-        TickerItem(modelDef: d, relativeTime: '', summary: d.desc, conversation: const []);
+        TickerItem(
+            modelDef: d,
+            relativeTime: '',
+            summary: d.desc,
+            conversation: const []);
     final roster = ModelRoster.forCategory(_activeCategory);
     var activePills = [
       for (final id in _selectedModelIds)
-        if (roster.where((m) => m.id == id).firstOrNull case final d?) rowFor(d),
+        if (roster.where((m) => m.id == id).firstOrNull case final d?)
+          rowFor(d),
     ];
     if (activePills.isEmpty && roster.isNotEmpty) {
       activePills = [rowFor(roster.first)];
@@ -1189,11 +1373,13 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     final openId = _focusModelId;
-    final TickerItem? openItem = activePills.where((p) => p.modelDef.id == openId).firstOrNull;
+    final TickerItem? openItem =
+        activePills.where((p) => p.modelDef.id == openId).firstOrNull;
     final railVisible = _railVisible;
 
     // The ticker strip hugs its content: the tape is a row, not a stack of rows.
-    final windowMaxWidth = isMobile ? (screenWidth - 24.0) : (media ? 520.0 : 460.0);
+    final windowMaxWidth =
+        isMobile ? (screenWidth - 24.0) : (media ? 520.0 : 460.0);
     final cardMaxHeight = (screenHeight * 0.46).clamp(240.0, 420.0);
 
     final Widget conversation = openItem == null
@@ -1204,15 +1390,19 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             fill: true,
             attached: true,
             onClose: () => setState(() => _focusModelId = null),
-            onSendReply: (reply, files) => _onSendInlineReply(openItem.modelDef.id, reply, files),
-            onOpenBrowser: () => _openBrowserForTab(_browserTabs.length > 1 ? _browserTabs[1].id : 'user_default'),
+            onSendReply: (reply, files) =>
+                _onSendInlineReply(openItem.modelDef.id, reply, files),
+            onOpenBrowser: () => _openBrowserForTab(
+                _browserTabs.length > 1 ? _browserTabs[1].id : 'user_default'),
             onTapMessage: (msg) => setState(() {
               _zoomedMessage = msg;
               _zoomedModelDef = openItem.modelDef;
             }),
-            onOpenLocalHistory: () => setState(() => _localHistoryModel = openItem.modelDef),
+            onOpenLocalHistory: () =>
+                setState(() => _localHistoryModel = openItem.modelDef),
             onSend: () => _sendText(_conversationText(openItem)),
-            onOpen: () => _openTextAsDocument(openItem.modelDef.label, _conversationText(openItem), openItem.modelDef.label),
+            onOpen: () => _openTextAsDocument(openItem.modelDef.label,
+                _conversationText(openItem), openItem.modelDef.label),
           );
 
     // The focused card has no header: the model's name rides in the metadata under
@@ -1240,7 +1430,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
     // Non-button swipe indicator header inside Ticker (swipe left/right to switch categories; no circular button bubbles).
     // The swipe lives on the header alone, so the response tape below can be panned freely.
-    final cats = ModelCategory.values.where((c) => c != ModelCategory.coding).toList();
+    final cats =
+        ModelCategory.values.where((c) => c != ModelCategory.coding).toList();
     final Widget categoryHeader = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onHorizontalDragEnd: (d) {
@@ -1250,34 +1441,38 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
         child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.chevron_left_rounded, size: 15, color: VColors.textTertiary),
-          const SizedBox(width: 8),
-          Text(
-            _categoryLabel(_activeCategory),
-            style: VType.callout(weight: FontWeight.w600),
-          ),
-          const SizedBox(width: 8),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final c in cats)
-                AnimatedContainer(
-                  duration: VMotion.fast,
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  width: c == _activeCategory ? 12 : 4,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: c == _activeCategory ? VColors.textPrimary : const Color(0x47FFFFFF),
-                    borderRadius: BorderRadius.circular(2),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.chevron_left_rounded,
+                size: 15, color: VColors.textTertiary),
+            const SizedBox(width: 8),
+            Text(
+              _categoryLabel(_activeCategory),
+              style: VType.callout(weight: FontWeight.w600),
+            ),
+            const SizedBox(width: 8),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final c in cats)
+                  AnimatedContainer(
+                    duration: VMotion.fast,
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    width: c == _activeCategory ? 12 : 4,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: c == _activeCategory
+                          ? VColors.textPrimary
+                          : const Color(0x47FFFFFF),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(width: 8),
-          const Icon(Icons.chevron_right_rounded, size: 15, color: VColors.textTertiary),
-        ],
+              ],
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right_rounded,
+                size: 15, color: VColors.textTertiary),
+          ],
         ),
       ),
     );
@@ -1296,7 +1491,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                     text: _currentPrompt,
                     timestamp: _promptTime!,
                   );
-                  _zoomedModelDef = activePills.isNotEmpty ? activePills.first.modelDef : ModelRoster.allModels.first;
+                  _zoomedModelDef = activePills.isNotEmpty
+                      ? activePills.first.modelDef
+                      : ModelRoster.allModels.first;
                 } else {
                   _isComposerSummoned = true;
                 }
@@ -1304,7 +1501,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               child: VGlass(
                 material: VMaterial.prompt,
                 radius: VRadius.full,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1322,7 +1520,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                         _currentPrompt,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: VType.callout(color: VColors.textPrimary, weight: FontWeight.w500),
+                        style: VType.callout(
+                            color: VColors.textPrimary,
+                            weight: FontWeight.w500),
                       ),
                     ),
                   ],
@@ -1339,7 +1539,12 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         categoryHeader,
-        if (_tickerItems.isNotEmpty && !media && (_isConsensusGenerating || _consensusSummary.trim().isNotEmpty || RegExp(r'^\d+\s*/\s*\d+$').hasMatch(_consensusRatio.replaceAll('Consensus', '').trim()))) ...[
+        if (_tickerItems.isNotEmpty &&
+            !media &&
+            (_isConsensusGenerating ||
+                _consensusSummary.trim().isNotEmpty ||
+                RegExp(r'^\d+\s*/\s*\d+$').hasMatch(
+                    _consensusRatio.replaceAll('Consensus', '').trim()))) ...[
           ConsensusRow(
             agreementRatio: _consensusRatio,
             summary: _consensusSummary,
@@ -1364,7 +1569,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               onAspect: (a) => setState(() => _aspect = a),
               onCount: (n) => setState(() => _count = n),
               expanded: _mediaExpanded,
-              onToggleExpanded: () => setState(() => _mediaExpanded = !_mediaExpanded),
+              onToggleExpanded: () =>
+                  setState(() => _mediaExpanded = !_mediaExpanded),
               onRemix: (ref) => _toImageChat(reference: ref),
               refresh: _mediaRefresh,
             ),
@@ -1376,23 +1582,24 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
     if (ThemeBlurCache.instance.activeAssetPath != _currentTheme.assetPath) {
       ThemeBlurCache.instance.setActiveTheme(_currentTheme);
     }
-    final desktopSurfaceLeft = isMobile ? 0.0 : (_isMobileSideNavOpen ? 240.0 : 0.0);
+    final desktopSurfaceLeft =
+        isMobile ? 0.0 : (_isMobileSideNavOpen ? 240.0 : 0.0);
 
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
         children: [
           // ================= PLANE 0: BACKGROUND WALLPAPER =================
-          // PLANE 0: committed wallpaper. While the premium store is open, the selected
-          // card becomes the temporary full-size preview, rendered dimmed/ambient (R31/R63).
-          // The committed state survives and returns sharp on exit/apply.
+          // PLANE 0: the live wallpaper. While the premium store sits on a locked theme,
+          // the video keeps playing but is rendered ambient: dimmed, blurred, artifacted.
+          // That is the tease (R31/R63). The clean look lives in the store's preview pane,
+          // so browsing never shows the wallpaper clear before it is unlocked.
           Positioned.fill(
             child: ThemeLivingBackdrop(
-              theme: (_activeDrawer == 'premium' && _premiumPreview != null)
-                  ? _premiumPreview!
-                  : _currentTheme,
+              theme: _currentTheme,
               preferVideo: true,
-              builderAmbient: _activeDrawer == 'premium' && _premiumPreview != null,
+              builderAmbient:
+                  _activeDrawer == 'premium' && _locked(_currentTheme),
             ),
           ),
 
@@ -1421,7 +1628,10 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                     'consensus',
                     'documents',
                   }.contains(_activeDrawer);
-              final restingEnabled = restingVisible && _activeOverlay == null && _localHistoryModel == null && _zoomedMessage == null;
+              final restingEnabled = restingVisible &&
+                  _activeOverlay == null &&
+                  _localHistoryModel == null &&
+                  _zoomedMessage == null;
               return Visibility(
                 visible: restingVisible,
                 maintainState: true,
@@ -1440,7 +1650,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               ConstrainedBox(
-                                constraints: BoxConstraints(maxWidth: windowMaxWidth),
+                                constraints:
+                                    BoxConstraints(maxWidth: windowMaxWidth),
                                 child: pinnedPrompt,
                               ),
                               // The focused conversation rises out of the tape on a spring.
@@ -1468,26 +1679,32 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                                     : Padding(
                                         padding: const EdgeInsets.only(top: 12),
                                         child: ConstrainedBox(
-                                          constraints: BoxConstraints(maxWidth: isMobile ? 284.0 : 460.0),
+                                          constraints: BoxConstraints(
+                                              maxWidth:
+                                                  isMobile ? 284.0 : 460.0),
                                           child: FloatingPrompt(
                                             summoned: _isComposerSummoned,
                                             busy: _busy,
                                             mode: _mode,
                                             incognito: _incognito,
-                                            onMode: (m) => setState(() => _mode = m),
+                                            onMode: (m) =>
+                                                setState(() => _mode = m),
                                             onIncognito: (v) {
                                               setState(() => _incognito = v);
                                               _persistState();
                                             },
-                                            onSubmitPrompt: (text, files) => _onSendPrompt(text, files),
-                                            voice: _voiceChat ? _voicePhase : null,
+                                            onSubmitPrompt: (text, files) =>
+                                                _onSendPrompt(text, files),
+                                            voice:
+                                                _voiceChat ? _voicePhase : null,
                                             onVoiceChat: _setVoiceChat,
                                             onMic: _onMic,
                                             onSummon: () => setState(() {
                                               _closeAllPanes();
                                               _isComposerSummoned = true;
                                             }),
-                                            onTuck: () => setState(() => _isComposerSummoned = false),
+                                            onTuck: () => setState(() =>
+                                                _isComposerSummoned = false),
                                           ),
                                         ),
                                       ),
@@ -1505,10 +1722,14 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
 
           // ================= PLANE 2: DURABLE WORK SURFACES (Hide-and-Pause Lifecycle per R59 & R60) =================
           if (!_browserOpen &&
-              (_activeDrawer == 'smartgen' || _activeDrawer == 'market' || _activeDrawer == 'files' || _activeDrawer == 'documents'))
+              (_activeDrawer == 'smartgen' ||
+                  _activeDrawer == 'market' ||
+                  _activeDrawer == 'files' ||
+                  _activeDrawer == 'documents'))
             const Positioned.fill(child: VScrim()),
 
-          if (_mountedSurfaces.contains('smartgen') || _activeDrawer == 'smartgen')
+          if (_mountedSurfaces.contains('smartgen') ||
+              _activeDrawer == 'smartgen')
             Positioned(
               left: desktopSurfaceLeft,
               right: 0,
@@ -1518,13 +1739,16 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 visible: !_browserOpen && _activeDrawer == 'smartgen',
                 maintainState: true,
                 child: TickerMode(
-                  enabled: !_browserOpen && _activeDrawer == 'smartgen' && _activeOverlay == null,
+                  enabled: !_browserOpen &&
+                      _activeDrawer == 'smartgen' &&
+                      _activeOverlay == null,
                   child: IgnorePointer(
                     ignoring: _activeOverlay != null,
                     child: SmartGenScreen(
                       onClose: () => _requestSwitchSurface(null),
                       viewMode: _smartGenView,
-                      onViewModeChanged: (v) => setState(() => _smartGenView = v),
+                      onViewModeChanged: (v) =>
+                          setState(() => _smartGenView = v),
                       newCardTrigger: _smartGenNewCardTrigger,
                     ),
                   ),
@@ -1542,7 +1766,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 visible: !_browserOpen && _activeDrawer == 'market',
                 maintainState: true,
                 child: TickerMode(
-                  enabled: !_browserOpen && _activeDrawer == 'market' && _activeOverlay == null,
+                  enabled: !_browserOpen &&
+                      _activeDrawer == 'market' &&
+                      _activeOverlay == null,
                   child: IgnorePointer(
                     ignoring: _activeOverlay != null,
                     child: MarketScreen(
@@ -1566,7 +1792,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 visible: !_browserOpen && _activeDrawer == 'files',
                 maintainState: true,
                 child: TickerMode(
-                  enabled: !_browserOpen && _activeDrawer == 'files' && _activeOverlay == null,
+                  enabled: !_browserOpen &&
+                      _activeDrawer == 'files' &&
+                      _activeOverlay == null,
                   child: IgnorePointer(
                     ignoring: _activeOverlay != null,
                     child: FilesScreen(
@@ -1580,7 +1808,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ),
             ),
 
-          if (_mountedSurfaces.contains('documents') || _activeDrawer == 'documents')
+          if (_mountedSurfaces.contains('documents') ||
+              _activeDrawer == 'documents')
             Positioned(
               left: desktopSurfaceLeft,
               right: 0,
@@ -1590,7 +1819,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 visible: !_browserOpen && _activeDrawer == 'documents',
                 maintainState: true,
                 child: TickerMode(
-                  enabled: !_browserOpen && _activeDrawer == 'documents' && _activeOverlay == null,
+                  enabled: !_browserOpen &&
+                      _activeDrawer == 'documents' &&
+                      _activeOverlay == null,
                   child: IgnorePointer(
                     ignoring: _activeOverlay != null,
                     child: DocumentsScreen(
@@ -1614,12 +1845,15 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 visible: !_browserOpen && _activeDrawer == 'themes',
                 maintainState: true,
                 child: TickerMode(
-                  enabled: !_browserOpen && _activeDrawer == 'themes' && _activeOverlay == null,
+                  enabled: !_browserOpen &&
+                      _activeDrawer == 'themes' &&
+                      _activeOverlay == null,
                   child: IgnorePointer(
                     ignoring: _activeOverlay != null,
                     child: WindowlessThemeScroller(
                       currentTheme: _currentTheme,
-                      onLivePreview: (theme) => setState(() => _currentTheme = theme),
+                      onLivePreview: (theme) =>
+                          setState(() => _currentTheme = theme),
                       onConfirmTheme: (theme) {
                         setState(() {
                           _currentTheme = theme;
@@ -1639,13 +1873,16 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ),
             ),
 
-          if (_mountedSurfaces.contains('premium') || _activeDrawer == 'premium')
+          if (_mountedSurfaces.contains('premium') ||
+              _activeDrawer == 'premium')
             Positioned.fill(
               child: Visibility(
                 visible: !_browserOpen && _activeDrawer == 'premium',
                 maintainState: true,
                 child: TickerMode(
-                  enabled: !_browserOpen && _activeDrawer == 'premium' && _activeOverlay == null,
+                  enabled: !_browserOpen &&
+                      _activeDrawer == 'premium' &&
+                      _activeOverlay == null,
                   child: IgnorePointer(
                     ignoring: _activeOverlay != null,
                     child: GestureDetector(
@@ -1653,7 +1890,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                       onVerticalDragEnd: (d) {
                         if ((d.primaryVelocity ?? 0) > 300) {
                           setState(() {
-                            _premiumPreview = null;
+                            if (_locked(_currentTheme))
+                              _currentTheme = _savedThemeBeforePreview;
                             _mountedSurfaces.add('themes');
                             _activeDrawer = 'themes';
                           });
@@ -1665,14 +1903,15 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                           setState(() {
                             _currentTheme = theme;
                             _savedThemeBeforePreview = theme;
-                            _premiumPreview = null;
                             _activeDrawer = null;
                           });
                           _persistState();
                         },
-                        onPreviewTheme: (theme) => setState(() => _premiumPreview = theme),
+                        onPreviewTheme: (theme) =>
+                            setState(() => _currentTheme = theme),
                         onClose: () => setState(() {
-                          _premiumPreview = null;
+                          if (_locked(_currentTheme))
+                            _currentTheme = _savedThemeBeforePreview;
                           _activeDrawer = null;
                         }),
                       ),
@@ -1682,17 +1921,22 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
               ),
             ),
 
-          if (_mountedSurfaces.contains('consensus') || _activeDrawer == 'consensus')
+          if (_mountedSurfaces.contains('consensus') ||
+              _activeDrawer == 'consensus')
             Positioned.fill(
               child: Visibility(
                 visible: !_browserOpen && _activeDrawer == 'consensus',
                 maintainState: true,
                 child: TickerMode(
-                  enabled: !_browserOpen && _activeDrawer == 'consensus' && _activeOverlay == null,
+                  enabled: !_browserOpen &&
+                      _activeDrawer == 'consensus' &&
+                      _activeOverlay == null,
                   child: IgnorePointer(
                     ignoring: _activeOverlay != null,
                     child: ConsensusWebView(
-                      job: _currentJobId == null ? null : _jobsById[_currentJobId],
+                      job: _currentJobId == null
+                          ? null
+                          : _jobsById[_currentJobId],
                       onClose: () => setState(() => _activeDrawer = null),
                     ),
                   ),
@@ -1726,7 +1970,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                         onClose: () => setState(() => _browserOpen = false),
                         onTabUpdated: (updated) {
                           setState(() {
-                            final idx = _browserTabs.indexWhere((t) => t.id == updated.id);
+                            final idx = _browserTabs
+                                .indexWhere((t) => t.id == updated.id);
                             if (idx != -1) _browserTabs[idx] = updated;
                           });
                         },
@@ -1747,13 +1992,17 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
             Positioned.fill(
               child: LocalHistoryPane(
                 modelDef: _localHistoryModel!,
-                sessions: _localHistorySessions[_localHistoryModel!.id] ?? const [],
+                sessions:
+                    _localHistorySessions[_localHistoryModel!.id] ?? const [],
                 onSelectSession: (sess) => _loadAndExpandSession(sess),
                 onClose: () => setState(() => _localHistoryModel = null),
               ),
             ),
 
-          if (_zoomedMessage != null && _zoomedModelDef != null && _zoomedMessage!.sender == 'model' && _currentSources.isNotEmpty)
+          if (_zoomedMessage != null &&
+              _zoomedModelDef != null &&
+              _zoomedMessage!.sender == 'model' &&
+              _currentSources.isNotEmpty)
             Positioned.fill(
               child: ResearchDocument(
                 message: _zoomedMessage!,
@@ -1770,7 +2019,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 modelName: _zoomedModelDef!.label,
                 providerColor: _zoomedModelDef!.providerColor,
                 onClose: () => setState(() => _zoomedMessage = null),
-                onOpen: () => _openTextAsDocument(_zoomedModelDef!.label, _zoomedMessage!.text, _zoomedModelDef!.label),
+                onOpen: () => _openTextAsDocument(_zoomedModelDef!.label,
+                    _zoomedMessage!.text, _zoomedModelDef!.label),
               ),
             ),
 
@@ -1784,7 +2034,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
           if (isMobile) ...[
             if (_isMobileSideNavOpen && railVisible)
               Positioned.fill(
-                child: VScrim(soft: true, onTap: () => setState(() => _isMobileSideNavOpen = false)),
+                child: VScrim(
+                    soft: true,
+                    onTap: () => setState(() => _isMobileSideNavOpen = false)),
               ),
             if (railVisible)
               Align(
@@ -1816,7 +2068,8 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                 child: GestureDetector(
                   onPanUpdate: (d) => setState(() {
                     final n = (_musicPos ?? pos) + d.delta;
-                    _musicPos = Offset(n.dx.clamp(0.0, size.width - 120), n.dy.clamp(0.0, size.height - 60));
+                    _musicPos = Offset(n.dx.clamp(0.0, size.width - 120),
+                        n.dy.clamp(0.0, size.height - 60));
                   }),
                   child: MusicWidget(onOpenLibrary: _openMusic),
                 ),
@@ -1835,7 +2088,9 @@ class _ColliderHomeScreenState extends State<ColliderHomeScreen> {
                   isComposerSummoned: _isComposerSummoned,
                   onToggleComposer: _toggleComposer,
                   onHome: () {
-                    if (_browserOpen || _activeOverlay != null || _activeDrawer != null) {
+                    if (_browserOpen ||
+                        _activeOverlay != null ||
+                        _activeDrawer != null) {
                       _requestSwitchSurface(null);
                     } else {
                       _openHomeComposer();

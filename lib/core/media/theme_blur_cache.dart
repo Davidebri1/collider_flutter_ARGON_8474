@@ -23,7 +23,7 @@ Widget themeBlurLook(ThemeBlurPreset preset, Widget sharp) {
     case ThemeBlurPreset.poster:
       return sharp;
     case ThemeBlurPreset.scrim:
-      return Stack(fit: StackFit.expand, children: [blur(VBlur.medium, sharp), ColoredBox(color: VOverlay.scrim)]);
+      return Stack(fit: StackFit.expand, children: [blur(VBlur.medium, sharp), const ColoredBox(color: Color(0x80000000))]);
     case ThemeBlurPreset.galleryRoom:
       return Stack(fit: StackFit.expand, children: [blur(16, sharp), const ColoredBox(color: Color(0x38000000))]);
     case ThemeBlurPreset.galleryGlow:
@@ -53,6 +53,9 @@ Widget themeBlurLook(ThemeBlurPreset preset, Widget sharp) {
   }
 }
 
+/// Native-resolution poster cache with safe LRU texture disposal.
+/// Never downscales native poster assets (`instantiateImageCodec(bytes)` with zero `targetWidth`)
+/// and relies on `RepaintBoundary` isolation so static blur layers rasterize without continuous shader churn.
 class ThemeBlurCache extends ChangeNotifier {
   ThemeBlurCache._();
   static final ThemeBlurCache instance = ThemeBlurCache._();
@@ -63,6 +66,8 @@ class ThemeBlurCache extends ChangeNotifier {
   String _activeAssetPath = WallpaperCatalog.defaultTheme.assetPath;
   String get activeAssetPath => _activeAssetPath;
 
+  static const int _keepPosters = 16;
+
   void setActiveTheme(WallpaperTheme theme) {
     if (theme.assetPath.isEmpty) return;
     _activeAssetPath = theme.assetPath;
@@ -70,24 +75,28 @@ class ThemeBlurCache extends ChangeNotifier {
   }
 
   ui.Image? posterOf(String assetPath) => _posters[assetPath];
+  ui.Image? blurredOf(String assetPath, ThemeBlurPreset preset) => _posters[assetPath];
 
   Future<void> prewarmThemes(Iterable<WallpaperTheme> themes) async {
+    int count = 0;
     for (final t in themes) {
       if (t.assetPath.isEmpty) continue;
+      if (++count > 6) break;
       unawaited(ensurePoster(t.assetPath));
     }
   }
 
   Future<void> ensureAllPresets(String assetPath) => ensurePoster(assetPath);
+  Future<ui.Image?> ensureBlurred(String assetPath, ThemeBlurPreset preset) => ensurePoster(assetPath);
 
-  // Keep up to 36 decoded posters in LRU cache so multi-column grids and carousels never evict visible cards.
-  static const _keepPosters = 36;
-
-  void _keep() {
+  void _evictOld() {
     while (_posters.length > _keepPosters) {
-      final old = _posters.keys.firstWhere((k) => k != _activeAssetPath, orElse: () => '');
-      if (old.isEmpty) break;
-      _posters.remove(old);
+      final oldKey = _posters.keys.firstWhere((k) => k != _activeAssetPath, orElse: () => '');
+      if (oldKey.isEmpty) break;
+      final oldImg = _posters.remove(oldKey);
+      if (oldImg != null) {
+        Future.delayed(const Duration(seconds: 3), oldImg.dispose);
+      }
     }
   }
 
@@ -116,7 +125,7 @@ class ThemeBlurCache extends ChangeNotifier {
       final frame = await codec.getNextFrame();
       final img = frame.image;
       _posters[assetPath] = img;
-      _keep();
+      _evictOld();
       notifyListeners();
       return img;
     } catch (e) {
@@ -177,7 +186,13 @@ class _CachedThemeSurfaceState extends State<CachedThemeSurface> {
       child: ClipRect(
         child: themeBlurLook(
           widget.preset,
-          RawImage(image: img, fit: widget.fit, width: double.infinity, height: double.infinity, filterQuality: FilterQuality.medium),
+          RawImage(
+            image: img,
+            fit: widget.fit,
+            width: double.infinity,
+            height: double.infinity,
+            filterQuality: FilterQuality.high,
+          ),
         ),
       ),
     );

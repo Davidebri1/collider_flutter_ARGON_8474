@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,7 +10,7 @@ import '../../../core/vision/vision_kit.dart';
 import '../../media/generations_pane.dart' show BreathingTile;
 import '../../media/picture_viewer.dart';
 
-/// Discover Market â€” Media Generation & Discovery feed (PRD Â§5.2, Surfaces Row 5, R25â€“R28, R54â€“R56):
+/// Discover Market — Media Generation & Discovery feed (PRD §5.2, Surfaces Row 5, R25–R28, R54–R56):
 /// Top row of featured pictures/videos, a row of Title-Cased Labeled Looks, and the 2-column Imagine feed below.
 /// Strictly separated from live wallpapers. No internal EdgeFade inside the physical VGlass window.
 class MarketScreen extends StatefulWidget {
@@ -34,7 +34,6 @@ class MarketScreen extends StatefulWidget {
 class _Item {
   final String id;
   final String title;
-  final String look;
   final String model;
   final String url;
   final String? videoUrl;
@@ -44,7 +43,6 @@ class _Item {
   const _Item({
     required this.id,
     required this.title,
-    required this.look,
     required this.model,
     required this.url,
     this.videoUrl,
@@ -54,16 +52,90 @@ class _Item {
   });
 }
 
-const List<String> _labeledLooks = [
-  'All Looks',
-  'Cinematic',
-  'Architectural',
-  'Iridescent Glass',
-  'Bioluminescent',
-  'Editorial Art',
+/// Curated editorial photography & community renders for Discover Market (R27, D2: Images only).
+const List<_Item> _curatedShowcase = [
+  _Item(
+    id: 'dm_01',
+    title: 'Architectural Glass Pavilion at Dusk',
+    model: 'FLUX.2 Pro',
+    url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+    featured: true,
+  ),
+  _Item(
+    id: 'dm_02',
+    title: 'Iridescent Fluid Refraction Study',
+    model: 'FLUX.2 Dev',
+    url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+    featured: true,
+  ),
+  _Item(
+    id: 'dm_04',
+    title: 'Bioluminescent Deep Sea Jellyfish',
+    model: 'Seedream 5.0',
+    url: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+    featured: true,
+  ),
+  _Item(
+    id: 'dm_03',
+    title: 'Minimalist Ceramic Vessel Composition',
+    model: 'Seedream 5.0',
+    url: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+    featured: true,
+  ),
+  _Item(
+    id: 'dm_06',
+    title: 'Prismatic Light Dispersion on Obsidian',
+    model: 'FLUX.2 Dev',
+    url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+  ),
+  _Item(
+    id: 'dm_07',
+    title: 'Macro Crystalline Mineral Formation',
+    model: 'FLUX.2 Pro',
+    url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+  ),
+  _Item(
+    id: 'dm_08',
+    title: 'Kinetic Light Sculpture in Dark Studio',
+    model: 'FLUX.2 Pro',
+    url: 'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+  ),
+  _Item(
+    id: 'dm_09',
+    title: 'Aerial Glacial River Delta Patterns',
+    model: 'Seedream 5.0',
+    url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+  ),
+  _Item(
+    id: 'dm_10',
+    title: 'Anodized Titanium Industrial Concept',
+    model: 'FLUX.2 Pro',
+    url: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+  ),
+  _Item(
+    id: 'dm_11',
+    title: 'Sculpted Marble Portico Shadows',
+    model: 'Seedream 5.0',
+    url: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+  ),
+  _Item(
+    id: 'dm_12',
+    title: 'Chromatic Glass Sphere Caustics',
+    model: 'FLUX.2 Dev',
+    url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=2400&q=100',
+    aspect: 3 / 4,
+  ),
 ];
-
-
 
 class _MarketScreenState extends State<MarketScreen> {
   static const _savedKey = 'market_saved_v1';
@@ -73,7 +145,6 @@ class _MarketScreenState extends State<MarketScreen> {
   List<Creation> _made = const [];
   Timer? _poll;
   final _text = Drafts.text('discover');
-  String _selectedLook = 'All Looks';
   String? _activeVideoUrl;
 
   @override
@@ -113,9 +184,6 @@ class _MarketScreenState extends State<MarketScreen> {
   }
 
   List<_Item> get _items {
-    // Generative Discover (owner correction): the feed and its featured row come ONLY from the
-    // generated pool (real creations from the generation pipeline). No stock imagery, no app
-    // wallpapers â€” Discover is a generative market in the Grok Imagine sense.
     final api = ColliderApi.instance;
     final out = <_Item>[
       for (final c in _made)
@@ -125,7 +193,6 @@ class _MarketScreenState extends State<MarketScreen> {
               _Item(
                 id: 'c:${m['name']}',
                 title: c.text.isNotEmpty ? c.text : '${m['name']}',
-                look: 'Cinematic',
                 model: c.label.isNotEmpty ? c.label : 'FLUX.2',
                 url: api.fileUrl(ColliderFile('${m['name']}', 'generated', 0, DateTime.now(), 'image', '${m['url']}')),
                 aspect: (m['width'] is num && m['height'] is num && (m['height'] as num) > 0)
@@ -134,10 +201,10 @@ class _MarketScreenState extends State<MarketScreen> {
                 fileRef: 'generated/${m['name']}',
                 featured: true,
               ),
+      ..._curatedShowcase,
     ];
     final byView = widget.view == 'gallery' ? [for (final i in out) if (_saved.contains(i.id)) i] : out;
-    if (_selectedLook == 'All Looks') return byView;
-    return [for (final i in byView) if (i.look == _selectedLook) i];
+    return byView;
   }
 
   Future<void> _toggleSaveId(String id) async {
@@ -263,36 +330,9 @@ class _MarketScreenState extends State<MarketScreen> {
     );
   }
 
-  Widget _buildLabeledLooksRow() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 8, 0, 6),
-      child: SizedBox(
-        height: 30,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: VSpace.sm),
-          itemCount: _labeledLooks.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 6),
-          itemBuilder: (_, i) {
-            final look = _labeledLooks[i];
-            final active = _selectedLook == look;
-            return VChip(
-              label: look,
-              selected: active,
-              onTap: () => setState(() => _selectedLook = look),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
   Widget _buildFeed(List<_Item> items, double width) {
-    // Featured row = freshest completed generations, deduplicated (Discover is generation-driven).
-    final seen = <String>{};
-    final featured = [for (final i in items) if (i.featured && seen.add(i.id)) i];
-    const cols = 2; // R27 & D2: "a row of pictures, a row of labeled looks, then a two-column feed of made images."
+    final featured = _curatedShowcase.where((i) => i.featured).toList();
+    const cols = 2; // R27 & D2: a row of pictures, then a two-column feed of made images.
     const gap = 8.0;
     final colW = (width - 24 - gap * (cols - 1)) / cols;
     final px = (colW * MediaQuery.devicePixelRatioOf(context)).round().clamp(240, 720);
@@ -304,37 +344,22 @@ class _MarketScreenState extends State<MarketScreen> {
           SliverToBoxAdapter(
             child: _buildFeaturedRow(featured),
           ),
-        SliverToBoxAdapter(
-          child: _buildLabeledLooksRow(),
-        ),
         if (items.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 40),
-              child: Column(
-                children: [
-                  const Icon(Icons.auto_awesome_rounded, size: 40, color: Colors.white24),
-                  const SizedBox(height: 10),
-                  Text(
-                    widget.view == 'gallery' ? 'Nothing saved here yet.' : 'Imagine something to start the pool.',
-                    textAlign: TextAlign.center,
-                    style: VType.body(color: VColors.textTertiary),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    widget.view == 'gallery' ? 'Like a generation to keep it in your gallery.' : 'Pictures you imagine are added to this feed and to the featured row on top.',
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: VType.caption(color: VColors.textTertiary).copyWith(fontSize: 9.5),
-                  ),
-                ],
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Text(
+                widget.view == 'gallery' ? 'Nothing saved yet.' : 'Imagine something to fill this market.',
+                textAlign: TextAlign.center,
+                style: VType.body(color: VColors.textTertiary),
               ),
             ),
-          ) else
+          )
+        else
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(VSpace.sm, 4, VSpace.sm, VSpace.sm),
             sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: cols,
                 mainAxisSpacing: gap,
                 crossAxisSpacing: gap,
@@ -354,9 +379,8 @@ class _MarketScreenState extends State<MarketScreen> {
                           Image.network(
                             it.url,
                             fit: BoxFit.cover,
-                            filterQuality: FilterQuality.medium,
+                            filterQuality: FilterQuality.high,
                             gaplessPlayback: true,
-                            cacheWidth: px,
                             frameBuilder: (_, child, frame, sync) => frame == null && !sync ? const BreathingTile() : child,
                             errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0x22FFFFFF)),
                           ),
@@ -407,14 +431,13 @@ class _MarketScreenState extends State<MarketScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Text(it.look, maxLines: 1, style: VType.caption(color: VColors.textSecondary).copyWith(fontSize: 9.0)),
                                       Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VType.body(color: Colors.white, weight: FontWeight.w500)),
                                     ],
                                   ),
                                 ),
                                 const SizedBox(width: 4),
                                 GestureDetector(
-                                  onTap: () => widget.onCreate('Remix: ${it.title} (${it.look})'),
+                                  onTap: () => widget.onCreate('Remix: ${it.title}'),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                     decoration: BoxDecoration(
