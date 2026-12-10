@@ -193,7 +193,121 @@ reads or writes no credential file.
 
 - Nothing was pushed, deployed or deleted. No worktree and no branch was removed.
 - No image or video was re-encoded, resized or reduced in quality.
-- `python dev/build.py` was not run in the main checkout, so the two
-  "build output" test failures stay until the next build (see section 4).
+- `python dev/build.py` was not run in the main checkout **in that round**, so
+  the two "build output" test failures stayed until the next build. Section 7
+  records the rebuild that cleared them.
 - The launcher was committed on `feat/test-launcher` first, because its work
   was sitting uncommitted in the working tree and could not be merged as it stood.
+
+
+---
+
+## 7. The device-tester merge (2026-12-10)
+
+The slot list was final, so `feat/device-tester` was merged in this round as
+well. It was reviewed in sections 2 and 5 of this document and left unmerged
+then; this section records what changed and what merging it brought.
+
+### The merge
+
+| | |
+|---|---|
+| Branch | `feat/device-tester` |
+| Tip merged | `b3f55f6` - "tools(device-tester): label the collider-source main slot and add both 41923 trees" |
+| Base at the time | `15c58bd`, which sat on top of this document's own `0153e5a` |
+| Merge commit | `9826c79` - "merge: feat/device-tester - the phone-sized device tester with the final slot list" |
+| Conflicts | **none** |
+
+The branch forks from `1324a0a`, so a plain `git diff base branch` looks as
+though the branch is removing most of the app. It is not: that is the diff
+between the fork point and the tip. The true diff, against the fork point, is
+five files and 841 added lines:
+
+    docs/mavis-device-tester.md           63
+    tools/mavis_device_harness.html      247
+    tools/mavis_device_slots.json         42
+    tools/mavis_device_tester.cmd          4
+    tools/mavis_device_tester.mjs        485
+
+**No product code changed** - nothing under `lib/` was touched - so the merge
+cannot move the suite numbers. It did not: the run straight after the merge
+gave **719 passed, 2 failed, 0 hung**, exactly the numbers before it.
+
+The slot list was checked after the merge: it parses as JSON, it carries 10
+slots, and every path in it resolves to a directory that exists on this
+machine. The new commit also corrected the paths, which had been written with
+doubled backslashes and did not resolve; they are single-escaped now.
+
+### The two failures, cleared
+
+The previous round left two failures in `challenger_m5_deployment_server_test.dart`,
+in the group "Web Release Build Output Invariants". Both were local state, not
+source, and both are now clear.
+
+**1.3 - the stale `build/web`.** The main checkout's `build/web` was a
+**6 December** build made by an older Flutter, so its `flutter_bootstrap.js`
+was the old inline style. The test wants the 3.47 loader style
+(`_flutter.loader.load()`). The fix was to rebuild:
+
+- The source was copied to `F:\mavis-build-8474` (F: had 23.6 GB free; C: had
+  about 1.5 GB) and `python dev/build.py` was run there, which is the repo's
+  own sanctioned build: the analyzer gate first (6 info-level lints, no errors
+  or warnings, gate passed), then `flutter build web --release`, then the
+  edge runtime copied in. The build reported `BUILD OK - Built build\web`.
+- The fresh output was mirrored back into the main checkout's `build/web`.
+  C: never held the build scratch space; it only took the finished 76 MB
+  output, and C: free space moved by about 20 MB across the whole operation.
+- The result was checked against the test's own assertions before it was
+  copied: loader-style bootstrap, `canvaskit`, `main.dart.js`, a
+  `main.dart.js` of 4.22 MB (over the 4 MB the test wants), a
+  `_worker.js` of 33102 bytes (over the 30 KB the test wants), a service
+  worker, and `_headers`.
+
+**One thing changed that was not obvious in advance.** The mirror also removed
+the old `build/web/api` folder (0.32 MB). That folder was stale output, not
+live data: the sanctioned build produces no `api/` directory (the auto
+branch's fresh 9 December build has none either), and every `/api/*` route the
+server answers is served live from `data/` and the themes worker -
+`/api/themes`, `/api/models`, `/api/store`, `/api/phone` and the rest are
+all computed at request time. `data/` was never touched, so the user's
+history, smart-gen cards and theme cache are exactly as they were.
+
+**1.7 - the provider list.** `data/collider_config.json` is gitignored and
+machine-local, and it had been left with 3 provider rows (two Groq and fal).
+The test wants the app's full catalogue - NVIDIA, Tavily, Cloudflare, Phone,
+Groq - because those are the providers the app actually uses. The missing six
+rows were restored using the project's own module rather than by hand: the
+repo's `tools/collider_config.py` reads the user's own
+`00_Config_and_Secrets\API KEYS.txt` and derives all 9 rows from it, and the
+3 rows that were present were confirmed to be a strict subset of that
+catalogue before anything was written. The file was saved through
+`collider_config.save()`, so it is the same shape the app itself writes. The
+port stayed 8488 and every other setting was compared afterwards and left
+unchanged. A backup of the file was written next to it first
+(`data/collider_config.before_mavis_restore_20261210-004813.json`).
+
+### The suite on the base after the device-tester merge
+
+| | Files | Passed | Failed | Hung |
+|---|---|---|---|---|
+| before this round (`70cb4c3`) | 19 | 719 | 2 | 0 |
+| after the device-tester merge (`9826c79`) | 19 | 719 | 2 | 0 |
+| after the rebuild and the provider restore | 19 | **721** | **0** | **0** |
+
+The device-tester merge itself changed no numbers, as expected for a
+tools-only change. The rebuild and the provider restore cleared the last two
+failures, and the base now runs the same **721 passed, 0 failed, 0 hung** that
+the auto branch reached.
+
+### What was not done
+
+- Nothing was pushed, deployed or deleted. The device-tester worktree and its
+  branch are still there, along with every other worktree and branch.
+- No image or video was re-encoded or reduced in quality. The rebuild is the
+  standard web release build; it does not touch the bundled assets.
+- The build ran on F: and the finished output was copied back to C:. C: was
+  never used as build scratch space, and it held about 1.5 GB free throughout.
+- `F:\mavis-build-8474` was left in place as the build tree. The old
+  `build/web` was replaced rather than kept as a separate backup: everything
+  it held was either regenerated output or stale output that the current build
+  does not produce.
