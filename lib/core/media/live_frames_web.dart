@@ -81,14 +81,38 @@ class LiveFrames {
       'focus',
       ((web.Event _) {
         _syncWindowLifecycle(!web.document.hidden);
+        if (!web.document.hidden) _resumeAll();
       }).toJS,
     );
     web.window.addEventListener(
       'pageshow',
       ((web.Event _) {
         _syncWindowLifecycle(!web.document.hidden);
+        if (!web.document.hidden) _resumeAll();
       }).toJS,
     );
+    // The first touch: a refused autoplay is granted here.
+    web.window.addEventListener(
+      'pointerdown',
+      ((web.Event _) {
+        _resumeAll();
+      }).toJS,
+      true.toJS,
+    );
+  }
+
+  /// Asks every live frame to play again.
+  ///
+  /// The browser takes playback away on its own: it pauses a media element when
+  /// the tab is hidden, it resets an element that was moved in the document, and
+  /// it refuses the first autoplay before the page has had a gesture. A frame
+  /// callback only fires while a new frame is presented, so a paused element
+  /// stops the chain and the wallpaper would stay frozen for the rest of the
+  /// session.
+  static void _resumeAll() {
+    for (final entry in _pool.values) {
+      entry._resume();
+    }
   }
 
   factory LiveFrames(String url, {int width = 0, int fps = 0, bool wantAmbient = false}) {
@@ -167,6 +191,13 @@ class LiveFrames {
         }
       }).toJS,
     );
+    // The browser paused or reset the element. Each of these means "not
+    // playing right now", so playback is asked for again.
+    v.addEventListener('pause', ((web.Event _) { _resume(); }).toJS);
+    v.addEventListener('emptied', ((web.Event _) { _resume(); }).toJS);
+    v.addEventListener('abort', ((web.Event _) { _resume(); }).toJS);
+    v.addEventListener('stalled', ((web.Event _) { _resume(); }).toJS);
+    v.addEventListener('waiting', ((web.Event _) { _resume(); }).toJS);
     if (windowFocused.value) {
       v.play().toDart.catchError((_) => null);
     }
@@ -333,6 +364,21 @@ class LiveFrames {
       _startWatching();
       _v?.play().toDart.catchError((_) => null);
     }
+  }
+
+  /// Asks the element to play, whatever stopped it, and re-arms the frame
+  /// callback. A frame callback only fires while a new frame is presented, so
+  /// a paused element stops the chain for good unless it is asked again.
+  ///
+  /// A wallpaper that is held on purpose stays held, and a window that is away
+  /// is left alone: the focus path brings it back.
+  void _resume() {
+    if (_paused || _refs <= 0) return;
+    if (!windowFocused.value) return;
+    final v = _v;
+    if (v == null) return;
+    if (v.paused) v.play().toDart.catchError((_) => null);
+    _startWatching();
   }
 
   void pause() {
