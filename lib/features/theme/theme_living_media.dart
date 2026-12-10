@@ -8,6 +8,7 @@ import '../../core/media/native_video_surface.dart';
 import '../../core/media/theme_blur_layer.dart';
 import '../../core/lifecycle/surface_lifecycle.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 /// Renders a decoded [ui.Image] at native sharpness: fits completely without cropping when
 /// aspect ratios diverge, seamlessly blending into an optical atmospheric extension fill so the
@@ -282,7 +283,17 @@ class _ThemeLivingBackdropState extends State<ThemeLivingBackdrop> {
   /// One wallpaper, one pause switch. Focus loss, overlay, or surface switch freezes
   /// and blurs in the same frame, then resumes and unblurs cleanly on returned focus.
   void _follow() {
-    if (mounted) setState(() {});
+    if (mounted) {
+      // A focus notification can arrive while the tree is still building. A
+      // setState then is illegal, so the rebuild waits for the next frame.
+      if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() {});
+        });
+      } else {
+        setState(() {});
+      }
+    }
     final running = !_isPausedOrUnfocused;
     final f = _frames;
     if (f != null) running ? f.play() : f.pause();
