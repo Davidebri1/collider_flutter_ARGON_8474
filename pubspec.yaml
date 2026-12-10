@@ -8,6 +8,11 @@ environment:
   flutter: '>=3.19.0'
 
 dependencies:
+  flutter_localizations:
+    sdk: flutter
+  provider: ^6.1.1
+  memex:
+    path: third_party/memex
   flutter:
     sdk: flutter
   flutter_riverpod: ^2.5.1
